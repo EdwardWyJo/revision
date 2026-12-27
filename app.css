@@ -168,8 +168,16 @@ body:has(#over:not([hidden])) #page>.card:has(>.item:nth-child(5)){display:block
 .r6 small,.r7 small,.r8 small,.r9 small{max-width:64px}.k .fmt{letter-spacing:-.03em}.k .nm{max-width:none;white-space:nowrap}.cstat.home b{text-align:center;color:#fff;font-size:15px}#over.calc{padding-top:0;top:0}.calc .ohead{padding-top:calc(var(--st) + 2px)}
 body:has(#over.calc:not([hidden])) #cap{background:#000}
 .shifted .k small>i,.alphaed .k small u{color:#fff}
-@media (orientation:landscape) and (max-height:560px){#over.calc{--H:100cqh;--pb:calc(var(--sb) + 3px);--a:calc((100cqh - 118px - var(--pb))/9.500);--b:calc(var(--a)*1.120)}.calc .ohead{border-radius:0}.calc .cdisp{margin:0;border-width:0 10px calc(var(--sb) + 8px) calc(var(--sl) + 10px);border-radius:0 0 20px 0}.calc .ckeys{height:100cqh;padding:4px calc(var(--sr) + 8px) var(--pb) 8px;gap:3px}.k small{height:10px;line-height:10px;font-size:9.500px}.k .nm{height:9px;line-height:9px;font-size:7.500px}}
+@media (orientation:landscape) and (max-height:560px){#over.calc{--H:100cqh;--pb:calc(var(--sb) + 3px);--a:calc((100cqh - 112px - var(--pb))/9.500);--b:calc(var(--a)*1.120)}.calc .ohead{border-radius:0}.calc .cdisp{margin:0;border-width:0 10px calc(var(--sb) + 8px) calc(var(--sl) + 10px);border-radius:0 0 20px 0}.calc .ckeys{height:100cqh;padding:4px calc(var(--sr) + 8px) var(--pb) 8px;gap:3px}.k small{height:10px;line-height:10px;font-size:9.500px}.k .nm{height:9px;line-height:9px;font-size:7.500px}}
 .cdisp .hl .caret{background:#fff}.cline>span,.cres>span{padding-bottom:4px}
+/* big keys: each one fills most of its space, and the close button shares the status line to leave them more height */
+#over.calc{--w:86%}
+.ckeys{gap:3px;padding:6px calc(var(--sr) + 8px) var(--pb) calc(var(--sl) + 8px)}
+#over.calc .k button{width:var(--w);border-radius:calc(var(--b)/2)}#over.calc .r1 [data-ck=pgup],#over.calc .r2 [data-ck=pgdn]{width:calc(var(--a)*1.150)}#over.calc .r1 [data-ck=pgup]{border-radius:99px 99px 0 0}#over.calc .r2 [data-ck=pgdn]{border-radius:0 0 99px 99px}
+.calc .k small{max-width:88%;padding:0}.calc .k small.nm{max-width:none}
+@media (min-width:900px) and (min-height:501px){#over.calc{position:relative}}
+@media not all and (orientation:landscape) and (max-height:560px){#over.calc{--H:clamp(390px,62.5cqh,610px);--a:calc((var(--H) - 134px - var(--pb))/9.900)}#over.calc .ohead{position:absolute;z-index:3;inset:var(--st) 0 auto;height:36px;min-height:0;padding:0 calc(var(--sr) + 14px) 0 calc(var(--sl) + 10px);background:none;pointer-events:none}#over.calc .ohead b{visibility:hidden}#over.calc .ohead button{pointer-events:auto}#over.calc .ohead:has(.use:not([hidden]))~.cdisp .cstat>b{visibility:hidden}#over.calc .cdisp{padding-top:var(--st)}#over.calc .cstat{height:36px;padding-left:40px}#over.calc .cstat.home{padding-left:6px}}
+
 /* textbooks */
 .read{line-height:1.55}.read h2{font-size:21px;margin:30px 0 10px}.read section:first-of-type h2{margin-top:16px}.read ul{margin-bottom:12px}.read li{margin-bottom:5px}.read p{margin-bottom:12px}
 .tb{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px}.tb>b,.tb summary>b{display:block;font-size:14px;margin-bottom:3px;color:var(--tc,var(--accent))}.tb p:last-child{margin-bottom:0}.tb .step:last-child{margin-bottom:0}
