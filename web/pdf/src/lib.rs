@@ -64,16 +64,17 @@ pub extern "C" fn height() -> u32 {
 mod crop;
 
 /// Just the question from pages `from` up to but not including `to`, one after the other.
-/// The first page and `last` are kept however little is on them.
+/// The first page and `last` are kept however little is on them. `top` and `bottom`
+/// are how far down the first and final pages it starts and ends, from 0 to 1.
 #[unsafe(no_mangle)]
-pub extern "C" fn question(from: usize, to: usize, last: usize, width: u32) -> *const u8 {
+pub extern "C" fn question(from: usize, to: usize, last: usize, width: u32, top: f32, bottom: f32) -> *const u8 {
     let mut parts = vec![];
     for n in from..to {
         if draw(n, width).is_null() {
             continue;
         }
         let page = OUT.with_borrow_mut(|o| crop::Image { w: o.1 as usize, h: o.2 as usize, px: std::mem::take(&mut o.0) });
-        parts.extend(crop::question(&page, n == from || n == last));
+        parts.extend(crop::question(&page, n == from || n == last, if n == from { top } else { 0.0 }, if n + 1 == to { bottom } else { 1.0 }));
     }
     let q = crop::stack(parts);
     if q.h == 0 {

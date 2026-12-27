@@ -2,6 +2,7 @@
 //! question numbers are kept: the papers themselves belong to the boards.
 
 use crate::syllabus::Subject;
+use std::collections::HashMap;
 use std::sync::OnceLock;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -10,6 +11,8 @@ pub struct Part {
     pub marks: u32,
     /// Counted from 1.
     pub page: usize,
+    /// How far down that page the question starts, from 0 to 1, if another ends above it.
+    pub top: f32,
     /// The question itself, if its introduction has a page to itself.
     pub last: usize,
     /// Where the answer book has diagrams and grids for it, or 0.
@@ -79,8 +82,9 @@ pub fn all() -> &'static [Past] {
                         let (label, rest) = p.split_once(':')?;
                         let (marks, page) = rest.split_once('@')?;
                         let (page, book) = page.split_once('+').unwrap_or((page, "0"));
-                        let (page, last) = page.split_once('-').unwrap_or((page, page));
-                        Some(Part { label, marks: marks.parse().ok()?, page: page.parse().ok()?, last: last.parse().ok()?, book: book.parse().ok()?, choice: false, answer: None, boxes: vec![] })
+                        let (page, last) = page.split_once('-').unwrap_or((page, page.split('~').next()?));
+                        let (page, top) = page.split_once('~').unwrap_or((page, "0"));
+                        Some(Part { label, marks: marks.parse().ok()?, page: page.parse().ok()?, top: top.parse::<f32>().ok()? / 100.0, last: last.parse().ok()?, book: book.parse().ok()?, choice: false, answer: None, boxes: vec![] })
                     })
                     .collect();
                 if paper == "ph1" || paper == "ph2" {
@@ -132,6 +136,23 @@ impl Past {
         let next = self.parts[i + 1..].iter().map(|q| q.page).find(|n| *n > p.page).unwrap_or(self.end(pages));
         (p.page, next.min(p.page + 5).max(p.last + 1))
     }
+    /// How far down its last page question `i` goes, if the next one starts there.
+    /// The parts of one question are kept together, as they share an introduction.
+    pub fn bottom(&self, i: usize, pages: usize) -> f32 {
+        let whole = |p: &Part| p.label.split('.').next();
+        let end = self.span(i, pages).1 - 1;
+        self.parts[i + 1..].iter().find(|q| whole(q) != whole(&self.parts[i])).filter(|q| q.page == end && q.top > 0.0).map_or(1.0, |q| q.top)
+    }
+    /// What a question is about.
+    pub fn topics(&self, label: &str) -> Vec<&'static str> {
+        static BY: OnceLock<HashMap<&'static str, HashMap<&'static str, Vec<&'static str>>>> = OnceLock::new();
+        let by = BY.get_or_init(|| {
+            include_str!("../content/topics.txt").lines().filter(|l| !l.starts_with('#')).filter_map(|l| l.split_once(' ')).map(|(id, q)| {
+                (id, q.split(' ').filter_map(|x| x.split_once('=')).map(|(l, t)| (l, t.split(',').collect())).collect())
+            }).collect()
+        });
+        by.get(self.id().as_str()).and_then(|q| q.get(label)).cloned().unwrap_or_default()
+    }
     pub fn marks(&self) -> u32 {
         self.booklet().3
     }
@@ -176,6 +197,12 @@ mod tests {
     #[test]
     fn every_paper_adds_up() {
         assert!(all().len() > 100);
+        for p in all() {
+            for q in &p.parts {
+                let t = p.topics(q.label);
+                assert!(!t.is_empty() && t.iter().all(|t| crate::syllabus::topic(t).is_some_and(|t| t.papers.contains(&p.exam()) || p.exam() == "cs2")), "{} {}: {t:?}", p.id(), q.label);
+            }
+        }
         let mut seen = HashSet::new();
         for p in all() {
             assert!(seen.insert(p.id()), "{} is listed twice", p.id());

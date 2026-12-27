@@ -134,7 +134,7 @@ pub fn demo(a: &mut App) {
             };
             st.record(&crate::store::skill_key(s.id), crate::syllabus::topic(s.topic).unwrap(), g, got, out, r.int(90, 300) as u32, day);
             if g == Again && back < 9 {
-                st.mistakes.push(crate::store::Mistake { skill: s.id.into(), seed: r.int(1, 999) as u64, day, typed: vec![], note: String::new(), fixed: false });
+                st.mistakes.push(crate::store::Mistake { skill: s.id.into(), seed: r.int(1, 999) as u64, day, typed: vec![], ..Default::default() });
             }
         }
         for c in st.card_queue(None, day) {
@@ -142,7 +142,7 @@ pub fn demo(a: &mut App) {
         }
     }
     for (p, y, m) in [("ma1", "June 2019", 58), ("ma2", "June 2019", 63), ("ma1", "June 2022", 61), ("ma2", "June 2022", 72), ("ma1", "June 2023", 78)] {
-        st.scores.push(Score { paper: p.into(), series: y.into(), day: now, marks: m, out_of: 100, lost_on: "Integration by parts, one careless sign".into() });
+        st.scores.push(Score { paper: p.into(), series: y.into(), day: now, marks: m, out_of: 100, lost_on: "Integration by parts, one careless sign".into(), ..Default::default() });
     }
 }
 

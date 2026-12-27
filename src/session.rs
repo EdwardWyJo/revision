@@ -6,9 +6,11 @@ use crate::fsrs::{self, Grade};
 use crate::model::{Question, Verdict};
 use crate::questions;
 use crate::rng::Rng;
-use crate::state::{Card, Item, Level, Mistake, State, card_key, skill_key, written_key};
+use crate::papers;
+use crate::state::{COMES_BACK, Card, Item, Level, Mistake, State, card_key, skill_key, written_key};
 use crate::syllabus::{self, Subject, TOPICS, Topic};
-use chrono::NaiveDate;
+use chrono::{Days, NaiveDate};
+use std::collections::BTreeMap;
 
 /// Room for typing and thinking: about a minute a mark, plus reading the solution.
 pub const MIN_PER_QUESTION: u32 = 4;
@@ -27,6 +29,8 @@ pub struct Attempt {
     pub secs: f32,
     /// The scheduler's record before this attempt, so the grade can be changed.
     pub before: Option<Option<Item>>,
+    /// The same for its place in the list of mistakes.
+    pub missed: Option<Mistake>,
     pub retry: bool,
 }
 
@@ -37,7 +41,7 @@ impl Attempt {
         let n = q.fields.len();
         Some(Attempt {
             skill: s.id, seed, q, typed: vec![String::new(); n], verdicts: vec![None; n], tries: 0, hints: 0, done: false, got: 0.0,
-            grade: None, secs: 0.0, before: None, retry: false,
+            grade: None, secs: 0.0, before: None, missed: None, retry: false,
         })
     }
     pub fn topic(&self) -> &'static Topic {
@@ -85,8 +89,9 @@ impl Attempt {
         }
     }
 
+    /// Computer Science has none, as they would give away facts that have to be learned.
     pub fn more_hints(&self) -> bool {
-        self.hints + 1 < self.q.steps.len()
+        self.topic().subject != Subject::Computing && self.hints + 1 < self.q.steps.len()
     }
 
     /// Shows the solution, which counts as not known.
@@ -107,6 +112,16 @@ impl Attempt {
     pub fn log(&mut self, st: &mut State, now: NaiveDate) {
         let Some(g) = self.grade else { return };
         let key = skill_key(self.skill);
+        let same = |m: &Mistake| m.skill == self.skill && m.seed == self.seed;
+        if self.before.is_none() {
+            self.missed = st.mistakes.iter().find(|m| same(m)).cloned();
+        } else if let Some(i) = st.mistakes.iter().position(same) {
+            // the grade was changed: put this back as well, but keep the note
+            match self.missed.clone() {
+                Some(old) => st.mistakes[i] = Mistake { note: std::mem::take(&mut st.mistakes[i].note), ..old },
+                None => drop(st.mistakes.remove(i)),
+            }
+        }
         match self.before.take() {
             // the grade was changed: put things back first
             Some(old) => {
@@ -123,12 +138,12 @@ impl Attempt {
         }
         st.record(&key, self.topic(), g, self.got, self.q.marks as f32, self.secs as u32, now);
         let known = st.mistakes.iter_mut().find(|m| m.skill == self.skill && m.seed == self.seed);
+        let due = Some(now + Days::new(COMES_BACK));
         match (!self.all_right(), known) {
-            (true, Some(m)) => m.fixed = false,
-            (true, None) => st.mistakes.push(Mistake {
-                skill: self.skill.into(), seed: self.seed, day: now, typed: self.typed.clone(), note: String::new(), fixed: false,
-            }),
-            (false, Some(m)) => m.fixed = true,
+            (true, Some(m)) => (m.fixed, m.due) = (false, due),
+            (true, None) => st.mistakes.push(Mistake { skill: self.skill.into(), seed: self.seed, day: now, typed: self.typed.clone(), due, ..Default::default() }),
+            // getting it right straight after seeing the answer doesn't count
+            (false, Some(m)) => m.fixed |= m.due() <= now,
             _ => {}
         }
     }
@@ -240,6 +255,68 @@ pub fn plan(st: &State, now: NaiveDate) -> Plan {
 }
 
 /// Topics going badly, worst first, with recent accuracy if there is any.
+/// A topic worth revising next, and why.
+pub struct Next {
+    pub topic: &'static Topic,
+    pub why: String,
+}
+
+/// Where the most marks are likely to be gained: topics that lose marks, that
+/// come up often in the papers and that have an exam soon.
+pub fn next_up(st: &State, subject: Subject, now: NaiveDate, n: usize) -> Vec<Next> {
+    let seen = st.evidence(subject);
+    let mut share: BTreeMap<&str, f32> = BTreeMap::new();
+    for p in papers::all().iter().filter(|p| p.subject() == subject) {
+        for q in &p.parts {
+            let t = p.topics(q.label);
+            for x in &t {
+                *share.entry(x).or_default() += q.marks as f32 / t.len() as f32;
+            }
+        }
+    }
+    let total: f32 = share.values().sum::<f32>().max(1.0);
+    let mut out: Vec<(f32, Next)> = TOPICS
+        .iter()
+        .filter(|t| t.subject == subject && st.taught(t.id))
+        .filter_map(|t| {
+            let days = st.days_to_exam(t, now)?;
+            let e = seen.get(t.id).copied().unwrap_or_default();
+            let (got, of) = (e.questions.0 + e.papers.0, e.questions.1 + e.papers.1);
+            let weak = st.levels.get(t.id) == Some(&Level::Weak);
+            if of > 0.0 && of - got < 0.5 && !weak {
+                return None;
+            }
+            // with few marks to go on, it counts for less
+            let lost = (of - got + if weak { 3.0 } else { 1.0 }) / (of + 5.0);
+            let often = (share.get(t.id).copied().unwrap_or(0.0) / total * TOPICS.iter().filter(|x| x.subject == subject).count() as f32).clamp(0.2, 4.0).sqrt();
+            let level = if st.levels.get(t.id) == Some(&Level::Strong) { 0.7 } else { 1.0 };
+            let why = if e.papers.1 - e.papers.0 >= 0.5 {
+                format!("You got {} of {} marks on this in past papers", e.papers.0.round(), e.papers.1.round())
+            } else if e.questions.1 - e.questions.0 >= 0.5 {
+                format!("You got {}% on your latest questions", (e.questions.0 / e.questions.1 * 100.0).round())
+            } else if weak {
+                "You marked this as shaky".into()
+            } else {
+                "You haven’t tried any questions on this yet".into()
+            };
+            Some((lost * often * level * (1.0 + 30.0 / (days as f32 + 20.0)), Next { topic: t, why }))
+        })
+        .collect();
+    out.sort_by(|a, b| b.0.total_cmp(&a.0));
+    out.into_iter().take(n).map(|x| x.1).collect()
+}
+
+/// Questions got wrong that are ready to try again, the longest waiting first.
+pub fn come_back(st: &State, subject: Option<Subject>, now: NaiveDate) -> Vec<(&'static str, u64)> {
+    let mut v: Vec<_> = st.mistakes.iter().filter(|m| !m.fixed && m.due() <= now).filter_map(|m| {
+        let s = questions::skill(&m.skill)?;
+        let t = syllabus::topic(s.topic)?;
+        (st.taught(t.id) && subject.is_none_or(|x| x == t.subject)).then_some((m.due(), s.id, m.seed))
+    }).collect();
+    v.sort_by_key(|m| m.0);
+    v.into_iter().map(|m| (m.1, m.2)).collect()
+}
+
 pub fn weakest(st: &State) -> Vec<(&'static Topic, Option<f32>)> {
     let mut weak: Vec<_> = TOPICS
         .iter()
@@ -303,6 +380,7 @@ impl CardRun {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::state::Score;
 
     fn now() -> NaiveDate {
         "2027-01-10".parse().unwrap()
@@ -338,8 +416,56 @@ mod tests {
             c.typed[i] = c.q.fields[i].model_answer();
         }
         c.check();
+        // straight away doesn't count, but three days later does
         c.log(&mut st, now());
-        assert!(st.mistakes[0].fixed);
+        assert!(!st.mistakes[0].fixed && come_back(&st, None, now()).is_empty());
+        let later = now() + Days::new(3);
+        assert_eq!(come_back(&st, Some(Subject::Maths), later), [("m.alg.surds", 9)]);
+        assert!(come_back(&st, Some(Subject::Physics), later).is_empty());
+        let mut c = Attempt { before: None, ..c };
+        c.log(&mut st, later);
+        assert!(st.mistakes[0].fixed && come_back(&st, None, later).is_empty());
+
+        // saying it was right after all takes a new mistake off again
+        let mut e = Attempt::new("m.alg.surds", 11).unwrap();
+        e.give_up();
+        e.log(&mut st, now());
+        assert_eq!(st.mistakes.len(), 2);
+        e.verdicts.iter_mut().for_each(|v| *v = Some(Verdict::Right));
+        e.log(&mut st, now());
+        assert_eq!(st.mistakes.len(), 1);
+    }
+
+    #[test]
+    fn what_to_revise_next() {
+        let mut st = State::default();
+        assert_eq!(next_up(&st, Subject::Maths, now(), 4).len(), 4);
+        // Pure 1, June 2023: everything right except the circle and the vectors
+        let p = papers::find("ma1-2306").unwrap();
+        let bad = ["3", "10"];
+        let parts: Vec<_> = p.parts.iter().map(|q| (q.label.to_string(), if bad.contains(&q.label) { 0 } else { q.marks }, q.marks)).collect();
+        st.scores.push(Score { paper: "ma1".into(), series: "June 2023".into(), id: p.id(), day: now(), marks: 88, out_of: 100, parts, ..Default::default() });
+        let v = next_up(&st, Subject::Maths, now(), 2);
+        let mut ids: Vec<_> = v.iter().map(|n| n.topic.id).collect();
+        ids.sort();
+        assert_eq!(ids, ["m.coord", "m.vec"]);
+        assert!(v[0].why.contains("past papers"), "{}", v[0].why);
+        st.levels.insert("m.vec".into(), Level::NotTaught);
+        assert!(next_up(&st, Subject::Maths, now(), 9).iter().all(|n| n.topic.id != "m.vec"));
+        // a score from before 0.9 can still be read
+        let old = Score { paper: "ma1".into(), series: "June 2023".into(), marks: 91, out_of: 100, lost_on: "Lost marks on Q3 (−3), Q10 (−6)".into(), ..Default::default() };
+        let q = old.by_question();
+        assert_eq!((q.len(), q.iter().map(|x| x.1).sum::<u32>()), (15, 91));
+        assert_eq!(q[2], ("3".into(), 0, 3));
+    }
+
+    #[test]
+    fn computing_has_no_hints() {
+        for s in questions::all() {
+            let a = Attempt::new(s.id, 4).unwrap();
+            let c = a.topic().subject == Subject::Computing;
+            assert!(!(c && a.more_hints()));
+        }
     }
 
     #[test]

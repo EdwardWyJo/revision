@@ -13,7 +13,11 @@ mod expr;
 mod fmt;
 #[path = "../../src/fsrs.rs"]
 mod fsrs;
+#[path = "../../src/grades.rs"]
+mod grades;
 mod html;
+#[path = "../../src/merge.rs"]
+mod merge;
 #[path = "../../src/model.rs"]
 mod model;
 #[path = "../../src/books.rs"]
@@ -309,6 +313,9 @@ impl App {
                         marks: index(r, "marks") as u32,
                         out_of: index(r, "outOf") as u32,
                         lost_on: text(r, "lost").into(),
+                        id: p.id(),
+                        parts: serde_json::from_value(r["parts"].clone()).unwrap_or_default(),
+                        mock: r["mock"] == true,
                     };
                     // marking a finished paper again corrects its score instead of adding another
                     let old = self.st.scores.iter().rposition(|s| s.paper == new.paper && s.series == new.series);
@@ -319,10 +326,44 @@ impl App {
                 }
                 json!({})
             }
-            "scores" => json!(self.st.scores.iter().rev().take(12).map(|s| json!({
-                "name": syllabus::paper(&s.paper).map_or("", |p| p.name), "series": s.series, "marks": s.marks, "outOf": s.out_of, "lost": s.lost_on,
-                "subject": syllabus::paper(&s.paper).map_or(0, |p| p.subject as usize),
+            "scores" => self.scores(subject(r)),
+            "result" => match self.st.scores.iter().rev().find(|s| s.sat().is_some_and(|p| p.id() == text(r, "id"))) {
+                Some(s) => self.result(s),
+                None => json!({"error": "That paper hasn’t been marked"}),
+            },
+            "mock" => {
+                // a paper that hasn't been sat, from the exam sat least so far
+                let done = |id: &str| self.st.scores.iter().filter(|s| s.sat().is_some_and(|p| p.id() == id)).count();
+                let sat = |exam: &str| self.st.scores.iter().filter(|s| s.paper == exam).count();
+                let have: Vec<String> = serde_json::from_value(r["have"].clone()).unwrap_or_default();
+                let best = papers::all().iter().filter(|p| Some(p.subject()) == subject(r) && have.contains(&p.id())).min_by_key(|p| (done(&p.id()), sat(p.exam()), std::cmp::Reverse(p.series)));
+                json!({"id": best.map(|p| p.id())})
+            }
+            "next" => json!(session::next_up(&self.st, subject(r).unwrap_or(Subject::Maths), self.today, 4).iter().map(|n| json!({
+                "id": n.topic.id, "name": n.topic.name, "why": n.why,
+                "questions": questions::all().iter().any(|q| q.topic == n.topic.id), "cards": content::cards().iter().any(|c| c.topic.id == n.topic.id),
             })).collect::<Vec<_>>()),
+            "waiting" => json!({
+                "due": session::come_back(&self.st, subject(r), self.today).len(),
+                "all": self.st.mistakes.iter().filter(|m| !m.fixed && questions::skill(&m.skill).and_then(|s| syllabus::topic(s.topic)).is_some_and(|t| subject(r).is_none_or(|s| s == t.subject))).count(),
+            }),
+            "pile" => {
+                self.title = "Mistakes".into();
+                self.run = session::come_back(&self.st, subject(r), self.today).into_iter().take(10).filter_map(|(s, seed)| Attempt::new(s, seed)).collect();
+                self.go(0);
+                self.question()
+            }
+            "merge" => {
+                // unreadable progress must never replace good progress
+                let Ok(theirs) = serde_json::from_str::<State>(text(r, "theirs")) else { return json!({"error": "The progress stored on GitHub couldn’t be read, so nothing was changed"}) };
+                let base = r["base"].as_str().and_then(|b| serde_json::from_str::<State>(b).ok());
+                let string = |s: &State| serde_json::to_string(s).unwrap_or_default();
+                let new = merge::merge(&self.st, &theirs, base.as_ref());
+                let state = string(&new);
+                let out = json!({"changed": state != string(&self.st), "send": state != string(&theirs), "state": state});
+                self.st = new;
+                out
+            }
             "tests" => json!(PAPERS.iter().map(|p| json!({"id": p.id, "name": p.name, "subject": p.subject as usize, "marks": p.marks, "minutes": p.minutes})).collect::<Vec<_>>()),
             "test" => {
                 let seed = self.next_seed();
@@ -360,11 +401,20 @@ impl App {
                 }
                 json!({})
             }
-            "mistakes" => json!(self.st.mistakes.iter().rev().filter(|m| !m.fixed).filter_map(|m| {
-                let a = Attempt::new(&m.skill, m.seed)?;
-                let t = a.topic();
-                subject(r).is_none_or(|s| s == t.subject).then(|| json!({"skill": a.skill, "seed": m.seed.to_string(), "name": a.name(), "subject": t.subject as usize, "day": m.day.format("%-d %B").to_string(), "note": m.note}))
-            }).take(40).collect::<Vec<_>>()),
+            "mistakes" => {
+                let mut list: Vec<_> = self.st.mistakes.iter().filter(|m| !m.fixed).collect();
+                list.sort_by_key(|m| m.due());
+                json!(list.into_iter().filter_map(|m| {
+                    let a = Attempt::new(&m.skill, m.seed)?;
+                    let t = a.topic();
+                    let when = match (m.due() - self.today).num_days() {
+                        ..=0 => "Ready to try again".into(),
+                        1 => "Back tomorrow".into(),
+                        n => format!("Back in {n} days"),
+                    };
+                    subject(r).is_none_or(|s| s == t.subject).then(|| json!({"skill": a.skill, "seed": m.seed.to_string(), "name": a.name(), "subject": t.subject as usize, "when": when, "day": m.day.format("%-d %B").to_string(), "note": m.note}))
+                }).take(40).collect::<Vec<_>>())
+            }
             "note" => {
                 if let Some(m) = self.st.mistakes.iter_mut().find(|m| m.skill == text(r, "skill") && m.seed.to_string() == text(r, "seed")) {
                     m.note = text(r, "text").into();
@@ -597,6 +647,53 @@ impl App {
             .collect::<Vec<_>>())
     }
 
+    /// One marked paper: what it would be worth, and which topics cost marks.
+    fn result(&self, s: &state::Score) -> Value {
+        let Some(p) = s.sat() else { return json!({}) };
+        let e = grades::estimate(p.subject(), p.series, s.marks as f32, s.out_of as f32);
+        let mut by: BTreeMap<&str, (f32, f32)> = BTreeMap::new();
+        for (label, got, of) in s.by_question() {
+            let t = p.topics(&label);
+            for x in &t {
+                let v = by.entry(x).or_default();
+                *v = (v.0 + got as f32 / t.len() as f32, v.1 + of as f32 / t.len() as f32);
+            }
+        }
+        let mut lost: Vec<_> = by.into_iter().filter(|(_, v)| v.1 - v.0 >= 0.5).collect();
+        lost.sort_by(|a, b| (b.1.1 - b.1.0).total_cmp(&(a.1.1 - a.1.0)));
+        json!({
+            "marks": s.marks, "outOf": s.out_of, "mock": s.mock, "subject": p.subject() as usize,
+            "grade": e.as_ref().map(|e| json!({"grade": e.grade, "from": e.from, "own": e.own, "next": e.next.map(|n| json!({"grade": n.0, "marks": n.1}))})),
+            "topics": lost.iter().filter_map(|(id, v)| Some(json!({"id": id, "name": syllabus::topic(id)?.name, "got": v.0.round(), "of": v.1.round()}))).collect::<Vec<_>>(),
+        })
+    }
+
+    /// The scores in one subject, and what they add up to.
+    fn scores(&self, only: Option<Subject>) -> Value {
+        let of = |s: &state::Score| syllabus::paper(&s.paper).map_or(Subject::Maths, |p| p.subject);
+        let list: Vec<&state::Score> = self.st.scores.iter().rev().filter(|s| only.is_none_or(|x| x == of(s))).collect();
+        let points: Vec<f32> = list.iter().filter_map(|s| s.sat().map(|p| grades::points(p.subject(), p.series, s.marks as f32, s.out_of as f32))).collect();
+        let mean = |v: &[f32]| v.iter().sum::<f32>() / v.len().max(1) as f32;
+        let now = points.len().min(3);
+        // two papers on each side is the least that says anything
+        let before = &points[now..points.len().min(now + 3)];
+        let change = (now == 3 && before.len() >= 2).then(|| mean(&points[..now]) - mean(before));
+        json!({
+            "grade": (only.is_some() && now > 0).then(|| grades::grade_of(mean(&points[..now]))), "papers": now,
+            "change": change.map(|c| match c {
+                c if c >= 0.75 => format!("You’re improving: about {} better than the papers before", if c < 1.5 { "a grade".into() } else { format!("{} grades", c.round()) }),
+                c if c >= 0.25 => "You’re improving: about half a grade better than the papers before".into(),
+                c if c <= -0.25 => "These were lower than the papers before".into(),
+                _ => "About the same as the papers before".into(),
+            }),
+            "list": list.iter().take(12).map(|s| json!({
+                "name": s.sat().map_or(syllabus::paper(&s.paper).map_or("", |p| p.name), |p| p.name()), "series": s.sat().map_or(s.series.clone(), |p| p.when()), "id": s.sat().map(|p| p.id()),
+                "marks": s.marks, "outOf": s.out_of, "lost": s.lost_on, "mock": s.mock, "day": s.day.format("%-d %B").to_string(),
+                "subject": of(s) as usize, "grade": s.sat().and_then(|p| grades::estimate(p.subject(), p.series, s.marks as f32, s.out_of as f32)).map(|e| e.grade),
+            })).collect::<Vec<_>>(),
+        })
+    }
+
     fn topics_page(&self) -> Value {
         json!(SUBJECTS.iter().map(|s| json!({
             "name": s.name(), "spec": s.spec(),
@@ -619,7 +716,7 @@ fn paper(id: &str) -> Value {
         // none of the boards let a web app fetch its files, so they are saved by hand
         "fetches": false,
         "q": p.question, "m": p.scheme,
-        "parts": p.parts.iter().enumerate().map(|(i, q)| json!({"to": p.span(i, 999).1, "label": q.label, "marks": q.marks, "page": q.page, "last": q.last, "book": q.book, "choice": q.choice, "answer": q.answer, "boxes": q.boxes})).collect::<Vec<_>>(),
+        "parts": p.parts.iter().enumerate().map(|(i, q)| json!({"to": p.span(i, 999).1, "top": q.top, "bottom": p.bottom(i, 999), "label": q.label, "marks": q.marks, "page": q.page, "last": q.last, "book": q.book, "choice": q.choice, "answer": q.answer, "boxes": q.boxes})).collect::<Vec<_>>(),
     })
 }
 
@@ -679,9 +776,9 @@ mod tests {
             ask(json!({"op": "score", "id": id, "marks": marks, "outOf": 100, "lost": "", "again": again}));
         }
         let s = ask(json!({"op": "scores"}));
-        assert_eq!((s.as_array().unwrap().len(), &s[0]["marks"]), (1, &json!(61)));
+        assert_eq!((s["list"].as_array().unwrap().len(), &s["list"][0]["marks"]), (1, &json!(61)));
         ask(json!({"op": "score", "id": id, "marks": 70, "outOf": 100, "lost": ""}));
-        assert_eq!(ask(json!({"op": "scores"})).as_array().unwrap().len(), 2);
+        assert_eq!(ask(json!({"op": "scores"}))["list"].as_array().unwrap().len(), 2);
     }
 
     #[test]

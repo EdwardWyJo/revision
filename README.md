@@ -15,7 +15,7 @@ A revision program for Windows and iPhone, written in Rust. It is an early alpha
 
 It has the textbooks, questions, flashcards, written questions, timed tests, space for working, a calculator, the formula booklet and past papers. There is no calculator or formula booklet for Computer Science, because OCR does not allow one or give the other.
 
-Progress stays on the device. Use **More**, then **Save a copy**, to back it up or move it.
+Progress is kept on the device. To keep it the same on every device you use, see [Your progress](#your-progress).
 
 ## In a browser on Windows
 
@@ -26,7 +26,7 @@ Open the same address in Edge or Chrome. It has everything the iPhone version ha
 The exam boards own their papers, so none are included here or on the site.
 
 - **The Windows program** fetches Pearson and AQA papers from the boards' own sites and keeps them in its `papers` folder. OCR only gives papers to a person using a browser, so Computer Science papers have to be added by hand: choose the file on the paper's page, or put it in the `papers` folder.
-- **The phone and browser version** cannot fetch from the boards. It reads them from a private GitHub repository of your own called `revision-papers`, using a read-only key you make once. The **Papers** page has the steps. You can also add PDFs or a zip yourself.
+- **The phone and browser version** cannot fetch from the boards. It reads them from a private GitHub repository of your own called `revision-papers`, using a key you make once. The **Papers** page has the steps. You can also add PDFs or a zip yourself.
 
 To free up space, open a paper and choose **Delete from this device**, or delete them all in **More** under **Saved papers**. Your answers and scores are kept.
 
@@ -34,9 +34,9 @@ Each question is shown on its own, without the answer lines, with space for work
 
 ## The Windows program
 
-This has everything the phone version has, and keeps your progress, daily backups and papers as files in its own folder. It works offline and only goes online for papers it does not have yet.
+This has everything the phone version has, and keeps your progress, daily backups and papers as files in its own folder. It works offline. It only goes online for papers it does not have yet, and to sync if you turn that on.
 
-1. Download `Revision.zip` from [v0.8.5a](https://github.com/EdwardWyJo/revision/releases/tag/v0.8.5a).
+1. Download `Revision.zip` from [v0.9.0a](https://github.com/EdwardWyJo/revision/releases/tag/v0.9.0a).
 2. Right-click it, choose **Extract All**, and put the `Revision` folder somewhere you will keep it, such as Documents.
 3. Open `Revision.exe`.
 
@@ -46,8 +46,9 @@ It needs 64-bit Windows 11, or Windows 10 with Microsoft Edge WebView2. It is no
 
 1. Open **Practice** and mark each topic with what you have been taught and how sure you are of it. Topics marked "Not taught" stay out of your plan.
 2. Each day, do the **Cards** for each subject you are working on, then some mixed questions and a written question from **Practice**. **Books** explains any topic you are stuck on, and **Exams** counts down to each paper.
-3. Go through **Questions you got wrong**, in **Practice**, every few days. A question leaves the list once you can do it.
-4. As the exams get closer, use **Timed test**, then do whole past papers in **Papers**. It keeps your scores.
+3. Look at **What to revise next** in **Practice**. It picks the topics where you are losing the most marks in questions and past papers.
+4. When **Questions you got wrong** says some are ready, try them again. A question comes back three days after you get it wrong and leaves the list once you get it right.
+5. As the exams get closer, use **Timed test**, then do whole past papers in **Papers**. **Mock exam** gives you a full paper on a clock that does not stop. Each marked paper gets an estimated grade.
 
 | Page | What it does |
 | --- | --- |
@@ -73,13 +74,16 @@ You can also type everything:
 
 ## Your progress
 
-The Windows program saves everything in the `data` folder next to it. Devices do not share progress: use **More**, then **Save a copy** and **Load a copy**, to move it. A backup is kept for each of the last 21 days you used it, in `data/backups`. To go back to one, close the program and copy it over `data/progress.json`.
+To share progress between devices, including papers you have started, turn on **Sync between your devices** in **More**. It goes through a private GitHub repository of your own called `revision-progress`, and the page has the steps. Everything is still saved on each device, so you can work offline.
+
+The Windows program saves everything in the `data` folder next to it. You can also use **More**, then **Save a copy** and **Load a copy**. A backup is kept for each of the last 21 days you used it, in `data/backups`. To go back to one, close the program and copy it over `data/progress.json`.
 
 ## Before you rely on it
 
 - The questions, cards and mark schemes were written for this program. They are not official exam board material, so use real past papers as well.
 - The Pearson exam dates come from its final summer 2027 timetable. The AQA and OCR dates come from school timetables. Check all of them against your own timetable. You can change them in Settings.
-- The formula booklet was typed out for this program from the Pearson and AQA booklets. Check it against your school’s copy before you rely on it. OCR does not give one for Computer Science, so those formulae only appear in hints, solutions, flashcards and the Computer Science book.
+- The formula booklet was typed out for this program from the Pearson and AQA booklets. Check it against your school’s copy before you rely on it. OCR does not give one for Computer Science, so those formulae only appear in the Computer Science book, flashcards and worked solutions. Computer Science questions have no hints.
+- Estimated grades are a guide. Boards only set grade boundaries for the whole A-Level, so a paper is judged as if every paper went the same way. Where a series has no boundaries here, another year's are used and named. The Computer Science ones come from schools' and revision sites' copies, not from OCR directly.
 
 ## Changing it
 

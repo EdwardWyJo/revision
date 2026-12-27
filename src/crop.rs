@@ -70,14 +70,20 @@ fn inside(d: &Dots) -> (usize, usize, usize, usize, bool) {
 }
 
 /// The question on a page, or nothing if the page only has room for working.
-/// `first` keeps a page however little is on it.
-pub fn question(page: &Image, first: bool) -> Option<Image> {
+/// `first` keeps a page however little is on it. Anything above `top` or below
+/// `bottom`, from 0 to 1 down the page, belongs to another question.
+pub fn question(page: &Image, first: bool, top: f32, bottom: f32) -> Option<Image> {
     let (w, h) = (page.w, page.h);
     if w < 100 || h < 100 {
         return None;
     }
     let mut d = Dots { w, h, ink: page.px.chunks_exact(4).map(|p| p[0].min(p[1]).min(p[2]) < INK).collect() };
     let (x0, x1, y0, y1, bare) = inside(&d);
+    let down = |f: f32| (f * h as f32) as usize;
+    let (y0, y1) = (y0.max(down(top)), y1.min(down(bottom)));
+    if y0 >= y1 {
+        return None;
+    }
     let wide = x1 - x0;
     let stroke = w / 50;
     let mut gone = vec![];
@@ -239,7 +245,7 @@ mod tests {
         for i in 0..30 {
             p.fill(62, 220 + i * 26, 676, 1, 205);
         }
-        let q = question(&p.0, true).unwrap();
+        let q = question(&p.0, true, 0.0, 1.0).unwrap();
         assert_eq!(dark(&q), words, "only the words are left");
         assert!(q.h < 130 && q.px.chunks_exact(4).all(|p| p[0] < 100 || p[0] == 255), "{}", q.h);
         // a table as wide as the page
@@ -250,7 +256,7 @@ mod tests {
         for x in [70, 400, 728] {
             t.fill(x, 200, 2, 82, 90);
         }
-        assert_eq!(dark(&question(&t.0, true).unwrap()), 660 * 2 * 3 + (82 - 6) * 2 * 3);
+        assert_eq!(dark(&question(&t.0, true, 0.0, 1.0).unwrap()), 660 * 2 * 3 + (82 - 6) * 2 * 3);
     }
 
     #[test]
@@ -262,7 +268,7 @@ mod tests {
                 p.fill(70 + i * 6, y, 2, 2, 0);
             }
         }
-        assert_eq!(dark(&question(&p.0, true).unwrap()), 20 * 9 * 14);
+        assert_eq!(dark(&question(&p.0, true, 0.0, 1.0).unwrap()), 20 * 9 * 14);
     }
 
     #[test]
@@ -272,15 +278,15 @@ mod tests {
         for i in 0..30 {
             p.fill(62, 130 + i * 26, 676, 1, 205);
         }
-        assert!(question(&p.0, false).is_none(), "only says the question continues");
-        assert!(question(&p.0, true).is_some());
+        assert!(question(&p.0, false, 0.0, 1.0).is_none(), "only says the question continues");
+        assert!(question(&p.0, true, 0.0, 1.0).is_some());
         p.text(125);
         p.text(160);
-        assert!(question(&p.0, false).is_some());
+        assert!(question(&p.0, false, 0.0, 1.0).is_some());
         let mut x = Page::new();
         for i in 0..990 {
             x.fill(54 + i * 69 / 99, 54 + i, 2, 1, 0);
         }
-        assert!(question(&x.0, false).is_none(), "crossed out");
+        assert!(question(&x.0, false, 0.0, 1.0).is_none(), "crossed out");
     }
 }

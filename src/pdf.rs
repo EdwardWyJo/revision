@@ -174,11 +174,9 @@ mod sheet {
             let mut line = format!("{}:", p.id());
             let mut dropped = vec![];
             for (i, part) in p.parts.iter().enumerate() {
-                if i > 0 && p.parts[i - 1].page == part.page {
-                    continue;
-                }
                 let end = p.span(i, pdf.pages().len()).1;
-                let bits: Vec<_> = (part.page..end).filter_map(|n| crate::crop::question(&page(n), n == part.page || n == part.last).or_else(|| { dropped.push(n); None })).collect();
+                let (top, bottom) = (part.top, p.bottom(i, pdf.pages().len()));
+                let bits: Vec<_> = (part.page..end).filter_map(|n| crate::crop::question(&page(n), n == part.page || n == part.last, if n == part.page { top } else { 0.0 }, if n + 1 == end { bottom } else { 1.0 }).or_else(|| { dropped.push(n); None })).collect();
                 let used = bits.len();
                 let q = crate::crop::stack(bits);
                 line += &format!(" {}={}x{}/{}of{}", part.label, q.w, q.h, used, end - part.page);

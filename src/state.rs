@@ -3,10 +3,11 @@
 
 use crate::content;
 use crate::fsrs::{self, Grade, Memory};
+use crate::papers::{self, Past};
 use crate::questions;
 use crate::rng::Rng;
 use crate::syllabus::{self, Subject, Topic};
-use chrono::NaiveDate;
+use chrono::{Days, NaiveDate};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
 
@@ -36,7 +37,7 @@ pub struct Entry {
     pub secs: u32,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Mistake {
     pub skill: String,
     pub seed: u64,
@@ -46,9 +47,21 @@ pub struct Mistake {
     pub note: String,
     #[serde(default)]
     pub fixed: bool,
+    /// When to try it again.
+    #[serde(default)]
+    pub due: Option<NaiveDate>,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+/// How many days until a question that was got wrong comes back.
+pub const COMES_BACK: u64 = 3;
+
+impl Mistake {
+    pub fn due(&self) -> NaiveDate {
+        self.due.unwrap_or(self.day + Days::new(COMES_BACK))
+    }
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Score {
     pub paper: String,
     pub series: String,
@@ -57,6 +70,40 @@ pub struct Score {
     pub out_of: u32,
     #[serde(default)]
     pub lost_on: String,
+    /// The past paper, and the marks for each question: its number, what it got and what it's out of.
+    #[serde(default)]
+    pub id: String,
+    #[serde(default)]
+    pub parts: Vec<(String, u32, u32)>,
+    #[serde(default)]
+    pub mock: bool,
+}
+
+impl Score {
+    /// Scores from before 0.9 only have a name and a list of lost marks to go on.
+    pub fn sat(&self) -> Option<&'static Past> {
+        if !self.id.is_empty() {
+            return papers::find(&self.id);
+        }
+        papers::all().iter().find(|p| p.exam() == self.paper && (self.series == p.when() && p.exam() == p.paper || self.series == format!("{} ({})", p.when(), p.name())))
+    }
+    pub fn by_question(&self) -> Vec<(String, u32, u32)> {
+        let Some(p) = self.sat().filter(|_| self.parts.is_empty()) else { return self.parts.clone() };
+        let lost: BTreeMap<&str, u32> = self.lost_on.split('Q').skip(1).filter_map(|q| {
+            let (label, rest) = q.split_once(" (−")?;
+            Some((label, rest.split(')').next()?.parse().ok()?))
+        }).collect();
+        // the list stopped at eight, so if it doesn't add up it can only be trusted for what's on it
+        let whole = lost.values().sum::<u32>() + self.marks == self.out_of;
+        p.parts.iter().filter(|q| whole || lost.contains_key(q.label)).map(|q| (q.label.to_string(), q.marks.saturating_sub(lost.get(q.label).copied().unwrap_or(0)), q.marks)).collect()
+    }
+}
+
+/// Marks from recent questions and past papers on one topic.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Evidence {
+    pub questions: (f32, f32),
+    pub papers: (f32, f32),
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -128,6 +175,33 @@ impl State {
     /// Days until the next paper this topic can appear on.
     pub fn days_to_exam(&self, t: &Topic, now: NaiveDate) -> Option<i64> {
         t.papers.iter().map(|p| (self.exam(p) - now).num_days()).filter(|d| *d >= 0).min()
+    }
+
+    /// How each topic has gone lately: the last 12 questions on it, and the last 12 papers.
+    pub fn evidence(&self, subject: Subject) -> BTreeMap<&'static str, Evidence> {
+        let mut out: BTreeMap<&'static str, Evidence> = BTreeMap::new();
+        let mut seen: BTreeMap<&str, u32> = BTreeMap::new();
+        for e in self.log.iter().rev() {
+            let Some(s) = e.key.strip_prefix("s:").and_then(questions::skill) else { continue };
+            if syllabus::topic(s.topic).is_none_or(|t| t.subject != subject) { continue }
+            let n = seen.entry(s.topic).or_default();
+            *n += 1;
+            if *n <= 12 {
+                let v = &mut out.entry(s.topic).or_default().questions;
+                *v = (v.0 + e.marks, v.1 + e.out_of);
+            }
+        }
+        for (p, s) in self.scores.iter().rev().filter_map(|s| s.sat().map(|p| (p, s))).filter(|(p, _)| p.subject() == subject).take(12) {
+            for (label, got, of) in s.by_question() {
+                let topics = p.topics(&label);
+                for t in &topics {
+                    let share = 1.0 / topics.len() as f32;
+                    let v = &mut out.entry(t).or_default().papers;
+                    *v = (v.0 + got as f32 * share, v.1 + of as f32 * share);
+                }
+            }
+        }
+        out
     }
 
     pub fn taught(&self, topic: &str) -> bool {

@@ -6,6 +6,8 @@ mod expr;
 mod crop;
 mod fmt;
 mod fsrs;
+mod grades;
+mod merge;
 mod model;
 mod papers;
 mod pdf;

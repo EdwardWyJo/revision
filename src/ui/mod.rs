@@ -120,7 +120,7 @@ impl App {
             all_exams: false,
             test_paper: "ma1",
             test_minutes: 30,
-            score: Score { paper: "ma1".into(), series: String::new(), day: today(), marks: 0, out_of: 100, lost_on: String::new() },
+            score: Score { paper: "ma1".into(), series: String::new(), day: today(), marks: 0, out_of: 100, ..Default::default() },
             booklet: booklet::Booklet::new(),
         };
         app.apply_settings(ctx);
