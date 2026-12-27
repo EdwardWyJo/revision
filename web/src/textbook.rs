@@ -9,7 +9,7 @@
 use crate::expr;
 use crate::html::{esc, math};
 
-const TEXT: &[&str] = &[include_str!("../../content/book/further_stats.txt"), include_str!("../../content/book/decision.txt"), include_str!("../../content/book/core_pure.txt"), include_str!("../../content/book/pure.txt"), include_str!("../../content/book/applied.txt"), include_str!("../../content/book/physics1.txt"), include_str!("../../content/book/physics2.txt"), include_str!("../../content/book/astro.txt")];
+const TEXT: &[&str] = &[include_str!("../../content/book/further_stats.txt"), include_str!("../../content/book/decision.txt"), include_str!("../../content/book/core_pure.txt"), include_str!("../../content/book/pure.txt"), include_str!("../../content/book/applied.txt"), include_str!("../../content/book/physics1.txt"), include_str!("../../content/book/physics2.txt"), include_str!("../../content/book/astro.txt"), include_str!("../../content/book/computing1.txt"), include_str!("../../content/book/computing2.txt")];
 
 /// Long maths is cut before each "=" and after each "+", so that it can wrap.
 fn breaks(line: &str) -> String {

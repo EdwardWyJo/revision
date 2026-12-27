@@ -1,0 +1,481 @@
+# c.data
+## Data types
+| Type | Example
+| Integer | 42
+| Real | 3.75
+| Boolean | True
+| Character | "k"
+| String | "hello"
+**Casting** changes one type to another, such as int("42").
+## Binary, denary and hexadecimal
+| | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1
+| 183 | 1 | 0 | 1 | 1 | 0 | 1 | 1 | 1
+KEY One hex digit is exactly four bits (a **nibble**). A to F stand for 10 to 15.
+EX Write 183 in hexadecimal.
+> $183 = 10110111$ in binary
+> $1011 = 11 = B$ and $0111 = 7$, so it is B7
+> Check: $11 \times 16 + 7 = 183$
+? 11*16+7 = 183
+? 128+32+16+4+2+1 = 183
+Hex is easier for people to read and copy than binary, but computers still store binary.
+## Negative numbers
+- **Sign and magnitude**: the first bit is the sign, and the rest is the size. It has two zeros, and arithmetic is awkward.
+- **Two's complement**: the first bit is **negative**. In 8 bits it's worth $-128$, so the range is $-128$ to $127$.
+KEY To make a number negative in two's complement, flip every bit and add 1.
+EX Write $-37$ in 8-bit two's complement.
+> $37 = 00100101$
+> Flip: $11011010$. Add 1: $11011011$
+> Check: $-128 + 64 + 16 + 8 + 2 + 1 = -37$
+? -128+64+16+8+2+1 = -37
+To subtract, add the negative. Ignore any carry out of the left-hand end.
+SLIP **Overflow** is when a result is too big for the bits you have. If two positives add up to a negative, it has overflowed.
+## Floating point
+A number is stored as a **mantissa** and an **exponent**, both in two's complement. The binary point goes after the first bit of the mantissa.
+KEY Value $=$ mantissa $\times 2^{\text{exponent}}$. More bits in the mantissa give more **precision**. More bits in the exponent give more **range**.
+EX Mantissa 01101000, exponent 0011. Find the number.
+> The exponent is 3, so move the point 3 places right.
+> $0.1101000$ becomes $0110.1000$, which is $4 + 2 + 0.5 = 6.5$
+? 0.8125*2^3 = 6.5
+**Normalised** numbers start with **01** (positive) or **10** (negative). This gives the most precision, and each number has only one form.
+EX Normalise mantissa 00011010, exponent 0101.
+> Move the digits left until it starts 01: 2 places gives 01101000.
+> The mantissa is 4 times bigger, so take 2 from the exponent: $5 - 2 = 3$, or 0011.
+? 0.203125*2^5 = 6.5
+**To add** floating point numbers: make the exponents the same, add the mantissas, and normalise.
+SLIP Moving the mantissa's digits **left** makes the exponent **smaller**.
+## Shifts and masks
+A logical shift **left** by 1 multiplies by 2. A shift **right** by 1 divides by 2, and loses any remainder.
+| Mask with | Effect | Used to
+| AND | Keeps bits where the mask is 1, and clears the rest | Read or clear bits
+| OR | Sets bits where the mask is 1 | Switch bits on
+| XOR | Flips bits where the mask is 1 | Toggle bits, simple encryption
+EX Apply 11001010 AND 00001111.
+> 00001010. The left half is cleared and the right half kept.
+## Characters
+A **character set** gives each character a number. **ASCII** uses 7 bits, for 128 characters. **Unicode** uses more bits, so it covers most of the world's languages and emoji, but text can take more space. The first 128 Unicode codes are the same as ASCII.
+? 2^7 = 128
+TRY What is the largest positive number in 6-bit two's complement? :: 011111, which is 31
+? 16+8+4+2+1 = 31
+
+# c.struct
+## Arrays, records, lists and tuples
+| Structure | Same type? | Can change? | Notes
+| Array | Yes | Values can, size can't | Up to 3 dimensions in OCR
+| Record | No | Values can | Named fields, such as student.name
+| List | No | Yes, including its size | Ordered
+| Tuple | No | **No** | Ordered, and fixed once made
+## Stacks
+Last in, first out (**LIFO**). A pointer shows the top. Used for undo, back buttons, subroutine calls and reversing things.
+```
+procedure push(item)
+  if top == maxSize - 1 then
+    print("Stack is full")
+  else
+    top = top + 1
+    stack[top] = item
+  endif
+endprocedure
+
+function pop()
+  if top == -1 then
+    return "Stack is empty"
+  else
+    item = stack[top]
+    top = top - 1
+    return item
+  endif
+endfunction
+```
+SLIP Always check for a full stack before you push, and an empty one before you pop. Those checks are worth marks.
+## Queues
+First in, first out (**FIFO**). Items join at the back and leave from the front. Used for print jobs, keyboard input and breadth-first searches.
+A **circular queue** reuses the space left at the front. When a pointer reaches the end, it goes back to 0:
+```
+back = (back + 1) MOD maxSize
+```
+A **priority queue** serves the most important item first.
+## Linked lists
+Each **node** holds data and a **pointer** to the next node, so the items don't have to be next to each other in memory.
+| Index | Data | Next
+| 0 | Cat | 2
+| 1 | Ant | 0
+| 2 | Dog | null
+Start is 1, so the order is Ant, Cat, Dog.
+- **To insert**: put the item in a free space, point it at the next item, then point the previous item at it.
+- **To delete**: make the previous item point past it.
+| Linked list | Array
+| Easy to insert and delete | Items have to be moved along
+| Must follow pointers to reach an item | Straight to any item by its index
+| Extra space for pointers | No extra space
+## Trees
+A **binary search tree** has smaller values to the left and larger to the right.
+FIG 0 10 0 6 | A binary search tree made by adding H, D, L, B, F, N in order. |  |
+bare
+nodes H:5,5.200 D:3,3.200 L:7,3.200 B:2,1.200 F:4,1.200 N:8,1.200
+edges HD HL DB DF LN
+END
+| Traversal | Order | This tree
+| Pre-order | Root, left, right | H D B F L N
+| In-order | Left, root, right | B D F H L N
+| Post-order | Left, right, root | B F D N L H
+In-order gives a search tree in **sorted** order.
+## Graphs
+Nodes joined by edges, which can be **directed** or **weighted**.
+| Adjacency matrix | Adjacency list
+| A grid of every pair of nodes | For each node, a list of its neighbours
+| Quick to check one edge | Must search the list
+| Wastes space with few edges | Saves space with few edges
+## Hash tables
+A hash function turns a key into a position. Searching usually takes the same time, however much data there is.
+EX Store 27, 35 and 16 in a table of 11 using key MOD 11.
+> $27 \text{ MOD } 11 = 5$, $\;35 \text{ MOD } 11 = 2$, $\;16 \text{ MOD } 11 = 5$
+> 5 is taken, so this is a **collision**. Put 16 in the next free space, 6.
+? 27-2*11 = 5
+? 35-3*11 = 2
+? 16-11 = 5
+You can also deal with collisions by keeping a linked list at each position.
+TRY A stack has A, B and C pushed on, then one pop, then D pushed. What comes off next? :: D, and then B
+
+# c.bool
+## Logic gates
+| Gate | Symbol | True when
+| NOT | ¬A | A is false
+| AND | A ∧ B | Both are true
+| OR | A ∨ B | At least one is true
+| XOR | A ⊻ B | Exactly one is true
+NAND is NOT AND, and NOR is NOT OR.
+| A | B | A ∧ B | A ∨ B | A ⊻ B
+| 0 | 0 | 0 | 0 | 0
+| 0 | 1 | 0 | 1 | 1
+| 1 | 0 | 0 | 1 | 1
+| 1 | 1 | 1 | 1 | 0
+KEY With $n$ inputs, a truth table has $2^n$ rows. Count up in binary, so you don't miss any.
+## Rules for simplifying
+These have to be learned.
+| Rule | AND form | OR form
+| Identity | A ∧ 1 = A | A ∨ 0 = A
+| Null | A ∧ 0 = 0 | A ∨ 1 = 1
+| Same | A ∧ A = A | A ∨ A = A
+| Opposite | A ∧ ¬A = 0 | A ∨ ¬A = 1
+| Commutation | A ∧ B = B ∧ A | A ∨ B = B ∨ A
+| Association | A ∧ (B ∧ C) = (A ∧ B) ∧ C | A ∨ (B ∨ C) = (A ∨ B) ∨ C
+| Distribution | A ∧ (B ∨ C) = (A ∧ B) ∨ (A ∧ C) | A ∨ (B ∧ C) = (A ∨ B) ∧ (A ∨ C)
+| Absorption | A ∧ (A ∨ B) = A | A ∨ (A ∧ B) = A
+| De Morgan | ¬(A ∧ B) = ¬A ∨ ¬B | ¬(A ∨ B) = ¬A ∧ ¬B
+**Double negation**: ¬¬A = A.
+KEY **De Morgan's laws**: break the bar and change the sign. Swap ∧ and ∨, and put NOT on each part.
+EX Simplify ¬(¬A ∨ B) ∨ (A ∧ B).
+> De Morgan: ¬(¬A ∨ B) = A ∧ ¬B
+> (A ∧ ¬B) ∨ (A ∧ B) = A ∧ (¬B ∨ B)
+> = A ∧ 1 = A
+EXAM Write the name of the rule beside each line, as there are often marks for it.
+## Karnaugh maps
+- Label the columns 00, 01, **11, 10**, so that only one thing changes between neighbours.
+- Put a 1 in every cell where the output is 1.
+- Circle groups of 1, 2, 4 or 8 ones, as **big** as possible. Groups can overlap, and wrap around the edges.
+- For each group, keep only the inputs that stay the same. Join the groups with OR.
+EX Simplify the expression with this map.
+> | C, AB | 00 | 01 | 11 | 10
+> | 0 | 0 | 1 | 1 | 0
+> | 1 | 0 | 1 | 1 | 1
+> The middle four ones all have B = 1, giving B.
+> The two on the right of the bottom row have A = 1 and C = 1, giving A ∧ C.
+> The answer is B ∨ (A ∧ C).
+SLIP Groups must be a rectangle with 1, 2, 4 or 8 cells. A group of 3 or 6 isn't allowed.
+## Adders
+A **half adder** adds two bits: sum = A ⊻ B, and carry = A ∧ B.
+A **full adder** also adds a carry in, so it can be chained to add whole numbers:
+- Sum = A ⊻ B ⊻ C
+- Carry out = (A ∧ B) ∨ (C ∧ (A ⊻ B))
+| A | B | C | Sum | Carry out
+| 0 | 0 | 0 | 0 | 0
+| 0 | 0 | 1 | 1 | 0
+| 0 | 1 | 0 | 1 | 0
+| 0 | 1 | 1 | 0 | 1
+| 1 | 0 | 0 | 1 | 0
+| 1 | 0 | 1 | 0 | 1
+| 1 | 1 | 0 | 0 | 1
+| 1 | 1 | 1 | 1 | 1
+## D-type flip-flops
+A flip-flop stores **one bit**. It has a data input D, a clock, and outputs Q and ¬Q. On each **rising edge** of the clock, Q takes the value of D. At all other times Q stays the same. They are used in registers and cache.
+TRY Simplify A ∨ (¬A ∧ B). :: (A ∨ ¬A) ∧ (A ∨ B) = 1 ∧ (A ∨ B) = A ∨ B
+
+# c.law
+## Data protection
+The **Data Protection Act** controls how organisations use personal data. OCR's specification names the 1998 Act. It has since been replaced by the 2018 Act, which works alongside UK GDPR.
+- Data must be used fairly and lawfully, for a stated purpose.
+- It must be relevant, accurate, and kept no longer than needed.
+- It must be kept secure.
+- People have the right to see the data held about them.
+## Computer misuse
+The **Computer Misuse Act 1990** makes these illegal:
+- **Unauthorised access** to programs or data, even just looking.
+- Unauthorised access **intending** to commit another crime.
+- Unauthorised acts that **damage** or stop a computer working, such as spreading malware.
+EXAM Match the offence to the scenario. Guessing a teacher's password and reading their files is the first. Changing your grade is unauthorised modification too.
+## Copyright and interception
+The **Copyright, Designs and Patents Act 1988** protects original work, including software, from being copied or shared without permission. Protection is automatic.
+The **Regulation of Investigatory Powers Act 2000** lets certain public bodies monitor communications, for example to prevent crime. It can require internet providers to help, and people to hand over keys to encrypted data. People argue about how to balance security with privacy.
+## Ethical and social issues
+| Issue | For | Against
+| Automated decisions | Quick and consistent | May be biased or unfair, and it's unclear who is responsible
+| Artificial intelligence | Finds patterns people miss | Can be hard to explain, and learns bias from its data
+| Computers in the workforce | Removes dull or dangerous jobs, and creates new ones | Some people lose work or need retraining
+| Monitoring behaviour | Safety and security | Privacy
+| Analysing personal data | Better services and medical research | People may not know or agree
+| Environment | Less travel and paper | Energy use, rare materials, electronic waste
+| Censorship | Protects from harm | Limits free speech
+| Layout, colour and characters | Good design suits every culture and ability | Colours and reading direction mean different things around the world
+## Writing the long answer
+The nine-mark questions reward a balanced discussion, not a list.
+- Pick two or three points from each side.
+- For each: make the point, explain it, and link it to the **scenario**.
+- Think about different people: customers, workers, companies, society.
+- Finish with a judgement that follows from what you said.
+EX "Discuss the impact of self-driving cars." Write one good paragraph.
+> Self-driving cars could cut accidents, because computers don't get tired or distracted.
+> However, when one does crash, it's unclear whether the owner, the manufacturer or the programmer is to blame, and the law would have to catch up.
+> This could make people reluctant to trust them, even if they are safer on average.
+SLIP "It's good because it's faster" earns little. Faster for whom, and why does it matter?
+TRY Someone copies a game and gives it to friends. Which Act applies? :: The Copyright, Designs and Patents Act 1988
+
+# c.think
+## Abstraction
+**Abstraction** means leaving out details that don't matter, to make a problem simpler. A Tube map shows stations and connections but not real distances.
+It makes programs quicker to write, with less processing and memory. Leave out too much, though, and the model may not be useful.
+EXAM Give details from the scenario: "A flight simulator needs the plane's speed and height, but not the colour of the seats."
+## Thinking ahead
+- Decide the **inputs**, **outputs** and storage before you start.
+- Decide **preconditions**: what must be true for the code to work, such as a list being sorted before a binary search. Documenting them avoids errors and unnecessary checks.
+- **Caching** keeps data that is likely to be needed again. It's faster and saves bandwidth, but takes space, and the copy can be **out of date**.
+- **Reusable components** save time and are already tested, but may need adapting.
+## Thinking procedurally
+**Decomposition** breaks a problem into smaller parts, each easier to solve and test, that different people can work on. **Top-down design** keeps splitting until each part does one thing. Then work out the **order** of the steps.
+## Thinking logically
+Find where **decisions** are made, what condition each one depends on, and what happens next in each case.
+## Thinking concurrently
+**Concurrent** processing means that several tasks are in progress at once, either truly in parallel on several cores, or by taking turns on one.
+| Benefits | Drawbacks
+| The CPU isn't idle while a task waits | Some tasks depend on others' results
+| Many users can be served at once | Harder to write and test
+| Long tasks can finish sooner | Switching between tasks takes time. Risk of deadlock
+EX A website lets you search, pay and download a ticket. What can happen at the same time?
+> Many customers can search at once, and pictures can load while text is shown.
+> Payment must finish **before** the ticket is made, so those two can't overlap.
+## Ways to solve problems
+| Method | Idea
+| Divide and conquer | Split into smaller versions of the same problem, as in merge sort
+| Backtracking | Try a path, and go back when it fails, as in a maze
+| Heuristics | A rule of thumb that gives a good enough answer quickly, as in A*
+| Data mining | Look for patterns in large sets of data
+| Performance modelling | Test with maths or a simulation instead of the real thing
+| Visualisation | Show data as graphs or diagrams so that patterns stand out
+| Pipelining | Each step's output feeds the next, so several run at once
+A problem suits a computer if it can be written as steps, and solved in a sensible time with the resources you have.
+TRY A web browser caches a news page. What is one drawback? :: You might see an old version of the page.
+
+# c.prog
+## The three constructs
+**Sequence** runs instructions in order, **selection** (branching) chooses, and **iteration** repeats.
+```
+for i = 0 to 4
+  print(i)
+next i
+
+while answer != "yes"
+  answer = input("Ready?")
+endwhile
+
+do
+  guess = input("Guess")
+until guess == secret
+
+if mark >= 70 then
+  print("Great")
+elseif mark >= 40 then
+  print("Pass")
+else
+  print("Try again")
+endif
+
+switch day:
+  case "Sat":
+    print("Weekend")
+  default:
+    print("Weekday")
+endswitch
+```
+SLIP A **while** loop may never run, as it checks first. A **do until** loop always runs at least once. In OCR's pseudocode, "for i = 0 to 4" runs 5 times.
+Useful operators: MOD gives the remainder, DIV gives whole-number division, and ^ is a power. 17 MOD 5 is 2, and 17 DIV 5 is 3.
+? 17-3*5 = 2
+## Subroutines
+A **procedure** does a job. A **function** does a job and **returns** a value. Both make code shorter, easier to test and reusable.
+| Passing by value | Passing by reference
+| A **copy** is passed | The **address** is passed
+| The original doesn't change | Changes affect the original
+```
+function double(n : byVal)
+  n = n * 2
+  return n
+endfunction
+
+procedure doubleIt(n : byRef)
+  n = n * 2
+endprocedure
+```
+## Local and global variables
+A **local** variable exists only in its subroutine. A **global** one can be used anywhere.
+| Local | Global
+| No clashes with the same name elsewhere | Can be changed by accident from anywhere
+| Memory is freed when the subroutine ends | Uses memory the whole time
+| Subroutines can be reused | No need to pass parameters
+## Recursion
+A **recursive** subroutine calls itself. It needs a **base case** that stops it, and each call must move towards that.
+```
+function factorial(n)
+  if n <= 1 then
+    return 1
+  else
+    return n * factorial(n - 1)
+  endif
+endfunction
+```
+EX Trace factorial(4).
+> factorial(4) = 4 × factorial(3) = 4 × 3 × factorial(2) = 4 × 3 × 2 × factorial(1)
+> The base case returns 1, then the calls finish in reverse order: 2, 6, 24
+? 4*3*2*1 = 24
+| Recursion | Iteration
+| Often shorter, and natural for trees | Often longer code
+| Each call uses stack space, so it can cause a **stack overflow** | Uses little extra memory
+| Usually slower | Usually faster
+EXAM To turn recursion into iteration, use a loop with a variable that builds up the answer.
+## Strings, arrays and files
+```
+word = "Computer"
+print(word.length)
+print(word.substring(0, 4))
+print(word.upper)
+
+array scores[5]
+scores[0] = 12
+
+myFile = openRead("scores.txt")
+while NOT myFile.endOfFile()
+  print(myFile.readLine())
+endwhile
+myFile.close()
+```
+SLIP Arrays and strings start at **0**. The last item in an array of 5 is at index 4. Don't forget to close the file.
+## The IDE
+An **integrated development environment** helps you write and debug:
+- **Syntax highlighting**, auto-complete and auto-indent help you write it.
+- **Breakpoints** stop at a chosen line, **stepping** runs one line at a time, and a **watch window** shows the variables as they change.
+- **Error messages** point to the line at fault.
+TRY What does a subroutine that swaps two variables need: byVal or byRef? :: byRef, because the originals have to change.
+
+# c.algo
+## Big O
+**Big O** describes how time or memory grows as the input gets bigger. Keep only the fastest growing term, and drop any number in front.
+| Big O | Name | Example
+| $O(1)$ | Constant | Reading an array item, push, pop
+| $O(\log n)$ | Logarithmic | Binary search
+| $O(n)$ | Linear | Linear search
+| $O(n\log n)$ | Linearithmic | Merge sort
+| $O(n^2)$ | Polynomial | Bubble sort, or a loop inside a loop
+| $O(2^n)$ | Exponential | Trying every combination
+FIG 0 10 0 40 | How the number of steps grows: linear (blue), n log n (orange), polynomial (green) and exponential (purple). | n | steps
+xt 2 4 6 8 10
+yt 10 20 30 40
+curve 0 10 0 x
+curve 1 10 1 x*ln(x)/0.6931
+curve 0 6.300 2 x^2
+curve 0 5.300 3 2^x
+END
+EX An algorithm takes $3n^2 + 5n + 20$ steps. What is its Big O?
+> $n^2$ grows fastest. Drop the 3, giving $O(n^2)$.
+## Searching
+**Linear search** checks each item in turn. It works on any list.
+**Binary search** needs a **sorted** list. Look at the middle item, and throw away the half that can't contain it.
+```
+function binarySearch(items, target)
+  low = 0
+  high = items.length - 1
+  while low <= high
+    mid = (low + high) DIV 2
+    if items[mid] == target then
+      return mid
+    elseif items[mid] < target then
+      low = mid + 1
+    else
+      high = mid - 1
+    endif
+  endwhile
+  return -1
+endfunction
+```
+EX What is the most items a binary search checks in a list of 1000?
+> Each check halves the list. $\log_2 1000 = 9.97$, so it is 10 at most.
+? ln(1000)/ln(2) = 9.97
+> A linear search might need all 1000.
+## Sorting
+| Sort | How it works
+| Bubble | Swap neighbours in the wrong order. Repeat until a pass makes no swaps
+| Insertion | Take each item and insert it in the right place among those already sorted
+| Merge | Split until each list has one item, then merge pairs in order
+| Quick | Choose a pivot, put smaller items on one side and larger on the other, then repeat on each side
+| Sort | Best | Average | Worst | Extra memory
+| Bubble | $O(n)$ | $O(n^2)$ | $O(n^2)$ | $O(1)$
+| Insertion | $O(n)$ | $O(n^2)$ | $O(n^2)$ | $O(1)$
+| Merge | $O(n\log n)$ | $O(n\log n)$ | $O(n\log n)$ | $O(n)$
+| Quick | $O(n\log n)$ | $O(n\log n)$ | $O(n^2)$ | $O(\log n)$
+EX Show the first pass of a bubble sort on 5, 2, 8, 1.
+> 5 and 2 swap: 2, 5, 8, 1
+> 5 and 8 stay.
+> 8 and 1 swap: 2, 5, 1, 8. The largest is now in place.
+```
+procedure insertionSort(items)
+  for i = 1 to items.length - 1
+    current = items[i]
+    pos = i
+    while pos > 0 AND items[pos - 1] > current
+      items[pos] = items[pos - 1]
+      pos = pos - 1
+    endwhile
+    items[pos] = current
+  next i
+endprocedure
+```
+SLIP Merge sort is fast even in the worst case, but uses more memory. For a short or nearly sorted list, insertion sort can be the better choice.
+## Traversing graphs and trees
+| Depth-first | Breadth-first
+| Goes as far as it can, then backtracks | Visits all the neighbours before going further
+| Uses a **stack** (or recursion) | Uses a **queue**
+| Mazes | Fewest steps between two nodes
+## Dijkstra's algorithm
+It finds the shortest path from one node to the others in a weighted graph.
+- Set the start to 0 and the rest to infinity.
+- Visit the unvisited node with the smallest distance.
+- For each neighbour, work out the distance through this node. If it's shorter, update it and note where you came from.
+- Repeat until the end node is visited, then work backwards.
+FIG 0 10 0 6 | Find the shortest path from A to D. |  |
+bare
+nodes A:1,3 B:5,5 C:5,1 D:9,3
+edges AB:4 AC:2 BC:1 BD:5 CD:8
+END
+EX Use Dijkstra's algorithm to get from A to D.
+> | Visit | A | B | C | D
+> | A | 0 | 4 (A) | 2 (A) | –
+> | C | | 3 (C) | | 10 (C)
+> | B | | | | 8 (B)
+> D came from B, B from C and C from A, so the path is A, C, B, D with length 8.
+? 2+1+5 = 8
+## The A* algorithm
+A* adds a **heuristic**: an estimate of the distance left, such as the straight-line distance.
+KEY A* visits the node with the smallest $f = g + h$, where $g$ is the distance so far and $h$ is the estimate of what's left.
+EX In the graph above, $h$ is 5 for B, 6 for C and 0 for D. Which node does A* visit first after A, and what is its $f$?
+> B: $4 + 5 = 9$. C: $2 + 6 = 8$
+> It visits C, with $f = 8$.
+? 4+5 = 9
+? 2+6 = 8
+EXAM A* is usually faster because the heuristic steers it towards the goal, so it visits fewer nodes. If the heuristic ever **overestimates**, it may not find the shortest path.
+TRY Which search would you use on an unsorted list that you only search once? :: Linear. Sorting it first would take longer than the search saves.

@@ -1,0 +1,365 @@
+# c.cpu
+## Inside the processor
+The **ALU** does arithmetic and logic. The **control unit** decodes instructions and sends signals that coordinate everything else. **Registers** are tiny, very fast stores inside the CPU.
+| Register | What it holds
+| Program counter (PC) | The address of the next instruction
+| Memory address register (MAR) | The address about to be read from or written to
+| Memory data register (MDR) | The data or instruction just read, or about to be written
+| Current instruction register (CIR) | The instruction being carried out, split into opcode and operand
+| Accumulator (ACC) | The results of calculations
+| Bus | Carries | Direction
+| Data bus | Data and instructions | Both ways
+| Address bus | Memory addresses | From the CPU only
+| Control bus | Signals such as read, write and clock | Both ways
+KEY An address bus with $n$ lines can address $2^n$ locations.
+## The fetch–decode–execute cycle
+- **Fetch**: the address in the PC is copied to the MAR. The PC goes up by 1. The instruction at that address travels along the data bus to the MDR, and is copied to the CIR.
+- **Decode**: the control unit splits the instruction into an opcode (what to do) and an operand (what to do it to).
+- **Execute**: the instruction is carried out. For example, ADD sends the operand to the MAR, brings the data to the MDR, and the ALU adds it to the ACC.
+SLIP A **branch** changes the PC during execute, so the next fetch comes from somewhere else.
+EXAM Name the registers and buses at every step. "The instruction is fetched from memory" alone won't get the marks.
+## What affects performance
+- **Clock speed**: more cycles per second, so more instructions per second. It also makes more heat.
+- **Cores**: several instructions can run at once, but only if the software can be split into parts.
+- **Cache**: small, fast memory on or near the CPU. It holds data and instructions used often, so there are fewer trips to slower RAM.
+SLIP Two cores aren't always twice as fast. Some tasks can't be split, and the cores must coordinate.
+## Pipelining
+While one instruction is executed, the next is decoded and the one after is fetched. No part of the CPU sits idle.
+| Cycle | Fetch | Decode | Execute
+| 1 | A | |
+| 2 | B | A |
+| 3 | C | B | A
+| 4 | D | C | B
+If a branch is taken, the instructions already in the pipeline are the wrong ones. The pipeline is **flushed**, and that time is wasted.
+## Architectures
+| Von Neumann | Harvard
+| One memory for instructions and data | Separate memories
+| One set of buses, so it can't fetch both at once | Separate buses, so it can fetch both together
+| Simpler and cheaper, and memory is shared flexibly | Faster, but more complex. Common in embedded systems
+Modern processors mix the two: a Von Neumann main memory, but separate instruction and data caches.
+| CISC | RISC
+| Many complex instructions | A few simple ones
+| One instruction may take many cycles | About one cycle each, so pipelining is easy
+| Shorter programs that use less RAM | Longer programs that use more RAM
+| Complicated hardware, often more power | Simple hardware, less power. Common in phones
+A **GPU** has thousands of simple cores that do the same operation on lots of data at once (SIMD). It suits graphics, machine learning and scientific modelling. **Parallel** systems use several cores or processors on one task.
+## Input, output and storage
+| Storage | How it works | Good for | Drawbacks
+| Magnetic (hard disk, tape) | Magnetised spots on a surface | Large and cheap per GB | Moving parts, slower, can be damaged if dropped
+| Flash (SSD, USB) | Charge trapped in transistors | Fast, tough, silent | Costs more, limited number of writes
+| Optical (CD, Blu-ray) | A laser reads pits and lands | Cheap to hand out | Small capacity, scratches
+**RAM** is volatile and holds the programs and data in use. **ROM** is non-volatile and holds the start-up instructions. **Virtual storage** pools storage from several devices or the cloud so that it looks like one.
+TRY Which register changes in every fetch, even when there are no branches? :: The PC goes up by 1. The MAR, MDR and CIR also get new contents.
+
+# c.os
+## What an operating system does
+It hides the complexity of the hardware and manages memory, processes, files, devices, users and security, and gives you an interface.
+## Managing memory
+Programs share memory without getting in each other's way.
+| Paging | Segmentation
+| Splits memory into **fixed-size** pieces | Splits it into **different-sized** pieces
+| Splits by physical size | Splits logically, such as by procedure
+| Both let a program be stored in separate places, and swapped to disk | Both can be loaded only when needed
+KEY **Virtual memory** uses part of the disk as if it were RAM. Pages that aren't in use are moved to disk, and brought back when needed.
+SLIP If there's too little RAM, the computer spends more time swapping pages than working. This is **disk thrashing**. Virtual memory is much slower than RAM.
+## Interrupts
+An **interrupt** is a signal that something needs the CPU, such as a printer out of paper, a timer or a power failure.
+- At the end of each FDE cycle, the CPU checks the **interrupt register**.
+- If there's an interrupt with a **higher priority** than the current task, the contents of the registers are pushed onto a **stack**.
+- The PC is loaded with the address of the right **interrupt service routine** (ISR), which runs.
+- Afterwards the registers are popped back and the task carries on.
+EXAM If an even more important interrupt arrives during an ISR, that ISR is pushed onto the stack too. That's why it's a stack: the last one interrupted is the first to resume.
+## Scheduling
+Scheduling shares processor time so that the CPU stays busy and every process makes progress.
+| Algorithm | How it works | Problem
+| Round robin | Each process gets a time slice in turn | Ignores priority. Long jobs take a while
+| First come first served | Runs each to the end, in order of arrival | A long job holds up everyone
+| Shortest job first | Picks the shortest | Must know the times. Long jobs may never run
+| Shortest remaining time | Like that, but swaps if a shorter one arrives | Long jobs may **starve**
+| Multi-level feedback queues | Several queues of different priority. Jobs move between them | Complicated to set up
+**Pre-emptive** algorithms can stop a running process. Round robin, shortest remaining time and feedback queues are pre-emptive. The other two aren't.
+EX Jobs A (6 ms), B (2 ms) and C (4 ms) arrive together, in that order. Find the average finishing time for first come first served, and for shortest job first.
+> First come: they finish at 6, 8 and 12 ms. The average is 8.67 ms.
+> Shortest first: B at 2, C at 6 and A at 12 ms. The average is 6.67 ms.
+? (6+8+12)/3 = 8.67
+? (2+6+12)/3 = 6.67
+## Types of operating system
+| Type | What makes it different
+| Multitasking | Seems to run many programs at once by sharing time
+| Multi-user | Many people share one computer, with processor time shared fairly
+| Distributed | Many computers work together and look like one
+| Embedded | Built into a device for one purpose, with few resources
+| Real-time | Guarantees a response within a set time, such as for aircraft controls
+## BIOS, drivers and virtual machines
+The **BIOS** runs first. It checks the hardware (the power-on self-test) and then loads the operating system. A **device driver** translates between the operating system and one piece of hardware, so it's specific to both.
+A **virtual machine** is software that behaves like a computer. It can run another operating system, test unsafe programs safely, or run **intermediate code** such as Java bytecode on any device. It's slower than using the hardware directly.
+TRY Why does round robin suit a multi-user system? :: Everyone gets regular time slices, so nobody has to wait for someone else's long job to end.
+
+# c.dev
+## Kinds of software
+**Systems software** runs the computer: the operating system, utilities, drivers and translators. **Applications** let you do a task. **Utilities** look after the computer: defragmenting, backups, compression, anti-virus and file management.
+| Open source | Closed source
+| Anyone can see and change the code | Only the compiled program is given out
+| Usually free, and the community can fix it | Paid for, with official support and testing
+| May have less help or polish | You depend on the company for fixes
+## Translators
+| Translator | How it works | Good for
+| Compiler | Translates the whole program at once into object code | Finished programs: fast to run, no translator needed, source stays hidden
+| Interpreter | Translates and runs one line at a time | Development: stops at the error. Works on any computer with the interpreter
+| Assembler | Turns assembly language into machine code, one for one | Low-level programs
+## Stages of compilation
+- **Lexical analysis**: removes spaces and comments, turns the code into **tokens**, and adds names to a **symbol table**.
+- **Syntax analysis**: checks tokens against the grammar and builds an **abstract syntax tree**. Reports syntax errors. Checks that types are used correctly.
+- **Code generation**: turns the tree into object code.
+- **Optimisation**: makes the code faster or smaller, for example by removing code that never runs.
+EXAM Learn the order and one detail of each stage. Questions often give a piece of code and ask what happens to it in lexical analysis.
+A **linker** joins your code to **library** code. **Static** linking copies it into the program. **Dynamic** linking loads it when needed, so programs are smaller but the library must be there. A **loader** puts the program into memory. Libraries are already tested and save time.
+## Development stages
+Feasibility, analysis, design, implementation, testing, installation, evaluation and maintenance. A **feasibility study** asks whether the project is possible technically, economically, legally, practically and in the time.
+## Methodologies
+| Method | How it works | Suits | Drawbacks
+| Waterfall | One stage after another, going back if needed | Clear requirements that won't change | Slow to change, and users see it late
+| Agile / extreme programming | Short cycles, users involved, often coding in pairs | Changing requirements and good quality code | Needs users' time. Less documentation
+| Spiral | Repeated loops built around finding **risks** | Large, risky projects | Expensive, and needs risk experts
+| Rapid application development | Prototypes improved with user feedback | Unclear requirements | Code may be inefficient. Poor for very large projects
+SLIP Don't just describe the method. Link it to the scenario: "The client isn't sure what they want, so RAD's prototypes would help them decide."
+## Testing
+- **Alpha** testing is done inside the company. **Beta** testing is done by some real users before release. **Acceptance** testing checks that it meets the client's requirements.
+- **White-box** testing follows every path in the code. **Black-box** testing only looks at inputs and outputs.
+- Test data should be **normal**, **boundary** and **erroneous** (invalid).
+TRY Why might a company compile software before selling it? :: Buyers can't see or copy the source code, and they don't need a translator to run it.
+
+# c.lang
+## Paradigms
+A **paradigm** is a style of programming. No single one is best for everything.
+| Paradigm | Idea
+| Procedural | Step-by-step instructions grouped into procedures
+| Object-oriented | Objects that hold data and the methods that act on it
+| Low-level | Assembly language or machine code
+| Declarative | Say **what** you want, not how, as in SQL
+| Functional | Programs built from functions
+## Assembly language
+Each instruction has an **opcode** and often an **operand**. These are the Little Man Computer instructions:
+| Code | Meaning
+| LDA / STA | Load from, or store to, an address
+| ADD / SUB | Add or subtract the value at an address
+| INP / OUT | Input to, or output from, the accumulator
+| BRA | Always branch
+| BRZ | Branch if the accumulator is zero
+| BRP | Branch if it is zero or positive
+| HLT / DAT | Stop, or set aside a memory location
+This program outputs the larger of two numbers:
+```
+      INP
+      STA first
+      INP
+      STA second
+      SUB first
+      BRP big
+      LDA first
+      OUT
+      HLT
+big   LDA second
+      OUT
+      HLT
+first DAT
+second DAT
+```
+SLIP BRP includes **zero**. And STA copies the accumulator, so its value is still there afterwards.
+EXAM To trace a program, draw a table with a column for the accumulator, each variable and the output. Fill in one row for each instruction.
+## Addressing modes
+| Mode | The operand is
+| Immediate | The actual value
+| Direct | The address of the value
+| Indirect | The address of a location that holds the address of the value
+| Indexed | An address that is added to the index register, useful for arrays
+EX Address 10 holds 20, address 20 holds 99, and the index register holds 10. What is loaded with operand 10 in each mode?
+> Immediate: 10
+> Direct: address 10 holds 20
+> Indirect: address 10 points to 20, which holds 99
+> Indexed: $10 + 10 = 20$, which holds 99
+? 10+10 = 20
+## Object-oriented programming
+| Word | Meaning
+| Class | A template that defines attributes and methods
+| Object | One instance of a class, with its own values
+| Encapsulation | Keeping attributes **private**, so they change only through methods
+| Inheritance | A subclass gets the attributes and methods of its superclass, and can add or replace them
+| Polymorphism | The same method name behaves differently for different classes
+```
+class Pet
+  private name
+  public procedure new(givenName)
+    name = givenName
+  endprocedure
+  public function getName()
+    return name
+  endfunction
+  public procedure speak()
+    print("...")
+  endprocedure
+endclass
+
+class Dog inherits Pet
+  public procedure new(givenName)
+    super.new(givenName)
+  endprocedure
+  public procedure speak()
+    print("Woof")
+  endprocedure
+endclass
+
+rex = new Dog("Rex")
+rex.speak()
+```
+EXAM Say why encapsulation helps: attributes can't be changed by accident, and a **set** method can check that a new value is sensible.
+OOP code is easy to reuse and split between people, but it can be slower and is too much for small programs.
+TRY In the code above, which feature lets Dog have its own version of speak? :: Polymorphism, by overriding the method it inherited.
+
+# c.comp
+## Why compress?
+Smaller files take less storage and transfer faster, which matters for streaming and limited data.
+| Lossy | Lossless
+| Permanently removes detail you're unlikely to notice | The original can be rebuilt exactly
+| Much smaller files | Not as small
+| Photos, music, video (JPEG, MP3) | Text, programs, spreadsheets (ZIP, PNG)
+SLIP Never use lossy compression for a program or a text document. Losing even one character could break it.
+## Run-length encoding
+Store each value once, with how many times it repeats.
+EX Compress WWWWWBBBWWWWWWWW.
+> 5W 3B 8W, so 16 characters become 6.
+? 5+3+8 = 16
+It works well when there are long runs, such as simple images. With few repeats, the file can even get **bigger**.
+## Dictionary coding
+Each repeated pattern goes in a **dictionary** with a short code, and the text is replaced by those codes. The dictionary has to be stored too, so it helps most with long files that repeat themselves.
+EX Compress "the cat and the dog and the cat".
+> Dictionary: 1 = the, 2 = cat, 3 = and, 4 = dog
+> Data: 1 2 3 1 4 3 1 2
+## Encryption
+Encryption scrambles data so that only someone with the key can read it. It doesn't stop data being **intercepted**.
+| Symmetric | Asymmetric
+| The same key encrypts and decrypts | A public key and a private key that match
+| Fast | Slower
+| The key has to be shared safely | Only the public key is shared
+KEY To send a secret, encrypt with the **receiver's public** key, and only their **private** key can decrypt it. To prove who sent it, encrypt with the **sender's private** key. Anyone can check with their public key.
+EXAM Many systems use both: asymmetric encryption to share a symmetric key safely, then fast symmetric encryption for the rest.
+## Hashing
+A **hash function** turns data into a fixed-size value. It's **one-way**: you can't work back to the original.
+- **Passwords**: store the hash, and compare hashes at login. A stolen database doesn't reveal the passwords themselves.
+- **Hash tables**: work out where a record is stored, so it's found straight away.
+- **Digital signatures** and checking files haven't been changed.
+A good hash function is quick, always gives the same output for the same input, and has few **collisions** (two inputs with the same hash).
+TRY Bob gets a message encrypted with Alice's private key. What does he know? :: Her public key decrypts it, so it came from Alice. It isn't secret, because anyone can have her public key.
+
+# c.db
+## Words to know
+| Word | Meaning
+| Entity | Something you store data about, such as a customer
+| Primary key | A field that uniquely identifies each record
+| Foreign key | A field that is the primary key of another table, linking the two
+| Secondary key | A field that is indexed so you can search it quickly
+| Composite key | A primary key made of more than one field
+A **flat file** has a single table, so data gets repeated. A **relational** database splits it into linked tables.
+**Relationships** can be one-to-one, one-to-many or many-to-many.
+KEY A many-to-many relationship needs a **link table** between the two, holding both primary keys as foreign keys.
+**Indexing** keeps a sorted list of a field with where each record is, so searching is faster. It takes extra space, and must be updated with each change.
+## Normalisation
+This removes repeated data and prevents inconsistencies when you add, change or delete.
+| Form | Rules
+| First (1NF) | Each field holds one value, there are no repeating groups, and there is a primary key
+| Second (2NF) | In 1NF, and no field depends on only **part** of a composite key
+| Third (3NF) | In 2NF, and no field depends on another **non-key** field
+EXAM A way to remember 3NF: every field depends on the key, the whole key, and nothing but the key.
+EX Orders(OrderID, CustomerID, CustomerName, ProductID, ProductName, Quantity) can have several products in an order. Put it in 3NF.
+> The key is OrderID with ProductID.
+> ProductName depends only on ProductID, so it needs its own table (2NF).
+> CustomerName depends on CustomerID, which isn't a key, so it needs its own table too (3NF).
+> Customer(CustomerID, CustomerName), Order(OrderID, CustomerID), Product(ProductID, ProductName), OrderLine(OrderID, ProductID, Quantity)
+## SQL
+```
+SELECT Customer.Name, Orders.Total
+FROM Customer
+JOIN Orders ON Customer.CustomerID = Orders.CustomerID
+WHERE Orders.Total > 50 AND Customer.Name LIKE "S%"
+ORDER BY Orders.Total DESC
+```
+LIKE "S%" means "starts with S". The % stands for any characters, and SELECT * means every field.
+```
+INSERT INTO Customer (CustomerID, Name) VALUES (12, "Sam")
+UPDATE Customer SET Name = "Alex" WHERE CustomerID = 12
+DELETE FROM Customer WHERE CustomerID = 12
+DROP TABLE Customer
+```
+SLIP Without a WHERE, UPDATE and DELETE change **every** record. And DELETE removes records, while DROP removes the whole table.
+## Keeping data correct
+**Referential integrity** means a foreign key always matches a real record in the other table. You can't delete a customer who still has orders.
+KEY **ACID** describes a safe transaction. **Atomicity**: all of it happens or none of it. **Consistency**: it keeps to the database's rules. **Isolation**: transactions at the same time don't affect each other. **Durability**: once done, it stays done, even after a power cut.
+**Record locking** stops two people changing the same record at once. If each waits for a record the other has locked, that's **deadlock**. **Redundancy** means keeping copies of the data in case something fails.
+## Getting data in and out
+**Capturing** data can be by form, barcode, sensor, optical mark recognition (multiple choice) or optical character recognition (printed text). **Exchanging** it uses formats such as CSV, XML and JSON.
+TRY Which normal form is broken if a table stores both a postcode and the town it gives? :: Third, because the town depends on the postcode, which isn't the key.
+
+# c.net
+## Kinds of network
+A **LAN** covers one site, on equipment the organisation owns. A **WAN** covers a large area, using connections owned by others.
+| Client–server | Peer-to-peer
+| A central server holds files and controls access | Every computer is equal and shares its own files
+| Easier to back up, secure and manage | Cheap and simple to set up
+| If the server fails, everyone is affected. Costs more | Harder to manage, and files vanish when a computer is off
+**Standards** and **protocols** (agreed rules for communicating) let equipment from different makers work together.
+## The TCP/IP stack
+| Layer | Job | Examples
+| Application | Works with the program you're using | HTTP, FTP, SMTP
+| Transport | Splits data into numbered packets, adds port numbers, checks for errors and resends | TCP, UDP
+| Internet | Adds source and destination IP addresses, and routes packets | IP
+| Link | Adds MAC addresses and sends the bits over the actual connection | Ethernet, Wi-Fi
+**Layering** means that you can change one layer without affecting the others.
+| Protocol | Used for
+| HTTP / HTTPS | Web pages, with encryption for HTTPS
+| FTP | Transferring files
+| SMTP | Sending email
+| POP3 / IMAP | Collecting email. IMAP keeps it on the server, in step on every device
+## Addresses and DNS
+A **MAC address** is fixed to the hardware and used inside a local network. An **IP address** is given by the network and used to route across the internet.
+The **Domain Name System** turns a name into an IP address:
+- Your computer checks its own cache, then asks a DNS resolver.
+- If that doesn't know, it asks other DNS servers in turn.
+- The IP address comes back, and your browser connects to it.
+## Switching
+| Packet switching | Circuit switching
+| Data is split into packets that can take different routes | One route is set up and kept for the whole time
+| Packets are put back in order at the end | Data arrives in order
+| Uses the network well, and can avoid broken routes | Capacity is wasted in silences
+| Packets can be delayed or lost | Steady delay, but if the route fails, so does the call
+## Hardware
+A **switch** sends data to the right device on a LAN, using MAC addresses. A **router** joins networks and sends packets on by IP address. A **NIC** connects a device to a network. A **wireless access point** adds Wi-Fi. A **gateway** joins networks that use different protocols.
+## Security
+| Threat | What it does
+| Malware | Viruses, worms, Trojans, ransomware
+| Phishing | Fake messages that trick you into giving details away
+| Brute force | Tries every password
+| Denial of service | Floods a server with traffic
+| SQL injection | Puts SQL into an input box
+**Firewalls** check packets against rules and block those that aren't allowed. A **proxy** makes requests for you, which hides your address and can filter or cache pages. **Encryption** makes intercepted data unreadable.
+## The web
+**HTML** gives a page its structure, **CSS** its style and **JavaScript** its behaviour.
+```
+<h1 id="title">Hello</h1>
+<p class="note">A <a href="page.html">link</a></p>
+
+.note { color: blue; }
+
+document.getElementById("title").innerHTML = "Hi";
+```
+| Client-side | Server-side
+| Runs in the browser | Runs on the web server
+| Quick checks and interactive pages, with less load on the server | Uses databases and private data safely
+| The user can see and change it | The user can't see it
+SLIP Checks made in the browser can be switched off, so important ones must be repeated on the server.
+**Search engines** use crawlers to visit pages, following links and building an **index**. **PageRank** scores a page by how many pages link to it, and how important those are.
+$$PR(A) = (1 - d) + d\left(\frac{PR(T_1)}{C(T_1)} + \cdots + \frac{PR(T_n)}{C(T_n)}\right)$$
+$T_1$ to $T_n$ are the pages that link to A, $C(T)$ is how many links leave page $T$, and $d$ is the damping factor, usually 0.85.
+EX Page A is linked to only by B, which has a PageRank of 1 and 2 outgoing links. Find A's PageRank with $d = 0.85$.
+> $0.15 + 0.85 \times \frac{1}{2} = 0.575$
+? 0.15+0.85/2 = 0.575
+TRY Which layer puts packets back in order? :: Transport. TCP uses the packets' sequence numbers.
