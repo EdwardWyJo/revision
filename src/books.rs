@@ -37,6 +37,11 @@ pub const PHYSICS: &[Section] = &[
     ("Other options", 5, &[]),
 ];
 
+/// The booklet's pages that are worth showing: no covers, notices or blank pages.
+pub fn pages(maths: bool) -> Vec<usize> {
+    if maths { (7..=44).filter(|p| ![20, 32].contains(p)).collect() } else { (1..=5).collect() }
+}
+
 /// Each booklet's name here, its board and where the board keeps it.
 pub const BOOKS: [(&str, &str, &str); 2] = [
     ("maths-book", "Pearson", "https://qualifications.pearson.com/content/dam/pdf/A%20Level/Mathematics/2017/specification-and-sample-assesment/pearson-edexcel-a-level-gce-in-mathematics-formulae-book.pdf"),

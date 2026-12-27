@@ -178,7 +178,8 @@ impl State {
             .collect();
         let mut due: Vec<Card> = cards.iter().filter(|c| self.due(&card_key(&c.id), now)).cloned().collect();
         due.sort_by_key(|c| self.items[&card_key(&c.id)].due);
-        let first_seen_today = cards.iter().filter(|c| self.items.get(&card_key(&c.id)).is_some_and(|i| i.reps == 1 && i.last == now)).count();
+        let before: std::collections::HashSet<&str> = self.log.iter().filter(|e| e.day < now).map(|e| e.key.as_str()).collect();
+        let first_seen_today = cards.iter().map(|c| card_key(&c.id)).filter(|k| self.items.get(k).is_some_and(|i| i.last == now) && !before.contains(k.as_str())).count();
         let room = (self.settings.new_cards as usize).saturating_sub(first_seen_today) + extra;
         let mut new: Vec<Card> = cards.iter().filter(|c| !self.items.contains_key(&card_key(&c.id))).cloned().collect();
         // mix the topics, the same way all day, weakest first
@@ -352,6 +353,16 @@ mod tests {
         assert!(s.practice_set(12, None, next).is_empty() && s.card_queue(None, next).is_empty());
         assert_eq!(s.streak(next), 1);
         assert_eq!(s.minutes_on(now), 1);
+    }
+
+    #[test]
+    fn a_new_card_seen_twice_still_counts_once() {
+        let (mut s, now) = (State::default(), day("2027-01-10"));
+        let q = s.card_queue(Some(Subject::Maths), now);
+        for c in q.iter().chain(&q) {
+            s.record(&card_key(&c.id), c.topic, Grade::Good, 1.0, 1.0, 5, now);
+        }
+        assert!(s.card_queue(Some(Subject::Maths), now).is_empty());
     }
 
     #[test]

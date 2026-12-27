@@ -297,19 +297,25 @@ impl App {
             "paper" => paper(text(r, "id")),
             "official" => {
                 let (key, sections) = if subject(r) == Some(Subject::Physics) { (BOOKS[1].0, books::PHYSICS) } else { (BOOKS[0].0, books::MATHS) };
-                json!({"key": key, "sections": sections.iter().map(|s| json!({"name": s.0, "page": s.1, "topics": s.2})).collect::<Vec<_>>()})
+                json!({"key": key, "pages": books::pages(key == BOOKS[0].0), "sections": sections.iter().map(|s| json!({"name": s.0, "page": s.1, "topics": s.2})).collect::<Vec<_>>()})
             }
             "which" => json!(papers::recognise(text(r, "name")).or_else(|| book_file(text(r, "name")))),
             "score" => {
                 if let Some(p) = papers::find(text(r, "id")) {
-                    self.st.scores.push(state::Score {
+                    let new = state::Score {
                         paper: p.exam().into(),
                         series: if p.exam() == p.paper { p.when() } else { format!("{} ({})", p.when(), p.name()) },
                         day: self.today,
                         marks: index(r, "marks") as u32,
                         out_of: index(r, "outOf") as u32,
                         lost_on: text(r, "lost").into(),
-                    });
+                    };
+                    // marking a finished paper again corrects its score instead of adding another
+                    let old = self.st.scores.iter().rposition(|s| s.paper == new.paper && s.series == new.series);
+                    match old.filter(|_| r["again"] == true) {
+                        Some(i) => self.st.scores[i] = state::Score { day: self.st.scores[i].day, ..new },
+                        None => self.st.scores.push(new),
+                    }
                 }
                 json!({})
             }
@@ -663,6 +669,19 @@ mod tests {
                 assert!(done["done"] == true && !done["steps"].as_array().unwrap().is_empty(), "{}", t.id);
             }
         }
+    }
+
+    #[test]
+    fn marking_a_paper_again_corrects_its_score() {
+        ask(json!({"op": "start", "today": "2027-01-10", "seed": 5}));
+        let id = papers::all()[0].id();
+        for (marks, again) in [(50, false), (61, true)] {
+            ask(json!({"op": "score", "id": id, "marks": marks, "outOf": 100, "lost": "", "again": again}));
+        }
+        let s = ask(json!({"op": "scores"}));
+        assert_eq!((s.as_array().unwrap().len(), &s[0]["marks"]), (1, &json!(61)));
+        ask(json!({"op": "score", "id": id, "marks": 70, "outOf": 100, "lost": ""}));
+        assert_eq!(ask(json!({"op": "scores"})).as_array().unwrap().len(), 2);
     }
 
     #[test]

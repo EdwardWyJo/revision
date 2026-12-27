@@ -186,3 +186,7 @@ nav button{min-width:0}
 /* one deck for each subject */
 .decks{display:grid;gap:12px}.decks .card{margin:0;width:100%;text-align:left}
 @media (min-width:700px){.decks{grid-template-columns:1fr 1fr}}
+
+/* the official booklet: every page in one scroll */
+.obody.leaves{position:relative;overflow:auto;padding:0 0 calc(var(--sb) + 20px);background:#d9dce1;overflow-anchor:none}.leaves .paper{background:#fff;margin-bottom:8px}.leaves p{color:#222}.ohead .count{white-space:nowrap}.ohead .zoom{min-height:44px;padding:0 12px;border-radius:10px;color:var(--accent)}.ohead .zoom.on{background:var(--accent);color:var(--on-accent)}.turn .icon:disabled{opacity:.3}
+@media (orientation:landscape) and (max-height:560px){#over.book:has(.leaves){display:grid;grid-template:auto minmax(0,1fr)/auto 200px minmax(0,1fr)}#over:has(.leaves) .ohead{padding:calc(var(--st) + 4px) 0 4px calc(var(--sl) + 8px);min-height:0}#over:has(.leaves) .ohead b{display:none}#over:has(.leaves) .turn{padding:calc(var(--st) + 4px) 8px 4px}#over:has(.leaves) .turn:nth-of-type(3){padding-right:calc(var(--sr) + 8px)}#over .leaves{grid-column:1/-1}}
