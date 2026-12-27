@@ -16,6 +16,8 @@ pub struct Part {
     pub book: usize,
     /// Answered by choosing A, B, C or D.
     pub choice: bool,
+    /// Its parts, such as (a) and (b)(i). Those marked together share a row.
+    pub boxes: Vec<(Vec<&'static str>, u32)>,
 }
 
 #[derive(Clone, Debug)]
@@ -76,13 +78,21 @@ pub fn all() -> &'static [Past] {
                         let (marks, page) = rest.split_once('@')?;
                         let (page, book) = page.split_once('+').unwrap_or((page, "0"));
                         let (page, last) = page.split_once('-').unwrap_or((page, page));
-                        Some(Part { label, marks: marks.parse().ok()?, page: page.parse().ok()?, last: last.parse().ok()?, book: book.parse().ok()?, choice: false })
+                        Some(Part { label, marks: marks.parse().ok()?, page: page.parse().ok()?, last: last.parse().ok()?, book: book.parse().ok()?, choice: false, boxes: vec![] })
                     })
                     .collect();
                 if paper == "ph1" || paper == "ph2" {
                     // section B is 25 multiple choice questions
                     let n = parts.len().saturating_sub(25);
                     parts[n..].iter_mut().for_each(|p| p.choice = true);
+                }
+                if let Some(l) = include_str!("../content/parts.txt").lines().find(|l| l.split('|').next().is_some_and(|i| i.trim().split_once(' ') == Some((paper, series)))) {
+                    for q in l.split('|').skip(1) {
+                        let mut w = q.split_whitespace();
+                        let label = w.next()?;
+                        let part = parts.iter_mut().find(|p| p.label == label)?;
+                        part.boxes = w.filter_map(|b| b.split_once(':')).filter_map(|(l, m)| Some((l.split('+').collect(), m.parse().ok()?))).collect();
+                    }
                 }
                 Some(Past { paper, series, question, scheme, parts })
             })
@@ -171,6 +181,20 @@ mod tests {
             assert!(p.parts.iter().all(|q| q.marks > 0 && q.page > 1), "{}", p.id());
             assert!(p.parts.windows(2).all(|w| w[0].page <= w[1].page), "{} pages", p.id());
         }
+    }
+    #[test]
+    fn boxes_add_up() {
+        let mut n = 0;
+        for p in all() {
+            for q in p.parts.iter().filter(|q| !q.boxes.is_empty()) {
+                assert_eq!(q.boxes.iter().map(|b| b.1).sum::<u32>(), q.marks, "{} {}", p.id(), q.label);
+                let names: Vec<_> = q.boxes.iter().flat_map(|b| b.0.iter()).collect();
+                assert_eq!(names.iter().collect::<HashSet<_>>().len(), names.len(), "{} {}", p.id(), q.label);
+                assert!(names.iter().all(|n| n.starts_with('(') && n.ends_with(')')) && names.len() > 1, "{} {} {names:?}", p.id(), q.label);
+                n += 1;
+            }
+        }
+        assert_eq!(n, 476);
     }
     #[test]
     fn files_are_recognised() {

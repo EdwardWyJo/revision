@@ -6,6 +6,8 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Kind {
     Frac,
+    /// whole part, top, bottom
+    Mixed,
     Sqrt,
     /// index, then what is under the root
     Root,
@@ -28,7 +30,7 @@ impl Kind {
         match self {
             Kind::Sqrt | Kind::Pow | Kind::Sci | Kind::Abs => 1,
             Kind::Frac | Kind::Root | Kind::Diff | Kind::Log => 2,
-            Kind::Int | Kind::Sum => 3,
+            Kind::Int | Kind::Sum | Kind::Mixed => 3,
         }
     }
 }
@@ -79,6 +81,8 @@ fn latex_of(t: &str) -> String {
         "%" => r"\% ".into(),
         "nCr" => r"\text{C}".into(),
         "nPr" => r"\text{P}".into(),
+        "∠" => r"\angle ".into(),
+        "→" => r"\to ".into(),
         _ if t.starts_with("k.") => super::constants::CONSTANTS.iter().find(|k| k.token == t).map_or(String::new(), |k| format!("{} ", k.latex)),
         _ if t.chars().count() > 1 => format!(r"\text{{{t}}}"),
         _ => t.into(),
@@ -190,6 +194,8 @@ impl Editor {
             let Item::Box(k, _) = self.cur()[i] else { continue };
             let to = match (k, s, up) {
                 (Kind::Frac, 1, true) | (Kind::Root, 1, true) => Some(0),
+                (Kind::Mixed, 2, true) => Some(1),
+                (Kind::Mixed, 0 | 1, false) => Some(2),
                 (Kind::Frac, 0, false) | (Kind::Root, 0, false) => Some(1),
                 (Kind::Int | Kind::Sum, 0 | 2, true) => Some(1),
                 (Kind::Int | Kind::Sum, 1 | 2, false) => Some(0),
@@ -209,6 +215,18 @@ impl Editor {
         }
         self.path = path;
         false
+    }
+
+    pub fn start(&mut self) {
+        self.path.clear();
+        self.at = 0;
+    }
+
+    /// Types a whole line in at the cursor.
+    pub fn paste(&mut self, line: Row) {
+        let (at, n) = (self.at, line.len());
+        self.cur().splice(at..at, line);
+        self.at += n;
     }
 
     pub fn end(&mut self) {
@@ -273,7 +291,7 @@ fn operand(r: &[Item]) -> usize {
                 }
             }
             i = j;
-        } else if t.ends_with('(') || ["+", "−", "×", "÷", "=", ",", "nCr", "nPr"].contains(&t) {
+        } else if t.ends_with('(') || ["+", "−", "×", "÷", "=", ",", "→", "nCr", "nPr", "∠", "→"].contains(&t) {
             break;
         } else if digit(i - 1) {
             while i > 0 && digit(i - 1) {
@@ -305,6 +323,7 @@ fn row_latex(r: &[Item], cur: Option<(&[(usize, usize)], usize)>) -> String {
                 };
                 out += &match k {
                     Kind::Frac => format!(r"\frac{{{}}}{{{}}}", s(0), s(1)),
+                    Kind::Mixed => format!(r"{}\frac{{{}}}{{{}}}", s(0), s(1), s(2)),
                     Kind::Sqrt => format!(r"\sqrt{{{}}}", s(0)),
                     Kind::Root => format!(r"{{}}^{{{}}}\sqrt{{{}}}", s(0), s(1)),
                     Kind::Pow => format!(r"^{{{}}}", s(0)),
@@ -344,6 +363,7 @@ fn row_linear(r: &[Item]) -> String {
                 let s: Vec<String> = s.iter().map(|x| row_linear(x)).collect();
                 match k {
                     Kind::Frac => format!("(({})/({}))", s[0], s[1]),
+                    Kind::Mixed => format!("({}+({})/({}))", s[0], s[1], s[2]),
                     Kind::Sqrt => format!("√({})", s[0]),
                     Kind::Root => format!("(({})^(1/({})))", s[1], s[0]),
                     Kind::Pow => format!("^({})", s[0]),

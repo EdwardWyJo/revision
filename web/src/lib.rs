@@ -284,11 +284,7 @@ impl App {
             "useAnswer" => {
                 if let Some(e) = self.calc.answer() {
                     let to = self.entries.entry(text(r, "entry").into()).or_default();
-                    for i in e.row {
-                        if let calc::edit::Item::Tok(t) = i {
-                            to.token(&t);
-                        }
-                    }
+                    to.paste(e.row);
                 }
                 self.key(text(r, "entry"), "")
             }
@@ -561,17 +557,23 @@ impl App {
                 Row::Text { text } => json!({"row": "text", "html": rich(&text)}),
                 Row::Error { text } => json!({"row": "error", "html": inline(&text)}),
                 Row::Input { id, label, latex, focus } => json!({"row": "input", "id": id, "label": inline(&label), "math": m(&latex), "focus": focus}),
-                Row::Pick { id, options, selected } => json!({"row": "pick", "id": id, "options": options.iter().map(|o| inline(o)).collect::<Vec<_>>(), "selected": selected}),
+                Row::Item { id, key, label, value, latex, focus, more } => json!({"row": "item", "id": id, "key": key, "label": inline(&label), "value": value, "math": m(&latex), "focus": focus, "more": more}),
+                Row::Go { label, focus } => json!({"row": "go", "label": label, "focus": focus}),
                 Row::Grid { head, cells } => json!({"row": "grid", "head": head.iter().map(|h| inline(h)).collect::<Vec<_>>(),
                     "cells": cells.iter().map(|r| r.iter().map(|c| json!([c.id, m(&c.latex), c.focus])).collect::<Vec<_>>()).collect::<Vec<_>>()}),
                 Row::Out { label, latex } => json!({"row": "out", "label": inline(&label), "math": m(&latex)}),
-                Row::Past { id, latex, result } => json!({"row": "past", "id": id, "math": m(&latex), "result": m(&result)}),
-                Row::Button { id, latex, note } => json!({"row": "button", "id": id, "math": m(&latex), "note": note}),
+                Row::Past { id, latex, result, line, answer, editing } => json!({"row": "past", "id": id, "math": m(&latex), "result": m(&result), "line": line, "answer": answer, "editing": editing}),
                 Row::Graph(g) => json!({"row": "graph", "graph": g}),
             })
             .collect();
         let (shift, alpha, deg, dec) = c.lights();
-        json!({"title": c.title(), "rows": rows, "shift": shift, "alpha": alpha, "deg": deg, "decimal": dec, "saved": c})
+        let (tabs, tab) = c.tabs();
+        json!({
+            "title": c.title(), "rows": rows, "shift": shift, "alpha": alpha, "deg": deg, "decimal": dec, "tabs": tabs, "tab": tab, "scroll": c.scroll(), "answer": c.answer().is_some(),
+            "home": c.home().map(|h| json!({"at": h, "apps": calc::apps::APPS.iter().map(|a| json!([a.name, a.key])).collect::<Vec<_>>()})),
+            "menu": c.menu().map(|x| json!({"title": x.title, "at": x.at, "items": x.items.iter().map(|o| json!({"key": o.key, "label": inline(&o.label), "math": m(&o.latex), "value": o.value, "more": o.more})).collect::<Vec<_>>()})),
+            "saved": c,
+        })
     }
 
     fn papers_page(&self, s: Option<Subject>) -> Value {
@@ -608,7 +610,7 @@ fn paper(id: &str) -> Value {
         // none of the boards let a web app fetch its files, so they are saved by hand
         "fetches": false,
         "q": p.question, "m": p.scheme,
-        "parts": p.parts.iter().enumerate().map(|(i, q)| json!({"to": p.span(i, 999).1, "label": q.label, "marks": q.marks, "page": q.page, "last": q.last, "book": q.book, "choice": q.choice})).collect::<Vec<_>>(),
+        "parts": p.parts.iter().enumerate().map(|(i, q)| json!({"to": p.span(i, 999).1, "label": q.label, "marks": q.marks, "page": q.page, "last": q.last, "book": q.book, "choice": q.choice, "boxes": q.boxes})).collect::<Vec<_>>(),
     })
 }
 

@@ -80,7 +80,7 @@ let ink = null;
 function keep() {
   if (!q) return;
   if (q.paper) keepPaper(); else if (q.written) put("writing", { id: q.wid, text: q.answer }); else put("run", { run: q.kept, at: q.at, title: q.title });
-  if (work.lines.length || work.ink.length) db.put("working", q.id, { lines: ask("entries"), order: work.lines.map(l => l.id), ink: work.ink, iw: work.iw, ih: work.ih });
+  if (work.lines.length || work.ink.length || q.paper && Object.keys(q.answers ?? {}).length) db.put("working", q.id, { lines: ask("entries"), order: work.lines.map(l => l.id), ink: work.ink, iw: work.iw, ih: work.ih });
   else db.del("working", q.id);
 }
 async function begin(view) {
@@ -89,6 +89,7 @@ async function begin(view) {
   const w = await db.get("working", view.id);
   q = view; focus = null; started = Date.now() - (q.secs || 0) * 1000;
   const m = Object.fromEntries(ask('working', { lines: w?.lines ?? {} }).map(x => [x.id, x.math]));
+  q.answers = Object.fromEntries(Object.entries(m).filter(x => x[0].startsWith('wa')));
   work.lines = (w?.order ?? []).filter(i => i in m).map(id => ({ id, math: m[id] }));
   work.ink = w?.ink ?? []; work.iw = w?.iw ?? 361; work.ih = w?.ih ?? 340; work.open = !!w || !!q?.paper || matchMedia("(min-width:1150px)").matches; work.mode = work.lines.length || !work.ink.length ? "type" : "draw"; work.n = work.lines.length ? Math.max(...work.lines.map(l => +l.id.slice(1))) + 1 : 0;
   tabs.hidden = true; page.scrollTop = 0; question();
@@ -119,6 +120,7 @@ function question() {
     : `<button class="btn" data-act="check">Check</button><div class="two" style="margin-top:10px">${q.canHint ? '<button class="btn quiet" data-act="hint">Hint</button>' : ''}<button class="btn quiet" data-act="solution">Show solution</button></div>`}</div></div>`;
   workBody(); keys();
 }
+const inLine = () => /^w\d/.test(focus ?? '');
 const workHead = () => `<div class="head"><b>Working</b>${work.open ? `<div class="seg"><button data-mode="type" class="${work.mode === 'type' ? 'on' : ''}">Type</button><button data-mode="draw" class="${work.mode === 'draw' ? 'on' : ''}">Draw</button></div>` : ''}<button class="icon" data-act="work" aria-label="${work.open ? 'Close' : 'Open'} working">${work.open ? '⌃' : '＋'}</button></div>`;
 function workBody() {
   const b = $('#workbody'); if (!b || !work.open) return;
@@ -164,7 +166,7 @@ const PAGES = {
     [K('7', 7), K('8', 8), K('9', 9), K('(', '(', 'f'), K(')', ')', 'f'), K('del', '⌫', 'f')],
     [K('4', 4), K('5', 5), K('6', 6), K('×', '×', 'f'), K('÷', '÷', 'f'), K('left', '◀', 'f')],
     [K('1', 1), K('2', 2), K('3', 3), K('+', '+', 'f'), K('−', '−', 'f'), K('right', '▶', 'f')],
-    [K('0', 0), K('.', '.'), v, K('=', '=', 'f'), K('exp', 'eˣ', 'f'), K('enter', focus?.[0] === 'w' ? '↵' : 'Done', 'go')]],
+    [K('0', 0), K('.', '.'), v, K('=', '=', 'f'), K('exp', 'eˣ', 'f'), K('enter', inLine() ? '↵' : 'Done', 'go')]],
   'f(x)': () => [
     [['sin(', 'sin'], ['cos(', 'cos'], ['tan(', 'tan'], ['asin(', 'sin⁻¹'], ['acos(', 'cos⁻¹'], ['atan(', 'tan⁻¹']].map(k => K(...k, 'f')),
     [['sinh(', 'sinh'], ['cosh(', 'cosh'], ['tanh(', 'tanh'], ['ln(', 'ln'], ['log(', 'log'], ['del', '⌫']].map(k => K(...k, 'f')),
@@ -195,14 +197,15 @@ function refresh() {
   document.querySelectorAll('[data-entry]').forEach(b => {
     const id = b.dataset.entry, r = ask('key', { entry: id, key: '' });
     b.classList.toggle('on', id === focus);
-    if (id[0] === 'w') { if (r.empty) r.plain = '&nbsp;'; work.lines.find(l => l.id === id).math = r.plain; }
-    b.innerHTML = id === focus ? r.math : r.empty && id[0] === 'f' ? `<span class="ph">${q.fields[+id.slice(1)].list ? 'Values, separated by commas' : 'Tap to answer'}</span>` : r.plain;
+    if (id.startsWith('wa')) { const k = P.p.parts[P.r.at].label + id.slice(2); q.answers[id] = r.plain; P.r.maths ??= {}; if (r.empty) delete P.r.maths[k]; else P.r.maths[k] = 1; }
+    else if (id[0] === 'w') { if (r.empty) r.plain = '&nbsp;'; work.lines.find(l => l.id === id).math = r.plain; }
+    b.innerHTML = id === focus ? r.math : r.empty && id.startsWith('wa') ? '<span class="ph">Tap to answer</span>' : r.empty && id[0] === 'f' ? `<span class="ph">${q.fields[+id.slice(1)].list ? 'Values, separated by commas' : 'Tap to answer'}</span>` : r.plain;
   });
 }
 function press(k) {
   if (k === 'hide') return setFocus(null);
   if (k === 'caps') { caps = !caps; return keys(); }
-  if (k === 'enter') return focus[0] === 'w' ? newLine(false) : setFocus(null);
+  if (k === 'enter') return inLine() ? newLine(false) : setFocus(null);
   ask('key', { entry: focus, key: k }); refresh(); stash();
   const b = document.querySelector(`[data-entry="${focus}"]`), c = b?.querySelector('.caret');
   if (c) { const x = c.getBoundingClientRect(), r = b.getBoundingClientRect(); if (x.right > r.right - 12) b.scrollLeft += x.right - r.right + 40; else if (x.left < r.left + 8) b.scrollLeft -= r.left - x.left + 40; }
@@ -212,7 +215,7 @@ const stash = () => { clearTimeout(timer); timer = setTimeout(() => { if (q) { i
 function newLine(copy) {
   const id = 'w' + work.n++, from = work.lines.at(-1)?.id;
   const r = copy && from ? ask('copy', { entry: id, from }) : ask('key', { entry: id, key: '' });
-  const i = focus?.[0] === 'w' && !copy ? work.lines.findIndex(l => l.id === focus) + 1 : work.lines.length;
+  const i = inLine() && !copy ? work.lines.findIndex(l => l.id === focus) + 1 : work.lines.length;
   work.lines.splice(i, 0, { id, math: r.plain }); focus = id; workBody(); setFocus(id); stash();
 }
 
@@ -246,9 +249,9 @@ const ACT = {
   check: () => mark('check'), solution: () => mark('show'), hint: () => mark('hint'),
   next: () => begin(ask('go', { at: q.at + 1 })),
   finish: () => { const t = q.total; ask("end"); localStorage.removeItem("run"); localStorage.removeItem("test"); q = null; focus = null; pad.hidden = true; tabs.hidden = false; top_.innerHTML = '<h1>Finished</h1>'; page.innerHTML = `<div class="card"><span class="big">${+t.got.toFixed(1)} of ${t.outOf} marks</span></div><button class="btn" data-tab="today">Back to Today</button>`; },
-  work: () => { work.open = !work.open; if (!work.open && focus?.[0] === 'w') focus = null; question(); if (work.open && !work.lines.length && work.mode === 'type') newLine(false); },
+  work: () => { work.open = !work.open; if (!work.open && inLine()) focus = null; question(); if (work.open && !work.lines.length && work.mode === 'type') newLine(false); },
   line: () => newLine(false), copyline: () => newLine(true),
-  dropline: () => { const id = focus?.[0] === 'w' ? focus : work.lines.at(-1).id; ask('drop', { entry: id }); work.lines = work.lines.filter(l => l.id !== id); focus = null; workBody(); keys(); keep(); },
+  dropline: () => { const id = inLine() ? focus : work.lines.at(-1).id; ask('drop', { entry: id }); work.lines = work.lines.filter(l => l.id !== id); focus = null; workBody(); keys(); keep(); },
   undo: () => { work.ink.pop(); ink(); keep(); }, wipe: () => { work.ink = []; ink(); keep(); }, taller: () => { work.ih += 260; workBody(); keep(); },
 };
 function mark(op) { focus = null; q = ask(op, { secs: secs() }); if (q.done) save(); keep(); question(); (page.querySelector('.verdict') ?? page.querySelector('.note'))?.scrollIntoView({ block: 'center' }); }
@@ -262,7 +265,7 @@ document.addEventListener('click', e => {
   else if (d.grade) { const r = ask('grade', { grade: +d.grade, secs: Math.round((Date.now() - cardStart) / 1000) }); save(); cards(r); }
   else if (d.entry) setFocus(d.entry);
   else if (d.choice) { ask('type', { field: +d.i, text: d.choice }); q.fields[+d.i].typed = d.choice; b.parentElement.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o === b)); stash(); }
-  else if (d.mode) { work.mode = d.mode; if (focus?.[0] === 'w') focus = null; question(); }
+  else if (d.mode) { work.mode = d.mode; if (inLine()) focus = null; question(); }
   else if (d.pen) { pen = d.pen; tool(); }
 });
 // keys act on touch, not release, so fast typing isn't lost
@@ -420,6 +423,31 @@ const over = $('#over');
 const aids = x => `${x.calculator ? '<button class="icon" data-act="calc" aria-label="Calculator"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg></button>' : ''}${x.subject === 3 ? "" : `<button class="icon" data-act="book" aria-label="Formula booklet"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-1.8V19c3-.2 6 .2 8 1.8 2-1.6 5-2 8-1.8V4.200c-3-.2-6 .2-8 1.800zM12 6v14.500"/></svg></button>`}`;
 function closeOver() { over.hidden = true; over.innerHTML = ''; }
 let calcKeys;
+const CI = {
+  home: '<path d="M4 11.5 12 5l8 6.500M6.500 10v9h11v-9"/>', tabl: '<path d="M6 6v12M19 12H10M13.500 8 9.500 12l4 4"/>', tabr: '<path d="M18 6v12M5 12h9M10.500 8l4 4-4 4"/>',
+  up: '<path d="m6 15 6-6 6 6"/>', down: '<path d="m6 9 6 6 6-6"/>', left: '<path d="m15 6-6 6 6 6"/>', right: '<path d="m9 6 6 6-6 6"/>', pgup: '<path d="m7 12 5-5 5 5M7 17l5-5 5 5"/>', pgdn: '<path d="m7 7 5 5 5-5M7 12l5 5 5-5"/>',
+  settings: '<path d="M5 7h14M5 12h14M5 17h14"/><g fill="currentColor" stroke="none"><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="12" r="2.200"/><circle cx="14" cy="17" r="2.200"/></g>', back: '<path d="M9 5 5 9l4 4M5 9h9a5 5 0 0 1 0 10h-4"/>',
+  shift: '<path d="M12 5 6 12h3.500v7h5v-7H18z" fill="currentColor"/>', vars: '<path d="M9 7h11v10H9zM12.500 10l4 4M16.500 10l-4 4M6 12H2.500M4.500 9.500 2 12l2.500 2.500"/>', catalog: '<path d="M12 8c-2-1.500-5-2-8-1.500V17c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V6.500C17 6 14 6.500 12 8zM12 8v10.500"/>',
+  tools: '<g fill="currentColor" stroke="none"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></g>', del: '<path d="M9 6h11v12H9l-5-6zM12.500 10l4 4M16.500 10l-4 4"/>',
+};
+const CK = { frac: '<span class="fr"><i></i><b></b></span>', sqrt: '√<i class="bx"></i>', pow: '<i class="bx"></i><sup><i class="bx o"></i></sup>', '²': '<i class="bx"></i><sup>2</sup>', exp: '<em>e</em><sup><i class="bx"></i></sup>', sci: '×10<sup><i class="bx"></i></sup>', x: '<em>x</em>' };
+const HI = [
+  '<path d="M9 9l8 8M17 9l-8 8M31 13h10M36 6.500v.1M36 19.500v.1M13 27v10M8 32h10M31 32h10"/>',
+  '<path d="M7 38h36M12 38V24M22 38V14M32 38V19M42 38V9"/>',
+  '<path d="M4 38h42M6 36c10-1 12-27 19-27s9 26 19 27M25 9v29"/>',
+  '<path d="M5 27C10 4 17 4 22 18s9 10 14-9M23 27h21v14H23zM23 32h21M33.500 27v14"/>',
+  '<path d="M6 13l7 9M13 13l-7 9M16 9h4l-4 5h4M27 17h7M30.500 13.500v7M39 12v10M6 33h8M26 30h9M26 36h9"/>',
+  '<path d="M25 25h.1M8 25a17 7 0 1 0 34 0 17 7 0 1 0-34 0M16.500 10.300a17 7 60 1 0 17 29.400 17 7 60 1 0-17-29.400M33.500 10.300a17 7 120 1 0-17 29.400 17 7 120 1 0 17-29.400"/>',
+];
+const ci = n => `<svg viewBox="0 0 24 24">${CI[n]}</svg>`;
+const keyFace = (id, l) => CI[id] ? ci(id) : CK[id] ?? l;
+function keyHtml([id, l, s, a], tall) {
+  const kind = /^[0-9.]$/.test(id) || id === 'sci' ? 'num' : ['+', '−', '×', '÷'].includes(id) ? 'op' : ['del', 'clear'].includes(id) ? 'del' : id === 'exe' || id === 'ok' ? 'go' : '';
+  return `<div class="k ${tall ? '' : 'flat'}">${tall ? `<small><i>${s.replace('ⁿ√', '<sup>▪</sup>√▫').replace('logₐ', 'log<sub>▪</sub>▫').replace('a b/c', '▪<span class="fr s"><i></i><b></b></span>')}</i><u>${a}</u></small>` : ''}<button data-ck="${id}" class="${kind}" aria-label="${l}">${keyFace(id, l)}</button></div>`;
+}
+let held;
+function letGo() { clearTimeout(held); held = null; }
+addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo); addEventListener('blur', letGo);
 function calculator(more = {}) {
   if (q && !q.calculator) return;
   calcKeys ??= ask('keys');
@@ -427,29 +455,49 @@ function calculator(more = {}) {
   const c = ask('calc', first && !calculator.loaded ? { saved: get('calc'), ...more } : more); calculator.loaded = true; put('calc', c.saved);
   if (first) {
     over.hidden = false; over.className = 'calc';
-    over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close calculator">✕</button><b></b><small></small><button data-act="useans" class="use">Use answer</button></div><div class="cscreen"></div><div class="ckeys"></div>`;
-    over.querySelector('.ckeys').addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b) { e.preventDefault(); calculator({ press: b.dataset.ck }); } });
+    over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close calculator">✕</button><b>Calculator</b><button data-act="useans" class="use">Use answer</button></div>
+    <div class="cdisp"><div class="cstat"></div><div class="cbody"><div class="cscreen"></div><div class="cmenu" hidden></div></div><div class="ctabs"></div></div>
+    <div class="ckeys">${calcKeys.map((r, i) => `<div class="row r${i + 1}">${r.map(k => keyHtml(k, i > 2)).join('')}</div>`).join('')}</div>`;
+    over.querySelector('.ckeys').addEventListener('pointerdown', e => {
+      const b = e.target.closest('button') ?? e.target.closest('.k')?.querySelector('button'); if (!b) return;
+      e.preventDefault(); letGo(); const id = b.dataset.ck; calculator({ press: id });
+      // the arrows and delete repeat while held, as on a real one
+      if (['up', 'down', 'left', 'right', 'del'].includes(id)) { const again = () => { if (!over.querySelector('.ckeys')) return letGo(); calculator({ press: id }); held = setTimeout(again, 90); }; held = setTimeout(again, 420); }
+    });
   }
-  over.querySelector('.ohead b').textContent = c.title; over.querySelector('.ohead small').textContent = c.deg ? 'Degrees' : 'Radians';
-  over.querySelector('.use').hidden = !q || !focus;
-  const scr = over.querySelector('.cscreen'), was = scr.scrollTop;
-  const cell = ([id, m, f]) => id ? `<td><button data-ct="${id}" class="${f ? 'on' : ''}">${m || '&nbsp;'}</button></td>` : `<td>${m}</td>`;
-  scr.innerHTML = c.rows.map(r => ({
-    text: () => `<div class="ct">${r.html}</div>`, error: () => `<div class="ce" role="alert">${r.html}</div>`,
-    input: () => `<div class="ci">${r.label ? `<label>${r.label}</label>` : ''}<button data-ct="${r.id}" class="entry ${r.focus ? 'on' : ''}">${r.math}</button></div>`,
-    pick: () => `<div class="chips">${r.options.map((o, i) => `<button data-ct="pick:${r.id}:${i}" class="${i === r.selected ? 'on' : ''}">${o}</button>`).join('')}</div>`,
-    grid: () => `<div class="scroll"><table>${r.head.length ? `<tr>${r.head.map(h => `<th>${h}</th>`).join('')}</tr>` : ''}${r.cells.map(x => `<tr>${x.map(cell).join('')}</tr>`).join('')}</table></div>`,
-    out: () => `<div class="co"><span>${r.label}</span><span class="v">${r.math}</span></div>`,
-    past: () => `<button class="cp" data-ct="${r.id}"><span>${r.math}</span><span class="v">${r.result}</span></button>`,
-    button: () => `<button class="cb" data-ct="${r.id}"><span>${r.note}</span>${r.math}</button>`,
-    graph: () => plot(r.graph),
-  })[r.row]()).join('');
-  scr.scrollTop = c.title === 'Calculate' ? scr.scrollHeight : was;
-  scr.querySelector('.on.entry, td .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  over.querySelector('.ckeys').innerHTML = calcKeys.map(r => `<div class="row">${r.map(([id, l, s, a]) => { const t = c.shift && s ? s : c.alpha && a ? a : l; return `<button data-ck="${id}" class="${/^[0-9.]$/.test(id) ? 'num' : ''} ${id === 'exe' ? 'go' : ''} ${id === 'shift' && c.shift || id === 'alpha' && c.alpha || id === 'format' && c.decimal ? 'on' : ''}">${s || a ? `<small>${c.shift || c.alpha ? "&nbsp;" : `<i>${s}</i><u>${a}</u>`}</small>` : ""}${id === 'x' && t === 'x' ? '<math><mi>x</mi></math>' : t}</button>`; }).join('')}</div>`).join('');
+  const $c = s => over.querySelector(s);
+  $c('.use').hidden = !q || !focus || !c.answer;
+  $c('.cstat').innerHTML = c.home ? '<b>HOME</b>' : `<span class="${c.shift ? 'lit s' : ''}">${c.shift ? 'S' : ''}</span><span class="${c.alpha ? 'lit a' : ''}">${c.alpha ? 'A' : ''}</span><b>${c.title}</b>${c.decimal ? '' : '<em>√π</em>'}<em>${c.deg ? 'Deg' : 'Rad'}</em>`;
+  $c('.ckeys').classList.toggle('shifted', c.shift); $c('.ckeys').classList.toggle('alphaed', c.alpha);
+  const scr = $c('.cscreen'), was = scr.scrollTop, same = scr.dataset.at === c.title + c.tab;
+  const opt = o => `${o.key ? `<i class="on">${o.key}</i>` : ''}`;
+  const cell = ([id, m, f]) => id ? `<td><button data-ct="${id}" class="${f ? 'hl' : ''}">${m || '&nbsp;'}</button></td>` : `<td>${m}</td>`;
+  scr.innerHTML = c.home ? `<div class="chome">${c.home.apps.map((a, i) => `<button data-ct="app:${i}" class="${i === c.home.at ? 'hl' : ''}"><i class="on">${a[1]}</i><svg viewBox="0 0 50 46">${HI[i]}</svg><span>${a[0].replace('&', '&amp;')}</span></button>`).join('')}</div>`
+    : c.rows.map(r => ({
+      text: () => `<div class="ct">${r.html}</div>`, error: () => `<div class="ce" role="alert">${r.html}</div>`,
+      input: () => r.label ? `<button data-ct="${r.id}" class="ci ${r.focus ? 'here' : ''}"><span>${r.label}</span><span class="v">${r.math || '&nbsp;'}</span></button>` : `<button data-ct="${r.id}" class="cline ${r.focus ? 'here' : ''}">${r.math}</button>`,
+      item: () => `<button data-ct="${r.id}" class="cb ${r.focus ? 'hl' : ''}">${opt(r)}<span>${r.label}</span><span class="v">${r.value}${r.math}</span><em>›</em></button>`,
+      go: () => `<button data-ct="go" class="cgo ${r.focus ? 'hl' : ''}">${r.label}</button>`,
+      grid: () => `<div class="cgrid"><table>${r.head.length ? `<tr>${r.head.map(h => `<th>${h}</th>`).join('')}</tr>` : ''}${r.cells.map(x => `<tr>${x.map(cell).join('')}</tr>`).join('')}</table></div>`,
+      out: () => `<div class="co"><span>${r.label}</span><span class="v">${r.math}</span></div>`,
+      past: () => `<button data-ct="line:${r.id}" class="cline ${r.line ? 'hl' : r.editing ? 'here' : ''}">${r.math}</button><button data-ct="res:${r.id}" class="cres ${r.answer ? 'hl' : ''}">${r.result}</button>`,
+      graph: () => plot(r.graph),
+    })[r.row]()).join('');
+  scr.dataset.at = c.title + c.tab;
+  scr.scrollTop = c.title === 'Calculate' && c.tab === 0 ? scr.scrollHeight : same ? was + c.scroll * 22 : 0;
+  $c('.ctabs').innerHTML = c.home || c.tabs.length < 2 ? '' : `<button data-ck="tabl" aria-label="Previous tab">${ci('tabl')}</button>${c.tabs.map((t, i) => `<button data-ct="tab:${i}" class="t ${i === c.tab ? 'on' : ''}">${t}</button>`).join('')}<button data-ck="tabr" aria-label="Next tab">${ci('tabr')}</button>`;
+  $c('.ctabs').onclick = e => { const b = e.target.closest('[data-ck]'); if (b) calculator({ press: b.dataset.ck }); };
+  const menu = $c('.cmenu'), old = menu.dataset.t === c.menu?.title ? menu.querySelector('.cm')?.scrollTop : 0;
+  menu.hidden = !c.menu; menu.dataset.t = c.menu?.title ?? '';
+  menu.innerHTML = c.menu ? `<div class="cbox"><b>${c.menu.title}</b><div class="cm">${c.menu.items.map((o, i) => `<button data-ct="m:${i}" class="cb ${i === c.menu.at ? 'hl' : ''}">${opt(o)}<span>${o.label}</span><span class="v">${o.math}${o.value}</span>${o.more ? '<em>›</em>' : ''}</button>`).join('')}</div></div>` : '';
+  if (c.menu) menu.querySelector('.cm').scrollTop = old ?? 0;
+  menu.onclick = e => { if (e.target === menu) calculator({ press: 'back' }); };
+  (c.menu ? menu.querySelector('.hl') : scr.querySelector('.hl,.here,td .hl'))?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  scr.querySelector('.ce')?.scrollIntoView({ block: 'nearest' });
+  scr.querySelector('.caret')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 function plot(g) {
-  const W = 360, H = 250, X = x => (x - g.x[0]) / (g.x[1] - g.x[0]) * W, Y = y => H - (y - g.y[0]) / (g.y[1] - g.y[0]) * H;
+  const W = 360, H = 216, X = x => (x - g.x[0]) / (g.x[1] - g.x[0]) * W, Y = y => H - (y - g.y[0]) / (g.y[1] - g.y[0]) * H;
   const nice = d => { const p = 10 ** Math.floor(Math.log10(d / 6)), m = d / 6 / p; return p * (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10); };
   const ticks = ([a, b]) => { const s = nice(b - a), v = []; for (let k = Math.ceil(a / s); k * s <= b; k++) v.push(+(k * s).toPrecision(8)); return v; };
   const ax = Math.max(0, Math.min(W, X(0))), ay = Math.max(0, Math.min(H, Y(0)));
@@ -457,7 +505,7 @@ function plot(g) {
   ${ticks(g.x).map(t => `<path class="gr" d="M${X(t)} 0V${H}"/>${t ? `<text x="${Math.min(W - 10, Math.max(10, X(t)))}" y="${Math.min(H - 4, ay + 13)}" text-anchor="middle">${t}</text>` : ''}`).join('')}
   ${ticks(g.y).map(t => `<path class="gr" d="M0 ${Y(t)}H${W}"/>${t ? `<text x="${ax > W - 30 ? ax - 4 : ax + 4}" y="${Y(t) + 4}" text-anchor="${ax > W - 30 ? 'end' : 'start'}">${t}</text>` : ''}`).join('')}
   <path class="ax" d="M0 ${ay}H${W}M${ax} 0V${H}"/><g clip-path="url(#gc)">${g.curves.map((c, i) => `<path class="cv c${i}" d="${c.map(p => 'M' + p.map(([x, y]) => `${X(x).toFixed(1)} ${Math.max(-900, Math.min(1200, Y(y))).toFixed(1)}`).join('L')).join('')}"/>`).join('')}
-  ${g.points.map(([x, y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="3.5"/>`).join('')}</g></svg>`;
+  ${g.points.map(([x, y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="3.5"/>`).join('')}${g.at ? `<path class="ptr" d="M${X(g.at[0]) - 9} ${Y(g.at[1])}h18M${X(g.at[0])} ${Y(g.at[1]) - 9}v18"/>` : ''}</g></svg>`;
 }
 const kinds = official => `<div class="turn"><div class="seg wideseg"><button data-kind="typed" class="${official ? '' : 'on'}">Typed</button><button data-kind="official" class="${official ? 'on' : ''}">Official</button></div></div>`;
 async function officialBook(subject) {
@@ -546,6 +594,27 @@ async function startPaper(id, fresh) {
   gotoPart(r.at); stopClock();
   if (!r.marking) clock = setInterval(() => { if (document.hidden) return; r.left--; const t = $('#clock'); if (t) { t.textContent = time(r.left); t.classList.toggle('late', r.left < 300); } if (r.left === 300) toast('5 minutes left'); if (r.left === 0) toast('Time’s up. You can carry on, but the clock will show how far over you are'); if (r.left % 15 === 0) keepPaper(); }, 1000);
 }
+// ---- the answer boxes: one for each part, for words or for maths
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const groups = x => x.boxes?.length ? x.boxes : [[[''], x.marks]];
+const answerId = b => 'wa' + b;
+const answered = (r, x) => r.choice[x.label] || r.text[x.label] || groups(x).some(g => g[0].some(b => r.text[x.label + b] || r.maths?.[x.label + b]));
+function answerBoxes(part, r, m) {
+  const wordy = P.p.subject > 1;
+  return groups(part).map(([bs, marks]) => `<div class="part">${bs.map((b, i) => {
+    const k = part.label + b, how = r.how?.[k] ?? (r.text[k] || wordy ? 'words' : 'maths'), made = q.answers[answerId(b)];
+    return `<div class="field"><div class="head"><b>${part.label}${b}${marks && i === bs.length - 1 && b ? `<small>${plural(marks, 'mark')}${bs.length > 1 ? ' together' : ''}</small>` : ''}</b>${m ? '' : `<div class="seg"><button data-how="maths" data-k="${k}" class="${how === 'maths' ? 'on' : ''}">Maths</button><button data-how="words" data-k="${k}" class="${how === 'words' ? 'on' : ''}">Words</button></div>`}</div>
+    ${how === 'maths' || m && made ? `<button class="entry ${focus === answerId(b) ? 'on' : ''}" data-entry="${answerId(b)}" ${m ? 'disabled' : ''}>${made && (r.maths?.[k] || focus === answerId(b)) ? made : `<span class="ph">${m ? 'Nothing written' : 'Tap to answer'}</span>`}</button>` : ''}
+    ${how === 'words' || m && r.text[k] ? `<textarea class="entry" rows="3" data-written="${k}" ${m ? 'readonly' : ''} aria-label="Answer to ${k}" placeholder="${m ? 'Nothing written' : 'Type your answer'}">${esc(r.text[k] ?? '')}</textarea>` : ''}</div>`;
+  }).join('')}${m ? markRow(part, bs, marks, r) : ''}</div>`).join('');
+}
+const markRow = (part, bs, marks, r) => { const g = part.label + bs.join('+'), got = r.part?.[g] ?? (part.boxes?.length ? null : r.got[part.label]); return `<p class="muted">Marks for ${bs.map(b => part.label + b).join(' and ')}</p>${marks ? `<div class="marks">${Array.from({ length: marks + 1 }, (_, i) => `<button data-got="${i}" data-g="${g}" class="${got === i ? 'on' : ''}">${i}</button>`).join('')}</div>` : `<input class="entry" type="number" inputmode="numeric" min="0" max="${P.p.marks}" data-gotn value="${got ?? ''}" placeholder="Marks">`}`; };
+// a question has its mark once all of its parts have
+function giveMark(part, g, n) {
+  const r = P.r, all = groups(part).map(x => part.label + x[0].join('+')); r.part ??= {}; r.part[g] = n;
+  if (all.every(x => r.part[x] != null)) r.got[part.label] = all.reduce((a, x) => a + r.part[x], 0); else delete r.got[part.label];
+  keepPaper();
+}
 const time = s => `${s < 0 ? '+' : ''}${Math.floor(Math.abs(s) / 60)}:${String(Math.abs(s) % 60).padStart(2, '0')}`;
 const keepPaper = () => P && db.put('papers', P.p.id, P.r);
 function gotoPart(i) {
@@ -561,8 +630,7 @@ function paperScreen() {
   <div class="split"><div><div id="view" class="vhost"></div></div><div>
   ${part.choice ? `<div class="abcd">${['A', 'B', 'C', 'D'].map(c => `<button data-abcd="${c}" class="${pick === c ? 'on' : ''}" ${m ? 'disabled' : ''}>${c}</button>`).join('')}</div>` : ''}
   <div class="work">${workHead()}<div id="workbody" ${work.open ? '' : 'hidden'}></div></div>
-  ${part.choice ? '' : `<label class="field"><span>Written answer</span><textarea class="entry" rows="3" data-written ${m ? 'readonly' : ''} placeholder="${m ? 'Nothing written' : 'For explanations and descriptions'}">${text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea></label>`}
-  ${m ? `<h2>Marks for question ${part.label}</h2>${part.marks ? `<div class="marks">${Array.from({ length: part.marks + 1 }, (_, i) => `<button data-got="${i}" class="${r.got[part.label] === i ? 'on' : ''}">${i}</button>`).join('')}</div>` : `<input class="entry" type="number" inputmode="numeric" min="0" max="${p.marks}" data-gotn value="${r.got[part.label] ?? ''}" placeholder="Marks">`}` : ''}
+  ${part.choice ? (m ? markRow(part, [''], part.marks, r) : '') : answerBoxes(part, r, m)}
   <div class="two" style="margin-top:16px"><button class="btn quiet" data-part="${r.at - 1}" ${r.at ? '' : 'disabled'}>Previous</button>${last ? `<button class="btn" data-act="${m ? 'pdone' : 'pmark'}">${m ? 'Finish marking' : 'Finish paper'}</button>` : `<button class="btn" data-part="${r.at + 1}">Next</button>`}</div></div></div>`;
   const v = $('#view');
   if (m && P.side === 'm') P.hasM ? viewer(v, p.id + '-m', r.mpage, { onpage: n => { r.mpage = n; keepPaper(); } }) : v.innerHTML = '<div class="card">You haven’t added the mark scheme for this paper. You can still enter your marks.</div>';
@@ -571,7 +639,7 @@ function paperScreen() {
 }
 function paperList() {
   const { p, r } = P; over.hidden = false; over.className = 'book';
-  const did = x => r.marking ? r.got[x.label] != null : r.text[x.label] || r.choice[x.label] || r.seen?.[x.label];
+  const did = x => r.marking ? r.got[x.label] != null : answered(r, x) || r.seen?.[x.label];
   over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close">✕</button><b>Questions</b></div><div class="obody pad16"><div class="marks">${p.parts.map((x, i) => `<button data-part="${i}" class="${i === r.at ? 'on' : did(x) ? 'did' : ''}">${x.label}</button>`).join('')}</div>${ask('paper', { id: p.id }).parts.length ? '' : '<button class="btn quiet" data-act="padd" style="margin-top:14px">Add a question</button>'}
   <button class="btn quiet" data-act="${r.marking ? 'pdone' : 'pmark'}" style="margin-top:14px">${r.marking ? 'Finish marking' : 'Finish paper'}</button></div>`;
 }
@@ -596,7 +664,7 @@ async function more() {
   ${["Maths and Further Maths booklet", "Physics booklet"].map((t, i) => `<button class="item" data-bookof="${i + 1}"><span></span><span>${t}</span><b class="muted">›</b></button>`).join('')}</div>
   <h2>Your day</h2><div class="card"><button class="item" data-act="dates"><span></span><span>Exam dates</span><b class="muted">›</b></button><label class="item"><span></span><span>Minutes a day</span><input class="entry num" type="number" inputmode="numeric" data-set="minutes" value="${s.minutes}"></label><label class="item"><span></span><span>New cards a day</span><input class="entry num" type="number" inputmode="numeric" data-set="newCards" value="${s.newCards}"></label></div>
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it. Use a copy to move it to or from your phone." : "Progress is only kept on this device. Save a copy now and then, or use one to move between your phone and computer."}</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
-  ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 140 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : ""}<p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.5.0a</p>`;
+  ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 140 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : ""}<p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.6.0a</p>`;
 }
 Object.assign(ACT, {
   connect: async b => {
@@ -633,7 +701,8 @@ document.addEventListener('click', async e => {
   else if (d.part) { closeOver(); gotoPart(+d.part); }
   else if (d.abcd) { P.r.choice[P.p.parts[P.r.at].label] = d.abcd; b.parentElement.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); keepPaper(); }
   else if (d.side) { P.side = d.side; const y = page.scrollTop; paperScreen(); page.scrollTop = y; }
-  else if (d.got) { P.r.got[P.p.parts[P.r.at].label] = +d.got; b.parentElement.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); keepPaper(); }
+  else if (d.how) { (P.r.how ??= {})[d.k] = d.how; if (focus) focus = null; keepPaper(); question(); }
+  else if (d.got) { giveMark(P.p.parts[P.r.at], d.g, +d.got); b.parentElement.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); keepPaper(); }
   else if (d.cardsub) { put("cardsub", +d.cardsub); cardHome(); }
   else if (d.deck) startCards({ topic: d.deck });
   else if (d.deckall) startCards({ all: true, subject: +(get("cardsub") ?? 0) });
@@ -665,7 +734,7 @@ document.addEventListener('change', async e => {
 });
 document.addEventListener('input', e => {
   if (!P) return; const l = P.p.parts[P.r.at]?.label;
-  if ('written' in e.target.dataset) { P.r.text[l] = e.target.value; clearTimeout(timer); timer = setTimeout(keepPaper, 500); }
+  if ('written' in e.target.dataset) { P.r.text[e.target.dataset.written || l] = e.target.value; clearTimeout(timer); timer = setTimeout(keepPaper, 500); }
   if ('gotn' in e.target.dataset) { if (e.target.value === '') delete P.r.got[l]; else P.r.got[l] = Math.max(0, Math.round(+e.target.value)); keepPaper(); }
 });
 

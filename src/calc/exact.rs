@@ -60,6 +60,10 @@ impl Exact {
     pub fn value(&self) -> f64 {
         self.0.iter().map(|t| t.value()).sum()
     }
+    /// Each part as top, bottom, what is under the root, and the power of π.
+    pub fn terms(&self) -> Vec<(i128, i128, i64, i32)> {
+        self.0.iter().map(|t| (t.n, t.d, t.root, t.pi)).collect()
+    }
     /// As a plain fraction, if it is one.
     pub fn as_ratio(&self) -> Option<(i128, i128)> {
         match self.0[..] {

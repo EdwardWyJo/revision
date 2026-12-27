@@ -233,6 +233,13 @@ impl Parser<'_> {
     fn choices(&mut self) -> Res<Val> {
         let mut v = self.signed()?;
         loop {
+            if self.eat("∠") {
+                // a length and an angle
+                let (r, t) = numbers(v, self.signed()?)?;
+                let (s, k) = self.c.sin_cos(&t)?;
+                v = N(r.mul(&k.add(&s.mul(&Num::i()))));
+                continue;
+            }
             let ordered = match self.tok() {
                 Some("nCr") => false,
                 Some("nPr") => true,
@@ -261,7 +268,7 @@ impl Parser<'_> {
         match self.r.get(self.i) {
             None => false,
             Some(Item::Box(k, _)) => !matches!(k, Kind::Pow | Kind::Sci),
-            Some(Item::Tok(t)) => !["+", "−", "×", "÷", ")", ",", "=", "nCr", "nPr"].contains(&t.as_str()),
+            Some(Item::Tok(t)) => !["+", "−", "×", "÷", ")", ",", "=", "nCr", "nPr", "∠", "→"].contains(&t.as_str()),
         }
     }
     fn postfix(&mut self) -> Res<Val> {
@@ -375,6 +382,7 @@ impl Parser<'_> {
                     M(m) => return Ok(M(m.scale(&Num::int(1).div(&b)?))),
                 }
             }
+            Kind::Mixed => n(0)?.add(&n(1)?.div(&n(2)?)?),
             Kind::Sqrt => n(0)?.sqrt(),
             Kind::Root => n(1)?.root(&n(0)?)?,
             Kind::Abs => match c.eval(&s[0])? {
