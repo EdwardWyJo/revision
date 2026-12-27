@@ -1,0 +1,326 @@
+# p.therm
+## Internal energy and heating
+**Internal energy** is the total of the randomly distributed kinetic and potential energies of all the particles. Heating a substance, or doing work on it, raises it.
+KEY Changing temperature: $Q = mc\Delta\theta$. Changing state: $Q = ml$, with no change in temperature.
+While a substance melts or boils, its particles' **potential** energy rises as they move apart, but their kinetic energy, and so the temperature, stays the same.
+EX How long does a 2.0 kW kettle take to heat 0.50 kg of water from 20 °C to 100 °C, and then boil half of it away? $c = 4200$, $l = 2.26 \times 10^6$.
+> Heating: $0.50 \times 4200 \times 80 = 168\,000$ J, taking 84 s
+> Boiling: $0.25 \times 2.26 \times 10^6 = 565\,000$ J, taking 283 s
+> Total: 367 s. It really takes longer, as some energy is lost to the surroundings.
+? 0.5*4200*80 = 168000
+? 168000/2000 = 84
+? 0.25*2260000/2000 = 283
+For a **continuous flow** heater, use the mass per second: $P = \frac{\Delta m}{\Delta t}c\Delta\theta$ plus any losses. Repeating with a different flow rate but the same temperatures lets you cancel the losses.
+## The gas laws
+KEY $pV = nRT = NkT$, where $T$ is in **kelvin**: $T = \theta + 273$
+| Law | Constant | Result
+| Boyle's | Temperature | $pV$ is constant
+| Charles's | Pressure | $\frac{V}{T}$ is constant
+| Pressure | Volume | $\frac{p}{T}$ is constant
+At **absolute zero**, 0 K or −273 °C, particles have their minimum internal energy. You can find it by extending a graph of volume or pressure against temperature back to zero.
+EX How many moles are in $0.025\text{ m}^3$ of gas at $1.0 \times 10^5$ Pa and 20 °C?
+> $n = \frac{pV}{RT} = \frac{1.0 \times 10^5 \times 0.025}{8.31 \times 293} = 1.03$
+? 2500/(8.31*293) = 1.03
+KEY Work done by a gas at constant pressure $= p\Delta V$, the area under a $p$–$V$ graph.
+SLIP Using °C in $pV = nRT$ is the classic mistake. Check every time.
+## Kinetic theory
+The model assumes that:
+- there are many identical particles in **random** motion
+- their own volume is negligible compared with the gas's
+- there are no forces between them, except in collisions
+- collisions are **elastic**, and last a negligible time
+KEY $pV = \frac{1}{3}Nm(c_{\text{rms}})^2$
+**Where it comes from.** A particle of mass $m$ in a box of side $l$ hits a wall with speed $c_1$ and bounces back.
+- Its change in momentum is $2mc_1$, and the time between hits on that wall is $\frac{2l}{c_1}$.
+- So the force is $\frac{mc_1^2}{l}$, and the pressure is $\frac{mc_1^2}{l^3} = \frac{mc_1^2}{V}$.
+- Add up all $N$ particles. As they move in three dimensions, on average a third of $c^2$ is in each direction.
+## Energy of a particle
+KEY Average kinetic energy $= \frac{1}{2}m(c_{\text{rms}})^2 = \frac{3}{2}kT = \frac{3RT}{2N_A}$. It depends **only** on temperature.
+EX Find the rms speed of nitrogen molecules at 293 K. The molar mass is $0.028\text{ kg mol}^{-1}$.
+> $c_{\text{rms}} = \sqrt{\frac{3RT}{M}} = \sqrt{\frac{3 \times 8.31 \times 293}{0.028}} = 511\text{ m s}^{-1}$
+? sqrt(3*8.31*293/0.028) = 511
+**Brownian motion**, the random jiggling of smoke particles, is evidence for atoms. Smoke is being hit unevenly by fast air molecules that are too small to see.
+EXAM To explain why pressure rises with temperature: molecules move faster, so they hit the walls **more often** and with a **greater change of momentum** each time.
+TRY The kelvin temperature of a gas doubles. What happens to the rms speed? :: It goes up by a factor of $\sqrt{2}$.
+
+# p.grav
+## Newton's law
+Every mass attracts every other mass.
+KEY $F = \frac{Gm_1m_2}{r^2}$, where $r$ is the distance between **centres**
+This is an **inverse square law**: double the distance and the force falls to a quarter.
+## Field strength
+KEY $g = \frac{F}{m}$, in N kg$^{-1}$. In a radial field, $g = \frac{GM}{r^2}$.
+Near the surface of a planet the field is almost **uniform**, with parallel, evenly spaced field lines. Further out it's **radial**.
+EX Find $g$ at a height of 400 km above the Earth. $M = 5.97 \times 10^{24}$ kg and $R = 6.37 \times 10^6$ m.
+> $r = 6.37 \times 10^6 + 0.40 \times 10^6 = 6.77 \times 10^6$ m
+> $g = \frac{6.67 \times 10^{-11} \times 5.97 \times 10^{24}}{(6.77 \times 10^6)^2} = 8.69\text{ N kg}^{-1}$
+? 6.67*5.97/6.77^2*10 = 8.69
+SLIP Add the planet's radius to the height. And astronauts there aren't beyond gravity. They're weightless because they are falling freely.
+## Potential
+**Gravitational potential** $V$ at a point is the work done per unit mass to bring a small mass there from **infinity**.
+KEY $V = -\frac{GM}{r}$, in J kg$^{-1}$. Work done moving a mass: $\Delta W = m\Delta V$. And $g = -\frac{\Delta V}{\Delta r}$.
+It's always negative, because it's 0 at infinity and gravity attracts, so you'd have to put energy in to get away.
+On an **equipotential** surface the potential is the same everywhere, so no work is done moving along it. Field lines cross equipotentials at right angles.
+| Graph against $r$ | Gradient | Area
+| $g$ | | Change in $V$
+| $V$ | $-g$ |
+## Escape velocity
+To escape, the kinetic energy must be at least the energy needed to reach infinity.
+$$\frac{1}{2}mv^2 = \frac{GMm}{r} \text{, so } v = \sqrt{\frac{2GM}{r}}$$
+EX Find the escape velocity from the Earth's surface.
+> $v = \sqrt{\frac{2 \times 6.67 \times 10^{-11} \times 5.97 \times 10^{24}}{6.37 \times 10^6}} = 1.12 \times 10^4\text{ m s}^{-1}$
+? sqrt(2*66.7*5.97/6.37) = 11.18
+## Orbits
+Gravity provides the centripetal force: $\frac{GMm}{r^2} = \frac{mv^2}{r}$, so $v = \sqrt{\frac{GM}{r}}$.
+KEY $T^2 = \frac{4\pi^2}{GM}r^3$, so $T^2 \propto r^3$ (**Kepler's third law**)
+EX Find the radius of a geostationary orbit.
+> $T = 24 \times 3600 = 86\,400$ s
+> $r^3 = \frac{GMT^2}{4\pi^2} = 7.53 \times 10^{22}$, so $r = 4.22 \times 10^7$ m
+? 6.67*5.97*8.64^2/(4*pi^2)/10 = 7.53
+? 75.3^(1/3) = 4.22
+A **geostationary** satellite stays above one point on the equator, which suits TV and communications. A **low polar** orbit passes over the whole Earth as it turns, which suits mapping and weather.
+KEY Total energy of a satellite $= -\frac{GMm}{2r}$. In a lower orbit it moves **faster** but has **less** total energy.
+TRY A planet has twice the Earth's mass and twice its radius. What is $g$ at its surface? :: $\frac{2}{2^2} = \frac{1}{2}$ of the Earth's, about $4.9\text{ N kg}^{-1}$
+
+# p.efield
+## Coulomb's law
+KEY $F = \frac{1}{4\pi\varepsilon_0}\frac{Q_1Q_2}{r^2}$. Like charges repel and opposite charges attract.
+Air can be treated as a vacuum. A charged sphere acts as if all its charge were at its centre.
+EX Find the force between two protons $2.0 \times 10^{-15}$ m apart. Use $\frac{1}{4\pi\varepsilon_0} = 8.99 \times 10^9$.
+> $F = \frac{8.99 \times 10^9 \times (1.60 \times 10^{-19})^2}{(2.0 \times 10^{-15})^2} = 58$ N
+? 8.99*2.56/4*10 = 58
+That's huge for something so small, and is why the strong nuclear force is needed.
+## Field strength
+KEY $E = \frac{F}{Q}$. Between parallel plates, $E = \frac{V}{d}$ and is **uniform**. Around a point charge, $E = \frac{1}{4\pi\varepsilon_0}\frac{Q}{r^2}$.
+Field lines point the way a **positive** charge would be pushed.
+FIG 0 10 0 6 | A uniform field between two plates. An electron fired in curves towards the positive plate in a parabola. |  |
+bare
+line 2 5 8 5
+line 2 1 8 1
+arrow 2.800 4.900 2.800 1.200
+arrow 4.200 4.900 4.200 1.200
+arrow 5.600 4.900 5.600 1.200
+arrow 7 4.900 7 1.200
+curve 0.500 2 0 2.500
+curve 2 8 0 2.500+0.055*(x-2)^2
+text 1.300 5 +
+text 1.300 1 −
+text 0.900 3 e⁻
+END
+## Moving in a uniform field
+The force on a charge is constant, $F = EQ$, so its acceleration is constant too. It behaves like a **projectile**: steady speed across the field, and constant acceleration along it.
+EX An electron starts at rest at one plate and crosses to another 500 V higher. Find its speed.
+> Work done: $eV = \frac{1}{2}mv^2$
+> $v = \sqrt{\frac{2 \times 1.60 \times 10^{-19} \times 500}{9.11 \times 10^{-31}}} = 1.33 \times 10^7\text{ m s}^{-1}$
+? sqrt(2*1.6*5/9.11)*10 = 13.3
+## Potential
+**Electric potential** is the work done per unit positive charge to bring a small charge from infinity.
+KEY $V = \frac{1}{4\pi\varepsilon_0}\frac{Q}{r}$, $\quad \Delta W = Q\Delta V$, $\quad E = -\frac{\Delta V}{\Delta r}$
+It is **positive** near a positive charge and negative near a negative one. Potential isn't a vector, so with several charges you just add.
+EX Charges of $+3.0$ nC and $-2.0$ nC are 0.10 m apart. Find the potential halfway between.
+> $V = 8.99 \times 10^9 \times \frac{(3.0 - 2.0) \times 10^{-9}}{0.050} = 180$ V
+? 8.99/0.05 = 180
+SLIP Field strength **is** a vector. Halfway between those charges, both fields point the same way, so they add up even though the potentials partly cancel.
+## Comparing with gravity
+| | Gravitational | Electric
+| Acts on | Mass | Charge
+| Force | Attracts only | Attracts or repels
+| Force law | $\frac{Gm_1m_2}{r^2}$ | $\frac{1}{4\pi\varepsilon_0}\frac{Q_1Q_2}{r^2}$
+| Potential | $-\frac{GM}{r}$ | $\frac{1}{4\pi\varepsilon_0}\frac{Q}{r}$
+| Between subatomic particles | Negligible | Far stronger
+Both follow an inverse square law, have field lines and equipotentials, and have zero potential at infinity.
+TRY What is the field strength between plates 5.0 mm apart with 200 V across them? :: $\frac{200}{0.005} = 40\,000\text{ V m}^{-1}$
+? 200/0.005 = 40000
+
+# p.cap
+## Capacitance
+A capacitor stores charge on two plates.
+KEY $C = \frac{Q}{V}$, in farads. For parallel plates, $C = \frac{A\varepsilon_0\varepsilon_r}{d}$.
+A **dielectric** between the plates raises the capacitance. Its polar molecules line up with the field, making a field of their own that opposes it. That lowers the p.d. for the same charge.
+## Energy stored
+KEY $E = \frac{1}{2}QV = \frac{1}{2}CV^2 = \frac{1}{2}\frac{Q^2}{C}$, the area under a graph of $Q$ against $V$
+EX Find the charge and energy on a 470 μF capacitor charged to 12 V.
+> $Q = 470 \times 10^{-6} \times 12 = 5.6 \times 10^{-3}$ C
+> $E = \frac{1}{2} \times 470 \times 10^{-6} \times 12^2 = 0.034$ J
+? 0.47*12 = 5.6
+? 0.5*0.00047*144 = 0.034
+SLIP The battery supplies $QV$, but the capacitor stores only $\frac{1}{2}QV$. The other half heats the circuit.
+## Discharging
+The rate of losing charge is proportional to the charge left, so the decay is **exponential**.
+KEY $Q = Q_0e^{-t/RC}$. $V$ and $I$ follow the same pattern.
+The **time constant** $RC$ is the time to fall to 37% ($\frac{1}{e}$) of the starting value. The time to halve is $T_{1/2} = 0.69RC$.
+EX A 470 μF capacitor at 12 V discharges through 10 kΩ. Find the p.d. after 6.0 s, and when it reaches 1.0 V.
+> $RC = 470 \times 10^{-6} \times 10 \times 10^3 = 4.7$ s
+> $V = 12e^{-6.0/4.7} = 3.3$ V
+> $1.0 = 12e^{-t/4.7}$, so $t = 4.7\ln 12 = 11.7$ s
+? 12*e^(-6/4.7) = 3.3
+? 4.7*ln(12) = 11.7
+FIG 0 5 0 1.150 | Discharging (blue) and charging (orange). The dashed line marks one time constant. | t ÷ RC | Q ÷ Q₀
+xt 1 2 3 4 5
+yt 0.37 0.63 1
+curve 0 5 0 e^(-x)
+curve 0 5 1 1-e^(-x)
+line 1 0 1 1 dash
+END
+## Charging
+KEY $Q = Q_0\left(1 - e^{-t/RC}\right)$, and the same for $V$. The **current** still falls: $I = I_0e^{-t/RC}$.
+After about $5RC$ it's as good as fully charged.
+## The practical: finding RC
+Record $V$ at regular times as the capacitor discharges. Since $\ln V = \ln V_0 - \frac{t}{RC}$, a graph of $\ln V$ against $t$ is a straight line with gradient $-\frac{1}{RC}$.
+EXAM To describe the current in a charging circuit: electrons flow **from** one plate and **to** the other, round the circuit. None cross the gap. The p.d. across the capacitor rises, so there's less across the resistor and the current falls.
+TRY What fraction of the charge is left after two time constants? :: $e^{-2} = 0.135$
+? e^(-2) = 0.135
+
+# p.mag
+## Force on a wire
+KEY $F = BIl$ when the current is at right angles to the field. The **tesla** is the flux density that gives 1 N on 1 m of wire carrying 1 A.
+**Fleming's left-hand rule**: **f**irst finger is **f**ield, se**c**ond finger is **c**urrent, thu**m**b is **m**otion (force).
+In the required practical, a wire between magnets on a balance changes its reading: $F = \Delta m \times g$. Plot this against current, and the gradient is $Bl$.
+## Moving charges
+KEY $F = BQv$, at right angles to the velocity. So the path is a **circle**, with $BQv = \frac{mv^2}{r}$ and $r = \frac{mv}{BQ}$.
+EX An electron moves at $1.5 \times 10^7\text{ m s}^{-1}$ at right angles to a 2.0 mT field. Find its radius.
+> $r = \frac{9.11 \times 10^{-31} \times 1.5 \times 10^7}{2.0 \times 10^{-3} \times 1.60 \times 10^{-19}} = 0.043$ m
+? 9.11*1.5/(2*1.6)/100 = 0.043
+SLIP For a negative charge, the "current" in Fleming's rule points **against** its motion.
+A **cyclotron** uses this. The magnetic field bends particles in half circles inside two "dees", and an alternating p.d. speeds them up in the gap. The time for each half circle, $\frac{\pi m}{BQ}$, doesn't depend on speed, so the frequency stays the same.
+## Flux and flux linkage
+KEY Flux $\Phi = BA$, in webers. Flux linkage $N\Phi = BAN\cos\theta$, where $\theta$ is the angle between the field and the **normal** to the coil.
+## Induction
+- **Faraday's law**: the induced emf equals the rate of change of flux linkage.
+- **Lenz's law**: the induced emf acts to **oppose** the change that causes it.
+KEY $\varepsilon = N\frac{\Delta\Phi}{\Delta t}$. For a rotating coil, $\varepsilon = BAN\omega\sin\omega t$. For a straight wire moving across a field, $\varepsilon = Blv$.
+EX A coil of 200 turns and area $4.0 \times 10^{-3}\text{ m}^2$ is in a 0.15 T field at right angles to it. The field falls to zero in 0.020 s. Find the emf.
+> $N\Phi = 0.15 \times 4.0 \times 10^{-3} \times 200 = 0.12$ Wb turns
+> $\varepsilon = \frac{0.12}{0.020} = 6.0$ V
+? 0.15*0.004*200 = 0.12
+? 0.12/0.02 = 6.0
+EXAM Lenz's law follows from conservation of **energy**. If the induced current helped the change instead, you'd get energy from nothing.
+A magnet dropped through a copper pipe falls slowly: the changing flux induces **eddy currents**, whose field opposes its motion.
+## Alternating current
+KEY $V_{\text{rms}} = \frac{V_0}{\sqrt{2}}$ and $I_{\text{rms}} = \frac{I_0}{\sqrt{2}}$. The rms value gives the same heating as that much direct current.
+EX Find the peak and peak-to-peak voltage of the 230 V mains.
+> $V_0 = 230\sqrt{2} = 325$ V, and peak-to-peak is $651$ V
+? 230*sqrt(2) = 325
+? 460*sqrt(2) = 651
+On an **oscilloscope**, the y-gain is volts per division and the time base is seconds per division.
+## Transformers
+KEY $\frac{N_s}{N_p} = \frac{V_s}{V_p}$, and efficiency $= \frac{I_sV_s}{I_pV_p}$
+| Loss | How to reduce it
+| Heating in the wires | Thick copper wire with low resistance
+| Eddy currents in the core | **Laminate** it: thin layers with insulation between
+| Magnetising and demagnetising the core | A "soft" iron core, which changes easily
+| Flux that misses the secondary coil | Wind the coils close together
+Power is sent at **high voltage**, so the current is low, and the loss in the cables ($I^2R$) is small.
+TRY The current in a cable is cut to a tenth. How does the power wasted change? :: It falls to a hundredth, because $P = I^2R$.
+
+# p.nuc
+## Rutherford scattering
+Alpha particles were fired at thin gold foil.
+| What was seen | What it showed
+| Most went straight through | The atom is mostly empty space
+| Some were deflected | The nucleus is positively charged
+| About 1 in 8000 came back | The nucleus is tiny, with most of the mass
+## Types of radiation
+| | Alpha | Beta-minus | Gamma
+| What it is | Helium nucleus | Fast electron | EM radiation
+| Ionising | Strongly | Weakly | Very weakly
+| Stopped by | Paper, or a few cm of air | A few mm of aluminium | Reduced by several cm of lead
+| In a field | Deflected | Deflected the other way, more | Not deflected
+KEY Gamma intensity follows an inverse square law: $I = \frac{k}{x^2}$
+**Background radiation** comes from radon gas, rocks, cosmic rays, and medical and industrial sources. Always subtract it from your count.
+EXAM Handling sources: keep them far away with tongs, use them for as short a time as possible, never point them at anyone, and store them in lead.
+## Radioactive decay
+Decay is **random** (you can't say which nucleus will be next) and **spontaneous** (nothing outside affects it), but each nucleus has a constant probability of decaying per second, $\lambda$.
+KEY $A = \lambda N$, $\quad N = N_0e^{-\lambda t}$, $\quad T_{1/2} = \frac{\ln 2}{\lambda}$
+EX Old wood has 35% of the carbon-14 activity of living wood. The half-life is 5730 years. How old is it?
+> $\lambda = \frac{\ln 2}{5730} = 1.21 \times 10^{-4}$ per year
+> $0.35 = e^{-\lambda t}$, so $t = \frac{-\ln 0.35}{1.21 \times 10^{-4}} = 8700$ years
+? ln(2)/0.573 = 1.21
+? -ln(0.35)/ln(2)*5.73 = 8.7
+A graph of $\ln N$ (or $\ln A$) against $t$ is a straight line with gradient $-\lambda$.
+## Stability
+On a graph of $N$ against $Z$, stable light nuclei have $N = Z$. Heavier ones need more neutrons, to add strong force without adding repulsion.
+| Position | Decay
+| Too many neutrons | $\beta^-$
+| Too many protons | $\beta^+$ or electron capture
+| Very heavy | $\alpha$
+After decaying, a nucleus may be in an **excited** state and give out a gamma photon. **Technetium-99m** does this, with a 6-hour half-life, which suits medical imaging.
+## Nuclear radius
+KEY $R = R_0A^{1/3}$, with $R_0 \approx 1.05$ to $1.4$ fm. Nuclear density is the **same** for all nuclei.
+**Closest approach**: an alpha particle stops when its kinetic energy has all become electric potential energy, giving an upper limit. **Electron diffraction** is more accurate, as electrons don't feel the strong force: $\sin\theta = \frac{0.61\lambda}{R}$ for the first minimum.
+EX Show that density doesn't depend on $A$.
+> $\rho = \frac{Am}{\frac{4}{3}\pi R^3} = \frac{Am}{\frac{4}{3}\pi R_0^3A} = \frac{3m}{4\pi R_0^3}$, as $A$ cancels
+> It comes to about $10^{17}\text{ kg m}^{-3}$.
+## Mass and energy
+KEY $E = mc^2$, and $1\text{ u} = 931.5$ MeV
+A nucleus has less mass than its separate nucleons. This **mass defect** equals the **binding energy**: the energy needed to pull it completely apart.
+EX Find the binding energy per nucleon of ${}^4_2\text{He}$. Masses: proton 1.00728 u, neutron 1.00867 u, nucleus 4.00150 u.
+> $\Delta m = 2(1.00728) + 2(1.00867) - 4.00150 = 0.03040$ u
+> $E = 0.03040 \times 931.5 = 28.3$ MeV, or $7.08$ MeV per nucleon
+? 2*1.00728+2*1.00867-4.0015 = 0.0304
+? 0.0304*931.5 = 28.3
+? 0.0304*931.5/4 = 7.08
+The curve of binding energy per nucleon peaks near **iron-56**, the most stable.
+- **Fusion** joins light nuclei and moves them up towards the peak. It needs very high temperatures to overcome repulsion.
+- **Fission** splits heavy nuclei and moves them back towards the peak.
+SLIP Energy is released because the products have a **greater** binding energy per nucleon. Don't say binding energy is "used up".
+## Fission reactors
+A **thermal neutron** is absorbed by uranium-235, which splits into two smaller nuclei, 2 or 3 neutrons, and energy. The **critical mass** is the least needed for a steady chain reaction.
+| Part | Job | Example
+| Moderator | Slows neutrons by elastic collisions | Water, graphite
+| Control rods | Absorb neutrons to control the rate | Boron, cadmium
+| Coolant | Carries the heat away | Water, carbon dioxide
+| Shielding | Protects workers | Thick concrete
+Spent fuel is the most dangerous waste. It's cooled in ponds for years, then stored in glass and steel deep underground.
+TRY A sample has an activity of 800 Bq and a half-life of 3 hours. What is its activity after 12 hours? :: 4 half-lives, so $\frac{800}{2^4} = 50$ Bq
+? 800/2^4 = 50
+
+# p.prac
+## Planning an experiment
+- **Independent variable**: what you change. **Dependent**: what you measure. **Control**: what you keep the same.
+- Take at least 6 or 7 readings over a wide range, repeat them, and look for **anomalies**.
+- Say **which instrument** measures each thing, and why it suits.
+| Instrument | Resolution
+| Ruler | 1 mm
+| Vernier calipers | 0.1 mm (or 0.01 mm if digital)
+| Micrometer | 0.01 mm
+| Stopwatch | 0.01 s, but human reaction time is about 0.2 s
+EXAM In a six-mark practical question, cover all of it: the set-up, what you measure and with what, how you change the variable, how you use the graph, and one way to reduce uncertainty.
+## Tables and graphs
+- Head each column with the quantity and unit: $V$ / V. Use a consistent number of decimal places.
+- Use **significant figures** that match your data. Calculated values can have the same as the raw data, or one more.
+- Choose scales that fill at least half of each axis, and avoid multiples of 3 or 7.
+- Find a gradient using a **large** triangle, at least half the line long, with points **on the line**.
+## Straightening a graph
+Rearrange the equation into $y = mx + c$.
+| Equation | Plot | Gradient
+| $T = 2\pi\sqrt{\frac{l}{g}}$ | $T^2$ against $l$ | $\frac{4\pi^2}{g}$
+| $s = \frac{1}{2}gt^2$ | $s$ against $t^2$ | $\frac{g}{2}$
+| $V = \varepsilon - Ir$ | $V$ against $I$ | $-r$
+| $V = V_0e^{-t/RC}$ | $\ln V$ against $t$ | $-\frac{1}{RC}$
+| $y = kx^n$ | $\log y$ against $\log x$ | $n$
+EX A graph of $T^2$ against $l$ for a pendulum has a gradient of $4.05\text{ s}^2\text{ m}^{-1}$. Find $g$.
+> $g = \frac{4\pi^2}{4.05} = 9.75\text{ m s}^{-2}$
+? 4*pi^2/4.05 = 9.75
+## The required practicals
+| Number | Practical | Watch for
+| 1 | Stationary waves on a string | Finding the exact resonance
+| 2 | Young's slits and gratings | Measuring across many fringes
+| 3 | Finding $g$ by free fall | Release delay from an electromagnet
+| 4 | Young modulus | Use a long, thin wire
+| 5 | Resistivity of a wire | Heating, so keep the current low
+| 6 | Emf and internal resistance | Switch off between readings
+| 7 | SHM: spring and pendulum | Time many swings, using a marker at the centre
+| 8 | Boyle's and Charles's laws | Wait for the temperature to settle
+| 9 | Charging and discharging a capacitor | Video or a data logger for fast changes
+| 10 | Force on a wire in a field | Zero the balance first
+| 11 | Flux linkage with a search coil | The angle of the coil
+| 12 | Inverse square law for gamma | Background count, and where the source really is
+## Improving results
+KEY Random error: repeat and average. Systematic error: check for zero errors, or use a different method. Percentage uncertainty: make the measurement larger.
+EX The diameter of a wire is measured as 0.27, 0.28, 0.27, 0.35 and 0.28 mm. Find the best value and its uncertainty.
+> 0.35 is an anomaly, so leave it out.
+> Mean $= \frac{0.27 + 0.28 + 0.27 + 0.28}{4} = 0.275$ mm
+> Half the range is $0.005$ mm, so $d = 0.275 \pm 0.005$ mm.
+? 1.10/4 = 0.275
+TRY Why time 20 swings rather than one? :: The reaction time error is the same size but is divided by 20, so the percentage uncertainty is much smaller.

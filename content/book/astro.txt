@@ -1,0 +1,173 @@
+# a.tel
+## Refracting telescopes
+Two converging lenses. The **objective** gathers light and forms a real image at its focus. The **eyepiece** magnifies that image. In **normal adjustment**, the two focal points are in the same place, so the final image is at infinity and your eye can relax.
+KEY Angular magnification $M = \frac{\text{angle subtended by the image at the eye}}{\text{angle subtended by the object at the unaided eye}} = \frac{f_o}{f_e}$. The lenses are $f_o + f_e$ apart.
+FIG 0 12 0 6 | Normal adjustment. Rays cross at the shared focal point and leave the eyepiece parallel. |  |
+bare
+line 0.300 3 11.700 3 dash
+line 2.500 1 2.500 5
+line 9.500 1.900 9.500 4.100
+arrow 0.300 4.600 2.500 4.600
+arrow 0.300 1.400 2.500 1.400
+line 2.500 4.600 9.500 2.267
+line 2.500 1.400 9.500 3.733
+arrow 9.500 2.267 11.700 2.267
+arrow 9.500 3.733 11.700 3.733
+dot 7.300 3
+text 2.500 5.300 objective
+text 9.500 4.500 eyepiece
+END
+EX A telescope has lenses with focal lengths 1.20 m and 25 mm. Find its magnification and length.
+> $M = \frac{1.20}{0.025} = 48$
+> Length $= 1.20 + 0.025 = 1.225$ m
+? 1.2/0.025 = 48
+Problems with lenses:
+- **Chromatic aberration**: glass refracts blue more than red, so each colour focuses in a different place, giving coloured edges.
+- **Spherical aberration**: rays far from the middle focus closer than rays near it, giving a blurred image.
+- Big lenses are heavy, can only be held at the edge, and sag.
+## Reflecting telescopes
+The **Cassegrain** has a **concave** primary mirror, which is parabolic, and a small **convex** secondary mirror, which sends light back through a hole in the primary to the eyepiece.
+| Reflectors | Refractors
+| No chromatic aberration from mirrors | Chromatic aberration
+| A parabolic mirror has no spherical aberration | Spherical aberration
+| Supported from behind, so can be very large | Limited in size
+| The secondary mirror blocks some light and causes diffraction | Nothing in the way
+## Resolution and collecting power
+Light spreads out as it goes through the aperture. Two objects can just be told apart when the centre of one's diffraction pattern is over the first minimum of the other's. This is the **Rayleigh criterion**.
+KEY $\theta \approx \frac{\lambda}{D}$, in radians. Smaller is better. Collecting power $\propto D^2$.
+EX Two stars are $4.0 \times 10^{-6}$ rad apart. Can a telescope with a 0.15 m aperture resolve them at 550 nm?
+> $\theta = \frac{550 \times 10^{-9}}{0.15} = 3.7 \times 10^{-6}$ rad
+> This is smaller than their separation, so yes.
+? 5.5/1.5 = 3.7
+## Telescopes for other wavelengths
+| Type | Where | Points to know
+| Radio | On the ground | A big dish, because the wavelength is long. Resolution is poor, but dishes can be linked. Mesh is fine if the holes are under $\frac{\lambda}{20}$
+| Infrared | High, dry places or space | Must be cooled, or its own heat swamps the signal. Water vapour absorbs infrared
+| Ultraviolet | Space | The ozone layer absorbs it
+| X-ray | Space | Uses grazing mirrors, as X-rays pass through ordinary ones
+The atmosphere lets through only visible light, radio, and some infrared, and it blurs images. That's why some telescopes are in space.
+## CCDs
+A **charge-coupled device** is a silicon chip divided into pixels. Photons release electrons, which are trapped in each pixel. The charge is proportional to the light that fell there.
+KEY **Quantum efficiency** is the percentage of incoming photons that release an electron: over 70% for a CCD, but only about 1% for the eye.
+EXAM Compared with the eye, a CCD has a higher quantum efficiency, detects a wider range of wavelengths, can collect light for a long time, and stores images on a computer. The eye is simpler and needs no equipment.
+TRY One telescope has a 2.4 m mirror and another 0.6 m. How do their collecting powers compare? :: $\left(\frac{2.4}{0.6}\right)^2 = 16$ times
+? (2.4/0.6)^2 = 16
+
+# a.star
+## Apparent magnitude
+**Apparent magnitude** $m$ is how bright a star looks from Earth. On the **Hipparcos** scale, the brightest stars are about 1 and the dimmest you can see are 6. **Smaller** numbers are **brighter**, and very bright objects are negative.
+KEY A difference of 1 is a brightness ratio of 2.51. A difference of 5 is a ratio of 100.
+EX Star A has $m = 1.5$ and star B has $m = 4.5$. How many times brighter does A look?
+> $2.51^3 = 15.8$
+? 2.51^3 = 15.8
+## Distance and absolute magnitude
+| Unit | Meaning | In metres
+| Astronomical unit (AU) | The mean distance from Earth to the Sun | $1.50 \times 10^{11}$
+| Light year (ly) | How far light goes in a year | $9.46 \times 10^{15}$
+| Parsec (pc) | The distance at which 1 AU subtends 1 arcsecond | $3.08 \times 10^{16}$
+**Absolute magnitude** $M$ is the apparent magnitude a star would have at **10 pc**, so it compares how bright stars really are.
+KEY $m - M = 5\log_{10}\frac{d}{10}$, with $d$ in parsecs
+EX A star has $m = 6.5$ and $M = 1.2$. Find its distance.
+> $5.3 = 5\log_{10}\frac{d}{10}$, so $\frac{d}{10} = 10^{1.06}$
+> $d = 115$ pc
+? 10*10^1.06 = 115
+SLIP $d$ must be in parsecs, not light years or metres. 1 pc is about 3.26 ly.
+## Black-body radiation
+Stars behave roughly like **black bodies**, which absorb and give out every wavelength.
+KEY Wien's law: $\lambda_{\max}T = 2.9 \times 10^{-3}\text{ m K}$. Stefan's law: $P = \sigma AT^4$, where $A = 4\pi r^2$.
+FIG 0 10 0 1.100 | A hotter star (blue) gives out more at every wavelength, and peaks at a shorter one. | wavelength | intensity
+curve 0.300 10 0 142.300/(x^5*(e^(14.400/x/1.450)-1))*1.450
+curve 0.300 10 1 142.300/(x^5*(e^(14.400/x)-1))*1.450
+END
+EX A star has a peak wavelength of 290 nm and a power output of $3.6 \times 10^{30}$ W. Find its temperature and radius.
+> $T = \frac{2.9 \times 10^{-3}}{290 \times 10^{-9}} = 10\,000$ K
+> $A = \frac{P}{\sigma T^4} = \frac{3.6 \times 10^{30}}{5.67 \times 10^{-8} \times 10^{16}} = 6.35 \times 10^{21}\text{ m}^2$
+> $r = \sqrt{\frac{A}{4\pi}} = 2.2 \times 10^{10}$ m
+? 3.6/5.67*10 = 6.35
+? sqrt(6.35/(4*pi)*10) = 2.2
+The light reaching us follows an inverse square law, assuming nothing absorbs it on the way.
+## Spectral classes
+| Class | Colour | Temperature (K) | Strong absorption lines
+| O | Blue | 25 000 – 50 000 | He⁺, He, H
+| B | Blue | 11 000 – 25 000 | He, H
+| A | Blue-white | 7500 – 11 000 | H (strongest), ionised metals
+| F | White | 6000 – 7500 | Ionised metals
+| G | Yellow-white | 5000 – 6000 | Ionised and neutral metals
+| K | Orange | 3500 – 5000 | Neutral metals
+| M | Red | under 3500 | Neutral atoms, TiO
+Hydrogen **Balmer** lines need electrons already in the $n = 2$ level.
+EXAM Why are Balmer lines strongest in class A? In cooler stars, few electrons are in $n = 2$. In hotter ones, most are in higher levels or the hydrogen is ionised.
+## The Hertzsprung–Russell diagram
+This plots absolute magnitude (from $+15$ at the bottom to $-10$ at the top) against temperature, which runs **backwards**: 50 000 K on the left to 2500 K on the right.
+FIG 0 10 0 10 | Most stars are on the main sequence. The dot is the Sun, class G with an absolute magnitude of about 5. | O B A F G K M (hot to cool) | bright
+curve 0.800 9.400 0 9.500-0.950*x+0.500*sin(x)
+circle 7.600 6.600 0.900
+circle 3.200 1.500 0.800
+dot 6 3.660
+text 7.600 8.300 giants
+text 4.400 9.300 supergiants
+text 3.200 2.900 white dwarfs
+END
+The Sun's life: main sequence, then **red giant** when its core runs out of hydrogen (it cools and gets brighter), then **white dwarf** (hot, small and dim).
+## Supernovae and what's left
+A star much heavier than the Sun ends in a **supernova**: its core collapses, the outer layers rebound, and its absolute magnitude rapidly rises to be very bright. Some also give out **gamma ray bursts**.
+- **Neutron star**: made of neutrons, with the density of a nucleus. A spinning one that sends out radio beams is a **pulsar**.
+- **Black hole**: its escape velocity is more than the speed of light.
+KEY The **Schwarzschild radius** is $R_s = \frac{2GM}{c^2}$, the radius of the **event horizon**.
+EX Find the Schwarzschild radius of a black hole with 10 times the Sun's mass ($1.99 \times 10^{30}$ kg).
+> $R_s = \frac{2 \times 6.67 \times 10^{-11} \times 1.99 \times 10^{31}}{(3.00 \times 10^8)^2} = 2.9 \times 10^4$ m
+? 2*6.67*1.99/9 = 2.9
+**Type 1a** supernovae happen when a white dwarf pulls matter from a companion and reaches a critical mass. They all peak at the same absolute magnitude, about $-19.3$, so they are **standard candles** for measuring distance.
+In 1999, distant type 1a supernovae looked **dimmer** than expected. This suggests the expansion of the universe is **accelerating**, perhaps because of **dark energy**. There are **supermassive** black holes at the centres of galaxies.
+TRY Star X has the same temperature as the Sun but twice the radius. How does its power compare? :: 4 times, as $P \propto r^2T^4$.
+
+# a.cos
+## The Doppler effect
+Waves from something moving away are stretched (**red shift**). From something coming closer they are squashed (**blue shift**).
+KEY $z = \frac{\Delta f}{f} = \frac{v}{c}$ and $\frac{\Delta\lambda}{\lambda} = -\frac{v}{c}$, for $v$ much less than $c$. In these, $v$ is positive when the source is **approaching**.
+EX A hydrogen line at 656.3 nm is seen at 663.1 nm from a galaxy. Find the galaxy's velocity.
+> $\frac{\Delta\lambda}{\lambda} = \frac{6.8}{656.3} = 0.01036$
+> $v = 0.01036 \times 3.00 \times 10^8 = 3.1 \times 10^6\text{ m s}^{-1}$, moving away
+? 6.8/656.3 = 0.01036
+? 0.01036*300 = 3.1
+SLIP Divide by the wavelength measured in the **lab**, not the shifted one.
+**Binary stars** orbit each other. Their spectral lines split and rejoin as one comes towards us and the other moves away. In an **eclipsing** binary, the brightness dips twice in each orbit.
+## Hubble's law
+KEY $v = Hd$: the further away a galaxy is, the faster it is moving away. This is evidence that the universe is expanding.
+If everything has moved at a steady speed since the start, the age of the universe is about $\frac{1}{H}$.
+EX Estimate the age of the universe if $H = 65\text{ km s}^{-1}\text{ Mpc}^{-1}$.
+> $1\text{ Mpc} = 3.08 \times 10^{22}$ m, so $H = \frac{65 \times 10^3}{3.08 \times 10^{22}} = 2.11 \times 10^{-18}\text{ s}^{-1}$
+> Age $= \frac{1}{H} = 4.74 \times 10^{17}$ s, or about 15 billion years
+? 6.5/3.08 = 2.11
+? 3.08/6.5 = 0.474
+? 4.74*10^17/3.156/10^16 = 15
+## The Big Bang
+The universe began from a very hot, dense point and has been expanding ever since. The evidence:
+- **Red shift** of distant galaxies, following Hubble's law.
+- **Cosmic microwave background radiation**: seen in every direction, matching a black body at about 2.7 K. It's radiation from the early universe, stretched as space expanded.
+- The **abundance of hydrogen and helium**, in a ratio of about 3 to 1 by mass, matches early fusion that stopped as the universe cooled.
+EXAM For CMBR, say that it comes from **all directions** and that its wavelength has been **stretched by expansion**, from gamma to microwave.
+## Quasars
+**Quasars** are among the most distant objects we can measure. They were first found as strong radio sources.
+- They have very large red shifts, so they are very far away.
+- They must be extremely powerful to be seen at that distance.
+- Their brightness changes quickly, so they must be small, about the size of a solar system.
+They are thought to be **active supermassive black holes**, with matter falling in.
+EX A quasar with $z = 0.16$ has the same brightness as a star in our galaxy 1000 ly away. If $H = 65\text{ km s}^{-1}\text{ Mpc}^{-1}$, how far away is it?
+> $v = 0.16 \times 3.00 \times 10^5 = 48\,000\text{ km s}^{-1}$
+> $d = \frac{48\,000}{65} = 740$ Mpc
+? 0.16*300000 = 48000
+? 48000/65 = 738
+> That is about 2.4 billion light years.
+? 738*3.26/1000 = 2.4
+## Exoplanets
+Planets outside our solar system are hard to see directly: they are tiny, dim, and lost in the glare of their stars.
+- **Radial velocity**: star and planet orbit a shared centre of mass. The star wobbles, so its light is red shifted and then blue shifted.
+- **Transit**: when a planet passes in front of its star, the brightness dips. The size of the dip gives the planet's size.
+EX A transit makes a star 1.0% dimmer. How does the planet's radius compare with the star's?
+> The dip is the ratio of areas, $\frac{r^2}{R^2} = 0.010$
+> $\frac{r}{R} = 0.10$, so it is a tenth of the star's radius.
+? sqrt(0.01) = 0.10
+SLIP The transit method only works if the planet's orbit is lined up with us. Both methods find large planets close to their stars most easily.
+TRY A galaxy is 100 Mpc away. How fast is it moving if $H = 65\text{ km s}^{-1}\text{ Mpc}^{-1}$? :: $6500\text{ km s}^{-1}$
+? 65*100 = 6500
