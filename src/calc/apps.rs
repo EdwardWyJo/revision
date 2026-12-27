@@ -86,6 +86,8 @@ pub struct Graph {
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(tag = "row", rename_all = "lowercase")]
 pub enum Row {
+    /// A heading in blue, as at the top of a list to choose from.
+    Title { text: String },
     Text { text: String },
     Error { text: String },
     /// `pick` is highlighted whole, so that typing replaces it. `off` is a graph switched off.
@@ -1381,12 +1383,18 @@ impl Calc {
             }
             (_, STATS, _) => self.statistics(&mut v),
             (_, DIST, 0) => {
+                v.push(Row::Title { text: "Select Distribution".into() });
                 for (i, d) in DISTRIBUTIONS.iter().enumerate() {
                     v.push(self.item(&format!("pick:dist:{i}"), d.0, "", ""));
                 }
                 Ok(())
             }
-            (_, DIST, t) => self.distributions(&mut v, t == 2),
+            (_, DIST, t) => {
+                if t == 1 {
+                    v.push(Row::Title { text: DISTRIBUTIONS[self.pick("dist").min(DISTRIBUTIONS.len() - 1)].0.into() });
+                }
+                self.distributions(&mut v, t == 2)
+            }
             (_, GRAPH, 0) => {
                 self.functions(&mut v);
                 Ok(())

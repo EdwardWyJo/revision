@@ -430,20 +430,26 @@ const CI = {
   shift: '<path d="M12 5 6 12h3.500v7h5v-7H18z" fill="currentColor"/>', vars: '<path d="M9 7h11v10H9zM12.500 10l4 4M16.500 10l-4 4M6 12H2.500M4.500 9.500 2 12l2.500 2.500"/>', catalog: '<path d="M12 8c-2-1.500-5-2-8-1.500V17c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V6.500C17 6 14 6.500 12 8zM12 8v10.500"/>',
   tools: '<g fill="currentColor" stroke="none"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></g>', del: '<path d="M9 6h11v12H9l-5-6zM12.500 10l4 4M16.500 10l-4 4"/>',
 };
-const CK = { frac: '<span class="fr"><i></i><b></b></span>', sqrt: '√<i class="bx"></i>', pow: '<i class="bx"></i><sup><i class="bx o"></i></sup>', '²': '<i class="bx"></i><sup>2</sup>', exp: '<em>e</em><sup><i class="bx"></i></sup>', sci: '×10<sup><i class="bx"></i></sup>', x: '<em>x</em>' };
+const CK = { frac: '<span class="fr"><i></i><b></b></span>', sqrt: '√<i class="bx"></i>', pow: '<i class="bx"></i><sup><i class="bx o"></i></sup>', '²': '<i class="bx"></i><sup>2</sup>', exp: '<em>e</em><sup><i class="bx"></i></sup>', sci: '×10<sup><i class="bx"></i></sup>', x: '<span class="xt"><em>x</em><small>θ,T</small></span>', format: '<span class="fmt">FORMAT</span>' };
+// small squares are drawn, because phones turn the characters for them into emoji
+const BX = '<i class="bx"></i>', BO = '<i class="bx o"></i>';
+const SL = { 'ⁿ√': `<sup>${BX}</sup>√${BO}`, 'logₐ': `log<sub>${BX}</sub>${BO}`, 'a b/c': `${BX}<span class="fr s"><i></i><b></b></span>` };
+const NAMES = { home: 'HOME', settings: 'SETTINGS', shift: 'SHIFT', alpha: 'A-LOCK', vars: 'VARIABLE', catalog: 'CATALOG', tools: 'TOOLS' };
+// navy is the current colour, so that it turns white when highlighted
 const HI = [
-  '<path d="M9 9l8 8M17 9l-8 8M31 13h10M36 6.500v.1M36 19.500v.1M13 27v10M8 32h10M31 32h10"/>',
-  '<path d="M7 38h36M12 38V24M22 38V14M32 38V19M42 38V9"/>',
-  '<path d="M4 38h42M6 36c10-1 12-27 19-27s9 26 19 27M25 9v29"/>',
-  '<path d="M5 27C10 4 17 4 22 18s9 10 14-9M23 27h21v14H23zM23 32h21M33.500 27v14"/>',
-  '<path d="M6 13l7 9M13 13l-7 9M16 9h4l-4 5h4M27 17h7M30.500 13.500v7M39 12v10M6 33h8M26 30h9M26 36h9"/>',
-  '<path d="M25 25h.1M8 25a17 7 0 1 0 34 0 17 7 0 1 0-34 0M16.500 10.300a17 7 60 1 0 17 29.400 17 7 60 1 0-17-29.400M33.500 10.300a17 7 120 1 0-17 29.400 17 7 120 1 0 17-29.400"/>',
+  '<g stroke-width="4"><path stroke="#35a7ff" d="M9 8l9 9M18 8l-9 9"/><path d="M31 12.5h12M37 6.500v.1M37 18.500v.1M8 32h12M14 26v12"/><path stroke="#ff8a1f" d="M31 32h12"/></g>',
+  '<circle cx="15" cy="17" r="11"/><path fill="#35a7ff" stroke="none" d="M15 17V6a11 11 0 0 1 9.500 16.500z"/><path fill="currentColor" stroke="none" d="M27 29h5v9h-5zM34 22h5v16h-5zM41 14h5v24h-5z"/>',
+  '<path fill="#f03a1c" stroke="none" d="M10 36c5-3 8-13 11-21v21z"/><path d="M3 38h44M5 36.500c11-1 12-28 20-28s9 27 20 28M25 8.500V38"/>',
+  '<path stroke="#35a7ff" d="M4 25C9 4 15 4 20 17s8 10 13-7"/><path d="M4 31 34 6"/><path fill="#fff" d="M24 24h22v15H24z"/><path d="M24 29h22M35 24v15M24 34h22"/>',
+  '<g stroke="none" font-family="Arial" font-weight="700" font-size="12.5" fill="currentColor"><text x="1" y="20"><tspan fill="#35a7ff">a</tspan>x²+<tspan fill="#35a7ff">b</tspan>x</text><text x="9" y="37">+<tspan fill="#35a7ff">c</tspan>=0</text></g>',
+  '<circle cx="25" cy="23" r="3.500" fill="#f03a1c" stroke="none"/><g stroke-width="2.500"><ellipse cx="25" cy="23" rx="19" ry="7"/><ellipse cx="25" cy="23" rx="19" ry="7" transform="rotate(60 25 23)"/><ellipse cx="25" cy="23" rx="19" ry="7" transform="rotate(120 25 23)" stroke="#35a7ff"/></g>',
 ];
 const ci = n => `<svg viewBox="0 0 24 24">${CI[n]}</svg>`;
 const keyFace = (id, l) => CI[id] ? ci(id) : CK[id] ?? l;
 function keyHtml([id, l, s, a], tall) {
   const kind = /^[0-9.]$/.test(id) || id === 'sci' ? 'num' : ['+', '−', '×', '÷'].includes(id) ? 'op' : ['del', 'clear'].includes(id) ? 'del' : id === 'exe' || id === 'ok' ? 'go' : '';
-  return `<div class="k ${tall ? '' : 'flat'}">${tall ? `<small><i>${s.replace('ⁿ√', '<sup>▪</sup>√▫').replace('logₐ', 'log<sub>▪</sub>▫').replace('a b/c', '▪<span class="fr s"><i></i><b></b></span>')}</i><u>${a}</u></small>` : ''}<button data-ck="${id}" class="${kind}" aria-label="${l}">${keyFace(id, l)}</button></div>`;
+  const top = tall ? `<small><i>${SL[s] ?? s}</i><u>${a}</u></small>` : `<small class="nm n-${id}">${NAMES[id] ?? ''}</small>`;
+  return `<div class="k">${top}<button data-ck="${id}" class="${kind}" aria-label="${l}">${keyFace(id, l)}</button></div>`;
 }
 let held;
 function letGo() { clearTimeout(held); held = null; }
@@ -467,20 +473,21 @@ function calculator(more = {}) {
   }
   const $c = s => over.querySelector(s);
   $c('.use').hidden = !q || !focus || !c.answer;
-  $c('.cstat').innerHTML = c.home ? '<b>HOME</b>' : `<span class="${c.shift ? 'lit s' : ''}">${c.shift ? 'S' : ''}</span><span class="${c.alpha ? 'lit a' : ''}">${c.alpha ? 'A' : ''}</span><b>${c.title}</b>${c.decimal ? '' : '<em>√π</em>'}<em>${c.deg ? 'Deg' : 'Rad'}</em>`;
+  $c('.cstat').classList.toggle('home', !!c.home);
+  $c('.cstat').innerHTML = c.home ? '<b>HOME</b>' : `<span class="${c.shift ? 'lit s' : ''}">${c.shift ? 'S' : ''}</span><span class="${c.alpha ? 'lit a' : ''}">${c.alpha ? 'A' : ''}</span>${c.decimal ? '' : '<em class="pi">√π</em>'}<em>${c.deg ? 'Deg' : 'Rad'}</em><em class="fi"><span class="fr"><i></i><b></b></span></em><b>${c.title.replace('&', '&amp;')}</b>`;
   $c('.ckeys').classList.toggle('shifted', c.shift); $c('.ckeys').classList.toggle('alphaed', c.alpha);
   const scr = $c('.cscreen'), was = scr.scrollTop, same = scr.dataset.at === c.title + c.tab;
   const opt = o => `${o.key ? `<i class="on">${o.key}</i>` : ''}`;
   const cell = ([id, m, f]) => id ? `<td><button data-ct="${id}" class="${f ? 'hl' : ''}">${m || '&nbsp;'}</button></td>` : `<td>${m}</td>`;
-  scr.innerHTML = c.home ? `<div class="chome">${c.home.apps.map((a, i) => `<button data-ct="app:${i}" class="${i === c.home.at ? 'hl' : ''}"><i class="on">${a[1]}</i><svg viewBox="0 0 50 46">${HI[i]}</svg><span>${a[0].replace('&', '&amp;')}</span></button>`).join('')}</div>`
+  scr.innerHTML = c.home ? `<div class="chome">${c.home.apps.map((a, i) => `<button data-ct="app:${i}" ><span class="pic ${i === c.home.at ? 'hl' : ''}"><svg viewBox="0 0 50 46">${HI[i]}</svg><i class="on">${a[1]}</i></span><span>${a[0].replace('&', '&amp;')}</span></button>`).join('')}</div>`
     : c.rows.map(r => ({
-      text: () => `<div class="ct">${r.html}</div>`, error: () => `<div class="ce" role="alert">${r.html}</div>`,
-      input: () => r.label ? `<button data-ct="${r.id}" class="ci ${r.pick ? 'hl' : r.focus ? 'here' : ''} ${r.off ? 'off' : ''} ${/^(y|xt|yt)\d$/.test(r.id) ? 'fn n' + (r.id.slice(-1) - 1) : ''}"><span>${r.label}</span><span class="v">${r.math || '&nbsp;'}</span></button>` : `<button data-ct="${r.id}" class="cline ${r.focus ? 'here' : ''}">${r.math}</button>`,
+      title: () => `<div class="ch">${r.html}</div>`, text: () => `<div class="ct">${r.html}</div>`, error: () => `<div class="ce" role="alert">${r.html}</div>`,
+      input: () => r.label ? `<button data-ct="${r.id}" class="ci ${r.pick ? 'hl' : r.focus ? 'here' : ''} ${r.off ? 'off' : ''} ${/^(y|xt|yt)\d$/.test(r.id) ? 'fn n' + (r.id.slice(-1) - 1) : ''}"><span class="${/=<\/mo>/.test(r.label) ? '' : 'co1'}">${r.label}</span><span class="v">${r.math || '&nbsp;'}</span></button>` : `<button data-ct="${r.id}" class="cline ${r.focus ? 'here' : ''}">${r.math}</button>`,
       item: () => `<button data-ct="${r.id}" class="cb ${r.focus ? 'hl' : ''}">${opt(r)}<span>${r.label}</span><span class="v">${r.value}${r.math}</span><em>›</em></button>`,
       go: () => `<button data-ct="${r.id}" class="cgo ${r.focus ? 'hl' : ''}">${r.label}</button>`,
       grid: () => `<div class="cgrid"><table>${r.head.length ? `<tr>${r.head.map(h => `<th>${h}</th>`).join('')}</tr>` : ''}${r.cells.map(x => `<tr>${x.map(cell).join('')}</tr>`).join('')}</table></div>`,
       out: () => `<div class="co"><span>${r.label}</span><span class="v">${r.math}</span></div>`,
-      past: () => `<button data-ct="line:${r.id}" class="cline ${r.line ? 'hl' : r.editing ? 'here' : ''}">${r.math}</button><button data-ct="res:${r.id}" class="cres ${r.answer ? 'hl' : ''}">${r.result}</button>`,
+      past: () => `<button data-ct="line:${r.id}" class="cline ${r.editing ? 'here' : ''}"><span class="${r.line ? 'hl' : ''}">${r.math}</span></button><button data-ct="res:${r.id}" class="cres"><span class="${r.answer ? 'hl' : ''}">${r.result}</span></button>`,
       graph: () => plot(r.graph),
     })[r.row]()).join('');
   // the picture takes the room the rows above it leave
@@ -512,7 +519,7 @@ function plot(g, H = 216) {
   ${ticks(g.y, H / 36).filter(t => t > 0 || g.y[0] < -g.y[1] * .2).map(t => `<path class="gr" d="M0 ${Y(t)}H${W}"/>${t ? `<text x="${ax > W - 30 ? ax - 4 : ax + 4}" y="${Y(t) + 4}" text-anchor="${ax > W - 30 ? 'end' : 'start'}">${t}</text>` : ''}`).join('')}
   ${g.shade.length ? `<path class="area" clip-path="url(#gc)" d="M${g.shade.map(p => pt(p)).join('L')}Z"/>` : ''}${g.bars.map(([x, y, on]) => `<path class="bar ${on ? 'in' : ''}" d="M${(X(x) - bw / 2).toFixed(2)} ${Y(0)}V${Y(y).toFixed(2)}h${bw.toFixed(2)}V${Y(0)}z"/>`).join('')}
   <path class="ax" d="M0 ${ay}H${W}M${ax} 0V${H}"/><g clip-path="url(#gc)">${g.curves.map((c, i) => `<path class="cv c${g.lines[i] ?? i}" d="${c.map(p => 'M' + p.map(pt).join('L')).join('')}"/>`).join('')}
-  ${g.at ? `<path class="ptr" d="M${X(g.at[0]) - 9} ${Y(g.at[1])}h18M${X(g.at[0])} ${Y(g.at[1]) - 9}v18"/>` : ''}</g></svg>`;
+  ${g.curves.length && !(g.y[0] < 0 && g.y[0] > -g.y[1] * .2) ? `<text class="axn" x="${W - 5}" y="${Math.max(12, ay - 5)}" text-anchor="end">x</text><text class="axn" x="${ax > 20 ? ax - 5 : ax + 5}" y="12" text-anchor="${ax > 20 ? 'end' : 'start'}">y</text>` : ''}${g.at ? `<path class="ptr" d="M${X(g.at[0]) - 9} ${Y(g.at[1])}h18M${X(g.at[0])} ${Y(g.at[1]) - 9}v18"/>` : ''}</g></svg>`;
 }
 const kinds = official => `<div class="turn"><div class="seg wideseg"><button data-kind="typed" class="${official ? '' : 'on'}">Typed</button><button data-kind="official" class="${official ? 'on' : ''}">Official</button></div></div>`;
 async function officialBook(subject) {
@@ -672,7 +679,7 @@ async function more() {
   ${["Maths and Further Maths booklet", "Physics booklet"].map((t, i) => `<button class="item" data-bookof="${i + 1}"><span></span><span>${t}</span><b class="muted">›</b></button>`).join('')}</div>
   <h2>Your day</h2><div class="card"><button class="item" data-act="dates"><span></span><span>Exam dates</span><b class="muted">›</b></button><label class="item"><span></span><span>Minutes a day</span><input class="entry num" type="number" inputmode="numeric" data-set="minutes" value="${s.minutes}"></label><label class="item"><span></span><span>New cards a day</span><input class="entry num" type="number" inputmode="numeric" data-set="newCards" value="${s.newCards}"></label></div>
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it. Use a copy to move it to or from your phone." : "Progress is only kept on this device. Save a copy now and then, or use one to move between your phone and computer."}</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
-  ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}<p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.7.0a</p>`;
+  ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}<p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.7.1a</p>`;
 }
 Object.assign(ACT, {
   connect: async b => {

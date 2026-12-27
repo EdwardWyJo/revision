@@ -12,6 +12,16 @@ pub fn math(src: &str, display: bool) -> String {
     format!("<math{}>{}</math>", if display { " display=\"block\"" } else { "" }, node(&n, display))
 }
 
+/// Maths for the calculator's screen: large, upright letters, and never centred.
+/// Safari centres display="block" whatever the page asks for.
+pub fn lcd(src: &str) -> String {
+    let n = tex::parse(src, &mut vec![]);
+    upright(&format!("<math displaystyle=\"true\">{}</math>", node(&n, true)))
+}
+pub fn upright(html: &str) -> String {
+    html.replace("<mi>", "<mi mathvariant=\"normal\">")
+}
+
 fn row(v: &[Node], display: bool) -> String {
     let mut out = String::from("<mrow>");
     // a minus sign after nothing, an operator or an open bracket belongs to what follows

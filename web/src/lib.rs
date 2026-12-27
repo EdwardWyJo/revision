@@ -549,11 +549,13 @@ impl App {
 
     fn calculator(&self) -> Value {
         let c = &self.calc;
-        let m = |l: &str| if l.is_empty() { String::new() } else { math(l, true) };
+        let m = |l: &str| if l.is_empty() { String::new() } else { html::lcd(l) };
+        let inline = |l: &str| html::upright(&inline(l));
         let rows: Vec<Value> = c
             .screen()
             .into_iter()
             .map(|r| match r {
+                Row::Title { text } => json!({"row": "title", "html": inline(&text)}),
                 Row::Text { text } => json!({"row": "text", "html": rich(&text)}),
                 Row::Error { text } => json!({"row": "error", "html": inline(&text)}),
                 Row::Input { id, label, latex, focus, pick, off } => json!({"row": "input", "id": id, "label": inline(&label), "math": m(&latex), "focus": focus, "pick": pick, "off": off}),
