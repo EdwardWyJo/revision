@@ -170,3 +170,19 @@ body:has(#over.calc:not([hidden])) #cap{background:#000}
 .shifted .k small>i,.alphaed .k small u{color:#fff}
 @media (orientation:landscape) and (max-height:560px){#over.calc{--H:100cqh;--pb:calc(var(--sb) + 3px);--a:calc((100cqh - 118px - var(--pb))/9.500);--b:calc(var(--a)*1.120)}.calc .ohead{border-radius:0}.calc .cdisp{margin:0;border-width:0 10px calc(var(--sb) + 8px) calc(var(--sl) + 10px);border-radius:0 0 20px 0}.calc .ckeys{height:100cqh;padding:4px calc(var(--sr) + 8px) var(--pb) 8px;gap:3px}.k small{height:10px;line-height:10px;font-size:9.500px}.k .nm{height:9px;line-height:9px;font-size:7.500px}}
 .cdisp .hl .caret{background:#fff}.cline>span,.cres>span{padding-bottom:4px}
+/* textbooks */
+.read{line-height:1.55}.read h2{font-size:21px;margin:30px 0 10px}.read section:first-of-type h2{margin-top:16px}.read ul{margin-bottom:12px}.read li{margin-bottom:5px}.read p{margin-bottom:12px}
+.tb{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px}.tb>b,.tb summary>b{display:block;font-size:14px;margin-bottom:3px;color:var(--tc,var(--accent))}.tb p:last-child{margin-bottom:0}.tb .step:last-child{margin-bottom:0}
+.key{--tc:var(--accent)}.exam{--tc:var(--good)}.slip{--tc:var(--bad)}.key,.exam,.slip{background:color-mix(in srgb,var(--tc) 9%,var(--surface));border-color:color-mix(in srgb,var(--tc) 32%,var(--surface))}
+.ex>p{font-weight:600}.try summary{list-style:none;cursor:pointer;display:block}.try summary::-webkit-details-marker{display:none}.try summary span{color:var(--accent);font-weight:600;display:inline-block;padding:6px 0;min-height:32px}.try[open] summary span{display:none}.try[open] summary{margin-bottom:8px}
+.toc{padding-block:4px}.toc summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--accent);cursor:pointer}.toc .item>span:first-child{display:none}
+.hit{align-items:flex-start}.hit .dot{margin-top:7px}.hit .said{color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+figure{margin:4px 0 16px}figcaption{font-size:14px;color:var(--muted);line-height:1.4;margin-top:4px}.tfig{display:block;width:100%;max-width:520px;margin:0 auto}.tfig text{font-size:11px;fill:var(--muted)}.tfig .lb{fill:var(--text);font-size:12px}.tfig .axis,.tfig .ln2{stroke:var(--text);stroke-width:1.2}.tfig .dash{stroke-dasharray:4 3}.tfig .bar{fill:var(--s0)}.tfig .area{fill:var(--s0);opacity:.3}.tfig .a1{fill:var(--s1)}.tfig .shape{fill:var(--surface);stroke:var(--text);stroke-width:1.4}.tfig .gap{fill:var(--bg)}.tfig .tip,.tfig .dot2{fill:var(--text)}.read .step,.read p{overflow-wrap:anywhere}.read .scroll{margin-bottom:12px}.read table{font-size:15px}.read .display{overflow-x:auto}
+nav button{min-width:0}
+.tfig .gr{stroke:var(--line);stroke-width:1}
+
+/* the countdown to the next exam */
+.next{display:grid;gap:4px;padding:22px 20px;border-left:5px solid var(--c)}.next b{font-size:52px;line-height:1.1;font-variant-numeric:tabular-nums}.next span{font-size:19px;font-weight:600}
+/* one deck for each subject */
+.decks{display:grid;gap:12px}.decks .card{margin:0;width:100%;text-align:left}
+@media (min-width:700px){.decks{grid-template-columns:1fr 1fr}}
