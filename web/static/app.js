@@ -561,7 +561,7 @@ async function papers() {
   top_.innerHTML = '<h1>Papers</h1>';
   const scores = ask('scores');
   const missing = list.some(b => b.papers.some(p => !p.fetched && !have.has(p.id + '-q')));
-  const got = [...have].filter(k => /-q$/.test(k)).length, setup = !native && !get('storekey') && got < 40;
+  const setup = !native && !get('storekey');
   const addBox = `<h2>${setup ? "Or add files yourself" : "Add more papers"}</h2><div class="card"><p class="muted">Choose PDFs or a zip. They’re recognised by name, so don’t rename them.</p><label class="btn quiet"><span data-saying>Choose files</span><input type="file" accept=".zip,application/zip,application/pdf,.pdf" multiple data-many hidden></label></div>`;
   page.innerHTML = `<div class="chips">${SUBJECTS.map((s, i) => `<button data-psub="${i}" class="${i === psub ? 'on' : ''}">${s}</button>`).join('')}</div>
   ${setup ? connect() : ""}
@@ -665,7 +665,7 @@ async function more() {
   ${["Maths and Further Maths booklet", "Physics booklet"].map((t, i) => `<button class="item" data-bookof="${i + 1}"><span></span><span>${t}</span><b class="muted">›</b></button>`).join('')}</div>
   <h2>Your day</h2><div class="card"><button class="item" data-act="dates"><span></span><span>Exam dates</span><b class="muted">›</b></button><label class="item"><span></span><span>Minutes a day</span><input class="entry num" type="number" inputmode="numeric" data-set="minutes" value="${s.minutes}"></label><label class="item"><span></span><span>New cards a day</span><input class="entry num" type="number" inputmode="numeric" data-set="newCards" value="${s.newCards}"></label></div>
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it. Use a copy to move it to or from your phone." : "Progress is only kept on this device. Save a copy now and then, or use one to move between your phone and computer."}</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
-  ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : ""}<p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.6.0a</p>`;
+  ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}<p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.6.1a</p>`;
 }
 Object.assign(ACT, {
   connect: async b => {
@@ -674,6 +674,7 @@ Object.assign(ACT, {
     try { const l = await cloudList(k); put('storekey', k); navigator.storage?.persist?.(); toast(`Connected. ${l.filter(x => /-[qm]$/.test(x)).length} papers and mark schemes are ready`); papers(); }
     catch (e) { b.disabled = false; b.textContent = 'Connect'; toast(e instanceof TypeError ? 'Check you’re online, then try again' : e.message); }
   },
+  addkey: () => { document.querySelector('[data-tab=papers]').click(); setTimeout(() => document.querySelector('[data-key]')?.scrollIntoView({ block: 'center' }), 300); },
   disconnect: () => { if (!confirm('Remove the key from this device? Papers already on it stay.')) return; localStorage.removeItem('storekey'); localStorage.removeItem('storelist'); more(); },
   keepall: async b => {
     let l; try { l = await cloudList(); } catch (e) { return toast(e instanceof TypeError ? 'Check you’re online, then try again' : e.message); }
