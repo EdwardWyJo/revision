@@ -1,0 +1,574 @@
+# m.proof
+## The language of proof
+A **proof** is an argument that leaves no room for doubt. Checking lots of examples isn't a proof, however many you try.
+- $\Rightarrow$ means "implies". $x = 3 \Rightarrow x^2 = 9$ is true, but $x^2 = 9 \Rightarrow x = 3$ is false, because $x$ could be $-3$.
+- $\Leftrightarrow$ means it works both ways ("if and only if").
+KEY Write an even number as $2n$, an odd number as $2n + 1$, a multiple of 3 as $3n$, and a rational number as $\frac{a}{b}$, where these letters are integers.
+## Proof by deduction
+Start from facts you know and use logical steps to reach the result. Most algebra proofs are this type.
+EX Prove that the difference between the squares of two consecutive odd numbers is a multiple of 8.
+> Let the numbers be $2n - 1$ and $2n + 1$, where $n$ is an integer.
+> $(2n + 1)^2 - (2n - 1)^2 = 4n^2 + 4n + 1 - (4n^2 - 4n + 1) = 8n$
+> $8n$ is a multiple of 8, so the statement is true.
+EX Prove that $x^2 - 6x + 11 > 0$ for all real $x$.
+> Complete the square: $x^2 - 6x + 11 = (x - 3)^2 + 2$
+> A square is never negative, so $(x - 3)^2 + 2 \geq 2 > 0$.
+## Proof by exhaustion
+Split the problem into a limited number of cases and prove every one.
+EX Prove that $n^2 + n$ is even for every integer $n$.
+> If $n$ is even, $n = 2k$ and $n^2 + n = 4k^2 + 2k = 2(2k^2 + k)$, which is even.
+> If $n$ is odd, $n = 2k + 1$ and $n^2 + n = (2k + 1)(2k + 2) = 2(2k + 1)(k + 1)$, which is even.
+> Every integer is even or odd, so it is always true.
+## Disproof by counter-example
+One example that fails is enough to show a statement is false.
+EX Disprove: "$n^2 + n + 11$ is prime for every positive integer $n$."
+> $n = 10$ gives $100 + 10 + 11 = 121 = 11^2$, which isn't prime.
+? 10^2+10+11 = 121
+EXAM Show the working for your counter-example, and finish with a sentence such as "so the statement is false".
+## Proof by contradiction
+Assume the **opposite** of what you want to prove. Show that this leads to something impossible. The assumption must then be wrong.
+EX Prove that $\sqrt{2}$ is irrational.
+> Assume that $\sqrt{2}$ is rational, so $\sqrt{2} = \frac{a}{b}$ where $a$ and $b$ are integers with no common factor.
+> Then $a^2 = 2b^2$, so $a^2$ is even, and so $a$ is even. Let $a = 2c$.
+> $4c^2 = 2b^2$, so $b^2 = 2c^2$ and $b$ is even too.
+> So $a$ and $b$ have a common factor of 2, which contradicts the assumption. So $\sqrt{2}$ is irrational.
+EX Prove that there are infinitely many primes.
+> Assume there is a finite list of all the primes: $p_1, p_2, \ldots, p_n$.
+> Let $N = p_1p_2\cdots p_n + 1$. Dividing $N$ by any prime on the list leaves remainder 1.
+> So $N$ is either a new prime itself, or has a prime factor that isn't on the list. This is a contradiction, so there are infinitely many primes.
+SLIP $N$ isn't always prime. You must say "or has a prime factor not on the list".
+TRY What would you assume to prove by contradiction that "if $n^2$ is odd then $n$ is odd"? :: Assume there is an **even** $n$ for which $n^2$ is odd.
+
+# m.alg
+## Indices and surds
+KEY $a^{-n} = \frac{1}{a^n}$, $\quad a^{1/n} = \sqrt[n]{a}$, $\quad a^{m/n} = \left(\sqrt[n]{a}\right)^m$
+To **rationalise** a denominator such as $a + \sqrt{b}$, multiply top and bottom by $a - \sqrt{b}$.
+EX Write $\frac{6}{3 - \sqrt{7}}$ in the form $a + b\sqrt{7}$.
+> $\frac{6(3 + \sqrt{7})}{(3 - \sqrt{7})(3 + \sqrt{7})} = \frac{6(3 + \sqrt{7})}{9 - 7} = 9 + 3\sqrt{7}$
+? 6/(3-sqrt(7)) = 16.937
+? 9+3*sqrt(7) = 16.937
+## Quadratics
+| Discriminant $b^2 - 4ac$ | Roots
+| Positive | Two different real roots
+| Zero | One repeated root
+| Negative | No real roots
+**Completing the square** shows the turning point: $a(x + p)^2 + q$ has its vertex at $(-p, q)$.
+EX Find the values of $k$ for which $x^2 + kx + 9 = 0$ has no real roots.
+> $b^2 - 4ac < 0$, so $k^2 - 36 < 0$
+> $-6 < k < 6$
+SLIP Read the wording. "Real roots" means $b^2 - 4ac \geq 0$, but "two distinct real roots" means $> 0$.
+**Hidden quadratics** include $x^4 - 5x^2 + 4 = 0$ and $2^{2x} - 6(2^x) + 8 = 0$. Substitute for the repeated part.
+## Inequalities
+For a quadratic, find the roots and **sketch**. Below the axis is one region between the roots. Above it is two separate regions.
+EX Solve $x^2 - x - 6 > 0$.
+> $(x - 3)(x + 2) = 0$ gives $x = 3$ and $x = -2$.
+> The curve is above the axis outside the roots: $x < -2$ or $x > 3$.
+In **set notation** this is $\{x : x < -2\} \cup \{x : x > 3\}$.
+SLIP Multiplying or dividing by a negative number reverses the sign. With an unknown on the bottom, such as $\frac{4}{x} < 2$, multiply by $x^2$, as you don't know if $x$ is negative.
+## Polynomials and the factor theorem
+KEY If $f(a) = 0$ then $(x - a)$ is a factor of $f(x)$. If $f\left(\frac{b}{a}\right) = 0$ then $(ax - b)$ is a factor.
+EX Factorise $f(x) = 2x^3 - 3x^2 - 11x + 6$ completely.
+> $f(3) = 54 - 27 - 33 + 6 = 0$, so $(x - 3)$ is a factor.
+> Divide: $f(x) = (x - 3)(2x^2 + 3x - 2)$
+> $= (x - 3)(2x - 1)(x + 2)$
+? 2*27-3*9-11*3+6 = 0
+? 2*(-2)^3-3*4+22+6 = 0
+## Functions
+A **function** gives exactly one output for each input. The **domain** is the set of inputs and the **range** is the set of outputs.
+- $fg(x)$ means do $g$ **first**, then $f$.
+- $f^{-1}(x)$ exists only if $f$ is **one-to-one**. Its graph is the reflection of $f$ in $y = x$.
+KEY The domain of $f^{-1}$ is the range of $f$, and the range of $f^{-1}$ is the domain of $f$.
+EX $f(x) = \frac{2x + 1}{x - 3}$, $x \neq 3$. Find $f^{-1}(x)$.
+> $y(x - 3) = 2x + 1$, so $xy - 2x = 3y + 1$
+> $x = \frac{3y + 1}{y - 2}$
+> $f^{-1}(x) = \frac{3x + 1}{x - 2}$, $x \neq 2$
+EXAM If a question asks for the inverse function, give its domain too.
+## Modulus
+$|x|$ is the size of $x$, ignoring its sign. To draw $y = |f(x)|$, reflect anything below the $x$-axis upwards. To draw $y = f(|x|)$, keep the right side and reflect it in the $y$-axis.
+EX Solve $|2x - 5| = x + 1$.
+> $2x - 5 = x + 1$ gives $x = 6$.
+> $-(2x - 5) = x + 1$ gives $x = \frac{4}{3}$.
+> Check that $x + 1 \geq 0$ for both. Both are valid.
+? abs(2*6-5) = 7
+? abs(2*4/3-5) = 2.3333
+? 4/3+1 = 2.3333
+FIG -1 8 -2 9 | $y = |2x - 5|$ in blue meets $y = x + 1$ in orange twice. | x | y
+xt 2 4 6 8
+yt 2 4 6 8
+curve -1 7 0 abs(2x-5)
+curve -1 8 1 x+1
+dot 6 7
+dot 1.333 2.333
+END
+## Transforming graphs
+| Equation | Effect
+| $y = f(x) + a$ | Up by $a$
+| $y = f(x + a)$ | **Left** by $a$
+| $y = af(x)$ | Stretch in the $y$ direction, scale factor $a$
+| $y = f(ax)$ | Stretch in the $x$ direction, scale factor $\frac{1}{a}$
+| $y = -f(x)$ | Reflection in the $x$-axis
+| $y = f(-x)$ | Reflection in the $y$-axis
+Changes **inside** the bracket affect $x$, and do the opposite of what you'd expect.
+## Partial fractions
+| Denominator | Form
+| $(x + a)(x + b)$ | $\frac{A}{x + a} + \frac{B}{x + b}$
+| $(x + a)(x + b)^2$ | $\frac{A}{x + a} + \frac{B}{x + b} + \frac{C}{(x + b)^2}$
+EX Write $\frac{5x + 1}{(x - 1)(x + 2)}$ in partial fractions.
+> $5x + 1 = A(x + 2) + B(x - 1)$
+> $x = 1$: $6 = 3A$, so $A = 2$
+> $x = -2$: $-9 = -3B$, so $B = 3$
+> $\frac{2}{x - 1} + \frac{3}{x + 2}$
+? 6/3 = 2
+? 9/3 = 3
+If the top has the same degree as the bottom, or higher, divide first.
+TRY $f(x) = x^2$ and $g(x) = x + 3$. What is $fg(2)$? :: $g(2) = 5$ and then $f(5) = 25$.
+
+# m.coord
+## Straight lines
+KEY Gradient $m = \frac{y_2 - y_1}{x_2 - x_1}$. Equation: $y - y_1 = m(x - x_1)$. Parallel lines have equal gradients. Perpendicular gradients multiply to $-1$.
+EX Find the perpendicular bisector of $A(1, 2)$ and $B(7, 6)$.
+> Midpoint: $(4, 4)$
+> Gradient of $AB$ is $\frac{4}{6} = \frac{2}{3}$, so the perpendicular gradient is $-\frac{3}{2}$.
+> $y - 4 = -\frac{3}{2}(x - 4)$, or $3x + 2y = 20$
+? 3*4+2*4 = 20
+The distance between two points is $\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$.
+In **models**, give the gradient and intercept in context with units, such as "the cost rises by £3 for each extra mile".
+## Circles
+KEY $(x - a)^2 + (y - b)^2 = r^2$ has centre $(a, b)$ and radius $r$.
+EX Find the centre and radius of $x^2 + y^2 - 6x + 4y - 12 = 0$.
+> $(x - 3)^2 - 9 + (y + 2)^2 - 4 - 12 = 0$
+> $(x - 3)^2 + (y + 2)^2 = 25$
+> The centre is $(3, -2)$ and the radius is 5.
+? 9+4+12 = 25
+Three facts solve most circle problems:
+- A **tangent** is perpendicular to the radius where they meet.
+- The perpendicular from the centre to a **chord** bisects it.
+- The angle in a **semicircle** is 90°.
+EX Find the tangent to that circle at $(6, 2)$.
+> The gradient of the radius is $\frac{2 - (-2)}{6 - 3} = \frac{4}{3}$.
+> The tangent has gradient $-\frac{3}{4}$.
+> $y - 2 = -\frac{3}{4}(x - 6)$, so $3x + 4y = 26$
+? 3*6+4*2 = 26
+FIG -4 14 -8 5 | The tangent at $(6, 2)$ is at right angles to the radius. | x | y
+xt -2 0 2 4 6 8 10
+yt -6 -4 -2 2 4
+curve -2 8 0 -2+sqrt(abs(25-(x-3)^2))
+curve -2 8 0 -2-sqrt(abs(25-(x-3)^2))
+curve 2 14 1 (26-3x)/4
+line 3 -2 6 2 dash
+dot 3 -2
+dot 6 2
+END
+## Lines meeting curves
+Substitute the line into the curve to get a quadratic. The discriminant tells you how many times they meet: positive for twice, zero for a tangent, negative for never.
+EXAM "Show that the line is a tangent" means showing the quadratic has a repeated root. Say so in words.
+## Parametric equations
+$x$ and $y$ are each given in terms of a third variable, $t$ or $\theta$. To get the **Cartesian** equation, get rid of the parameter.
+EX $x = 3\cos\theta$, $y = 2\sin\theta$. Find the Cartesian equation.
+> $\cos\theta = \frac{x}{3}$ and $\sin\theta = \frac{y}{2}$
+> $\cos^2\theta + \sin^2\theta = 1$, so $\frac{x^2}{9} + \frac{y^2}{4} = 1$
+KEY The range of $x(t)$ gives the **domain** of the Cartesian function, and the range of $y(t)$ gives its **range**.
+SLIP Check the values $t$ is allowed to take. They may give only part of the curve.
+TRY Does the point $(5, 1)$ lie inside the circle $(x - 2)^2 + (y - 3)^2 = 16$? :: $3^2 + (-2)^2 = 13 < 16$, so yes.
+? 9+4 = 13
+
+# m.seq
+## Arithmetic sequences
+Each term goes up by a **common difference** $d$ from a first term $a$.
+KEY $u_n = a + (n - 1)d$ and $S_n = \frac{n}{2}(2a + (n - 1)d) = \frac{n}{2}(a + l)$
+EX The 3rd term is 11 and the 8th is 31. Find the sum of the first 20 terms.
+> $a + 2d = 11$ and $a + 7d = 31$, so $5d = 20$
+> $d = 4$ and $a = 3$
+> $S_{20} = 10(6 + 19 \times 4) = 820$
+? 10*(6+19*4) = 820
+**Proof of the sum.** Write the sum forwards and backwards, and add. Each of the $n$ pairs makes $2a + (n - 1)d$, so $2S_n = n(2a + (n - 1)d)$. You can be asked for this.
+## Geometric sequences
+Each term is multiplied by a **common ratio** $r$.
+KEY $u_n = ar^{n-1}$, $\quad S_n = \frac{a(1 - r^n)}{1 - r}$, $\quad S_{\infty} = \frac{a}{1 - r}$ if $|r| < 1$
+**Proof of the sum.** Write $S_n = a + ar + \cdots + ar^{n-1}$ and $rS_n = ar + ar^2 + \cdots + ar^n$. Subtract: $S_n(1 - r) = a(1 - r^n)$.
+EX A geometric series has first term 12 and sum to infinity 20. Find $r$ and the smallest $n$ with $S_n > 19.9$.
+> $\frac{12}{1 - r} = 20$, so $r = 0.4$
+> $20(1 - 0.4^n) > 19.9$, so $0.4^n < 0.005$
+> $n > \frac{\ln 0.005}{\ln 0.4} = 5.78$, so $n = 6$
+? 1-12/20 = 0.4
+? ln(0.005)/ln(0.4) = 5.78
+SLIP $\ln 0.4$ is negative, so dividing by it reverses the inequality.
+## Sigma notation and recurrence
+$\sum_{r=1}^{5}(2r + 1)$ means put $r = 1, 2, 3, 4, 5$ and add. From $r = 1$ to $n$ there are $n$ terms, but from $r = 3$ to $n$ there are $n - 2$.
+A **recurrence relation** gives each term from the one before. A sequence can be **increasing**, **decreasing**, or **periodic** (it repeats, and its **order** is how many terms before it does).
+EX $u_1 = 2$ and $u_{n+1} = \frac{1}{1 - u_n}$. Find $\sum_{r=1}^{50} u_r$.
+> $u_2 = -1$, $u_3 = \frac{1}{2}$, $u_4 = 2$, so it has order 3.
+> Each group of 3 adds up to $\frac{3}{2}$. There are 16 groups, and then $u_{49} = 2$ and $u_{50} = -1$.
+> The sum is $16 \times \frac{3}{2} + 1 = 25$.
+? 16*1.5+1 = 25
+? 1/(1-2) = -1
+? 1/(1-(-1)) = 0.5
+## Binomial expansion: positive whole powers
+$$(a + b)^n = a^n + \binom{n}{1}a^{n-1}b + \binom{n}{2}a^{n-2}b^2 + \cdots + b^n$$
+EX Find the coefficient of $x^3$ in $(2 - 3x)^6$.
+> The term is $\binom{6}{3} \times 2^3 \times (-3x)^3$
+> $= 20 \times 8 \times (-27)x^3 = -4320x^3$
+? 20*8*(-27) = -4320
+SLIP Put the whole of $-3x$ in a bracket, so that both the sign and the 3 are raised to the power.
+## Binomial expansion: any power
+$$(1 + x)^n = 1 + nx + \frac{n(n - 1)}{2!}x^2 + \frac{n(n - 1)(n - 2)}{3!}x^3 + \cdots$$
+KEY This is valid only for $|x| < 1$. For $(1 + bx)^n$, that means $|x| < \frac{1}{|b|}$. The bracket must start with **1**, so take out a factor first if it doesn't.
+EX Expand $\sqrt{4 + x}$ up to $x^2$, and say when it is valid.
+> $(4 + x)^{1/2} = 4^{1/2}\left(1 + \frac{x}{4}\right)^{1/2} = 2\left(1 + \frac{x}{4}\right)^{1/2}$
+> $= 2\left(1 + \frac{1}{2} \times \frac{x}{4} + \frac{\frac{1}{2} \times -\frac{1}{2}}{2} \times \frac{x^2}{16} + \cdots\right)$
+> $= 2 + \frac{x}{4} - \frac{x^2}{64} + \cdots$
+> Valid for $\left|\frac{x}{4}\right| < 1$, so $|x| < 4$.
+? 2*(-1/8)/16 = -0.015625
+? 1/64 = 0.015625
+TRY A geometric series has $r = -0.5$ and $a = 6$. What is its sum to infinity? :: $\frac{6}{1.5} = 4$
+? 6/1.5 = 4
+
+# m.trig
+## Radians
+KEY $\pi$ radians $= 180°$. Arc length $s = r\theta$ and sector area $A = \frac{1}{2}r^2\theta$, with $\theta$ in radians.
+EX A sector has radius 6 cm and angle 0.8 radians. Find the area of the segment.
+> Sector: $\frac{1}{2} \times 36 \times 0.8 = 14.4$
+> Triangle: $\frac{1}{2} \times 36 \times \sin 0.8 = 12.91$
+> Segment: $14.4 - 12.91 = 1.49\text{ cm}^2$
+? 18*0.8 = 14.4
+? 18*sin(0.8) = 12.91
+? 18*0.8-18*sin(0.8) = 1.49
+## Triangles
+- **Sine rule**: $\frac{a}{\sin A} = \frac{b}{\sin B}$. Use it with a side and its opposite angle.
+- **Cosine rule**: $a^2 = b^2 + c^2 - 2bc\cos A$. Use it with three sides, or two sides and the angle between.
+- **Area** $= \frac{1}{2}ab\sin C$
+SLIP The sine rule can hide a second answer. If $\sin B = 0.8$, $B$ could be $53.1°$ or $126.9°$. Check which fit the triangle. This is the **ambiguous case**.
+## Exact values
+| | $0$ | $\frac{\pi}{6}$ | $\frac{\pi}{4}$ | $\frac{\pi}{3}$ | $\frac{\pi}{2}$
+| $\sin$ | 0 | $\frac{1}{2}$ | $\frac{\sqrt{2}}{2}$ | $\frac{\sqrt{3}}{2}$ | 1
+| $\cos$ | 1 | $\frac{\sqrt{3}}{2}$ | $\frac{\sqrt{2}}{2}$ | $\frac{1}{2}$ | 0
+| $\tan$ | 0 | $\frac{\sqrt{3}}{3}$ | 1 | $\sqrt{3}$ | –
+## Solving equations
+- Get to $\sin$, $\cos$ or $\tan$ of something equal to a number.
+- **Change the range** to match what is inside the bracket.
+- Find every solution in that range, then solve for $x$.
+| Function | From one solution $\alpha$, the others are
+| $\sin$ | $\pi - \alpha$, then add or subtract $2\pi$
+| $\cos$ | $-\alpha$, then add or subtract $2\pi$
+| $\tan$ | add or subtract $\pi$
+EX Solve $\sin 2x = 0.5$ for $0 \leq x \leq \pi$.
+> $0 \leq 2x \leq 2\pi$
+> $2x = \frac{\pi}{6}, \frac{5\pi}{6}$
+> $x = \frac{\pi}{12}, \frac{5\pi}{12}$
+? sin(2*5*pi/12) = 0.5
+FIG 0 3.1416 -1.2 1.3 | $y = \sin 2x$ meets $y = 0.5$ twice between 0 and $\pi$. | x | y
+xt 1 2 3
+yt -1 0.5 1
+curve 0 3.1416 0 sin(2x)
+line 0 0.5 3.1416 0.5 dash
+dot 0.2618 0.5
+dot 1.309 0.5
+END
+SLIP Never divide both sides by $\sin x$ or $\cos x$, as it loses solutions. Take everything to one side and factorise.
+## Identities
+KEY $\sin^2\theta + \cos^2\theta = 1$, $\quad \tan\theta = \frac{\sin\theta}{\cos\theta}$, $\quad 1 + \tan^2\theta = \sec^2\theta$, $\quad 1 + \cot^2\theta = \cosec^2\theta$
+$\sec\theta = \frac{1}{\cos\theta}$, $\cosec\theta = \frac{1}{\sin\theta}$ and $\cot\theta = \frac{1}{\tan\theta}$. The third letter tells you which one goes underneath.
+KEY $\sin 2A = 2\sin A\cos A$ and $\cos 2A = \cos^2 A - \sin^2 A = 2\cos^2 A - 1 = 1 - 2\sin^2 A$
+The addition formulae are in the booklet, but these double angle ones aren't.
+EX Solve $3\cos 2x + 5\sin x = 4$ for $0 \leq x \leq 2\pi$.
+> $3(1 - 2\sin^2 x) + 5\sin x = 4$, so $6\sin^2 x - 5\sin x + 1 = 0$
+> $(3\sin x - 1)(2\sin x - 1) = 0$
+> $\sin x = \frac{1}{3}$ gives $x = 0.340, 2.80$
+> $\sin x = \frac{1}{2}$ gives $x = \frac{\pi}{6}, \frac{5\pi}{6}$
+? 6/9-5/3+1 = 0
+? sin(0.340) = 0.333
+? pi-0.340 = 2.80
+EXAM To prove an identity, start with the more complicated side and work towards the other. Don't move things across the equals sign.
+## The form R sin(x + α)
+$a\sin x + b\cos x$ can be written as a single wave.
+EX Write $3\sin x + 4\cos x$ as $R\sin(x + \alpha)$, and find its greatest value and where it first happens for $x > 0$.
+> $R\cos\alpha = 3$ and $R\sin\alpha = 4$
+> $R = \sqrt{3^2 + 4^2} = 5$ and $\tan\alpha = \frac{4}{3}$, so $\alpha = 0.927$
+> The greatest value is 5, when $x + 0.927 = \frac{\pi}{2}$, so $x = 0.644$.
+? sqrt(9+16) = 5
+? pi/2-0.92729522 = 0.644
+? sin(0.9273)/cos(0.9273) = 1.333
+## Small angles
+KEY For small $\theta$ in **radians**: $\sin\theta \approx \theta$, $\cos\theta \approx 1 - \frac{\theta^2}{2}$, $\tan\theta \approx \theta$
+EX Find an approximation for $\frac{1 - \cos 2\theta}{\theta\sin\theta}$ when $\theta$ is small.
+> $\frac{1 - \left(1 - \frac{(2\theta)^2}{2}\right)}{\theta \times \theta} = \frac{2\theta^2}{\theta^2} = 2$
+? (1-cos(0.02))/(0.01*sin(0.01)) = 2.00
+TRY What is the range of $\sec x$? :: $\sec x \leq -1$ or $\sec x \geq 1$
+
+# m.exp
+## Exponential functions
+$y = a^x$ always passes through $(0, 1)$ and never touches the $x$-axis. It grows if $a > 1$ and decays if $0 < a < 1$.
+KEY $e^x$ is special because its gradient equals its value. If $y = e^{kx}$ then $\frac{dy}{dx} = ke^{kx}$.
+That's why $e$ appears wherever something grows in proportion to its size.
+## Logarithms
+KEY $\log_a b = c$ means $a^c = b$. The natural log, $\ln x$, is $\log_e x$, the inverse of $e^x$.
+| Law | 
+| $\log a + \log b$ | $\log ab$
+| $\log a - \log b$ | $\log\frac{a}{b}$
+| $k\log a$ | $\log a^k$
+| $\log_a a$ | 1
+| $\log 1$ | 0
+SLIP There is no rule for $\log(a + b)$. It is **not** $\log a + \log b$.
+FIG -3 4 -3 4 | $y = e^x$ and $y = \ln x$ are reflections of each other in $y = x$. | x | y
+xt -2 2 4
+yt -2 2 4
+curve -3 1.386 0 e^x
+curve 0.05 4 1 ln(x)
+line -3 -3 4 4 dash
+END
+## Solving equations
+EX Solve $5^{2x-1} = 12$.
+> $(2x - 1)\ln 5 = \ln 12$
+> $x = \frac{1}{2}\left(\frac{\ln 12}{\ln 5} + 1\right) = 1.27$
+? (ln(12)/ln(5)+1)/2 = 1.27
+EX Solve $\log_2 x + \log_2(x - 2) = 3$.
+> $\log_2 x(x - 2) = 3$, so $x^2 - 2x = 8$
+> $(x - 4)(x + 2) = 0$, so $x = 4$ or $x = -2$
+> You can't take the log of a negative number, so $x = 4$.
+? 4*2 = 8
+EXAM Always check for solutions that would need the log of a negative number or zero, and say why you reject them.
+EX Solve $e^{2x} - 5e^x + 6 = 0$.
+> $(e^x - 2)(e^x - 3) = 0$
+> $x = \ln 2$ or $x = \ln 3$
+? 4-10+6 = 0
+## Growth and decay models
+A typical model is $N = Ae^{kt}$. $A$ is the starting value, and $k$ is positive for growth or negative for decay.
+EX A car's value is $V = 18000e^{-kt}$ after $t$ years. It is worth £13 000 after 2 years. Find $k$ and the value after 5 years.
+> $13000 = 18000e^{-2k}$, so $k = -\frac{1}{2}\ln\frac{13}{18} = 0.1627$
+> $V = 18000e^{-0.1627 \times 5} = £7980$
+? -ln(13/18)/2 = 0.1627
+? 18000*(13/18)^2.5 = 7979
+EXAM "Give a limitation of the model" wants something in context, such as "the model says the value gets close to £0, but the car would always have some scrap value".
+## Straight line graphs from logs
+Curves are hard to fit, but logs turn them into straight lines.
+| Model | Take logs | Plot | Gradient | Intercept
+| $y = ax^n$ | $\log y = \log a + n\log x$ | $\log y$ against $\log x$ | $n$ | $\log a$
+| $y = kb^x$ | $\log y = \log k + x\log b$ | $\log y$ against $x$ | $\log b$ | $\log k$
+EX A graph of $\log_{10} y$ against $x$ is a straight line with gradient 0.3 and intercept 1.2. Find $y$ in terms of $x$.
+> $y = kb^x$, where $\log_{10} k = 1.2$ and $\log_{10} b = 0.3$
+> $k = 10^{1.2} = 15.8$ and $b = 10^{0.3} = 2.00$
+> $y = 15.8 \times 2.00^x$
+? 10^1.2 = 15.8
+? 10^0.3 = 2.00
+TRY Write $2\ln 3 + \ln 4 - \ln 6$ as a single logarithm. :: $\ln\frac{9 \times 4}{6} = \ln 6$
+? 9*4/6 = 6
+
+# m.diff
+## First principles
+The gradient of a curve is the limit of the gradient of a chord as its ends get closer.
+$$f'(x) = \lim_{h \to 0}\frac{f(x + h) - f(x)}{h}$$
+EX Differentiate $x^3$ from first principles.
+> $\frac{(x + h)^3 - x^3}{h} = \frac{3x^2h + 3xh^2 + h^3}{h} = 3x^2 + 3xh + h^2$
+> As $h \to 0$, this tends to $3x^2$, so $f'(x) = 3x^2$.
+EXAM Keep "$\lim_{h \to 0}$" or "as $h \to 0$" in your working to the end. For $\sin x$ and $\cos x$, you also need the small angle results.
+## Standard results
+| $y$ | $\frac{dy}{dx}$
+| $x^n$ | $nx^{n-1}$
+| $e^{kx}$ | $ke^{kx}$
+| $a^{kx}$ | $a^{kx}k\ln a$
+| $\ln x$ | $\frac{1}{x}$
+| $\sin kx$ | $k\cos kx$
+| $\cos kx$ | $-k\sin kx$
+| $\tan kx$ | $k\sec^2 kx$
+## Chain, product and quotient rules
+KEY Chain: $\frac{dy}{dx} = \frac{dy}{du} \times \frac{du}{dx}$. Product: $\frac{d}{dx}(uv) = u\frac{dv}{dx} + v\frac{du}{dx}$. Quotient: $\frac{d}{dx}\left(\frac{u}{v}\right) = \frac{v\frac{du}{dx} - u\frac{dv}{dx}}{v^2}$
+EX Differentiate $y = x^2e^{3x}$.
+> $u = x^2$ and $v = e^{3x}$
+> $\frac{dy}{dx} = x^2 \times 3e^{3x} + e^{3x} \times 2x = xe^{3x}(3x + 2)$
+EX Differentiate $y = (2x^2 + 1)^5$.
+> $\frac{dy}{dx} = 5(2x^2 + 1)^4 \times 4x = 20x(2x^2 + 1)^4$
+SLIP With a composite function, don't forget to multiply by the derivative of the **inside**.
+## Tangents, normals and stationary points
+The **tangent** has the curve's gradient. The **normal** is perpendicular to it. At a **stationary point**, $\frac{dy}{dx} = 0$.
+| $\frac{d^2y}{dx^2}$ there | Type
+| Positive | Minimum
+| Negative | Maximum
+| Zero | Can't tell. Check the gradient on each side
+EX Find and classify the stationary points of $y = x^3 - 6x^2 + 9x + 1$.
+> $\frac{dy}{dx} = 3x^2 - 12x + 9 = 3(x - 1)(x - 3)$, so $x = 1$ or $3$
+> $\frac{d^2y}{dx^2} = 6x - 12$
+> At $x = 1$ it is $-6$, so $(1, 5)$ is a maximum. At $x = 3$ it is $6$, so $(3, 1)$ is a minimum.
+? 1-6+9+1 = 5
+? 27-54+27+1 = 1
+FIG -0.4 4.6 -3 8 | A maximum at $(1, 5)$, a minimum at $(3, 1)$, and a point of inflection halfway between them. | x | y
+xt 1 2 3 4
+yt 2 4 6
+curve -0.4 4.5 0 x^3-6x^2+9x+1
+dot 1 5
+dot 3 1
+dot 2 3
+END
+KEY **Convex** means $\frac{d^2y}{dx^2} > 0$ (it bends like a cup). **Concave** means $\frac{d^2y}{dx^2} < 0$. At a **point of inflection** it changes from one to the other.
+SLIP $\frac{d^2y}{dx^2} = 0$ isn't enough for a point of inflection. It must also **change sign**.
+A function is **increasing** where $f'(x) \geq 0$ and **decreasing** where $f'(x) \leq 0$.
+## Implicit differentiation
+When $y$ isn't the subject, differentiate every term. Terms in $y$ get multiplied by $\frac{dy}{dx}$, and products such as $xy$ need the product rule.
+EX Find $\frac{dy}{dx}$ for $x^2 + xy + y^2 = 7$, and the gradient at $(1, 2)$.
+> $2x + \left(x\frac{dy}{dx} + y\right) + 2y\frac{dy}{dx} = 0$
+> $\frac{dy}{dx} = -\frac{2x + y}{x + 2y}$
+> At $(1, 2)$ this is $-\frac{4}{5}$.
+? 1+2+4 = 7
+? -(2+2)/(1+4) = -0.8
+## Parametric differentiation
+KEY $\frac{dy}{dx} = \frac{dy}{dt} \div \frac{dx}{dt}$
+EX $x = t^2$, $y = t^3 - 3t$. Find where the tangent is horizontal.
+> $\frac{dy}{dx} = \frac{3t^2 - 3}{2t} = 0$, so $t = \pm 1$
+> The points are $(1, -2)$ and $(1, 2)$.
+## Connected rates of change
+Use the chain rule to link rates. Write down the rate you know, the rate you want, and the formula that connects them.
+EX A sphere's volume increases at $20\text{ cm}^3\text{ s}^{-1}$. How fast is the radius growing when it is 5 cm?
+> $V = \frac{4}{3}\pi r^3$, so $\frac{dV}{dr} = 4\pi r^2$
+> $\frac{dr}{dt} = \frac{dV}{dt} \div \frac{dV}{dr} = \frac{20}{4\pi \times 25} = 0.0637\text{ cm s}^{-1}$
+? 20/(100*pi) = 0.0637
+## Optimisation
+- Write the thing you want as large or small as possible in terms of **one** variable, using the fixed amount to get rid of the other.
+- Differentiate and set equal to 0.
+- Use the second derivative to show it's a maximum or minimum.
+EX An open box with a square base of side $x$ holds $32\text{ cm}^3$. Find the least surface area.
+> $x^2h = 32$, so $h = \frac{32}{x^2}$
+> $A = x^2 + 4xh = x^2 + \frac{128}{x}$
+> $\frac{dA}{dx} = 2x - \frac{128}{x^2} = 0$, so $x^3 = 64$ and $x = 4$
+> $\frac{d^2A}{dx^2} = 2 + \frac{256}{x^3} > 0$, so it is a minimum, with $A = 48\text{ cm}^2$.
+? 16+128/4 = 48
+TRY What is the derivative of $\ln(5x)$? :: $\frac{1}{x}$. The 5 makes no difference, since $\ln 5x = \ln 5 + \ln x$.
+
+# m.int
+## The basics
+Integration reverses differentiation, and also finds areas.
+KEY $\int x^n\,dx = \frac{x^{n+1}}{n + 1} + c$ for $n \neq -1$, and $\int \frac{1}{x}\,dx = \ln|x| + c$
+| $f(x)$ | $\int f(x)\,dx$
+| $e^{kx}$ | $\frac{1}{k}e^{kx} + c$
+| $\cos kx$ | $\frac{1}{k}\sin kx + c$
+| $\sin kx$ | $-\frac{1}{k}\cos kx + c$
+| $(ax + b)^n$ | $\frac{(ax + b)^{n+1}}{a(n + 1)} + c$
+SLIP Write each term as a power of $x$ first. $\frac{3}{\sqrt{x}}$ is $3x^{-1/2}$, and $\frac{x^2 + 1}{x}$ is $x + \frac{1}{x}$.
+## Areas
+The area between a curve and the $x$-axis is $\int_a^b y\,dx$. Below the axis the integral is **negative**, so split the area where the curve crosses.
+KEY Area between two curves $= \int_a^b (\text{top} - \text{bottom})\,dx$
+EX Find the area between $y = 4x - x^2$ and $y = x$.
+> They meet when $4x - x^2 = x$, so $x = 0$ or $3$.
+> $\int_0^3 (3x - x^2)\,dx = \left[\frac{3x^2}{2} - \frac{x^3}{3}\right]_0^3 = 13.5 - 9 = 4.5$
+? 3*9/2-27/3 = 4.5
+FIG 0 4.2 0 4.5 | The curve $y = 4x - x^2$ in blue and the line $y = x$ in orange, which cross at $(0, 0)$ and $(3, 3)$. | x | y
+xt 1 2 3 4
+yt 1 2 3 4
+curve 0 4 0 4x-x^2
+curve 0 4.2 1 x
+dot 3 3
+END
+## Reversing the chain rule
+KEY $\int \frac{f'(x)}{f(x)}\,dx = \ln|f(x)| + c$ and $\int f'(x)(f(x))^n\,dx = \frac{(f(x))^{n+1}}{n + 1} + c$
+EX Find $\int \frac{x}{x^2 + 3}\,dx$.
+> The derivative of the bottom is $2x$, so $\frac{1}{2}\int \frac{2x}{x^2 + 3}\,dx = \frac{1}{2}\ln(x^2 + 3) + c$
+## Using trig identities
+You can't integrate $\sin^2 x$ or $\cos^2 x$ directly. Use the double angle formulae.
+EX Find $\int \sin^2 x\,dx$.
+> $\cos 2x = 1 - 2\sin^2 x$, so $\sin^2 x = \frac{1}{2}(1 - \cos 2x)$
+> $\int \frac{1}{2}(1 - \cos 2x)\,dx = \frac{x}{2} - \frac{1}{4}\sin 2x + c$
+In the same way, $\tan^2 x = \sec^2 x - 1$ integrates to $\tan x - x + c$.
+## Substitution
+Replace **everything** in $x$: the function, the $dx$, and the limits.
+EX Evaluate $\int_0^4 \frac{x}{\sqrt{2x + 1}}\,dx$ using $u = 2x + 1$.
+> $\frac{du}{dx} = 2$, so $dx = \frac{1}{2}du$, and $x = \frac{u - 1}{2}$
+> When $x = 0$, $u = 1$. When $x = 4$, $u = 9$.
+> $\int_1^9 \frac{u - 1}{4\sqrt{u}}\,du = \frac{1}{4}\int_1^9 \left(u^{1/2} - u^{-1/2}\right)du$
+> $= \frac{1}{4}\left[\frac{2}{3}u^{3/2} - 2u^{1/2}\right]_1^9 = \frac{1}{4}\left(12 + \frac{4}{3}\right) = \frac{10}{3}$
+? (2/3*27-2*3-(2/3-2))/4 = 3.3333
+SLIP If you change the limits, don't change back to $x$ as well. Do one or the other.
+## By parts
+KEY $\int u\frac{dv}{dx}\,dx = uv - \int v\frac{du}{dx}\,dx$
+Choose $u$ in this order: a **l**og, then a **p**ower of $x$, then an **e**xponential or trig function.
+EX Find $\int xe^{2x}\,dx$.
+> $u = x$ and $\frac{dv}{dx} = e^{2x}$, so $\frac{du}{dx} = 1$ and $v = \frac{1}{2}e^{2x}$
+> $\frac{1}{2}xe^{2x} - \int \frac{1}{2}e^{2x}\,dx = \frac{1}{2}xe^{2x} - \frac{1}{4}e^{2x} + c$
+EX Find $\int \ln x\,dx$.
+> Write it as $1 \times \ln x$, with $u = \ln x$ and $\frac{dv}{dx} = 1$.
+> $x\ln x - \int x \times \frac{1}{x}\,dx = x\ln x - x + c$
+## Partial fractions
+EX Find $\int \frac{5x + 1}{(x - 1)(x + 2)}\,dx$.
+> $\frac{5x + 1}{(x - 1)(x + 2)} = \frac{2}{x - 1} + \frac{3}{x + 2}$
+> $2\ln|x - 1| + 3\ln|x + 2| + c$
+## Differential equations
+Get all the $y$ terms on one side with $dy$ and all the $x$ terms on the other with $dx$. Then integrate both sides.
+EX Solve $\frac{dy}{dx} = 2xy$, given that $y = 3$ when $x = 0$.
+> $\int \frac{1}{y}\,dy = \int 2x\,dx$
+> $\ln|y| = x^2 + c$
+> When $x = 0$, $\ln 3 = c$, so $\ln\frac{y}{3} = x^2$
+> $y = 3e^{x^2}$
+SLIP Add $c$ **as soon as** you integrate. Adding it after taking exponentials gives the wrong answer.
+"The rate of decrease of $T$ is proportional to $T - 20$" becomes $\frac{dT}{dt} = -k(T - 20)$.
+## Parametric areas and limits of sums
+For a parametric curve, area $= \int y\frac{dx}{dt}\,dt$, using $t$ limits.
+An integral is the limit of a sum of thin rectangles: $\lim_{\delta x \to 0}\sum_{x=a}^{b} f(x)\,\delta x = \int_a^b f(x)\,dx$
+TRY What is $\int \cos(3x + 1)\,dx$? :: $\frac{1}{3}\sin(3x + 1) + c$
+
+# m.num
+## Change of sign
+KEY If $f$ is **continuous** and $f(a)$ and $f(b)$ have opposite signs, there is a root between $a$ and $b$.
+EX Show that $x^3 - 5x + 1 = 0$ has a root between 2.1 and 2.2.
+> $f(2.1) = 9.261 - 10.5 + 1 = -0.239$
+> $f(2.2) = 10.648 - 11 + 1 = 0.648$
+> There is a change of sign and $f$ is continuous, so there is a root in the interval.
+? 2.1^3-5*2.1+1 = -0.239
+? 2.2^3-5*2.2+1 = 0.648
+EXAM You need all three parts: both values, "change of sign", and "continuous". To show a root is 2.13 to 2 decimal places, use 2.125 and 2.135.
+It can fail in two ways. If there are **two roots** in the interval, or the curve only touches the axis, there's no change of sign. If there's an **asymptote**, the sign changes but there's no root.
+## Iteration
+Rearrange $f(x) = 0$ into $x = g(x)$, then use $x_{n+1} = g(x_n)$ again and again.
+EX Use $x_{n+1} = \sqrt{5 - \frac{1}{x_n}}$ with $x_0 = 2$ to find $x_1$, $x_2$ and $x_3$ for the equation above.
+> $x_1 = \sqrt{5 - 0.5} = 2.1213$
+> $x_2 = 2.1280$, $\; x_3 = 2.1284$
+? sqrt(4.5) = 2.1213
+? sqrt(5-1/2.12132) = 2.1280
+? sqrt(5-1/2.12803) = 2.1284
+On a graph of $y = x$ and $y = g(x)$, the iterations make a **staircase** if $g'(x)$ is positive near the root, or a **cobweb** if it's negative.
+KEY It converges if $|g'(x)| < 1$ near the root, and it diverges if $|g'(x)| > 1$.
+## Newton-Raphson
+$$x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}$$
+It follows the tangent down to the $x$-axis, and usually gets there very quickly.
+EX Use Newton-Raphson once on $f(x) = x^3 - 5x + 1$ with $x_0 = 2$.
+> $f(2) = -1$ and $f'(x) = 3x^2 - 5$, so $f'(2) = 7$
+> $x_1 = 2 - \frac{-1}{7} = 2.143$
+? 8-10+1 = -1
+? 2+1/7 = 2.143
+SLIP It fails if $f'(x_0) = 0$, because the tangent is horizontal and never meets the axis. Close to a stationary point, it may jump to a different root.
+## The trapezium rule
+$$\int_a^b y\,dx \approx \frac{h}{2}\left(y_0 + y_n + 2(y_1 + y_2 + \cdots + y_{n-1})\right), \; h = \frac{b - a}{n}$$
+EX Estimate $\int_0^2 e^{x^2/4}\,dx$ with 4 strips.
+> $h = 0.5$, and the values are $1, 1.0645, 1.2840, 1.7551, 2.7183$
+> $\frac{0.5}{2}(1 + 2.7183 + 2(1.0645 + 1.2840 + 1.7551)) = 2.98$
+? e^(0.0625) = 1.0645
+? e^(0.25) = 1.2840
+? e^(0.5625) = 1.7551
+? 0.25*(1+2.7183+2*(1.0645+1.2840+1.7551)) = 2.98
+KEY If the curve is **convex**, it's an **overestimate**, as the tops of the trapezia lie above the curve. If it's **concave**, it's an underestimate. More strips make it more accurate.
+TRY How many $y$ values do you need for 5 strips? :: 6
+
+# m.vec
+## Vectors and magnitude
+A **vector** has size and direction. Write it as a column or with $\mathbf{i}$, $\mathbf{j}$ and $\mathbf{k}$.
+KEY $|a\mathbf{i} + b\mathbf{j} + c\mathbf{k}| = \sqrt{a^2 + b^2 + c^2}$. A **unit vector** has magnitude 1, so divide by the magnitude to get one.
+EX Find a vector of magnitude 21 in the direction of $2\mathbf{i} - 3\mathbf{j} + 6\mathbf{k}$.
+> The magnitude is $\sqrt{4 + 9 + 36} = 7$.
+> Multiply by $\frac{21}{7} = 3$: $6\mathbf{i} - 9\mathbf{j} + 18\mathbf{k}$
+? sqrt(4+9+36) = 7
+In 2D, the direction is usually given as the angle from the positive $x$-axis, from $\tan\theta = \frac{b}{a}$. Sketch it to get the right quadrant.
+## Position vectors
+KEY $\overrightarrow{AB} = \mathbf{b} - \mathbf{a}$, "end minus start"
+The distance between two points is the magnitude of $\overrightarrow{AB}$. The midpoint of $AB$ is $\frac{1}{2}(\mathbf{a} + \mathbf{b})$.
+EX $A$ is $(1, 2, -1)$ and $B$ is $(4, -2, 11)$. Find $|\overrightarrow{AB}|$.
+> $\overrightarrow{AB} = 3\mathbf{i} - 4\mathbf{j} + 12\mathbf{k}$
+> $\sqrt{9 + 16 + 144} = 13$
+? sqrt(9+16+144) = 13
+## Parallel vectors and straight lines
+Two vectors are **parallel** if one is a multiple of the other. To show that $A$, $B$ and $C$ are on a straight line (**collinear**), show that $\overrightarrow{AB}$ and $\overrightarrow{BC}$ are parallel and mention the common point.
+EXAM Write: "$\overrightarrow{BC} = 2\overrightarrow{AB}$, so they are parallel, and $B$ is on both, so $A$, $B$ and $C$ are collinear."
+## Vector geometry
+To find where two lines in a shape cross, write the same vector in two ways and compare.
+EX $OABC$ is a parallelogram with $\overrightarrow{OA} = \mathbf{a}$ and $\overrightarrow{OC} = \mathbf{c}$. $M$ is the midpoint of $AB$. $OM$ meets $AC$ at $X$. Find $OX : XM$.
+> $\overrightarrow{OM} = \mathbf{a} + \frac{1}{2}\mathbf{c}$, so $\overrightarrow{OX} = \lambda\left(\mathbf{a} + \frac{1}{2}\mathbf{c}\right)$
+> $X$ is also on $AC$: $\overrightarrow{OX} = \mathbf{a} + \mu(\mathbf{c} - \mathbf{a})$
+> Compare $\mathbf{a}$: $\lambda = 1 - \mu$. Compare $\mathbf{c}$: $\frac{1}{2}\lambda = \mu$.
+> $\lambda = \frac{2}{3}$, so $OX : XM = 2 : 1$
+SLIP You can only compare coefficients if $\mathbf{a}$ and $\mathbf{c}$ aren't parallel.
+TRY $ABCD$ is a parallelogram with $A(1, 1, 0)$, $B(3, 2, 1)$ and $C(4, 5, 2)$. Where is $D$? :: $\overrightarrow{AD} = \overrightarrow{BC} = (1, 3, 1)$, so $D$ is $(2, 4, 1)$.

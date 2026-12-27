@@ -9,7 +9,7 @@
 use crate::expr;
 use crate::html::{esc, math};
 
-const TEXT: &[&str] = &[include_str!("../../content/book/further_stats.txt"), include_str!("../../content/book/decision.txt")];
+const TEXT: &[&str] = &[include_str!("../../content/book/further_stats.txt"), include_str!("../../content/book/decision.txt"), include_str!("../../content/book/core_pure.txt"), include_str!("../../content/book/pure.txt"), include_str!("../../content/book/applied.txt")];
 
 /// Long maths is cut before each "=" and after each "+", so that it can wrap.
 fn breaks(line: &str) -> String {
@@ -161,9 +161,9 @@ pub fn html(s: &Section) -> String {
 
 /// A graph on axes: "FIG x0 x1 y0 y1 | caption | x name | y name".
 fn figure(head: &str, items: &[&str]) -> String {
-    let part: Vec<&str> = head.split('|').map(str::trim).collect();
+    let part: Vec<&str> = head.split(" | ").map(|p| p.trim_matches([' ', '|'])).collect();
     let nums = |s: &str| -> Vec<f64> { s.split_whitespace().filter_map(|w| w.parse().ok()).collect() };
-    let r = nums(part[0]);
+    let r = nums(head.split('|').next().unwrap_or(""));
     let [x0, x1, y0, y1] = r[..] else { return String::new() };
     let (left, top, w, h) = (40.0, 16.0, 290.0, 160.0);
     let sx = |x: f64| left + (x - x0) / (x1 - x0) * w;
@@ -250,6 +250,17 @@ fn figure(head: &str, items: &[&str]) -> String {
                 } else {
                     under += &format!("<polygon class=\"area {}\" points=\"{:.1},{base:.1} {} {:.1},{base:.1}\"/>", if kind == "area1" { "a1" } else { "" }, sx(from), points(from, to, &w[2..].concat()).join(" "), sx(to));
                 }
+            }
+            // r in terms of the angle, called x
+            "polar" => {
+                let w: Vec<&str> = rest.split_whitespace().collect();
+                let e = expr::parse(&w[3..].concat()).ok();
+                let p: Vec<String> = (0..=160).filter_map(|i| {
+                    let t = n[1] + (n[2] - n[1]) * i as f64 / 160.0;
+                    let r = e.as_ref()?.eval(&[('x', t)]);
+                    Some(format!("{:.1},{:.1}", sx(r * t.cos()), sy(r * t.sin())))
+                }).collect();
+                s += &format!("<polyline class=\"cv c{}\" points=\"{}\"/>", w[0], p.join(" "));
             }
             "line" => s += &format!("<line class=\"ln2{}\" x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\"/>", if rest.ends_with("dash") { " dash" } else { "" }, sx(n[0]), sy(n[1]), sx(n[2]), sy(n[3])),
             "text" => {

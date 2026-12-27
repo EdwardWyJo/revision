@@ -1,0 +1,507 @@
+# f.proof
+## How induction works
+**Induction** proves a statement for every positive integer without checking them one at a time. Think of a line of dominoes. If the first one falls, and each one knocks over the next, they all fall.
+KEY Four steps: **basis** (true for $n = 1$), **assumption** (suppose true for $n = k$), **inductive** (show it is then true for $n = k + 1$), **conclusion**.
+EXAM Learn this ending: "If the statement is true for $n = k$, then it is true for $n = k + 1$. As it is true for $n = 1$, it is true for all positive integers $n$." It earns the last mark every time.
+## Sums of series
+Add the next term to both sides of the assumption, then factorise. Write down what you're aiming for first, by putting $k + 1$ in place of $n$.
+EX Prove that $\sum_{r=1}^{n} r(r + 1) = \frac{1}{3}n(n + 1)(n + 2)$.
+> $n = 1$: left side $= 1 \times 2 = 2$, right side $= \frac{1}{3} \times 1 \times 2 \times 3 = 2$. True.
+> Assume it is true for $n = k$: $\sum_{r=1}^{k} r(r + 1) = \frac{1}{3}k(k + 1)(k + 2)$
+> Then $\sum_{r=1}^{k+1} r(r + 1) = \frac{1}{3}k(k + 1)(k + 2) + (k + 1)(k + 2)$
+> Take out $\frac{1}{3}(k + 1)(k + 2)$: this is $\frac{1}{3}(k + 1)(k + 2)(k + 3)$
+> That is the formula with $n = k + 1$. Then write the conclusion.
+? 1*2*3/3 = 2
+SLIP Don't multiply everything out. The brackets you want are common factors already.
+## Divisibility
+Let $f(n)$ be the expression. Look at $f(k + 1) - f(k)$, or $f(k + 1) - mf(k)$ for a number $m$ that makes it simple.
+EX Prove that $3^{2n} + 7$ is divisible by 8.
+> $f(1) = 9 + 7 = 16 = 8 \times 2$. True for $n = 1$.
+> Assume $f(k) = 3^{2k} + 7$ is divisible by 8.
+> $f(k + 1) - f(k) = 3^{2k+2} - 3^{2k} = 3^{2k}(9 - 1) = 8 \times 3^{2k}$
+> So $f(k + 1) = f(k) + 8 \times 3^{2k}$. Both parts are divisible by 8, so $f(k + 1)$ is too.
+? 3^2+7 = 16
+## Matrices
+Use $M^{k+1} = M^k \times M$.
+EX Prove that $\begin{pmatrix} 3 & -4 \\ 1 & -1 \end{pmatrix}^n = \begin{pmatrix} 2n + 1 & -4n \\ n & 1 - 2n \end{pmatrix}$.
+> $n = 1$ gives $\begin{pmatrix} 3 & -4 \\ 1 & -1 \end{pmatrix}$ on both sides. True.
+> Assume it is true for $n = k$, and multiply by the matrix again:
+> $\begin{pmatrix} 2k + 1 & -4k \\ k & 1 - 2k \end{pmatrix}\begin{pmatrix} 3 & -4 \\ 1 & -1 \end{pmatrix}$
+> $= \begin{pmatrix} 2k + 3 & -4k - 4 \\ k + 1 & -2k - 1 \end{pmatrix}$
+> $= \begin{pmatrix} 2(k + 1) + 1 & -4(k + 1) \\ k + 1 & 1 - 2(k + 1) \end{pmatrix}$, which is the result for $n = k + 1$.
+EXAM Show the unsimplified entries, such as $3(2k + 1) - 4k$, in at least one place. The result is given, so the marks are for the working.
+## Recurrence relations
+EX $u_1 = 1$ and $u_{n+1} = 2u_n + 1$. Prove that $u_n = 2^n - 1$.
+> $n = 1$: $2^1 - 1 = 1 = u_1$. True.
+> Assume $u_k = 2^k - 1$.
+> $u_{k+1} = 2(2^k - 1) + 1 = 2^{k+1} - 1$, as required.
+TRY In a divisibility proof, $f(k + 1) - f(k) = 5f(k) + 12$. If $f(k)$ is divisible by 4, is $f(k + 1)$? :: Yes. $f(k + 1) = 6f(k) + 12$, and both terms are divisible by 4.
+
+# f.complex
+## The basics
+KEY $i^2 = -1$. A complex number $z = a + bi$ has real part $a$ and imaginary part $b$. Its **conjugate** is $z^* = a - bi$.
+Add, subtract and multiply as in ordinary algebra, replacing $i^2$ with $-1$. To divide, multiply top and bottom by the conjugate of the bottom.
+EX $z = 3 + 2i$ and $w = 1 - 4i$. Find $zw$ and $\frac{z}{w}$.
+> $zw = 3 - 12i + 2i - 8i^2 = 11 - 10i$
+> $\frac{z}{w} = \frac{(3 + 2i)(1 + 4i)}{(1 - 4i)(1 + 4i)} = \frac{-5 + 14i}{17}$
+? 3*1+8 = 11
+? 3*1-2*4 = -5
+? 1+4^2 = 17
+KEY $zz^* = a^2 + b^2 = |z|^2$, which is always real.
+## Roots of polynomials
+If a polynomial has **real** coefficients, complex roots come in conjugate pairs.
+EX One root of $z^3 - 7z^2 + 25z - 39 = 0$ is $2 + 3i$. Find the others.
+> The coefficients are real, so $2 - 3i$ is also a root.
+> These two have sum 4 and product $4 + 9 = 13$, so $z^2 - 4z + 13$ is a factor.
+> $z^3 - 7z^2 + 25z - 39 = (z - 3)(z^2 - 4z + 13)$, so the third root is 3.
+? 3^3-7*3^2+25*3-39 = 0
+SLIP Say why the conjugate is a root: "because the coefficients are real". It is often a mark.
+## Modulus and argument
+On an **Argand diagram**, $z = x + yi$ is the point $(x, y)$. Its **modulus** $|z| = r$ is its distance from the origin. Its **argument** $\arg z = \theta$ is the angle from the positive real axis, with $-\pi < \theta \leq \pi$.
+KEY $z = r(\cos\theta + i\sin\theta) = re^{i\theta}$
+EX Write $z = -1 + \sqrt{3}\,i$ in the form $re^{i\theta}$.
+> $r = \sqrt{1 + 3} = 2$
+> The point is in the second quadrant. $\tan^{-1}\sqrt{3} = \frac{\pi}{3}$, so $\theta = \pi - \frac{\pi}{3} = \frac{2\pi}{3}$.
+> $z = 2e^{2\pi i/3}$
+SLIP Always sketch the point first. Your calculator's $\tan^{-1}$ only gives angles in the first and fourth quadrants.
+KEY Multiplying: **multiply** the moduli, **add** the arguments. Dividing: **divide** the moduli, **subtract** the arguments.
+So multiplying by $re^{i\theta}$ is an enlargement by $r$ and a rotation by $\theta$ about the origin. Multiplying by $i$ is a quarter turn.
+## Loci
+| Equation | What it is
+| $|z - a| = r$ | A circle, centre $a$, radius $r$
+| $|z - a| = |z - b|$ | The perpendicular bisector of the line from $a$ to $b$
+| $\arg(z - a) = \theta$ | A half-line from $a$ at angle $\theta$, not including $a$
+The trick is to read $|z - a|$ as "the distance from $z$ to $a$". So $|z + 2 - i|$ is the distance from $-2 + i$.
+EX For $|z - 3 - 2i| = 2$, find the greatest value of $|z|$.
+> This is a circle with centre $(3, 2)$ and radius 2.
+> $|z|$ is the distance from the origin. The furthest point is on the line through the centre.
+> Greatest $|z| = \sqrt{13} + 2 = 5.61$
+? sqrt(3^2+2^2)+2 = 5.61
+FIG -2 8 -0.5 5 | The circle $|z - 3 - 2i| = 2$. The dashed line runs through the centre to the furthest point from the origin. | Re | Im
+xt 0 2 4 6
+yt 2 4
+curve 1 5 0 2+sqrt(abs(4-(x-3)^2))
+curve 1 5 0 2-sqrt(abs(4-(x-3)^2))
+line 0 0 4.664 3.109 dash
+dot 3 2
+dot 4.664 3.109
+END
+For a **region**, an inequality such as $|z - a| \leq r$ is the inside of the circle. Use solid lines for $\leq$ and dashed for $<$.
+## De Moivre's theorem
+KEY $(\cos\theta + i\sin\theta)^n = \cos n\theta + i\sin n\theta$
+EX Find $(1 + i)^{10}$.
+> $1 + i = \sqrt{2}\,e^{i\pi/4}$
+> $(1 + i)^{10} = (\sqrt{2})^{10}e^{10i\pi/4} = 32e^{5i\pi/2}$
+> $\frac{5\pi}{2}$ is the same as $\frac{\pi}{2}$, so the answer is $32i$.
+? sqrt(2)^10 = 32
+**Multiple angles into powers.** Expand and compare real or imaginary parts.
+EX Express $\cos 3\theta$ in terms of $\cos\theta$.
+> $\cos 3\theta + i\sin 3\theta = (c + is)^3 = c^3 + 3ic^2s - 3cs^2 - is^3$
+> Real parts: $\cos 3\theta = c^3 - 3c(1 - c^2) = 4\cos^3\theta - 3\cos\theta$
+**Powers into multiple angles.** If $z = e^{i\theta}$ then $z^n + \frac{1}{z^n} = 2\cos n\theta$ and $z^n - \frac{1}{z^n} = 2i\sin n\theta$.
+EX Express $\cos^4\theta$ in terms of multiple angles.
+> $(2\cos\theta)^4 = \left(z + \frac{1}{z}\right)^4 = z^4 + 4z^2 + 6 + \frac{4}{z^2} + \frac{1}{z^4}$
+> $16\cos^4\theta = 2\cos 4\theta + 8\cos 2\theta + 6$
+> $\cos^4\theta = \frac{1}{8}(\cos 4\theta + 4\cos 2\theta + 3)$
+? cos(0.5)^4 = 0.5931
+? (cos(2)+4*cos(1)+3)/8 = 0.5931
+## Roots of complex numbers
+Every non-zero complex number has $n$ different $n$th roots. They sit at the corners of a regular $n$-sided polygon centred on the origin.
+EX Solve $z^3 = 8i$.
+> $8i = 8e^{i\pi/2}$, and adding $2\pi$ to the argument gives the same number.
+> $z = 2e^{i(\pi/2 + 2\pi k)/3}$ for $k = 0, 1, -1$
+> The arguments are $\frac{\pi}{6}$, $\frac{5\pi}{6}$ and $-\frac{\pi}{2}$.
+> $z = \sqrt{3} + i$, $\; -\sqrt{3} + i$, $\; -2i$
+? 2*cos(pi/6) = 1.7321
+? 2*sin(pi/6) = 1
+KEY The $n$th **roots of unity** are $1, \omega, \omega^2, \ldots, \omega^{n-1}$ where $\omega = e^{2\pi i/n}$. They add up to 0.
+TRY What does multiplying by $-2i$ do on an Argand diagram? :: It enlarges by scale factor 2 and rotates by $\frac{\pi}{2}$ clockwise, about the origin.
+
+# f.matrix
+## Multiplying
+Each entry is a **row** of the first matrix times a **column** of the second. The number of columns in the first must match the number of rows in the second.
+SLIP The order matters: $AB$ is usually not the same as $BA$. When $AB$ means a transformation, $B$ happens **first**.
+The **identity** $I$ has 1s on the main diagonal and 0s elsewhere, and leaves any matrix unchanged.
+## Determinants
+KEY For $M = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$, $\det M = ad - bc$. If $\det M = 0$ the matrix is **singular** and has no inverse.
+For a 3 by 3, go along the top row. Multiply each number by the determinant left when you cross out its row and column, with signs $+, -, +$.
+EX Find the determinant of $A = \begin{pmatrix} 1 & 2 & 1 \\ 0 & 1 & 3 \\ 2 & 1 & 1 \end{pmatrix}$.
+> $\det A = 1(1 - 3) - 2(0 - 6) + 1(0 - 2)$
+> $= -2 + 12 - 2 = 8$
+? 1*(1-3)-2*(0-6)+1*(0-2) = 8
+The determinant is the **area** scale factor of a 2 by 2 transformation, or the **volume** scale factor of a 3 by 3. A negative one means a reflection is involved.
+## Inverses
+$$\begin{pmatrix} a & b \\ c & d \end{pmatrix}^{-1} = \frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$$
+For a 3 by 3:
+- Find the matrix of **minors**: the determinant left when you cross out each entry's row and column.
+- Change the signs in a chequerboard pattern, starting with $+$, to get the **cofactors**.
+- **Transpose** (swap rows and columns).
+- Divide by the determinant.
+EX Find $A^{-1}$ for the matrix above.
+> Minors: $\begin{pmatrix} -2 & -6 & -2 \\ 1 & -1 & -3 \\ 5 & 3 & 1 \end{pmatrix}$
+> Cofactors: $\begin{pmatrix} -2 & 6 & -2 \\ -1 & -1 & 3 \\ 5 & -3 & 1 \end{pmatrix}$
+> Transpose and divide by 8: $A^{-1} = \frac{1}{8}\begin{pmatrix} -2 & -1 & 5 \\ 6 & -1 & -3 \\ -2 & 3 & 1 \end{pmatrix}$
+? 1*(-2)+2*6+1*(-2) = 8
+? 1*(-1)+2*(-1)+1*3 = 0
+KEY $(AB)^{-1} = B^{-1}A^{-1}$. The order reverses, like taking off shoes and then socks.
+## Solving simultaneous equations
+Write three equations as $A\mathbf{x} = \mathbf{b}$. If $\det A \neq 0$, then $\mathbf{x} = A^{-1}\mathbf{b}$.
+EX Solve $x + 2y + z = 8$, $\; y + 3z = 11$, $\; 2x + y + z = 7$.
+> The matrix is $A$ from above, so multiply $A^{-1}$ by $(8, 11, 7)$.
+> $x = \frac{-16 - 11 + 35}{8} = 1$, $\; y = \frac{48 - 11 - 21}{8} = 2$, $\; z = \frac{-16 + 33 + 7}{8} = 3$
+? (-16-11+35)/8 = 1
+? (48-11-21)/8 = 2
+? (-16+33+7)/8 = 3
+Each equation is a **plane**, so the solution is where three planes meet.
+| Determinant | Equations | Geometry
+| Not 0 | Consistent, one solution | Planes meet at a point
+| 0 | Consistent, infinitely many | Planes meet in a line (a sheaf), or are the same plane
+| 0 | Inconsistent, none | A triangular prism, or at least two parallel planes
+EXAM If the determinant is 0, eliminate a variable to get two equations in the other two. If they agree, it's a sheaf. If they contradict each other, it's a prism (or parallel planes).
+## Transformations
+KEY The **columns** of a matrix show where $(1, 0)$ and $(0, 1)$ go. That's enough to write down any of them.
+| Transformation | Matrix
+| Rotation by $\theta$ anticlockwise about $O$ | $\begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$
+| Reflection in the $x$-axis | $\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$
+| Reflection in $y = x$ | $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$
+| Enlargement, scale factor $k$ | $\begin{pmatrix} k & 0 \\ 0 & k \end{pmatrix}$
+| Stretch, $a$ along $x$ and $b$ along $y$ | $\begin{pmatrix} a & 0 \\ 0 & b \end{pmatrix}$
+## Invariant points and lines
+An **invariant point** doesn't move. On an **invariant line**, points may move, but they stay on the line.
+EX Find the invariant lines of $\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$.
+> The point $(x, mx + c)$ goes to $(2x + mx + c, \; x + 2mx + 2c)$.
+> This must be on the same line: $x + 2mx + 2c = m(2x + mx + c) + c$
+> Compare $x$ terms: $1 + 2m = 2m + m^2$, so $m = \pm 1$.
+> Compare constants: $c(1 - m) = 0$. If $m = 1$, $c$ can be anything. If $m = -1$, $c = 0$.
+> The lines are $y = x + c$ for every $c$, and $y = -x$.
+SLIP Don't leave out $c$. Using $y = mx$ only finds the lines through the origin.
+TRY A triangle of area 5 is transformed by a matrix with determinant $-3$. What is the new area? :: 15. The minus sign means it has also been reflected.
+
+# f.alg
+## Roots and coefficients
+You can find sums and products of roots without solving anything.
+| | Sum | In pairs | In threes | Product
+| $ax^2 + bx + c$ | $-\frac{b}{a}$ | | | $\frac{c}{a}$
+| $ax^3 + bx^2 + cx + d$ | $-\frac{b}{a}$ | $\frac{c}{a}$ | | $-\frac{d}{a}$
+| $ax^4 + bx^3 + cx^2 + dx + e$ | $-\frac{b}{a}$ | $\frac{c}{a}$ | $-\frac{d}{a}$ | $\frac{e}{a}$
+The signs alternate, starting with minus.
+KEY $\sum\alpha^2 = \left(\sum\alpha\right)^2 - 2\sum\alpha\beta$
+EX The roots of $x^3 - 4x^2 + 2x + 5 = 0$ are $\alpha, \beta, \gamma$. Find $\sum\alpha^2$ and $\frac{1}{\alpha} + \frac{1}{\beta} + \frac{1}{\gamma}$.
+> $\sum\alpha = 4$, $\sum\alpha\beta = 2$, $\alpha\beta\gamma = -5$
+> $\sum\alpha^2 = 4^2 - 2(2) = 12$
+> $\frac{1}{\alpha} + \frac{1}{\beta} + \frac{1}{\gamma} = \frac{\sum\alpha\beta}{\alpha\beta\gamma} = -\frac{2}{5}$
+? 4^2-2*2 = 12
+? 2/(-5) = -0.4
+## Transforming the roots
+To find an equation whose roots are changed by a rule, call the new root $w$, make $x$ the subject, and substitute.
+EX Find the cubic with roots $2\alpha + 1$, $2\beta + 1$, $2\gamma + 1$.
+> $w = 2x + 1$, so $x = \frac{w - 1}{2}$
+> $\frac{(w - 1)^3}{8} - (w - 1)^2 + (w - 1) + 5 = 0$
+> Multiply by 8 and expand: $w^3 - 11w^2 + 27w + 23 = 0$
+> Check: the sum of the new roots should be $2(4) + 3 = 11$. ✓
+? 2*4+3 = 11
+? -1-8-8+40 = 23
+## Standard sums
+$$\sum_{r=1}^{n} r = \frac{1}{2}n(n + 1)$$
+$$\sum_{r=1}^{n} r^2 = \frac{1}{6}n(n + 1)(2n + 1)$$
+$$\sum_{r=1}^{n} r^3 = \frac{1}{4}n^2(n + 1)^2$$
+The last two are in the booklet. The sum of a constant is $\sum_{r=1}^{n} c = cn$.
+EX Show that $\sum_{r=1}^{n} r(r + 3) = \frac{1}{3}n(n + 1)(n + 5)$.
+> $\sum r^2 + 3\sum r = \frac{1}{6}n(n + 1)(2n + 1) + \frac{3}{2}n(n + 1)$
+> $= \frac{1}{6}n(n + 1)(2n + 1 + 9)$
+> $= \frac{1}{6}n(n + 1)(2n + 10) = \frac{1}{3}n(n + 1)(n + 5)$
+? 2*3*7/3 = 14
+? 1*4+2*5 = 14
+SLIP $\sum_{r=1}^{n} 5 = 5n$, not 5. And a sum from $r = 7$ to 20 is $\sum_{1}^{20} - \sum_{1}^{6}$, not $\sum_{1}^{7}$.
+## Method of differences
+If each term splits into a difference, most of it cancels when you add up.
+EX Find $\sum_{r=1}^{n} \frac{2}{r(r + 2)}$.
+> Partial fractions: $\frac{2}{r(r + 2)} = \frac{1}{r} - \frac{1}{r + 2}$
+> Write out terms: $\left(1 - \frac{1}{3}\right) + \left(\frac{1}{2} - \frac{1}{4}\right) + \left(\frac{1}{3} - \frac{1}{5}\right) + \cdots$
+> Everything cancels except $1$, $\frac{1}{2}$, $-\frac{1}{n + 1}$ and $-\frac{1}{n + 2}$.
+> The sum is $\frac{3}{2} - \frac{1}{n + 1} - \frac{1}{n + 2}$
+? 2/3+2/8 = 0.9167
+? 3/2-1/3-1/4 = 0.9167
+EXAM Write out at least the first two and last two terms in full, so the examiner can see the cancelling.
+## Maclaurin series
+$$f(x) = f(0) + f'(0)x + \frac{f''(0)}{2!}x^2 + \frac{f'''(0)}{3!}x^3 + \cdots$$
+The series for $e^x$, $\ln(1 + x)$, $\sin x$, $\cos x$ and $\tan^{-1}x$ are in the booklet, with where they work. Substitute into those when you can.
+EX Find the series for $e^{2x}\sin x$ up to $x^3$.
+> $e^{2x} = 1 + 2x + 2x^2 + \cdots$ and $\sin x = x - \frac{x^3}{6} + \cdots$
+> Multiply: $x + 2x^2 + 2x^3 - \frac{x^3}{6} + \cdots$
+> $= x + 2x^2 + \frac{11}{6}x^3 + \cdots$
+? 2-1/6 = 1.8333
+? 11/6 = 1.8333
+TRY For which $x$ is the series for $\ln(1 + 3x)$ valid? :: $-1 < 3x \leq 1$, so $-\frac{1}{3} < x \leq \frac{1}{3}$
+
+# f.calc
+## Improper integrals
+An integral is **improper** if a limit is infinite, or if the function isn't defined somewhere in the range. Replace the problem limit with a letter, integrate, and let the letter tend to it.
+EX Evaluate $\int_1^{\infty} \frac{1}{x^2}\,dx$.
+> $\int_1^t x^{-2}\,dx = \left[-\frac{1}{x}\right]_1^t = 1 - \frac{1}{t}$
+> As $t \to \infty$, $\frac{1}{t} \to 0$, so the integral **converges** to 1.
+EX Show that $\int_1^{\infty} \frac{1}{x}\,dx$ diverges.
+> $\int_1^t \frac{1}{x}\,dx = \ln t$, which tends to infinity as $t \to \infty$. There is no finite value.
+EXAM Write "as $t \to \infty$" with a limit. Putting $\infty$ straight into the bracket loses marks.
+## Volumes of revolution
+KEY About the $x$-axis: $V = \pi\int y^2\,dx$. About the $y$-axis: $V = \pi\int x^2\,dy$.
+Each thin slice is a disc with area $\pi y^2$ and thickness $dx$.
+EX The curve $y = x^2 + 1$ from $x = 0$ to $x = 2$ is rotated through $2\pi$ about the $x$-axis. Find the volume.
+> $V = \pi\int_0^2 (x^4 + 2x^2 + 1)\,dx$
+> $= \pi\left[\frac{x^5}{5} + \frac{2x^3}{3} + x\right]_0^2 = \pi\left(\frac{32}{5} + \frac{16}{3} + 2\right)$
+> $= \frac{206\pi}{15} = 43.1$
+? pi*(32/5+16/3+2) = 43.1
+? 206*pi/15 = 43.1
+If the curve is **parametric**, use $V = \pi\int y^2\frac{dx}{dt}\,dt$ with $t$ limits.
+SLIP Square $y$ **before** integrating, and don't lose the $\pi$. For a region between two curves, use $y_1^2 - y_2^2$, not $(y_1 - y_2)^2$.
+## Mean value of a function
+KEY Mean value of $f(x)$ from $a$ to $b$ is $\frac{1}{b - a}\int_a^b f(x)\,dx$
+EX Find the mean value of $x^2$ from $x = 1$ to $x = 4$.
+> $\frac{1}{3}\left[\frac{x^3}{3}\right]_1^4 = \frac{1}{3} \times 21 = 7$
+? (4^3-1)/9 = 7
+Adding a constant $k$ to the function adds $k$ to its mean. Multiplying it by $k$ multiplies the mean by $k$.
+## Inverse trig functions
+| $f(x)$ | $f'(x)$
+| $\arcsin x$ | $\frac{1}{\sqrt{1 - x^2}}$
+| $\arccos x$ | $-\frac{1}{\sqrt{1 - x^2}}$
+| $\arctan x$ | $\frac{1}{1 + x^2}$
+EX Prove the result for $y = \arcsin x$.
+> $\sin y = x$, so $\cos y\,\frac{dy}{dx} = 1$
+> $\frac{dy}{dx} = \frac{1}{\cos y} = \frac{1}{\sqrt{1 - \sin^2 y}} = \frac{1}{\sqrt{1 - x^2}}$
+> The positive root is right, because $\cos y \geq 0$ for $-\frac{\pi}{2} \leq y \leq \frac{\pi}{2}$.
+## Integrals that give inverse trig
+$$\int \frac{1}{\sqrt{a^2 - x^2}}\,dx = \arcsin\frac{x}{a} + c$$
+$$\int \frac{1}{a^2 + x^2}\,dx = \frac{1}{a}\arctan\frac{x}{a} + c$$
+EX Evaluate $\int_0^2 \frac{1}{4 + x^2}\,dx$.
+> $\left[\frac{1}{2}\arctan\frac{x}{2}\right]_0^2 = \frac{1}{2} \times \frac{\pi}{4} = \frac{\pi}{8}$
+EX Find $\int \frac{1}{x^2 + 4x + 13}\,dx$.
+> Complete the square: $x^2 + 4x + 13 = (x + 2)^2 + 9$
+> $\frac{1}{3}\arctan\left(\frac{x + 2}{3}\right) + c$
+## Partial fractions with a quadratic factor
+If the bottom has a factor such as $x^2 + 1$ that doesn't factorise, its fraction needs $Bx + C$ on top.
+EX Find $\int \frac{1}{x(x^2 + 1)}\,dx$.
+> $\frac{1}{x(x^2 + 1)} = \frac{A}{x} + \frac{Bx + C}{x^2 + 1}$, so $1 = A(x^2 + 1) + (Bx + C)x$
+> $A = 1$, $B = -1$, $C = 0$
+> $\int \left(\frac{1}{x} - \frac{x}{x^2 + 1}\right)dx = \ln|x| - \frac{1}{2}\ln(x^2 + 1) + c$
+TRY What is $\int \frac{1}{\sqrt{25 - x^2}}\,dx$? :: $\arcsin\frac{x}{5} + c$
+
+# f.vec
+## Equation of a line
+KEY $\mathbf{r} = \mathbf{a} + \lambda\mathbf{d}$, where $\mathbf{a}$ is a point on the line and $\mathbf{d}$ is its direction.
+In **Cartesian** form, $\frac{x - a_1}{d_1} = \frac{y - a_2}{d_2} = \frac{z - a_3}{d_3}$. The line through $A$ and $B$ has direction $\mathbf{b} - \mathbf{a}$.
+Two lines in 3D can be **parallel**, **intersect**, or be **skew** (neither). To test, set the coordinates equal, solve two of the equations, and check in the third.
+## The scalar product
+KEY $\mathbf{a} \cdot \mathbf{b} = a_1b_1 + a_2b_2 + a_3b_3 = |\mathbf{a}||\mathbf{b}|\cos\theta$. If $\mathbf{a} \cdot \mathbf{b} = 0$, the vectors are perpendicular.
+EX Find the acute angle between lines with directions $(2, -1, 2)$ and $(1, 2, 2)$.
+> $\mathbf{a} \cdot \mathbf{b} = 2 - 2 + 4 = 4$, and both magnitudes are 3.
+> $\cos\theta = \frac{4}{9}$, so $\theta = 63.6°$
+? 2*1-1*2+2*2 = 4
+? sqrt(4+1+4) = 3
+SLIP Use the **direction** vectors, not the position vectors. If you get an obtuse angle, subtract it from 180°.
+## Equation of a plane
+- **Scalar product form**: $\mathbf{r} \cdot \mathbf{n} = \mathbf{a} \cdot \mathbf{n}$, where $\mathbf{n}$ is perpendicular to the plane (the **normal**).
+- **Cartesian form**: $n_1x + n_2y + n_3z = d$. You can read the normal straight off the coefficients.
+- **Vector form**: $\mathbf{r} = \mathbf{a} + \lambda\mathbf{b} + \mu\mathbf{c}$, with two directions in the plane.
+To find a normal from two directions, solve $\mathbf{n} \cdot \mathbf{b} = 0$ and $\mathbf{n} \cdot \mathbf{c} = 0$, choosing a value for one component.
+## Where a line meets a plane
+EX The line $\mathbf{r} = (1, 2, 3) + \lambda(2, -1, 2)$ meets the plane $x + 2y + 2z = 19$. Find where, and the angle between them.
+> Substitute: $(1 + 2\lambda) + 2(2 - \lambda) + 2(3 + 2\lambda) = 19$
+> $11 + 4\lambda = 19$, so $\lambda = 2$ and the point is $(5, 0, 7)$.
+> $\sin\theta = \frac{\mathbf{d} \cdot \mathbf{n}}{|\mathbf{d}||\mathbf{n}|} = \frac{4}{3 \times 3}$, so $\theta = 26.4°$
+? 5+2*0+2*7 = 19
+? (19-11)/4 = 2
+KEY Line and plane use **sin**. Line and line, or plane and plane (using the normals), use **cos**.
+The difference is because the normal is at right angles to the plane, so $\mathbf{d} \cdot \mathbf{n}$ gives you the angle to the normal.
+## Distances
+**Point to plane.** This formula is in the booklet:
+$$\frac{|n_1\alpha + n_2\beta + n_3\gamma + d|}{\sqrt{n_1^2 + n_2^2 + n_3^2}}$$
+EX Find the distance from $(1, 2, 3)$ to the plane $x + 2y + 2z = 19$.
+> Write it as $x + 2y + 2z - 19 = 0$.
+> Distance $= \frac{|1 + 4 + 6 - 19|}{3} = \frac{8}{3}$
+? abs(1+4+6-19)/3 = 2.6667
+**Point to line.** Take a general point on the line, and make the vector to it perpendicular to the line.
+EX Find the distance from $P(4, 1, 1)$ to the line $\mathbf{r} = (1, 2, 3) + \lambda(2, -1, 2)$.
+> From $P$ to a general point: $(-3 + 2\lambda, \; 1 - \lambda, \; 2 + 2\lambda)$
+> Perpendicular: $2(-3 + 2\lambda) - (1 - \lambda) + 2(2 + 2\lambda) = 0$, so $9\lambda = 3$ and $\lambda = \frac{1}{3}$
+> The vector is $\left(-\frac{7}{3}, \frac{2}{3}, \frac{8}{3}\right)$, with length $\sqrt{13} = 3.61$
+? sqrt((7/3)^2+(2/3)^2+(8/3)^2) = 3.61
+**Two skew lines.** Take a general point on each. The vector between them must be perpendicular to **both** directions, giving two equations.
+EX Find the shortest distance between $\mathbf{r} = (1, 0, 0) + \lambda(1, 1, 0)$ and $\mathbf{r} = (0, 0, 3) + \mu(1, -1, 0)$.
+> The vector between general points is $(-1 + \mu - \lambda, \; -\mu - \lambda, \; 3)$.
+> Perpendicular to the first: $-1 - 2\lambda = 0$, so $\lambda = -\frac{1}{2}$
+> Perpendicular to the second: $-1 + 2\mu = 0$, so $\mu = \frac{1}{2}$
+> The vector is $(0, 0, 3)$, so the distance is 3.
+TRY What is the angle between the planes $x + y = 3$ and $x + z = 5$? :: The normals are $(1, 1, 0)$ and $(1, 0, 1)$, so $\cos\theta = \frac{1}{2}$ and $\theta = 60°$.
+
+# f.polar
+## Polar coordinates
+A point is described by its distance $r$ from the **pole** and its angle $\theta$ from the **initial line**.
+KEY $x = r\cos\theta$, $y = r\sin\theta$, $r^2 = x^2 + y^2$, $\tan\theta = \frac{y}{x}$
+EX Find the Cartesian equation of $r = 4\cos\theta$.
+> Multiply by $r$: $r^2 = 4r\cos\theta$
+> $x^2 + y^2 = 4x$, so $(x - 2)^2 + y^2 = 4$
+> This is a circle with centre $(2, 0)$ and radius 2.
+EXAM Multiplying both sides by $r$ is the usual trick, because it makes $r^2$ and $r\cos\theta$.
+## Curves to know
+| Equation | Shape
+| $r = a$ | A circle about the pole
+| $\theta = \alpha$ | A half-line from the pole
+| $r = a\theta$ | A spiral
+| $r = a(1 + \cos\theta)$ | A cardioid, with a cusp at the pole
+| $r = a(p + q\cos\theta)$ | An egg shape if $p \geq 2q$, or with a dimple if $q < p < 2q$
+| $r = a\cos 2\theta$ | Four petals (two if only $r \geq 0$ is drawn)
+FIG -2 6 -2.3 2.3 | The cardioid $r = 2(1 + \cos\theta)$, which reaches $r = 4$ on the initial line. |  |
+bare
+polar 0 0 6.2832 2*(1+cos(x))
+line -1.500 0 5.200 0 dash
+dot 0 0
+text 5.500 0 θ=0
+END
+To sketch, make a table of $r$ for $\theta = 0, \frac{\pi}{2}, \pi, \frac{3\pi}{2}$, and look for symmetry. A curve using only $\cos\theta$ is symmetrical about the initial line.
+## Area
+KEY Area of a sector of a polar curve $= \frac{1}{2}\int_{\alpha}^{\beta} r^2\,d\theta$
+EX Find the area inside $r = a(1 + \cos\theta)$.
+> Use symmetry: double the area from 0 to $\pi$.
+> Area $= \int_0^{\pi} a^2(1 + 2\cos\theta + \cos^2\theta)\,d\theta$
+> Replace $\cos^2\theta$ with $\frac{1}{2}(1 + \cos 2\theta)$.
+> $= a^2\left[\frac{3\theta}{2} + 2\sin\theta + \frac{1}{4}\sin 2\theta\right]_0^{\pi} = \frac{3\pi a^2}{2}$
+SLIP The two common mistakes are losing the $\frac{1}{2}$ and not squaring the whole of $r$.
+For the area inside **two** curves, find where they cross, then split at that angle. In each part, use whichever curve is **closer** to the pole.
+## Tangents
+Write $x = r\cos\theta$ or $y = r\sin\theta$ in terms of $\theta$ only, and differentiate.
+KEY Tangent **parallel** to the initial line: $\frac{dy}{d\theta} = 0$. Tangent **perpendicular** to it: $\frac{dx}{d\theta} = 0$.
+EX Find where the tangent to $r = a(1 + \cos\theta)$ is parallel to the initial line, for $0 < \theta < \pi$.
+> $y = a(\sin\theta + \sin\theta\cos\theta) = a\left(\sin\theta + \frac{1}{2}\sin 2\theta\right)$
+> $\frac{dy}{d\theta} = a(\cos\theta + \cos 2\theta) = 0$
+> $2\cos^2\theta + \cos\theta - 1 = 0$, so $(2\cos\theta - 1)(\cos\theta + 1) = 0$
+> $\cos\theta = \frac{1}{2}$ gives $\theta = \frac{\pi}{3}$ and $r = \frac{3a}{2}$. ($\cos\theta = -1$ is the pole, outside the range.)
+? cos(pi/3)+cos(2*pi/3) = 0
+TRY What is the polar equation of the line $x = 3$? :: $r\cos\theta = 3$, or $r = 3\sec\theta$
+
+# f.hyp
+## Definitions
+$$\sinh x = \frac{e^x - e^{-x}}{2} \qquad \cosh x = \frac{e^x + e^{-x}}{2}$$
+$$\tanh x = \frac{\sinh x}{\cosh x} = \frac{e^{2x} - 1}{e^{2x} + 1}$$
+FIG -3 3 -4 4 | $\cosh x$ in blue never goes below 1. $\sinh x$ in orange passes through the origin. $\tanh x$ in green stays between $-1$ and 1. | x | y
+xt -2 -1 1 2
+yt -2 1 2
+curve -2.06 2.06 0 (e^x+e^(-x))/2
+curve -2.09 2.09 1 (e^x-e^(-x))/2
+curve -3 3 2 (e^(2x)-1)/(e^(2x)+1)
+END
+| | Domain | Range
+| $\sinh x$ | all $x$ | all values
+| $\cosh x$ | all $x$ | $\geq 1$
+| $\tanh x$ | all $x$ | between $-1$ and $1$
+## Solving equations
+Either use an identity to reach one function, or change everything to exponentials. The exponential method always works.
+EX Solve $6\sinh x - 2\cosh x = 7$.
+> $3(e^x - e^{-x}) - (e^x + e^{-x}) = 7$
+> $2e^x - 7 - 4e^{-x} = 0$
+> Multiply by $e^x$: $2e^{2x} - 7e^x - 4 = 0$, so $(2e^x + 1)(e^x - 4) = 0$
+> $e^x > 0$, so $e^x = 4$ and $x = \ln 4$.
+? 3*(4-1/4)-(4+1/4) = 7
+EXAM Say why you reject a root: "$e^x > 0$" or "$\cosh x \geq 1$".
+## Identities
+KEY $\cosh^2 x - \sinh^2 x = 1$
+$\sinh 2x = 2\sinh x\cosh x$ and $\cosh 2x = \cosh^2 x + \sinh^2 x$
+**Osborn's rule**: take a trig identity, change sin to sinh and cos to cosh, and change the sign of any product of two sines. That includes hidden ones, such as $\tan^2 x$.
+SLIP If you're asked to **prove** an identity from the definitions, Osborn's rule earns nothing. Use exponentials.
+## Inverse hyperbolic functions
+| Function | Logarithm form | Domain
+| $\text{arsinh}\,x$ | $\ln\left(x + \sqrt{x^2 + 1}\right)$ | all $x$
+| $\text{arcosh}\,x$ | $\ln\left(x + \sqrt{x^2 - 1}\right)$ | $x \geq 1$
+| $\text{artanh}\,x$ | $\frac{1}{2}\ln\left(\frac{1 + x}{1 - x}\right)$ | $|x| < 1$
+EX Prove the result for $y = \text{arsinh}\,x$.
+> $x = \sinh y = \frac{e^y - e^{-y}}{2}$, so $e^{2y} - 2xe^y - 1 = 0$
+> This is a quadratic in $e^y$: $e^y = x \pm \sqrt{x^2 + 1}$
+> $e^y > 0$ but $x - \sqrt{x^2 + 1} < 0$, so take the plus sign.
+> $y = \ln\left(x + \sqrt{x^2 + 1}\right)$
+If $\cosh x = k$ with $k > 1$, there are **two** answers, $x = \pm\text{arcosh}\,k$.
+## Calculus
+| $f(x)$ | $f'(x)$
+| $\sinh x$ | $\cosh x$
+| $\cosh x$ | $\sinh x$
+| $\tanh x$ | $\text{sech}^2 x$
+$$\int \frac{1}{\sqrt{x^2 + a^2}}\,dx = \text{arsinh}\frac{x}{a} + c$$
+$$\int \frac{1}{\sqrt{x^2 - a^2}}\,dx = \text{arcosh}\frac{x}{a} + c$$
+SLIP $\cosh x$ differentiates to $+\sinh x$. There is no minus sign, unlike $\cos x$.
+EX Evaluate $\int_0^4 \frac{1}{\sqrt{x^2 + 9}}\,dx$, giving an exact answer.
+> $\left[\text{arsinh}\frac{x}{3}\right]_0^4 = \text{arsinh}\frac{4}{3}$
+> $= \ln\left(\frac{4}{3} + \sqrt{\frac{16}{9} + 1}\right) = \ln\left(\frac{4}{3} + \frac{5}{3}\right) = \ln 3$
+? 4/3+sqrt(16/9+1) = 3
+| If you see | Substitute
+| $\sqrt{a^2 - x^2}$ | $x = a\sin u$
+| $\sqrt{x^2 + a^2}$ | $x = a\sinh u$
+| $\sqrt{x^2 - a^2}$ | $x = a\cosh u$
+TRY What is the exact value of $\cosh(\ln 2)$? :: $\frac{2 + \frac{1}{2}}{2} = \frac{5}{4}$
+? (2+1/2)/2 = 1.25
+
+# f.de
+## First order: the integrating factor
+Use this for $\frac{dy}{dx} + P(x)y = Q(x)$, when you can't separate the variables.
+KEY Integrating factor $= e^{\int P\,dx}$. Multiply through by it, and the left side becomes $\frac{d}{dx}(\text{IF} \times y)$.
+EX Solve $x\frac{dy}{dx} + 2y = x^2$ for $x > 0$.
+> Divide by $x$: $\frac{dy}{dx} + \frac{2}{x}y = x$
+> IF $= e^{\int 2/x\,dx} = e^{2\ln x} = x^2$
+> $\frac{d}{dx}(x^2y) = x^3$, so $x^2y = \frac{x^4}{4} + c$
+> $y = \frac{x^2}{4} + \frac{c}{x^2}$
+SLIP Divide so that $\frac{dy}{dx}$ has a coefficient of 1 **before** finding the integrating factor. And remember the $c$ gets divided too.
+## Second order: the complementary function
+For $a\frac{d^2y}{dx^2} + b\frac{dy}{dx} + cy = 0$, solve the **auxiliary equation** $am^2 + bm + c = 0$.
+| Roots | General solution
+| Two real, $\alpha$ and $\beta$ | $y = Ae^{\alpha x} + Be^{\beta x}$
+| One repeated, $\alpha$ | $y = (A + Bx)e^{\alpha x}$
+| Complex, $p \pm qi$ | $y = e^{px}(A\cos qx + B\sin qx)$
+## Second order: the particular integral
+If the right side is $f(x)$ rather than 0, the solution is $y = \text{CF} + \text{PI}$. Guess a PI of the same type as $f(x)$, then find its constants by substituting.
+| $f(x)$ | Try
+| A constant | $\lambda$
+| Linear | $\lambda x + \mu$
+| Quadratic | $\lambda x^2 + \mu x + \nu$
+| $ke^{px}$ | $\lambda e^{px}$
+| $\sin\omega x$ or $\cos\omega x$ | $\lambda\cos\omega x + \mu\sin\omega x$, always both
+KEY If your guess is already in the CF, multiply it by $x$. If that's there too, use $x^2$.
+EX Solve $\frac{d^2y}{dx^2} - 5\frac{dy}{dx} + 6y = e^{2x}$.
+> $m^2 - 5m + 6 = 0$ gives $m = 2, 3$, so the CF is $Ae^{2x} + Be^{3x}$.
+> $e^{2x}$ is in the CF, so try $y = \lambda xe^{2x}$.
+> $y' = \lambda e^{2x}(1 + 2x)$ and $y'' = \lambda e^{2x}(4 + 4x)$
+> Substitute: $\lambda(4 + 4x - 5 - 10x + 6x) = 1$, so $-\lambda = 1$
+> $y = Ae^{2x} + Be^{3x} - xe^{2x}$
+? 4-5 = -1
+SLIP Find the **whole** general solution before using boundary conditions. Finding $A$ and $B$ from the CF alone gives wrong values.
+## Simple harmonic motion
+KEY $\ddot{x} = -\omega^2x$, with solution $x = A\cos\omega t + B\sin\omega t$ and period $\frac{2\pi}{\omega}$
+The acceleration is always towards the centre and proportional to the distance from it. Also $v^2 = \omega^2(a^2 - x^2)$, where $a$ is the amplitude.
+## Damping
+With resistance, $\ddot{x} + k\dot{x} + \omega^2x = 0$. The type of motion depends on the roots of the auxiliary equation.
+| Discriminant | Name | Motion
+| $k^2 > 4\omega^2$ | Heavy (over) damping | Returns slowly, no oscillation
+| $k^2 = 4\omega^2$ | Critical damping | Returns as fast as possible without oscillating
+| $k^2 < 4\omega^2$ | Light (under) damping | Oscillates with shrinking amplitude
+FIG 0 10 -1.1 1.3 | Light damping in blue, critical damping in orange. | t | x
+xt 2 4 6 8 10
+yt -1 0 1
+curve 0 10 0 e^(-0.3x)*cos(2x)
+curve 0 10 1 (1+x)*e^(-x)
+END
+If there is a driving force on the right side, the PI describes the long-term motion, because the CF dies away.
+## Setting up a model
+EX A tank holds 100 litres of pure water. Salt solution with 2 grams per litre flows in at 5 litres a minute, and the mixture flows out at the same rate. Find the mass of salt $x$ grams after $t$ minutes.
+> Rate in: $2 \times 5 = 10$ grams a minute
+> Rate out: $5 \times \frac{x}{100} = \frac{x}{20}$ grams a minute
+> $\frac{dx}{dt} = 10 - \frac{x}{20}$, so $\frac{dx}{dt} + \frac{x}{20} = 10$
+> The integrating factor is $e^{t/20}$, giving $xe^{t/20} = 200e^{t/20} + c$
+> $x = 0$ when $t = 0$, so $c = -200$ and $x = 200\left(1 - e^{-t/20}\right)$
+? 10*20 = 200
+EXAM If the flows in and out are different, the volume changes. Then the rate out has a volume such as $100 + 2t$ on the bottom.
+## Coupled equations
+Two quantities can each affect the other, such as foxes and rabbits. Differentiate one equation and substitute to get rid of the second variable.
+EX Solve $\frac{dx}{dt} = x + 2y$ and $\frac{dy}{dt} = 2x + y$.
+> Differentiate the first: $\ddot{x} = \dot{x} + 2\dot{y} = \dot{x} + 4x + 2y$
+> From the first, $2y = \dot{x} - x$, so $\ddot{x} = 2\dot{x} + 3x$
+> $m^2 - 2m - 3 = 0$ gives $m = 3, -1$, so $x = Ae^{3t} + Be^{-t}$
+> $y = \frac{1}{2}(\dot{x} - x) = Ae^{3t} - Be^{-t}$
+? 3^2-2*3-3 = 0
+SLIP Find $y$ from the first equation, not by solving again. Solving again would give new constants that aren't linked to $A$ and $B$.
+TRY An oscillator has $\ddot{x} + 6\dot{x} + 9x = 0$. What kind of damping is this? :: Critical. The auxiliary equation $(m + 3)^2 = 0$ has a repeated root.

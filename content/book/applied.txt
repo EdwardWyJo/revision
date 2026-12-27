@@ -1,0 +1,404 @@
+# s.data
+## Populations and samples
+The **population** is everyone or everything you're interested in. A **census** uses all of it, which is accurate but slow and expensive, and useless if testing destroys the item. A **sample** is quicker and cheaper, but may not be representative. A **sampling frame** is a list of the whole population.
+| Method | How | For and against
+| Simple random | Number everyone and use random numbers | Fair, but needs a sampling frame
+| Systematic | Every $k$th item, from a random start | Quick, but a pattern in the list can cause bias
+| Stratified | Random samples from each group, in proportion | Reflects the population, but the groups must be clear
+| Quota | An interviewer fills a set number from each group | No frame needed, but not random
+| Opportunity | Whoever is available | Easy, but probably not representative
+EX A school has 240 students in Year 12 and 160 in Year 13. How many of each should be in a stratified sample of 50?
+> Year 12: $\frac{240}{400} \times 50 = 30$
+> Year 13: $\frac{160}{400} \times 50 = 20$
+? 240/400*50 = 30
+EXAM To describe simple random sampling, give all the steps: number the list, generate random numbers, ignore repeats, and choose the matching people.
+## Averages and spread
+KEY Mean $\bar{x} = \frac{\sum x}{n}$. Variance $\sigma^2 = \frac{\sum x^2}{n} - \bar{x}^2$. Standard deviation $\sigma = \sqrt{\text{variance}}$.
+EX $n = 20$, $\sum x = 340$, $\sum x^2 = 6120$. Find the mean and standard deviation.
+> $\bar{x} = \frac{340}{20} = 17$
+> $\sigma = \sqrt{\frac{6120}{20} - 17^2} = \sqrt{17} = 4.12$
+? 340/20 = 17
+? sqrt(6120/20-17^2) = 4.12
+For grouped data, use the **midpoints**. The results are only estimates, because you don't know the exact values.
+**Coding**: if $y = \frac{x - a}{b}$, then $\bar{y} = \frac{\bar{x} - a}{b}$ and $\sigma_y = \frac{\sigma_x}{b}$. Adding or subtracting doesn't change the spread.
+**Interpolation** estimates a median or quartile in a group, assuming the values are evenly spread through it.
+EX The median is the 40th value. The group 20 to 30 holds the 31st to 50th values. Estimate the median.
+> $20 + \frac{40 - 30}{20} \times 10 = 25$
+? 20+10/20*10 = 25
+SLIP Watch the class boundaries. "20–29" for ages runs from 20 up to 30, but for lengths rounded to the nearest cm it runs from 19.5 to 29.5.
+## Outliers and diagrams
+An **outlier** is an extreme value. The question will tell you the rule, often "more than $1.5 \times \text{IQR}$ beyond the quartiles" or "more than 2 standard deviations from the mean".
+**Cleaning** data means removing values that are clearly errors. Don't remove an outlier just because it's unusual.
+KEY In a **histogram**, the area is proportional to frequency: $\text{frequency density} = \frac{\text{frequency}}{\text{class width}}$
+EXAM To compare two data sets, compare an average **and** a measure of spread, both in context. Use median with IQR, or mean with standard deviation. Don't mix them.
+## Correlation and regression
+**Correlation** describes how closely two variables follow a straight line. It doesn't show that one causes the other.
+The regression line $y = a + bx$ predicts $y$ from $x$. $b$ is the change in $y$ for each extra unit of $x$, and $a$ is the value of $y$ when $x = 0$, which may not mean anything.
+SLIP Predicting inside the range of the data (**interpolation**) is reasonable. Predicting outside it (**extrapolation**) is unreliable.
+## The large data set
+Edexcel's large data set has weather data for May to October in 1987 and 2015. You won't have it in the exam, but knowing it helps.
+| UK, north to south | Overseas
+| Leuchars | Beijing (northern hemisphere)
+| Leeming | Jacksonville (northern hemisphere)
+| Heathrow | Perth (**southern** hemisphere)
+| Hurn |
+| Camborne |
+- **"tr"** for rainfall means trace, less than 0.05 mm. Treat it as 0 in calculations.
+- **Cloud cover** is in oktas, from 0 to 8, so it is discrete.
+- **Wind speed** is in knots and also on the Beaufort scale. **Visibility** is in decametres.
+- Some days are "n/a", so they have no value to use.
+- Perth is in winter from June to August, so it is colder then.
+TRY Why might a sample from May to October not describe a whole year's weather in Leeming? :: It has no winter months, which are usually colder.
+
+# s.prob
+## The basic rules
+KEY $P(A \cup B) = P(A) + P(B) - P(A \cap B)$ and $P(A') = 1 - P(A)$
+- **Mutually exclusive** events can't both happen, so $P(A \cap B) = 0$.
+- **Independent** events don't affect each other, so $P(A \cap B) = P(A) \times P(B)$.
+SLIP These are different ideas. Two events with non-zero probabilities can't be both, because if one stops the other from happening, it certainly affects it.
+## Venn diagrams
+Fill in the **middle** first, and work outwards. Don't forget the region outside both circles.
+EX $P(A) = 0.5$, $P(B) = 0.4$ and $P(A \cup B) = 0.7$. Are $A$ and $B$ independent?
+> $P(A \cap B) = 0.5 + 0.4 - 0.7 = 0.2$
+> $P(A) \times P(B) = 0.5 \times 0.4 = 0.2$
+> These are equal, so $A$ and $B$ are independent.
+? 0.5+0.4-0.7 = 0.2
+FIG 0 10 0 6 | The four regions add up to 1. |  |
+bare
+box 5 3 9 5.500
+circle 3.900 3 1.700
+circle 6.100 3 1.700
+text 3.200 3 0.3
+text 5 3 0.2
+text 6.800 3 0.2
+text 1.200 0.900 0.3
+text 2.200 4.900 A
+text 7.800 4.900 B
+END
+## Conditional probability
+$P(A \mid B)$ is the probability of $A$ **given that** $B$ has happened. You've narrowed things down to $B$, so divide by $P(B)$.
+KEY $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$. If $A$ and $B$ are independent, $P(A \mid B) = P(A)$.
+EX Using the diagram, find $P(A \mid B')$.
+> $P(B') = 0.6$ and $P(A \cap B') = 0.3$
+> $P(A \mid B') = \frac{0.3}{0.6} = 0.5$
+? 0.3/0.6 = 0.5
+With a **two-way table**, just use the row or column you've been told about.
+## Tree diagrams
+Multiply along the branches and add between them. The second set of branches holds **conditional** probabilities.
+EX 2% of people have a condition. A test is positive for 95% of those with it and 4% of those without. Find the probability that someone who tests positive has it.
+> Has it and positive: $0.02 \times 0.95 = 0.019$
+> Doesn't and positive: $0.98 \times 0.04 = 0.0392$
+> $P(\text{has it} \mid \text{positive}) = \frac{0.019}{0.019 + 0.0392} = 0.326$
+? 0.98*0.04 = 0.0392
+? 0.019/(0.019+0.0392) = 0.326
+Only about a third of the people who test positive have the condition, because so many more people don't have it to begin with.
+EXAM "Given that" is the signal for conditional probability. Work out the bottom of the fraction first, as it's the probability of what you've been told.
+TRY $P(A) = 0.3$, $P(B) = 0.5$, and $A$ and $B$ are independent. What is $P(A \cup B)$? :: $0.3 + 0.5 - 0.15 = 0.65$
+? 0.3+0.5-0.15 = 0.65
+
+# s.dist
+## The binomial distribution
+$X \sim B(n, p)$ counts successes in $n$ trials.
+KEY Four conditions: a **fixed** number of trials, **two** outcomes, a **constant** probability, and **independent** trials.
+$$P(X = x) = \binom{n}{x}p^x(1 - p)^{n-x}$$
+EX $X \sim B(20, 0.3)$. Find $P(X = 5)$ and $P(X > 8)$.
+> $P(X = 5) = \binom{20}{5} \times 0.3^5 \times 0.7^{15} = 0.1789$
+> $P(X > 8) = 1 - P(X \leq 8) = 1 - 0.8867 = 0.1133$
+? binpdf(20,0.3,5) = 0.1789
+? bincdf(20,0.3,8) = 0.8867
+? 1-bincdf(20,0.3,8) = 0.1133
+| Words | Means | Work out
+| At least 5 | $X \geq 5$ | $1 - P(X \leq 4)$
+| More than 5 | $X > 5$ | $1 - P(X \leq 5)$
+| Fewer than 5 | $X < 5$ | $P(X \leq 4)$
+| No more than 5 | $X \leq 5$ | $P(X \leq 5)$
+EXAM Asked whether a binomial model is suitable? Say which condition might fail, in context, such as "if one seed gets a disease, others may too, so they aren't independent".
+## The normal distribution
+$X \sim N(\mu, \sigma^2)$ is for **continuous** data that is symmetrical and bell-shaped.
+KEY About 68% of values are within 1 standard deviation of the mean, 95% within 2, and 99.7% within 3. The **points of inflection** are at $\mu \pm \sigma$.
+FIG -4 4 0 0.45 | About 68% of the area is within one standard deviation of the mean. | standard deviations from the mean |
+xt -3 -2 -1 0 1 2 3
+curve -4 4 0 0.3989*e^(-x^2/2)
+area -1 1 0.3989*e^(-x^2/2)
+line -1 0 -1 0.242 dash
+line 1 0 1 0.242 dash
+text 0 0.12 68%
+END
+EX Heights are $N(170, 8^2)$ in cm. Find $P(X > 180)$, and the height that 10% of people are over.
+> $P(X > 180) = 0.1056$ from a calculator
+> $P(X > h) = 0.1$ means $P(X < h) = 0.9$, so $h = 180.3$ cm
+? 1-normcdf(10/8) = 0.1056
+? 170+8*1.28155 = 180.3
+SLIP $N(170, 64)$ has a **variance** of 64, so the standard deviation is 8. Your calculator asks for the standard deviation.
+## Finding the mean or standard deviation
+**Standardise** with $Z = \frac{X - \mu}{\sigma}$, where $Z \sim N(0, 1)$. Then use the inverse normal to find $z$.
+EX $X \sim N(\mu, 5^2)$ and $P(X < 40) = 0.2$. Find $\mu$.
+> $z = -0.8416$
+> $\frac{40 - \mu}{5} = -0.8416$, so $\mu = 44.2$
+? normcdf(-0.8416) = 0.2000
+? 40+5*0.8416 = 44.2
+If both are unknown, two probabilities give you two simultaneous equations.
+SLIP A probability under 0.5 on the left gives a **negative** $z$. A sketch will show you the sign.
+## Approximating a binomial
+If $n$ is large and $p$ is close to 0.5, $B(n, p)$ is approximately $N(np, np(1 - p))$.
+KEY The binomial is discrete and the normal is continuous, so use a **continuity correction** of 0.5. $P(X \leq 55)$ becomes $P(Y < 55.5)$, and $P(X \geq 55)$ becomes $P(Y > 54.5)$.
+EX $X \sim B(100, 0.5)$. Estimate $P(X \geq 55)$.
+> $Y \sim N(50, 25)$
+> $P(X \geq 55) \approx P(Y > 54.5) = 0.1841$
+? 100*0.5*0.5 = 25
+? 1-normcdf(4.5/5) = 0.1841
+TRY Which should you use for the number of heads in 10 coin tosses: binomial or normal? :: Binomial. It's a count, with a fixed small number of trials.
+
+# s.hyp
+## The idea
+A test asks whether a sample is too unusual to be chance.
+- $H_0$ gives the population parameter a value. $H_1$ says how it might have changed.
+- Assume $H_0$, and find the probability of a result at least as extreme as yours (the **p-value**).
+- If it's **less than** the significance level, reject $H_0$.
+KEY Use the letters for the **population**: $p$, $\mu$ or $\rho$. Never use $\bar{x}$, $r$ or a sample proportion in hypotheses.
+EXAM End with a decision and a sentence in context: "There is evidence at the 5% level that the proportion of faulty items has decreased." Don't say it's proved.
+## Testing a proportion
+EX A drug works for 40% of people. A new version works for 13 out of 20. Test at the 5% level whether it's better.
+> $H_0: p = 0.4$ and $H_1: p > 0.4$
+> Assume $X \sim B(20, 0.4)$.
+> $P(X \geq 13) = 1 - P(X \leq 12) = 0.0210$
+> $0.0210 < 0.05$, so reject $H_0$. There is evidence that the new version works for a higher proportion of people.
+? 1-bincdf(20,0.4,12) = 0.0210
+In a **two-tailed** test, $H_1$ is $p \neq$ the value. Compare with **half** the significance level in each tail.
+## Critical regions
+The **critical region** is all the values that would lead you to reject $H_0$. The **actual significance level** is the probability of getting one of them by chance.
+EX Find the critical region for the test above.
+> $P(X \geq 12) = 0.0565 > 0.05$ and $P(X \geq 13) = 0.0210 < 0.05$
+> The critical region is $X \geq 13$, with an actual significance level of 2.1%.
+? 1-bincdf(20,0.4,11) = 0.0565
+## Testing a mean
+KEY If $X \sim N(\mu, \sigma^2)$, the mean of a sample of $n$ has $\bar{X} \sim N\left(\mu, \frac{\sigma^2}{n}\right)$
+EX Bags should have a mean of 500 g, with a standard deviation of 6 g. A sample of 16 has a mean of 497 g. Test at the 5% level whether the mean is lower.
+> $H_0: \mu = 500$ and $H_1: \mu < 500$
+> Assume $\bar{X} \sim N\left(500, \frac{36}{16}\right)$, with standard deviation $1.5$.
+> $P(\bar{X} < 497) = 0.0228$
+> $0.0228 < 0.05$, so reject $H_0$. There is evidence that the mean mass is less than 500 g.
+? 6/4 = 1.5
+? normcdf(-2) = 0.0228
+SLIP Divide the standard deviation by $\sqrt{n}$. Using 6 instead of 1.5 is the most common mistake.
+## Testing correlation
+The **product moment correlation coefficient** $r$ measures linear correlation in a sample, from $-1$ to $1$. The population's is $\rho$.
+EX A sample of 10 pairs has $r = 0.61$. Test at the 5% level for positive correlation. The critical value is 0.5494.
+> $H_0: \rho = 0$ and $H_1: \rho > 0$
+> $0.61 > 0.5494$, so reject $H_0$. There is evidence of positive correlation.
+For a two-tailed test, look up **half** the significance level. For negative correlation, compare sizes: $-0.61$ is beyond $-0.5494$.
+TRY A two-tailed test at 5% gives a p-value of 0.03 in one tail. What do you decide? :: Compare it with 0.025. $0.03 > 0.025$, so do not reject $H_0$.
+
+# k.kin
+## Motion graphs
+| Graph | Gradient | Area underneath
+| Displacement–time | Velocity |
+| Velocity–time | Acceleration | Displacement
+**Displacement** has a direction and **distance** doesn't. If the velocity goes negative, find each area separately. Add their sizes for distance, or subtract for displacement.
+FIG 0 10 0 14 | A car speeds up, travels steadily, then stops. The area under the line is the distance. | t (s) | v (m/s)
+xt 2 4 6 8 10
+yt 4 8 12
+line 0 0 3 12
+line 3 12 8 12
+line 8 12 10 0
+END
+EX Find the distance travelled in the graph above.
+> The shape is a trapezium: $\frac{1}{2}(10 + 5) \times 12 = 90$ m
+? 15/2*12 = 90
+## Constant acceleration
+KEY $v = u + at$, $\quad s = ut + \frac{1}{2}at^2$, $\quad s = vt - \frac{1}{2}at^2$, $\quad v^2 = u^2 + 2as$, $\quad s = \frac{1}{2}(u + v)t$
+List $s, u, v, a, t$, fill in three, and choose the equation without the one you don't need. These only work if the acceleration is **constant**.
+EX A ball is thrown up at $14.7\text{ m s}^{-1}$ from 19.6 m above the ground. How long until it lands? Use $g = 9.8$.
+> Take up as positive: $s = -19.6$, $u = 14.7$, $a = -9.8$
+> $-19.6 = 14.7t - 4.9t^2$, so $t^2 - 3t - 4 = 0$
+> $(t - 4)(t + 1) = 0$, so $t = 4$ s
+? 14.7*4-4.9*16 = -19.6
+SLIP Choose a positive direction and stick to it. If up is positive, $g$ is $-9.8$ even while the ball is falling.
+EXAM If you use $g = 9.8$, give your answer to 2 or 3 significant figures. More than that loses a mark.
+## Variable acceleration
+If the acceleration changes, use calculus.
+KEY Differentiate to go from $s$ to $v$ to $a$. Integrate to go from $a$ to $v$ to $s$, and don't forget $+ c$.
+EX $v = 3t^2 - 12t + 9$. Find the distance travelled in the first 3 seconds.
+> $v = 3(t - 1)(t - 3)$, so the particle changes direction at $t = 1$.
+> $s = t^3 - 6t^2 + 9t$, which is 0, 4 and 0 at $t = 0$, 1 and 3
+> It goes 4 m out and 4 m back, so the distance is 8 m.
+? 1-6+9 = 4
+? 27-54+27 = 0
+SLIP Check whether $v = 0$ inside the time interval. Integrating straight from 0 to 3 gives the displacement, which is 0 here.
+## Motion with vectors
+KEY With constant velocity, $\mathbf{r} = \mathbf{r}_0 + \mathbf{v}t$. With constant acceleration, $\mathbf{v} = \mathbf{u} + \mathbf{a}t$ and $\mathbf{r} = \mathbf{u}t + \frac{1}{2}\mathbf{a}t^2 + \mathbf{r}_0$.
+With variable acceleration, differentiate or integrate the $\mathbf{i}$ and $\mathbf{j}$ parts separately. The constant of integration is a vector.
+EX A ship is at $(2\mathbf{i} + 5\mathbf{j})$ km and moves at $(3\mathbf{i} - 4\mathbf{j})\text{ km h}^{-1}$. When is it directly east of the origin?
+> $\mathbf{r} = (2 + 3t)\mathbf{i} + (5 - 4t)\mathbf{j}$
+> Directly east means the $\mathbf{j}$ part is 0: $t = 1.25$ hours
+? 5/4 = 1.25
+**Speed** is the magnitude of the velocity: here, $\sqrt{9 + 16} = 5\text{ km h}^{-1}$.
+TRY What does "moving parallel to $\mathbf{i} + 2\mathbf{j}$" tell you about a velocity? :: Its $\mathbf{j}$ part is twice its $\mathbf{i}$ part.
+
+# k.proj
+## The key idea
+A projectile's horizontal and vertical motion are separate. Only **time** links them.
+KEY Horizontally there's no acceleration, so $x = (u\cos\theta)t$. Vertically the acceleration is $-g$, so use suvat with $u\sin\theta$.
+FIG 0 42 0 13 | A projectile launched at $20\text{ m s}^{-1}$ at 45°. Its path is a parabola. | x (m) | y (m)
+xt 10 20 30 40
+yt 5 10
+curve 0 40.8 0 x-0.0245x^2
+line 20.4 0 20.4 10.2 dash
+END
+## Range, height and time of flight
+EX A ball is kicked from the ground at $20\text{ m s}^{-1}$ at 30° to the horizontal. Find the time of flight, range and greatest height. Use $g = 9.8$.
+> Components: $20\cos 30° = 17.32$ and $20\sin 30° = 10$
+> It lands when $s = 0$: $10t - 4.9t^2 = 0$, so $t = 2.04$ s
+> Range $= 17.32 \times 2.041 = 35.3$ m
+> At the top, $v = 0$: $0 = 100 - 19.6h$, so $h = 5.10$ m
+? 10/4.9 = 2.04
+? 20*cos(pi/6)*10/4.9 = 35.3
+? 100/19.6 = 5.10
+SLIP The velocity at the top isn't zero. Only its vertical part is. It's still moving horizontally.
+## Speed and direction
+At any time, find both parts of the velocity. The speed is $\sqrt{v_x^2 + v_y^2}$, and the angle comes from $\tan\alpha = \frac{v_y}{v_x}$.
+EX Find the speed of that ball after 1.5 seconds.
+> $v_x = 17.32$ and $v_y = 10 - 9.8 \times 1.5 = -4.7$
+> Speed $= \sqrt{17.32^2 + 4.7^2} = 17.9\text{ m s}^{-1}$, moving downwards
+? 10-14.7 = -4.7
+? sqrt(300+4.7^2) = 17.9
+## Launching from a height
+EX A stone is thrown horizontally at $12\text{ m s}^{-1}$ from a cliff 45 m high. How far from the base does it land?
+> Vertically, $u = 0$: $45 = 4.9t^2$, so $t = 3.03$ s
+> Horizontally: $12 \times 3.03 = 36.4$ m
+? sqrt(45/4.9) = 3.03
+? 12*sqrt(45/4.9) = 36.4
+## General results
+You can be asked to derive these with letters:
+| Quantity | Formula
+| Time of flight | $\frac{2u\sin\theta}{g}$
+| Range | $\frac{u^2\sin 2\theta}{g}$
+| Greatest height | $\frac{u^2\sin^2\theta}{2g}$
+| Path | $y = x\tan\theta - \frac{gx^2}{2u^2\cos^2\theta}$
+EX Show that the range is $\frac{u^2\sin 2\theta}{g}$.
+> It lands when $(u\sin\theta)t - \frac{1}{2}gt^2 = 0$, so $t = \frac{2u\sin\theta}{g}$
+> Range $= u\cos\theta \times \frac{2u\sin\theta}{g} = \frac{u^2 \times 2\sin\theta\cos\theta}{g} = \frac{u^2\sin 2\theta}{g}$
+EXAM Common criticisms of the model: it ignores **air resistance**, treats the object as a **particle** with no size or spin, and assumes $g$ is constant.
+TRY What launch angle gives the greatest range on level ground? :: 45°, because $\sin 2\theta$ is greatest when $2\theta = 90°$.
+
+# k.force
+## Newton's laws
+- **First**: an object stays at rest or at constant velocity unless a resultant force acts on it.
+- **Second**: $F = ma$, where $F$ is the **resultant** force.
+- **Third**: if A pushes B, then B pushes A equally hard in the opposite direction.
+Always draw a diagram with every force: weight $mg$, normal reaction $R$, friction $F$, tension $T$ and any push or pull.
+| Word in the question | What it lets you assume
+| Particle | No size, so no turning or air resistance
+| Light | No mass
+| Inextensible string | Connected objects have the same acceleration
+| Smooth | No friction
+| Smooth pulley | Same tension on both sides
+| Rough | There is friction
+## Friction
+KEY $F \leq \mu R$. When something is moving, or just about to move (**limiting equilibrium**), $F = \mu R$.
+Friction acts against the motion, or against the way the object would slide.
+SLIP $R$ isn't always $mg$. Any force with a vertical part changes it, so resolve every time.
+EX A 5 kg box is pulled along rough ground by a 30 N force at 20° above the horizontal. $\mu = 0.4$. Find its acceleration.
+> Vertically: $R + 30\sin 20° = 49$, so $R = 38.74$
+> Friction: $0.4 \times 38.74 = 15.50$
+> Horizontally: $30\cos 20° - 15.50 = 5a$, so $a = 2.54\text{ m s}^{-2}$
+? 49-30*sin(20*pi/180) = 38.74
+? 0.4*38.74 = 15.50
+? (30*cos(20*pi/180)-15.50)/5 = 2.54
+## Slopes
+Resolve **along** and **perpendicular** to the slope.
+KEY On a slope at angle $\theta$, the weight has a part $mg\sin\theta$ **down** the slope and $mg\cos\theta$ **into** it.
+FIG 0 10 0 6 | The weight $mg$ splits into a part down the slope and a part into it. |  |
+bare
+line 0.500 0.500 9.500 0.500
+line 0.500 0.500 9.500 5
+line 9.500 0.500 9.500 5
+dot 5 3.050
+arrow 5 3.050 5 1
+arrow 5 3.050 4.200 5.200
+arrow 5 3.050 6.700 3.950
+text 5.500 1.200 mg
+text 3.800 5.300 R
+text 6.900 3.300 F
+text 1.900 0.800 θ
+END
+EX A particle slides down a rough slope at 30°, with $\mu = 0.2$. Find its acceleration.
+> Perpendicular: $R = mg\cos 30°$
+> Along: $mg\sin 30° - 0.2mg\cos 30° = ma$
+> $a = 9.8(0.5 - 0.2 \times 0.8660) = 3.20\text{ m s}^{-2}$
+? 9.8*(0.5-0.2*cos(pi/6)) = 3.20
+Will it slide at all? It stays put if $\tan\theta \leq \mu$.
+## Connected particles
+Write $F = ma$ for **each** object separately, then solve together.
+EX Masses of 3 kg and 5 kg hang from a string over a smooth pulley. Find the acceleration and the tension.
+> 5 kg, down: $5g - T = 5a$
+> 3 kg, up: $T - 3g = 3a$
+> Add: $2g = 8a$, so $a = 2.45\text{ m s}^{-2}$
+> $T = 3(9.8 + 2.45) = 36.8$ N
+? 2*9.8/8 = 2.45
+? 3*(9.8+2.45) = 36.75
+EXAM The force on the pulley is $2T$ if both parts of the string hang down. If one part is horizontal and the other vertical, it's $\sqrt{2}\,T$ at 45°.
+When one mass hits the ground, the string goes slack. The other then moves under gravity (or friction) alone, starting at the speed it had.
+## Forces as vectors and equilibrium
+In **equilibrium** the resultant is zero, so the forces balance in every direction.
+EX Forces of $(3\mathbf{i} - 2\mathbf{j})$ N and $(\mathbf{i} + 5\mathbf{j})$ N act on a 2 kg particle. Find the size of its acceleration.
+> Resultant: $4\mathbf{i} + 3\mathbf{j}$, with magnitude 5 N
+> $a = \frac{5}{2} = 2.5\text{ m s}^{-2}$
+? sqrt(16+9)/2 = 2.5
+TRY A lift of mass 600 kg accelerates upwards at $1.2\text{ m s}^{-2}$. What is the tension in its cable? :: $T = 600(9.8 + 1.2) = 6600$ N
+? 600*(9.8+1.2) = 6600
+
+# k.mom
+## Moments
+A **moment** is the turning effect of a force about a point.
+KEY Moment $=$ force $\times$ **perpendicular** distance from the point, in N m
+If the force is at an angle $\theta$ to the rod, use $Fd\sin\theta$.
+SLIP Always say which point you're taking moments about, and whether they're clockwise or anticlockwise.
+## Equilibrium of a rod
+KEY A rigid body is in equilibrium if the resultant force is zero **and** the total moment about any point is zero.
+Choose the point carefully. A force that acts through it has no moment, so it drops out of the equation. That's how you get rid of an unknown.
+The weight of a **uniform** rod acts at its middle. If it's **non-uniform**, the centre of mass is somewhere to be found.
+EX A uniform beam $AB$ is 6 m long with mass 20 kg. It rests on supports at $A$ and at $C$, 4 m from $A$. A 10 kg mass is placed at $B$. Find the reactions.
+> Moments about $A$: $R_C \times 4 = 20g \times 3 + 10g \times 6 = 120g$
+> $R_C = 30g = 294$ N
+> Vertically: $R_A + R_C = 30g$, so $R_A = 0$
+> The beam is just about to tilt about $C$.
+? (20*3+10*6)/4 = 30
+? 30*9.8 = 294
+FIG 0 10 0 6 | The forces on the beam. |  |
+bare
+line 1 3 9 3
+arrow 1 1.200 1 2.900
+arrow 6.330 1.200 6.330 2.900
+arrow 5 3 5 1.200
+arrow 9 3 9 1.200
+text 1 3.300 A
+text 6.330 3.300 C
+text 9 3.300 B
+text 5.500 0.700 20g
+text 9 0.700 10g
+text 1.500 1.500 R
+text 6.900 1.900 R
+END
+## Tilting
+KEY When a rod is **about to tilt** about one support, the reaction at the **other** support is zero. If it hangs from strings, the tension in the other string is zero.
+EX A uniform plank of length 8 m and mass 30 kg rests on supports 1 m from each end. How far past a support can a 60 kg person walk?
+> About to tilt, so the reaction at the far support is 0. Take moments about the near support.
+> The plank's centre is 3 m away: $60g \times x = 30g \times 3$
+> $x = 1.5$, but there is only 1 m of plank, so they can walk to the end safely.
+? 90/60 = 1.5
+## Ladders
+A ladder against a wall has up to five forces: its weight, a normal reaction at each end, and friction where it's rough.
+- Resolve vertically and horizontally.
+- Take moments about the **foot** of the ladder, which removes two unknowns.
+EX A uniform ladder of weight $W$ rests on rough ground against a smooth wall, at 60° to the ground. Find the least $\mu$ for it to stay still.
+> Let its length be $2a$. The ground gives $R$ up and $F$ towards the wall. The wall gives $N$ horizontally.
+> Vertically $R = W$, and horizontally $F = N$
+> Moments about the foot: $N \times 2a\sin 60° = W \times a\cos 60°$
+> $N = \frac{W}{2\tan 60°} = 0.289W$
+> $F \leq \mu R$, so $\mu \geq 0.289$
+? 1/(2*sqrt(3)) = 0.289
+SLIP A **smooth** wall gives no friction, only a push at right angles to the wall. A rough wall adds friction upwards.
+EXAM A rod **hinged** to a wall has a force at the hinge that can point any way. Give it a horizontal part and a vertical part.
+TRY A 12 N force acts at right angles to a spanner, 0.25 m from the nut. What is its moment? :: $12 \times 0.25 = 3$ N m
+? 12*0.25 = 3
