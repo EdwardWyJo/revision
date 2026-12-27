@@ -60,6 +60,18 @@ fn answer(r: Request<Vec<u8>>) -> Response<Cow<'static, [u8]>> {
             Ok(()) => reply(200, "text/plain", Vec::new()),
             Err(e) => failed(e.to_string()),
         },
+        (&Method::POST, p) if p.starts_with("local/delete/") => match files::delete(&p["local/delete/".len()..]) {
+            Ok(()) => reply(200, "text/plain", Vec::new()),
+            Err(e) => failed(e.to_string()),
+        },
+        (&Method::POST, "local/delete-all") => match files::delete_all() {
+            Ok(()) => reply(200, "text/plain", Vec::new()),
+            Err(e) => failed(e.to_string()),
+        },
+        (&Method::POST, "local/collect") => match files::collect_again() {
+            Ok(()) => reply(200, "text/plain", Vec::new()),
+            Err(e) => failed(e.to_string()),
+        },
         (&Method::GET, "local/papers") => reply(200, "application/json", serde_json::to_vec(&files::have()).unwrap_or_default()),
         (&Method::GET, p) if p.starts_with("local/paper/") => match files::read_paper(&p["local/paper/".len()..]) {
             Ok(b) => reply(200, "application/pdf", b),

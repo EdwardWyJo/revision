@@ -339,6 +339,16 @@ async function haveFiles() {
   const k = await db.keys('files');
   return native ? [...k, ...await (await fetch('/local/papers')).json()] : get('storekey') ? [...k, ...get('storelist') ?? []] : k;
 }
+// the papers and mark schemes kept on this device, leaving out the booklets
+async function savedPapers() {
+  const k = [...await db.keys('files'), ...native ? await (await fetch('/local/papers')).json() : []];
+  return [...new Set(k)].filter(x => /-[qm]$/.test(x));
+}
+// deletes the files only: answers, working and scores are kept elsewhere
+async function deletePapers(keys, all) {
+  for (const k of keys) { await db.del('files', k); docs.delete(k); }
+  if (native) for (const u of all ? ['delete-all'] : keys.map(k => 'delete/' + k)) { const r = await fetch('/local/' + u, { method: 'POST' }); if (!r.ok) throw Error(await r.text()); }
+}
 async function paperBytes(key) {
   if (native) { const r = await fetch('/local/paper/' + key).catch(() => null); if (r?.ok) return r.arrayBuffer(); }
   const kept = await db.get('files', key); if (kept || native || !get('storekey')) return kept;
@@ -676,7 +686,7 @@ function readBeside(id) {
 let psub = get('psub') ?? 0, clock;
 const stopClock = () => { clearInterval(clock); clock = null; };
 async function papers() {
-  const list = ask('papers', { subject: psub }), have = new Set(await haveFiles()), done = get('papersdone') ?? {};
+  const list = ask('papers', { subject: psub }), have = new Set(await haveFiles()), kept = new Set(await savedPapers()), done = get('papersdone') ?? {};
   if (tab !== 'papers' || q) return;
   cover(psub); top_.innerHTML = '<h1>Papers</h1>' + subs('psub', psub);
   const scores = ask('scores');
@@ -684,12 +694,12 @@ async function papers() {
   const setup = !native && !get('storekey');
   const addBox = `<h2>${setup ? "Or add files yourself" : "Add more papers"}</h2><div class="card"><p class="muted">Choose PDFs or a zip. They’re recognised by name, so don’t rename them.</p><label class="btn quiet"><span data-saying>Choose files</span><input type="file" accept=".zip,application/zip,application/pdf,.pdf" multiple data-many hidden></label></div>`;
   page.innerHTML = `${setup ? connect() : ""}
-  ${list.map(b => `<h2>${b.name} <small>${b.marks} marks, ${b.minutes} min</small></h2><div class="card">${b.papers.map(p => `<button class="item" data-paper="${p.id}"><span></span><span>${p.when}<small>${done[p.id] === 'open' ? 'Started' : done[p.id] ? done[p.id] : have.has(p.id + '-q') || (native && p.fetched) ? 'Ready' : 'Not added yet'}</small></span><b class="muted">›</b></button>`).join('')}</div>`).join('')}
+  ${list.map(b => `<h2>${b.name} <small>${b.marks} marks, ${b.minutes} min</small></h2><div class="card">${b.papers.map(p => `<button class="item" data-paper="${p.id}"><span></span><span>${p.when}<small>${done[p.id] === 'open' ? 'Started' : done[p.id] ? done[p.id] : kept.has(p.id + '-q') ? 'Saved' : have.has(p.id + '-q') || (native && p.fetched) ? 'Ready' : 'Not added yet'}</small></span><b class="muted">›</b></button>`).join('')}</div>`).join('')}
   ${(native && !missing) || get("storekey") ? "" : addBox}
   ${scores.length ? `<h2>Your scores</h2><div class="card">${scores.map(s => `<div class="item">${dot(s.subject)}<span>${s.name}<small>${s.series}${s.lost ? '. ' + s.lost : ''}</small></span><b>${s.marks}/${s.outOf}</b></div>`).join('')}</div>` : ''}`;
 }
 async function openPaper(id) {
-  const p = ask('paper', { id }), have = new Set(await haveFiles());
+  const p = ask('paper', { id }), have = new Set(await haveFiles()), kept = (await savedPapers()).filter(k => k === id + '-q' || k === id + '-m');
   const rec = await db.get('papers', id);
   tabs.hidden = true; page.scrollTop = 0; q = null; cover(p.subject);
   top_.innerHTML = `<button class="icon" data-tab="papers" aria-label="Back">‹</button><div class="mid"><b>${p.name}</b><small>${p.when}</small></div>`;
@@ -697,7 +707,8 @@ async function openPaper(id) {
   page.innerHTML = `<div class="card"><span class="big">${p.marks} marks, ${p.minutes} minutes</span><p class="muted">${p.calculator ? 'You can use a calculator and the formula booklet.' : 'No calculator is allowed in this paper, so there isn’t one here.'}</p></div>
   ${hasQ ? `<button class="btn" data-start="${id}">${!rec ? 'Start' : rec.finished ? 'See your answers and marks' : rec.marking ? 'Carry on marking' : 'Carry on'}</button>${rec ? `<button class="btn quiet" data-restart="${id}" style="margin-top:10px">Start again</button>` : ''}` : ''}
   ${hasQ ? '' : `<h2>Question paper</h2>${getFile(id + '-q', p.q, p.board, p.fetches && p.q)}`}
-  ${hasM ? '' : `<h2>Mark scheme</h2>${p.m || !p.fetches ? getFile(id + '-m', p.m, p.board, p.fetches && p.m) : '<p class="muted">Pearson’s list doesn’t have one for this paper.</p>'}`}`;
+  ${hasM ? '' : `<h2>Mark scheme</h2>${p.m || !p.fetches ? getFile(id + '-m', p.m, p.board, p.fetches && p.m) : '<p class="muted">Pearson’s list doesn’t have one for this paper.</p>'}`}
+  ${kept.length ? `<h2>Saved on this device</h2><div class="card"><p class="muted">${kept.length === 2 ? 'The question paper and mark scheme are' : kept[0].endsWith('q') ? 'The question paper is' : 'The mark scheme is'} saved here.</p><button class="btn quiet" data-unsave="${id}">Delete from this device</button></div>` : ''}`;
   page.again = () => openPaper(id);
 }
 let P = null;
@@ -785,7 +796,8 @@ function themes() {
 }
 async function more() {
   if (moreAt === 'themes') return themes();
-  const s = ask('settings'), n = new Set(native ? await haveFiles() : await db.keys('files')).size;
+  const s = ask('settings');
+  const saved = (await savedPapers()).length;
   if (tab !== 'more' || q || moreAt !== 'settings') return;
   moreTop();
   page.innerHTML = `<div class="card"><button class="item" data-act="calc"><span></span><span>Calculator<small>For Maths, Further Maths and Physics</small></span><b class="muted">›</b></button>
@@ -793,7 +805,8 @@ async function more() {
 
   <h2>Exams and cards</h2><div class="card"><button class="item" data-act="dates"><span></span><span>Exam dates</span><b class="muted">›</b></button><label class="item"><span></span><span>New cards a day<small>In each subject</small></span><input class="entry num" type="number" inputmode="numeric" data-set="newCards" value="${s.newCards}"></label></div>
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it. Use a copy to move it to or from your phone." : "Progress is only kept on this device. Save a copy now and then, or use one to move between your phone and computer."}</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
-  ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}<p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.8.4a</p>`;
+  ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}
+  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="wipe">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<p class="muted" style="margin-top:16px">Version 0.8.4a</p>`;
 }
 Object.assign(ACT, {
   connect: async b => {
@@ -805,6 +818,14 @@ Object.assign(ACT, {
   readup: () => readBeside(q.topicId),
   addkey: () => { document.querySelector('[data-tab=papers]').click(); setTimeout(() => document.querySelector('[data-key]')?.scrollIntoView({ block: 'center' }), 300); },
   disconnect: () => { if (!confirm('Remove the key from this device? Papers already on it stay.')) return; localStorage.removeItem('storekey'); localStorage.removeItem('storelist'); more(); },
+  wipe: async b => {
+    const k = await savedPapers(), back = native ? 'Maths, Further Maths and Physics papers will download again if you open them, but you’ll have to add Computer Science papers again yourself.' : get('storekey') ? 'They’ll download again when you open them.' : 'There’s no key on this device, so you’ll have to add them again yourself.';
+    if (!confirm(`Delete all ${k.length} saved paper and mark scheme files from this device? Your answers and scores are kept, and so are the formula booklets. ${back}`)) return;
+    b.disabled = true; b.textContent = 'Deleting…';
+    try { await deletePapers(k, true); toast('All saved papers deleted'); } catch (e) { toast(e.message); }
+    more();
+  },
+  recollect: async () => { const r = await fetch('/local/collect', { method: 'POST' }); toast(r.ok ? 'Downloading in the background. Computer Science papers have to be added by hand' : await r.text()); },
   keepall: async b => {
     let l; try { l = await cloudList(); } catch (e) { return toast(e instanceof TypeError ? 'Check you’re online, then try again' : e.message); }
     const have = new Set(await db.keys('files')), want = l.filter(k => !have.has(k)); let n = 0; b.disabled = true;
@@ -830,6 +851,11 @@ document.addEventListener('click', async e => {
   else if (d.psub) { psub = +d.psub; put('psub', psub); papers(); }
   else if (d.paper) openPaper(d.paper);
   else if (d.start) startPaper(d.start);
+  else if (d.unsave) {
+    const p = ask('paper', { id: d.unsave }), back = (native ? fetchable(p.q) : get('storekey')) ? 'It will download again if you open it.' : 'To use it again, you’ll have to add it again yourself.';
+    if (!confirm(`Delete ${p.name}, ${p.when} from this device? Your answers and marks are kept. ${back}`)) return;
+    savedPapers().then(k => deletePapers(k.filter(x => x === p.id + '-q' || x === p.id + '-m'))).then(() => toast('Deleted'), e => toast(e.message)).then(() => openPaper(d.unsave));
+  }
   else if (d.restart) { if (confirm('Start again? Your answers to this paper will be deleted.')) startPaper(d.restart, true); }
   else if (d.part) { closeOver(); gotoPart(+d.part); }
   else if (d.abcd) { P.r.choice[P.p.parts[P.r.at].label] = d.abcd; b.parentElement.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); keepPaper(); }

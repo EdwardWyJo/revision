@@ -3,6 +3,7 @@
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use windows::Win32::System::Com::Urlmon::URLDownloadToFileW;
 use windows::core::HSTRING;
 
@@ -85,6 +86,8 @@ pub fn paper(key: &str) -> Option<(PathBuf, Option<String>)> {
 pub fn read_paper(key: &str) -> Res<Vec<u8>> {
     let (path, url) = paper(key).ok_or("no such paper")?;
     if !path.is_file() {
+        // opening a deleted paper is asking for it back
+        mark(&data(), |gone| gone.retain(|k| k != key))?;
         fetch(&url.ok_or("the exam board doesn’t publish this one")?, &path)?;
     }
     Ok(fs::read(path)?)
@@ -165,8 +168,63 @@ pub fn by_hand(key: &str) -> Res<()> {
     Ok(())
 }
 
+/// The papers deleted on purpose, which `collect` must not bring back.
+fn deleted(dir: &Path) -> Vec<String> {
+    fs::read_to_string(dir.join("deleted-papers.txt")).unwrap_or_default().lines().map(String::from).collect()
+}
+
+fn mark(dir: &Path, change: impl FnOnce(&mut Vec<String>)) -> Res<()> {
+    static ONE: Mutex<()> = Mutex::new(());
+    let _one = ONE.lock();
+    let old = deleted(dir);
+    let mut new = old.clone();
+    change(&mut new);
+    if new != old {
+        fs::create_dir_all(dir)?;
+        fs::write(dir.join("deleted-papers.txt"), new.join("\n"))?;
+    }
+    Ok(())
+}
+
+/// Deletes these papers from `papers`, and remembers that in `dir`. Anything
+/// that isn't a listed paper is left alone, booklets included.
+fn delete_from(dir: &Path, papers: &Path, keys: &[String]) -> Res<()> {
+    if keys.iter().any(|k| k.ends_with("-book") || paper(k).is_none()) {
+        return Err("no such paper".into());
+    }
+    mark(dir, |gone| gone.extend(keys.iter().filter(|k| !deleted(dir).contains(k)).cloned()))?;
+    let mut stuck = 0;
+    for k in keys {
+        let path = papers.join(format!("{k}.pdf"));
+        stuck += usize::from(path.is_file() && fs::remove_file(path).is_err());
+    }
+    if stuck > 0 { Err(format!("{stuck} couldn’t be deleted. Close anything that has them open, then try again").into()) } else { Ok(()) }
+}
+
+pub fn delete(key: &str) -> Res<()> {
+    delete_from(&data(), &root().join("papers"), &[key.to_string()])
+}
+
+/// Every paper, including any still on their way.
+pub fn delete_all() -> Res<()> {
+    delete_from(&data(), &root().join("papers"), &every())
+}
+
+fn every() -> Vec<String> {
+    crate::papers::all().iter().flat_map(|p| ["q", "m"].map(|end| format!("{}-{end}", p.id()))).collect()
+}
+
+/// Forgets what was deleted and collects it all again.
+pub fn collect_again() -> Res<()> {
+    mark(&data(), Vec::clear)?;
+    std::thread::spawn(collect);
+    Ok(())
+}
+
 /// Quietly collects every paper that isn't here yet, one at a time.
 pub fn collect() {
+    static ONE: Mutex<()> = Mutex::new(());
+    let _one = ONE.lock();
     for b in crate::books::BOOKS {
         let _ = read_paper(b.0);
     }
@@ -176,8 +234,13 @@ pub fn collect() {
             if let Some((path, Some(url))) = paper(&key)
                 && !path.is_file()
                 && !url.contains("ocr.org.uk")
+                && !deleted(&data()).contains(&key)
             {
                 let _ = fetch(&url, &path);
+                // deleted while it was on its way
+                if deleted(&data()).contains(&key) {
+                    let _ = fs::remove_file(&path);
+                }
                 std::thread::sleep(std::time::Duration::from_millis(700));
             }
         }
@@ -237,6 +300,29 @@ mod tests {
         fs::write(d.join("752247-question-paper-computer-systems (1).pdf"), "%PDF-1 whole %%EOF").unwrap();
         assert!(!pick_up("cs1-2506-m", &d, &to));
         assert!(pick_up("cs1-2506-q", &d, &to) && to.is_file());
+        fs::remove_dir_all(d).unwrap();
+    }
+
+    #[test]
+    fn deleted_papers_stay_deleted() {
+        let d = scratch("delete");
+        let papers = d.join("papers");
+        fs::create_dir_all(&papers).unwrap();
+        for f in ["ma1-2306-q.pdf", "ma1-2306-m.pdf", "ph1-2306-q.pdf", "All papers.zip", "my notes.pdf"] {
+            fs::write(papers.join(f), "%PDF").unwrap();
+        }
+        let left = || { let mut v: Vec<_> = fs::read_dir(&papers).unwrap().flatten().map(|e| e.file_name().into_string().unwrap()).collect(); v.sort(); v };
+        delete_from(&d, &papers, &["ma1-2306-q".into()]).unwrap();
+        assert_eq!(left(), ["All papers.zip", "ma1-2306-m.pdf", "my notes.pdf", "ph1-2306-q.pdf"]);
+        assert_eq!(deleted(&d), ["ma1-2306-q"]);
+        for bad in ["maths-book", "my notes", "../progress", ""] {
+            assert!(delete_from(&d, &papers, &[bad.into()]).is_err(), "{bad}");
+        }
+        delete_from(&d, &papers, &every()).unwrap();
+        assert_eq!(left(), ["All papers.zip", "my notes.pdf"]);
+        assert_eq!(deleted(&d).len(), every().len());
+        mark(&d, |gone| gone.retain(|k| k != "ma1-2306-q")).unwrap();
+        assert!(!deleted(&d).contains(&"ma1-2306-q".to_string()));
         fs::remove_dir_all(d).unwrap();
     }
 

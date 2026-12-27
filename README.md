@@ -28,6 +28,8 @@ The exam boards own their papers, so none are included here or on the site.
 - **The Windows program** fetches Pearson and AQA papers from the boards' own sites and keeps them in its `papers` folder. OCR only gives papers to a person using a browser, so Computer Science papers have to be added by hand: choose the file on the paper's page, or put it in the `papers` folder.
 - **The phone and browser version** cannot fetch from the boards. It reads them from a private GitHub repository of your own called `revision-papers`, using a read-only key you make once. The **Papers** page has the steps. You can also add PDFs or a zip yourself.
 
+To free up space, open a paper and choose **Delete from this device**, or delete them all in **More** under **Saved papers**. Your answers and scores are kept.
+
 Each question is shown on its own, without the answer lines, with space for working beside it.
 
 ## The Windows program
