@@ -302,7 +302,7 @@ SLIP Diameters need halving before you square them, and mm² are not $10^{-3}\te
 ## Stress–strain graphs
 FIG 0 10 0 10 | A ductile metal such as copper (blue) stretches a long way. A brittle one such as glass (orange) snaps while still straight. | strain | stress
 curve 0 9.500 0 7.500*(1-e^(-0.9x))
-line 0 0 1.600 9
+curve 0 1.600 1 5.625x
 text 2.800 9 brittle
 text 8 8.400 ductile
 END

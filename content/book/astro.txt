@@ -76,8 +76,8 @@ SLIP $d$ must be in parsecs, not light years or metres. 1 pc is about 3.26 ly.
 Stars behave roughly like **black bodies**, which absorb and give out every wavelength.
 KEY Wien's law: $\lambda_{\max}T = 2.9 \times 10^{-3}\text{ m K}$. Stefan's law: $P = \sigma AT^4$, where $A = 4\pi r^2$.
 FIG 0 10 0 1.100 | A hotter star (blue) gives out more at every wavelength, and peaks at a shorter one. | wavelength | intensity
-curve 0.300 10 0 142.300/(x^5*(e^(14.400/x/1.450)-1))*1.450
-curve 0.300 10 1 142.300/(x^5*(e^(14.400/x)-1))*1.450
+curve 0.300 10 0 11700/(x^5*(e^(12/x)-1))
+curve 0.300 10 1 11700/(x^5*(e^(14.400/x)-1))
 END
 EX A star has a peak wavelength of 290 nm and a power output of $3.6 \times 10^{30}$ W. Find its temperature and radius.
 > $T = \frac{2.9 \times 10^{-3}}{290 \times 10^{-9}} = 10\,000$ K
@@ -153,7 +153,7 @@ EXAM For CMBR, say that it comes from **all directions** and that its wavelength
 - They must be extremely powerful to be seen at that distance.
 - Their brightness changes quickly, so they must be small, about the size of a solar system.
 They are thought to be **active supermassive black holes**, with matter falling in.
-EX A quasar with $z = 0.16$ has the same brightness as a star in our galaxy 1000 ly away. If $H = 65\text{ km s}^{-1}\text{ Mpc}^{-1}$, how far away is it?
+EX A quasar has a red shift of $z = 0.16$. If $H = 65\text{ km s}^{-1}\text{ Mpc}^{-1}$, how far away is it?
 > $v = 0.16 \times 3.00 \times 10^5 = 48\,000\text{ km s}^{-1}$
 > $d = \frac{48\,000}{65} = 740$ Mpc
 ? 0.16*300000 = 48000

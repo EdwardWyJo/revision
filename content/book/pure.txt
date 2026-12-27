@@ -204,7 +204,8 @@ EX $u_1 = 2$ and $u_{n+1} = \frac{1}{1 - u_n}$. Find $\sum_{r=1}^{50} u_r$.
 ? 1/(1-2) = -1
 ? 1/(1-(-1)) = 0.5
 ## Binomial expansion: positive whole powers
-$$(a + b)^n = a^n + \binom{n}{1}a^{n-1}b + \binom{n}{2}a^{n-2}b^2 + \cdots + b^n$$
+$$(a + b)^n = a^n + \binom{n}{1}a^{n-1}b$$
+$$\quad + \binom{n}{2}a^{n-2}b^2 + \cdots + b^n$$
 EX Find the coefficient of $x^3$ in $(2 - 3x)^6$.
 > The term is $\binom{6}{3} \times 2^3 \times (-3x)^3$
 > $= 20 \times 8 \times (-27)x^3 = -4320x^3$
@@ -533,7 +534,8 @@ EX Use Newton-Raphson once on $f(x) = x^3 - 5x + 1$ with $x_0 = 2$.
 ? 2+1/7 = 2.143
 SLIP It fails if $f'(x_0) = 0$, because the tangent is horizontal and never meets the axis. Close to a stationary point, it may jump to a different root.
 ## The trapezium rule
-$$\int_a^b y\,dx \approx \frac{h}{2}\left(y_0 + y_n + 2(y_1 + y_2 + \cdots + y_{n-1})\right), \; h = \frac{b - a}{n}$$
+$$\int_a^b y\,dx \approx \frac{h}{2}\left(y_0 + y_n + 2(y_1 + \cdots + y_{n-1})\right)$$
+Here $h = \frac{b - a}{n}$ is the width of each strip.
 EX Estimate $\int_0^2 e^{x^2/4}\,dx$ with 4 strips.
 > $h = 0.5$, and the values are $1, 1.0645, 1.2840, 1.7551, 2.7183$
 > $\frac{0.5}{2}(1 + 2.7183 + 2(1.0645 + 1.2840 + 1.7551)) = 2.98$
