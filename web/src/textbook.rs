@@ -301,13 +301,14 @@ fn head_at((x, y): (f64, f64), (ux, uy): (f64, f64)) -> String {
 /// Letters and numbers only, so "chi squared" finds "Chi-squared".
 fn plain(s: &str) -> String {
     let s = s.to_lowercase().replace("\\lambda", "λ").replace("\\mu", "μ").replace("\\sigma", "σ").replace("\\chi", "χ");
-    s.chars().map(|c| if c.is_alphanumeric() { c } else { ' ' }).collect::<String>().split_whitespace().collect::<Vec<_>>().join(" ")
+    s.chars().map(|c| if c.is_alphanumeric() { c } else { ' ' }).collect::<String>().split_whitespace().fold(String::new(), |a, w| a + " " + w)
 }
-/// Sections holding every word typed: (topic, section number, a line to show), best first.
+/// Sections holding a word that starts with every word typed: (topic, section number, a line to show), best first.
 pub fn find(typed: &str) -> Vec<(&'static str, usize, String)> {
     let typed = plain(typed);
-    let words: Vec<&str> = typed.split(' ').filter(|w| !w.is_empty()).collect();
-    if words.is_empty() || typed.len() < 2 {
+    // each word keeps its leading space, so "red" isn't found inside "cleared"
+    let words: Vec<String> = typed.split_whitespace().map(|w| format!(" {w}")).collect();
+    if words.is_empty() || typed.trim().len() < 2 {
         return vec![];
     }
     let mut hits = vec![];
@@ -316,17 +317,21 @@ pub fn find(typed: &str) -> Vec<(&'static str, usize, String)> {
         for (i, s) in c.sections.iter().enumerate() {
             let name = plain(s.name);
             let lines: Vec<(&str, String)> = s.lines.iter().filter(|l| !l.starts_with("? ") && !l.is_empty()).map(|l| (*l, plain(l))).collect();
-            let all = lines.iter().fold(format!("{topic} {name}"), |a, l| a + " " + &l.1);
-            if !words.iter().all(|w| all.contains(w)) {
+            let all = lines.iter().fold(format!("{topic}{name}"), |a, l| a + &l.1);
+            if !words.iter().all(|w| all.contains(w.as_str())) {
                 continue;
             }
-            let count = |t: &str| words.iter().filter(|w| t.contains(**w)).count();
+            let count = |t: &str| words.iter().filter(|w| t.contains(w.as_str())).count();
             let mut score = 40 * count(&name) + 10 * count(&topic) + all.matches(&typed).count().min(9) * 5;
             if name.contains(&typed) {
                 score += 100;
             }
+            // a term is bold where it's explained
+            if s.lines.iter().any(|l| l.split("**").skip(1).step_by(2).any(|b| plain(b) == typed)) {
+                score += 30;
+            }
             // show the line with the most of the words, if it reads as a sentence
-            let shown = lines.iter().filter(|l| !["| ", "FIG", "$$", "xt ", "yt ", "bars", "curv", "area", "line", "text", "END", "> |", "bare", "node", "edge", "arcs"].iter().any(|p| l.0.starts_with(p))).max_by_key(|l| (count(&l.1), l.1.contains(&typed), std::cmp::Reverse(l.0.len())));
+            let shown = lines.iter().filter(|l| !["| ", "FIG", "$$", "xt ", "yt ", "bars", "curv", "area", "line", "text", "END", "> |", "bare", "node", "edge", "arcs", "arro", "circ", "dot ", "box ", "pola", "```"].iter().any(|p| l.0.starts_with(p))).max_by_key(|l| (count(&l.1), l.1.contains(&typed), std::cmp::Reverse(l.0.len())));
             let line = shown.map_or("", |l| l.0);
             let line = ["KEY ", "EXAM ", "SLIP ", "EX ", "TRY ", "> ", "- "].iter().fold(line, |l, p| l.strip_prefix(p).unwrap_or(l));
             hits.push((score, c.topic, i, inline(line.split(" :: ").next().unwrap_or(""))));
@@ -413,7 +418,7 @@ mod tests {
 
     #[test]
     fn search_finds_the_right_place() {
-        for (typed, topic, name) in [("type ii", "fs.qual", "Type II errors and power"), ("contingency", "fs.chi", "Contingency tables"), ("central limit", "fs.clt", "The central limit theorem"), ("negative binomial", "fs.geo", "The negative binomial distribution"), ("degrees of freedom", "fs.chi", "Degrees of freedom")] {
+        for (typed, topic, name) in [("type ii", "fs.qual", "Type II errors and power"), ("contingency", "fs.chi", "Contingency tables"), ("central limit", "fs.clt", "The central limit theorem"), ("negative binomial", "fs.geo", "The negative binomial distribution"), ("degrees of freedom", "fs.chi", "Degrees of freedom"), ("red shift", "a.cos", "The Doppler effect"), ("photoelectric", "p.quant", "The photoelectric effect"), ("by parts", "m.int", "By parts"), ("binary search", "c.algo", "Searching"), ("normalis", "c.db", "Normalisation")] {
             let f = find(typed);
             let c = chapter(f[0].0).unwrap();
             assert_eq!((c.topic, c.sections[f[0].1].name), (topic, name), "{typed}");

@@ -263,7 +263,7 @@ EX Find a lower bound by deleting $A$.
 KEY The best lower bound is the **largest** one you can find.
 This works because any tour that goes through $A$ uses two edges there, and the rest of it joins the other vertices, which can't be done for less than their MST.
 ## Putting them together
-$$\text{best lower bound} \leq \text{optimal tour} \leq \text{best upper bound}$$
+$$\text{lower bound} \leq \text{optimal tour} \leq \text{upper bound}$$
 Here both bounds are 44, so the tour $A\,D\,E\,C\,B\,A$ is **optimal**.
 EXAM If the residual MST and the two edges join up into a single cycle, that cycle is a real tour, so it must be optimal.
 SLIP Write the interval with the smallest region you can justify. If you actually have a tour of the upper bound's length, use $\leq$ there, not $<$.
@@ -370,7 +370,8 @@ EX Solve the workshop problem by vertex testing.
 If the answers must be whole numbers and the best vertex isn't, test the nearby integer points that are inside the region.
 ## Slack variables and the simplex tableau
 The **simplex algorithm** moves from vertex to vertex without a graph, so it works with three or more variables. First, turn each $\leq$ into an equation by adding a **slack variable**, the amount left over.
-$$2x + y + r = 10, \quad x + 2y + s = 11, \quad P - 3x - 2y = 0$$
+$$2x + y + r = 10, \quad x + 2y + s = 11$$
+$$P - 3x - 2y = 0$$
 | Basic | $x$ | $y$ | $r$ | $s$ | Value
 | $r$ | 2 | 1 | 1 | 0 | 10
 | $s$ | 1 | 2 | 0 | 1 | 11

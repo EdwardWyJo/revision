@@ -158,7 +158,8 @@ EX $X \sim \text{Geo}(p)$ has a mean of 5. Find $p$ and the standard deviation.
 The geometric distribution has **no memory**. If Sam has already missed 10 in a row, the chance of needing at least 6 more attempts is still $0.7^5$.
 ## The negative binomial distribution
 Now keep going until the $r$th success. The number of trials has a **negative binomial distribution** with parameters $r$ and $p$.
-$$P(X = x) = \binom{x - 1}{r - 1}p^r(1 - p)^{x - r}, \quad x = r, r + 1, \ldots$$
+$$P(X = x) = \binom{x - 1}{r - 1}p^r(1 - p)^{x - r}$$
+Here $x$ can be $r$, $r + 1$, $r + 2$ and so on.
 The last trial has to be a success. The other $r - 1$ successes can fall anywhere in the first $x - 1$ trials, which gives the binomial coefficient.
 KEY $E(X) = \frac{r}{p}$ and $\text{Var}(X) = \frac{r(1 - p)}{p^2}$. With $r = 1$ these are the geometric results.
 EX Find the probability that Sam's 3rd goal comes on the 8th attempt, and the mean number of attempts needed for 3 goals.
