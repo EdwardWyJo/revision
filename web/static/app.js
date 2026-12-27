@@ -565,7 +565,7 @@ async function papers() {
   const addBox = `<h2>${setup ? "Or add files yourself" : "Add more papers"}</h2><div class="card"><p class="muted">Choose PDFs or a zip. They’re recognised by name, so don’t rename them.</p><label class="btn quiet"><span data-saying>Choose files</span><input type="file" accept=".zip,application/zip,application/pdf,.pdf" multiple data-many hidden></label></div>`;
   page.innerHTML = `<div class="chips">${SUBJECTS.map((s, i) => `<button data-psub="${i}" class="${i === psub ? 'on' : ''}">${s}</button>`).join('')}</div>
   ${setup ? connect() : ""}
-  ${list.map(b => `<h2>${b.name} <small>${b.marks} marks, ${b.minutes} min</small></h2><div class="card">${b.papers.map(p => `<button class="item" data-paper="${p.id}"><span></span><span>${p.when}<small>${done[p.id] === 'open' ? 'Started' : done[p.id] ? done[p.id] : have.has(p.id + '-q') || (native && p.fetched) ? 'Ready' : p.hasQuestions ? 'Not added yet' : 'You’ll need to find the question paper'}</small></span><b class="muted">›</b></button>`).join('')}</div>`).join('')}
+  ${list.map(b => `<h2>${b.name} <small>${b.marks} marks, ${b.minutes} min</small></h2><div class="card">${b.papers.map(p => `<button class="item" data-paper="${p.id}"><span></span><span>${p.when}<small>${done[p.id] === 'open' ? 'Started' : done[p.id] ? done[p.id] : have.has(p.id + '-q') || (native && p.fetched) ? 'Ready' : 'Not added yet'}</small></span><b class="muted">›</b></button>`).join('')}</div>`).join('')}
   ${(native && !missing) || get("storekey") ? "" : addBox}
   ${scores.length ? `<h2>Your scores</h2><div class="card">${scores.map(s => `<div class="item">${dot(s.subject)}<span>${s.name}<small>${s.series}${s.lost ? '. ' + s.lost : ''}</small></span><b>${s.marks}/${s.outOf}</b></div>`).join('')}</div>` : ''}`;
 }
@@ -630,7 +630,7 @@ function paperScreen() {
   <div class="split"><div><div id="view" class="vhost"></div></div><div>
   ${part.choice ? `<div class="abcd">${['A', 'B', 'C', 'D'].map(c => `<button data-abcd="${c}" class="${pick === c ? 'on' : ''}" ${m ? 'disabled' : ''}>${c}</button>`).join('')}</div>` : ''}
   <div class="work">${workHead()}<div id="workbody" ${work.open ? '' : 'hidden'}></div></div>
-  ${part.choice ? (m ? markRow(part, [''], part.marks, r) : '') : answerBoxes(part, r, m)}
+  ${part.choice ? (m ? (part.answer ? `<div class="verdict ${pick === part.answer ? 'right' : 'wrong'}"><b>${pick === part.answer ? 'Right' : pick ? 'Not right' : 'Not answered'}</b> ${pick === part.answer ? '' : `The answer is ${part.answer}. `}This was marked for you.</div>` : '') + markRow(part, [''], part.marks, r) : '') : answerBoxes(part, r, m)}
   <div class="two" style="margin-top:16px"><button class="btn quiet" data-part="${r.at - 1}" ${r.at ? '' : 'disabled'}>Previous</button>${last ? `<button class="btn" data-act="${m ? 'pdone' : 'pmark'}">${m ? 'Finish marking' : 'Finish paper'}</button>` : `<button class="btn" data-part="${r.at + 1}">Next</button>`}</div></div></div>`;
   const v = $('#view');
   if (m && P.side === 'm') P.hasM ? viewer(v, p.id + '-m', r.mpage, { onpage: n => { r.mpage = n; keepPaper(); } }) : v.innerHTML = '<div class="card">You haven’t added the mark scheme for this paper. You can still enter your marks.</div>';
@@ -651,8 +651,9 @@ function finishPaper() {
   ask('score', { id: p.id, marks: got, outOf: p.marks, lost: lost.length ? 'Lost marks on ' + lost.slice(0, 8).join(', ') : '' }); save();
   r.finished = true; keepPaper(); put('papersdone', { ...get('papersdone'), [p.id]: `${got} of ${p.marks}` });
   q = null; focus = null; P = null; closeOver(); pad.hidden = true; tabs.hidden = false;
+  const mc = p.parts.filter(x => x.answer), mcr = mc.filter(x => r.choice[x.label] === x.answer).length;
   top_.innerHTML = '<h1>Paper finished</h1>'; page.scrollTop = 0;
-  page.innerHTML = `<div class="card"><span class="big">${got} of ${p.marks} marks</span><p class="muted">${Math.round(got / p.marks * 100)}%</p></div>${lost.length ? `<h2>Where you lost marks</h2><div class="card">${lost.map(l => `<div class="step">${l}</div>`).join('')}</div>` : ''}<button class="btn" data-tab="papers">Back to Papers</button>`;
+  page.innerHTML = `<div class="card"><span class="big">${got} of ${p.marks} marks</span><p class="muted">${Math.round(got / p.marks * 100)}%${mc.length ? `. Multiple choice: ${mcr} of ${mc.length}, marked for you` : ''}</p></div>${lost.length ? `<h2>Where you lost marks</h2><div class="card">${lost.map(l => `<div class="step">${l}</div>`).join('')}</div>` : ''}<button class="btn" data-tab="papers">Back to Papers</button>`;
 }
 
 // ---- More
@@ -664,7 +665,7 @@ async function more() {
   ${["Maths and Further Maths booklet", "Physics booklet"].map((t, i) => `<button class="item" data-bookof="${i + 1}"><span></span><span>${t}</span><b class="muted">›</b></button>`).join('')}</div>
   <h2>Your day</h2><div class="card"><button class="item" data-act="dates"><span></span><span>Exam dates</span><b class="muted">›</b></button><label class="item"><span></span><span>Minutes a day</span><input class="entry num" type="number" inputmode="numeric" data-set="minutes" value="${s.minutes}"></label><label class="item"><span></span><span>New cards a day</span><input class="entry num" type="number" inputmode="numeric" data-set="newCards" value="${s.newCards}"></label></div>
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it. Use a copy to move it to or from your phone." : "Progress is only kept on this device. Save a copy now and then, or use one to move between your phone and computer."}</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
-  ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 140 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : ""}<p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.6.0a</p>`;
+  ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : ""}<p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.6.0a</p>`;
 }
 Object.assign(ACT, {
   connect: async b => {
@@ -682,7 +683,7 @@ Object.assign(ACT, {
   },
   calc: () => calculator(), shut: closeOver, book: () => booklet(q.subject), plist: paperList,
   useans: () => { if (q && focus) { ask('useAnswer', { entry: focus }); closeOver(); refresh(); stash(); } },
-  pmark: () => { if (!confirm('Finish the paper and start marking?')) return; stopClock(); P.r.marking = true; P.side = 'm'; closeOver(); gotoPart(0); },
+  pmark: () => { if (!confirm('Finish the paper and start marking?')) return; stopClock(); P.r.marking = true; P.side = 'm'; for (const x of P.p.parts) if (x.answer) giveMark(x, x.label, P.r.choice[x.label] === x.answer ? x.marks : 0); closeOver(); gotoPart(0); },
   pdone: finishPaper, padd: () => { const n = P.p.parts.length + 1; P.p.parts.push({ label: String(n), marks: null, page: 2 }); P.r.count = n; keepPaper(); paperList(); },
   export: async () => {
     const f = new File([ask('state')], `revision-progress-${day()}.json`, { type: 'application/json' });

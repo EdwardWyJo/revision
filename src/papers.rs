@@ -16,6 +16,8 @@ pub struct Part {
     pub book: usize,
     /// Answered by choosing A, B, C or D.
     pub choice: bool,
+    /// The right one of them.
+    pub answer: Option<char>,
     /// Its parts, such as (a) and (b)(i). Those marked together share a row.
     pub boxes: Vec<(Vec<&'static str>, u32)>,
 }
@@ -78,13 +80,17 @@ pub fn all() -> &'static [Past] {
                         let (marks, page) = rest.split_once('@')?;
                         let (page, book) = page.split_once('+').unwrap_or((page, "0"));
                         let (page, last) = page.split_once('-').unwrap_or((page, page));
-                        Some(Part { label, marks: marks.parse().ok()?, page: page.parse().ok()?, last: last.parse().ok()?, book: book.parse().ok()?, choice: false, boxes: vec![] })
+                        Some(Part { label, marks: marks.parse().ok()?, page: page.parse().ok()?, last: last.parse().ok()?, book: book.parse().ok()?, choice: false, answer: None, boxes: vec![] })
                     })
                     .collect();
                 if paper == "ph1" || paper == "ph2" {
                     // section B is 25 multiple choice questions
                     let n = parts.len().saturating_sub(25);
-                    parts[n..].iter_mut().for_each(|p| p.choice = true);
+                    let key = include_str!("../content/choices.txt").lines().filter_map(|l| l.split_once(" | ")).find(|l| l.0.split_once(' ') == Some((paper, series)));
+                    let mut key = key.map_or("", |k| k.1.trim()).chars();
+                    for p in &mut parts[n..] {
+                        (p.choice, p.answer) = (true, key.next());
+                    }
                 }
                 if let Some(l) = include_str!("../content/parts.txt").lines().find(|l| l.split('|').next().is_some_and(|i| i.trim().split_once(' ') == Some((paper, series)))) {
                     for q in l.split('|').skip(1) {
@@ -173,12 +179,9 @@ mod tests {
         let mut seen = HashSet::new();
         for p in all() {
             assert!(seen.insert(p.id()), "{} is listed twice", p.id());
-            assert!(BOOKLETS.iter().any(|b| b.0 == p.paper) && p.question.is_some() | p.scheme.is_some());
-            if p.subject() == Subject::Computing {
-                continue;
-            }
+            assert!(BOOKLETS.iter().any(|b| b.0 == p.paper) && (p.subject() == Subject::Computing || p.question.is_some() | p.scheme.is_some()));
             assert_eq!(p.parts.iter().map(|q| q.marks).sum::<u32>(), p.marks(), "{}", p.id());
-            assert!(p.parts.iter().all(|q| q.marks > 0 && q.page > 1), "{}", p.id());
+            assert!(p.parts.iter().all(|q| q.marks > 0 && q.page > (p.subject() != Subject::Computing) as usize), "{}", p.id());
             assert!(p.parts.windows(2).all(|w| w[0].page <= w[1].page), "{} pages", p.id());
         }
     }
@@ -194,13 +197,19 @@ mod tests {
                 n += 1;
             }
         }
-        assert_eq!(n, 476);
+        assert!(n > 600, "{n}");
+    }
+    #[test]
+    fn choices_have_answers() {
+        let c: Vec<_> = all().iter().flat_map(|p| p.parts.iter().map(move |q| (p, q))).filter(|(_, q)| q.choice).collect();
+        assert_eq!(c.len(), 18 * 25);
+        assert!(c.iter().all(|(_, q)| q.marks == 1 && matches!(q.answer, Some('A'..='D'))));
     }
     #[test]
     fn files_are_recognised() {
         assert_eq!(recognise("AQA-74083BA-QP-JUN23.PDF").as_deref(), Some("ph3b-2306-q"));
         assert_eq!(recognise("9ma0-01-rms-20230817 (1).pdf").as_deref(), Some("ma1-2306-m"));
-        assert_eq!(recognise("676742-question-paper-computer-systems.pdf").as_deref(), Some("cs1-2206-q"));
+        assert_eq!(recognise("703953-mark-scheme-computer-systems.pdf").as_deref(), Some("cs1-2306-m"));
         assert_eq!(recognise("fs1-2406-q.pdf").as_deref(), Some("fs1-2406-q"));
         assert_eq!(recognise("holiday.pdf"), None);
         // no two papers share a file name

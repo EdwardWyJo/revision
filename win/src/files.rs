@@ -228,15 +228,15 @@ mod tests {
     fn saved_papers_are_picked_up_by_name() {
         let d = scratch("pick");
         fs::create_dir_all(&d).unwrap();
-        let to = d.join("papers/cs1-2406-q.pdf");
+        let to = d.join("papers/cs1-2506-q.pdf");
         fs::write(d.join("letter.pdf"), "%PDF-1 private %%EOF").unwrap();
-        assert!(!pick_up("cs1-2406-q", &d, &to));
+        assert!(!pick_up("cs1-2506-q", &d, &to));
         // still downloading
-        fs::write(d.join("726571-question-paper-computer-systems (1).pdf"), "%PDF-1 half").unwrap();
-        assert!(!pick_up("cs1-2406-q", &d, &to));
-        fs::write(d.join("726571-question-paper-computer-systems (1).pdf"), "%PDF-1 whole %%EOF").unwrap();
-        assert!(!pick_up("cs1-2406-m", &d, &to));
-        assert!(pick_up("cs1-2406-q", &d, &to) && to.is_file());
+        fs::write(d.join("752247-question-paper-computer-systems (1).pdf"), "%PDF-1 half").unwrap();
+        assert!(!pick_up("cs1-2506-q", &d, &to));
+        fs::write(d.join("752247-question-paper-computer-systems (1).pdf"), "%PDF-1 whole %%EOF").unwrap();
+        assert!(!pick_up("cs1-2506-m", &d, &to));
+        assert!(pick_up("cs1-2506-q", &d, &to) && to.is_file());
         fs::remove_dir_all(d).unwrap();
     }
 

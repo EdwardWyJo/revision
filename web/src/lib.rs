@@ -610,7 +610,7 @@ fn paper(id: &str) -> Value {
         // none of the boards let a web app fetch its files, so they are saved by hand
         "fetches": false,
         "q": p.question, "m": p.scheme,
-        "parts": p.parts.iter().enumerate().map(|(i, q)| json!({"to": p.span(i, 999).1, "label": q.label, "marks": q.marks, "page": q.page, "last": q.last, "book": q.book, "choice": q.choice, "boxes": q.boxes})).collect::<Vec<_>>(),
+        "parts": p.parts.iter().enumerate().map(|(i, q)| json!({"to": p.span(i, 999).1, "label": q.label, "marks": q.marks, "page": q.page, "last": q.last, "book": q.book, "choice": q.choice, "answer": q.answer, "boxes": q.boxes})).collect::<Vec<_>>(),
     })
 }
 

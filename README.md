@@ -25,7 +25,7 @@ Open the same address in Edge or Chrome. It has everything the iPhone version ha
 
 The exam boards own their papers, so none are included here or on the site.
 
-- **The Windows program** fetches Pearson and AQA papers from the boards' own sites and keeps them in its `papers` folder. OCR only gives papers to a person using a browser, so for Computer Science press **Get it from OCR**, save the PDF to Downloads, and the program picks it up.
+- **The Windows program** fetches Pearson and AQA papers from the boards' own sites and keeps them in its `papers` folder. OCR only gives papers to a person using a browser, so Computer Science papers have to be added by hand: choose the file on the paper's page, or put it in the `papers` folder.
 - **The phone and browser version** cannot fetch from the boards. It reads them from a private GitHub repository of your own called `revision-papers`, using a read-only key you make once. The **Papers** page has the steps. You can also add PDFs or a zip yourself.
 
 Each question is shown on its own, without the answer lines, with space for working beside it.
@@ -34,7 +34,7 @@ Each question is shown on its own, without the answer lines, with space for work
 
 This has everything the phone version has, and keeps your progress, daily backups and papers as files in its own folder. It works offline and only goes online for papers it does not have yet.
 
-1. Download `Revision.zip` from [v0.5.0a](https://github.com/EdwardWyJo/revision/releases/tag/v0.5.0a).
+1. Download `Revision.zip` from [v0.6.0a](https://github.com/EdwardWyJo/revision/releases/tag/v0.6.0a).
 2. Right-click it, choose **Extract All**, and put the `Revision` folder somewhere you will keep it, such as Documents.
 3. Open `Revision.exe`.
 

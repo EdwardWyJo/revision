@@ -45,7 +45,7 @@ fn run(n: usize, slack: usize, ink: impl Fn(usize) -> bool) -> (usize, usize) {
 }
 
 /// The inside of the printed border, or of the usual margins if there isn't one.
-fn inside(d: &Dots) -> (usize, usize, usize, usize) {
+fn inside(d: &Dots) -> (usize, usize, usize, usize, bool) {
     let side = |xs: &mut dyn Iterator<Item = usize>| {
         xs.map(|x| (x, run(d.h, 2, |y| d.at(x, y)))).find(|(_, r)| r.1 - r.0 > d.h * 6 / 10)
     };
@@ -56,9 +56,16 @@ fn inside(d: &Dots) -> (usize, usize, usize, usize) {
         (Some((x0, a)), Some((x1, b))) if x1 > x0 + d.w / 2 => {
             // past the curve of a rounded corner
             let (y0, y1) = (a.0.min(b.0), a.1.max(b.1));
-            (x0 + edge, x1 - edge, y0 + edge, y1.saturating_sub(edge))
+            (x0 + edge, x1 - edge, y0 + edge, y1.saturating_sub(edge), false)
         }
-        _ => (d.w * 5 / 100, d.w * 95 / 100, d.h * 5 / 100, d.h * 93 / 100),
+        _ => {
+            // OCR's copies have nothing down the side and start near the top of the page
+            let bare = (0..d.h).all(|y| d.row(y, d.w / 200, d.w * 4 / 100) == 0);
+            let (x0, x1, y0) = if bare { (d.w * 3 / 100, d.w * 98 / 100, d.h / 100) } else { (d.w * 5 / 100, d.w * 95 / 100, d.h * 5 / 100) };
+            // never through the middle of a line of text
+            let y1 = d.h * 93 / 100;
+            (x0, x1, y0, (y1 - d.h / 30..=y1).rev().find(|y| d.row(*y, x0, x1) == 0).unwrap_or(y1), bare)
+        }
     }
 }
 
@@ -70,7 +77,7 @@ pub fn question(page: &Image, first: bool) -> Option<Image> {
         return None;
     }
     let mut d = Dots { w, h, ink: page.px.chunks_exact(4).map(|p| p[0].min(p[1]).min(p[2]) < INK).collect() };
-    let (x0, x1, y0, y1) = inside(&d);
+    let (x0, x1, y0, y1, bare) = inside(&d);
     let wide = x1 - x0;
     let stroke = w / 50;
     let mut gone = vec![];
@@ -132,7 +139,9 @@ pub fn question(page: &Image, first: bool) -> Option<Image> {
     // a line drawn from corner to corner means nothing is asked on this page
     let crossed = bands.iter().any(|b| tall(b) > (y1 - y0) * 95 / 100 && (b.0..b.1).step_by(5).filter(|y| d.row(*y, x0, x1) < wide / 40).count() * 5 > tall(b) * 7 / 10);
     let print: usize = bands.iter().map(tall).sum();
-    if bands.is_empty() || !first && (crossed || bands.len() <= 2 && print < w * 7 / 100) {
+    // on OCR's copies one short line can be a whole question, but a mark on the right isn't
+    let asks = bare && bands.iter().any(|b| (b.0..b.1).any(|y| d.row(y, x0, w * 85 / 100) > 0));
+    if bands.is_empty() || !first && (crossed || bands.len() <= 2 && print < w * 7 / 100 && !asks) {
         return None;
     }
     let (mut l, mut r) = (x1, x0);
