@@ -34,7 +34,7 @@ const ICONS = {
 };
 let tab = 'today', q = null, focus = null, padPage = '123', caps = false, started = Date.now();
 function bar() {
-  tabs.innerHTML = [['today', 'Today'], ["practice", "Practice"], ["books", "Books"], ["papers", "Papers"], ["cards", "Cards"], ["more", "More"]].map(([k, n]) =>
+  tabs.innerHTML = [['today', 'Exams'], ["practice", "Practice"], ["books", "Books"], ["papers", "Papers"], ["cards", "Cards"], ["more", "More"]].map(([k, n]) =>
     `<button data-tab="${k}" class="${tab === k ? 'on' : ''}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${n}</button>`).join('');
 }
 function show(name) {
@@ -42,22 +42,14 @@ function show(name) {
   ({ today, practice, books, cards: cardHome, papers, more })[name]();
 }
 
-// ---- Today
+// ---- Exams
 function today() {
-  const t = ask('today'), left = Math.max(0, t.goal - t.minutes);
-  top_.innerHTML = '<h1>Today</h1>';
-  const row = (act, c, title, sub) => `<button class="item" ${act}>${c}<span>${title}<small>${sub}</small></span><b class="muted">›</b></button>`;
-  page.innerHTML = `
-  <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><span class="big">${t.minutes} of ${t.goal} min</span><small>${t.streak ? plural(t.streak, 'day') + ' in a row' : ''}</small></div><div class="bar"><i style="width:${Math.min(100, t.minutes / t.goal * 100)}%"></i></div></div>
-  ${get('run')?.run?.length ? `<button class="btn" data-act="resume" style="margin-bottom:12px">Carry on where you left off</button>` : ''}
-  <h2>Your plan</h2><div class="card">
-  ${t.cards ? row('data-act="cards"', dot(0), plural(t.cards, 'flashcard'), `About ${plural(t.cardMinutes, 'minute')}`) : ''}
-  ${row(`data-act="mixed" data-n="${t.questions}"`, dot(1), `${t.questions} mixed questions`, t.didQuestions ? 'Done some today' : `About ${t.questionMinutes} minutes`)}
-  ${t.written && !t.written.done ? row("data-act=\"written\"", dot(t.written.subject), "1 written question", `${t.written.topic}, ${plural(t.written.marks, "mark")}`) : ""}
-  </div>
-  ${t.levelsSet ? '' : '<div class="card"><b>Tell it what you’ve been taught</b><p class="muted">Open a topic in Practice and choose how it’s going. Until then you’ll be asked about everything.</p></div>'}
-  ${t.weak.length ? `<h2>Worth another look</h2><div class="card">${t.weak.map(w => row(`data-topic="${w.id}"`, dot(w.subject), w.name, w.accuracy == null ? 'You marked this as shaky' : `${Math.round(w.accuracy * 100)}% lately`)).join('')}</div>` : ''}
-  <h2>Next exams</h2><div class="card">${t.exams.map(e => `<div class="item">${dot(e.subject)}<span>${e.name}<small>${e.date}, ${e.am ? 'morning' : 'afternoon'}</small></span><span class="big">${e.days}<small style="display:inline"> days</small></span></div>`).join('')}</div>`;
+  const [next, ...rest] = ask('today').exams, when = n => n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : plural(n, 'day');
+  top_.innerHTML = '<h1>Exams</h1>';
+  page.innerHTML = !next ? '<div class="card"><b>No exams left</b><p class="muted">If you have more to come, set their dates.</p></div>' : `
+  <div class="card next" style="--c:var(--s${next.subject})"><small>Next exam</small><b>${when(next.days)}</b><span>${next.name}</span><small>${next.date}, ${next.am ? 'morning' : 'afternoon'}</small></div>
+  ${rest.length ? `<h2>After that</h2><div class="card">${rest.map(e => `<div class="item">${dot(e.subject)}<span>${e.name}<small>${e.date}, ${e.am ? 'morning' : 'afternoon'}</small></span><span class="big">${when(e.days).replace(/ .*/, '')}<small style="display:inline">${e.days > 1 ? ' days' : ''}</small></span></div>`).join('')}</div>` : ''}`;
+  page.insertAdjacentHTML('beforeend', '<button class="btn quiet" data-act="dates">Change exam dates</button>');
 }
 
 // ---- Practice
@@ -66,7 +58,8 @@ function practice() {
   const s = ask('topics');
   top_.innerHTML = '<h1>Practice</h1>';
   page.innerHTML = `<div class="chips">${s.map((x, i) => `<button data-subject="${i}" class="${i === subject ? 'on' : ''}">${SUBJECTS[i]}</button>`).join('')}</div>
-  <button class="btn" data-act="mixed" data-n="10" data-sub="${subject}">10 mixed questions</button>
+  ${get('run')?.run?.length ? '<button class="btn" data-act="resume" style="margin-bottom:10px">Carry on where you left off</button>' : ''}
+  <button class="btn ${get('run')?.run?.length ? 'quiet' : ''}" data-act="mixed" data-n="10" data-sub="${subject}">10 mixed questions</button>
   <div class="two" style="margin-top:10px"><button class="btn quiet" data-act="written" data-sub="${subject}">Written question</button><button class="btn quiet" data-act="tests">Timed test</button></div>
   <button class="btn quiet" data-act="mistakes" style="margin-top:10px">Questions you got wrong</button>
   <h2>Topics</h2><div class="card">${s[subject].topics.map(t => `<details data-t="${t.id}" ${t.id === openTopic ? 'open' : ''}><summary><span>${t.name}<div class="bar" style="margin-top:7px"><i style="width:${Math.round(t.strength * 100)}%;background:var(--s${subject})"></i></div></span></summary>
@@ -85,7 +78,7 @@ function keep() {
   else db.del("working", q.id);
 }
 async function begin(view) {
-  if (view.none) return show("today");
+  if (view.none) return show("practice");
   if (view.error) return toast(view.error);
   const w = await db.get("working", view.id);
   q = view; focus = null; started = Date.now() - (q.secs || 0) * 1000;
@@ -98,7 +91,7 @@ async function begin(view) {
 function question() {
   if (q.paper) return paperScreen();
   if (q.written) return writtenScreen();
-  if (q.none) return show("today");
+  if (q.none) return show("practice");
   top_.innerHTML = `<button class="icon" data-act="leave" aria-label="Stop">✕</button><div class="mid"><b>${q.name}</b><small>${q.title} · ${plural(q.marks, 'mark')}</small></div>${aids(q)}`;
   const f = q.fields.map((f, i) => {
     let box;
@@ -223,19 +216,28 @@ function newLine(copy) {
 
 // ---- Cards
 let cardStart = 0;
+// each subject keeps its own daily cards; they are never mixed
+let cardSub = null;
+const daily = d => d.due + d.new ? [d.due && `${d.due} to review`, d.new && `${d.new} new`].filter(Boolean).join(', ') : 'Done for today';
 function cardHome() {
-  const d = ask('deck'), sub = +(get('cardsub') ?? 0), list = d.topics.filter(t => t.subject === sub), sum = k => list.reduce((a, t) => a + t[k], 0);
+  const d = ask('deck'), size = s => d.topics.filter(t => t.subject === s).reduce((a, t) => a + t.n, 0);
+  cardSub = null;
   top_.innerHTML = '<h1>Cards</h1><button class="use" data-act="newcard">New card</button>';
-  const item = (attr, name, n, seen) => `<button class="item" ${attr}>${dot(sub)}<span>${name}<small>${plural(n, 'card')}${seen ? `, ${seen} seen` : ''}</small></span><b class="muted">›</b></button>`;
-  page.innerHTML = `<div class="card"><b>${d.today ? plural(d.today, 'card') + ' to do today' : 'Today’s cards are done'}</b><p class="muted">These come back just before you’d forget them. ${d.total} cards in all.</p>
-  <div class="two">${d.today ? '<button class="btn" data-act="cards">Start</button>' : ''}<button class="btn quiet" data-act="morecards">${d.today ? 'Add 20 more' : '20 new cards'}</button></div></div>
-  <h2>Pick a topic</h2><div class="chips">${SUBJECTS.map((s, i) => `<button data-cardsub="${i}" class="${i === sub ? 'on' : ''}">${s}</button>`).join('')}</div>
-  <div class="card">${item('data-deckall="1"', 'Everything', sum('n'), sum('seen'))}${list.map(t => item(`data-deck="${t.id}"`, t.name, t.n, t.seen)).join('')}</div>`;
+  page.innerHTML = `<div class="decks">${SUBJECTS.map((s, i) => `<button class="card next" style="--c:var(--s${i})" data-cardsub="${i}"><span>${s}</span><small>${daily(d.daily[i])}</small><small>${size(i)} cards in all</small></button>`).join('')}</div>`;
 }
-const startCards = set => { tab = 'cards'; tabs.hidden = false; bar(); page.scrollTop = 0; cards(ask('cards', set)); };
+function subjectCards(s) {
+  const d = ask('deck'), t = d.daily[s], list = d.topics.filter(t => t.subject === s), sum = k => list.reduce((a, t) => a + t[k], 0), n = t.due + t.new;
+  cardSub = s; tab = 'cards'; bar(); page.scrollTop = 0;
+  top_.innerHTML = `<button class="icon" data-tab="cards" aria-label="Back">‹</button><h1>${SUBJECTS[s]}</h1><button class="use" data-act="newcard">New card</button>`;
+  const item = (attr, name, n, seen) => `<button class="item" ${attr}>${dot(s)}<span>${name}<small>${plural(n, 'card')}${seen ? `, ${seen} seen` : ''}</small></span><b class="muted">›</b></button>`;
+  page.innerHTML = `<div class="card"><b>${n ? plural(n, 'card') + ' for today' : 'Today’s cards are done'}</b><p class="muted">${n ? daily(t) + '. ' : ''}Cards come back just before you’d forget them.</p>
+  <div class="two">${n ? '<button class="btn" data-act="cards">Start</button>' : ''}<button class="btn quiet" data-act="morecards">${n ? 'Add 20 more' : '20 new cards'}</button></div></div>
+  <h2>Pick a topic</h2><div class="card">${item('data-deckall="1"', `All of ${SUBJECTS[s]}`, sum('n'), sum('seen'))}${list.map(t => item(`data-deck="${t.id}"`, t.name, t.n, t.seen)).join('')}</div>`;
+}
+const startCards = set => { tab = 'cards'; tabs.hidden = false; bar(); page.scrollTop = 0; const c = ask('cards', set); cardSub = c.subject ?? cardSub; cards(c); };
 function cards(c) {
-  top_.innerHTML = `<button class="icon" data-tab="cards" aria-label="Back">‹</button><h1>Cards</h1>${c.of ? `<small>${c.at + 1} of ${c.of}</small>` : ''}<button class="use" data-act="newcard">New card</button>`;
-  if (c.none || c.finished) { page.innerHTML = `<div class="card"><b>${c.total ? 'All done' : 'Nothing due today'}</b><p class="muted">${c.total ? `You remembered ${c.good} of ${c.total}.` : "Pick a topic for as many as you like."}</p></div><button class="btn" data-tab="cards">Back to cards</button>`; return; }
+  top_.innerHTML = `<button class="icon" ${cardSub == null ? 'data-tab="cards"' : `data-cardsub="${cardSub}"`} aria-label="Back">‹</button><h1>${SUBJECTS[c.subject ?? cardSub] ?? 'Cards'}</h1>${c.of ? `<small>${c.at + 1} of ${c.of}</small>` : ''}<button class="use" data-act="newcard">New card</button>`;
+  if (c.none || c.finished) { page.innerHTML = `<div class="card"><b>${c.total ? 'All done' : 'Nothing due today'}</b><p class="muted">${c.total ? `You remembered ${c.good} of ${c.total}.` : "Pick a topic for as many as you like."}</p></div><button class="btn" ${cardSub == null ? 'data-tab="cards"' : `data-cardsub="${cardSub}"`}>Back to ${SUBJECTS[cardSub] ?? 'cards'}</button>`; return; }
   if (!c.shown) cardStart = Date.now();
   page.innerHTML = `<div class="card flash"><small style="margin-bottom:16px">${c.topic}</small>${c.front}${c.shown ? `<hr>${c.back}` : ''}</div>
   ${c.shown ? `<div class="grades">${c.grades.map((g, i) => `<button data-grade="${i}">${g.name}<small>${g.when}</small></button>`).join('')}</div>` : '<button class="btn" data-act="flip">Show answer</button>'}`;
@@ -244,10 +246,10 @@ function cards(c) {
 // ---- taps
 const secs = () => Math.min(3600, (Date.now() - started) / 1000);
 const ACT = {
-  cards: () => startCards({}), morecards: () => startCards({ more: 20 }), flip: () => cards(ask('flip')),
+  cards: () => startCards({ subject: cardSub }), morecards: () => startCards({ subject: cardSub, more: 20 }), flip: () => cards(ask('flip')),
   mixed: b => { localStorage.removeItem("test"); return begin(ask('begin', { n: +b.dataset.n, ...(b.dataset.sub ? { subject: +b.dataset.sub } : {}) })); },
   resume: () => { begin(ask("question")); if (get("test")) testClock(); },
-  leave: () => { keep(); const p = q.paper; stopClock(); show(p ? "papers" : "today"); },
+  leave: () => { keep(); const p = q.paper; stopClock(); show(p ? "papers" : "practice"); },
   check: () => mark('check'), solution: () => mark('show'), hint: () => mark('hint'),
   next: () => begin(ask('go', { at: q.at + 1 })),
   finish: () => { const t = q.total; ask("end"); localStorage.removeItem("run"); localStorage.removeItem("test"); q = null; focus = null; pad.hidden = true; tabs.hidden = false; top_.innerHTML = '<h1>Finished</h1>'; page.innerHTML = `<div class="card"><span class="big">${+t.got.toFixed(1)} of ${t.outOf} marks</span></div><button class="btn" data-tab="today">Back to Today</button>`; },
@@ -718,7 +720,7 @@ async function more() {
   top_.innerHTML = '<h1>More</h1>';
   page.innerHTML = `<div class="card"><button class="item" data-act="calc"><span></span><span>Calculator<small>For Maths, Further Maths and Physics</small></span><b class="muted">›</b></button>
   ${["Maths and Further Maths booklet", "Physics booklet"].map((t, i) => `<button class="item" data-bookof="${i + 1}"><span></span><span>${t}</span><b class="muted">›</b></button>`).join('')}</div>
-  <h2>Your day</h2><div class="card"><button class="item" data-act="dates"><span></span><span>Exam dates</span><b class="muted">›</b></button><label class="item"><span></span><span>Minutes a day</span><input class="entry num" type="number" inputmode="numeric" data-set="minutes" value="${s.minutes}"></label><label class="item"><span></span><span>New cards a day</span><input class="entry num" type="number" inputmode="numeric" data-set="newCards" value="${s.newCards}"></label></div>
+  <h2>Exams and cards</h2><div class="card"><button class="item" data-act="dates"><span></span><span>Exam dates</span><b class="muted">›</b></button><label class="item"><span></span><span>New cards a day<small>In each subject</small></span><input class="entry num" type="number" inputmode="numeric" data-set="newCards" value="${s.newCards}"></label></div>
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it. Use a copy to move it to or from your phone." : "Progress is only kept on this device. Save a copy now and then, or use one to move between your phone and computer."}</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
   ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}<p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.8.0a</p>`;
 }
@@ -763,9 +765,9 @@ document.addEventListener('click', async e => {
   else if (d.side) { P.side = d.side; const y = page.scrollTop; paperScreen(); page.scrollTop = y; }
   else if (d.how) { (P.r.how ??= {})[d.k] = d.how; if (focus) focus = null; keepPaper(); question(); }
   else if (d.got) { giveMark(P.p.parts[P.r.at], d.g, +d.got); b.parentElement.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); keepPaper(); }
-  else if (d.cardsub) { put("cardsub", +d.cardsub); cardHome(); }
+  else if (d.cardsub) subjectCards(+d.cardsub);
   else if (d.deck) startCards({ topic: d.deck });
-  else if (d.deckall) startCards({ all: true, subject: +(get("cardsub") ?? 0) });
+  else if (d.deckall) startCards({ all: true, subject: cardSub });
   else if (d.bookof) booklet(+d.bookof);
   else if (d.byhand) {
     const r = await fetch('/local/by-hand/' + d.byhand, { method: 'POST' }).catch(() => null); if (!r?.ok) return toast('That couldn’t be opened');
@@ -829,18 +831,18 @@ function mistakes() {
   page.querySelectorAll("[data-mnote]").forEach((n, i) => n.value = list[i].note);
 }
 function dates() {
-  top_.innerHTML = `<button class="icon" data-tab="more" aria-label="Back">‹</button><h1>Exam dates</h1>`; page.scrollTop = 0;
+  top_.innerHTML = `<button class="icon" data-tab="${tab}" aria-label="Back">‹</button><h1>Exam dates</h1>`; page.scrollTop = 0;
   page.innerHTML = `<p class="muted">Check these against your own timetable.</p><div class="card">${ask("exams").map(p => `<label class="item">${dot(p.subject)}<span>${p.name}</span><input class="entry date" type="date" data-exam="${p.id}" value="${p.date}"></label>`).join("")}</div>`;
 }
 function newCard() {
   top_.innerHTML = `<button class="icon" data-tab="cards" aria-label="Back">‹</button><h1>New card</h1>`; page.scrollTop = 0;
   const s = ask("topics");
-  page.innerHTML = `<label class="field"><span>Topic</span><select class="entry" id="ct">${s.map((x, i) => `<optgroup label="${SUBJECTS[i]}">${x.topics.map(t => `<option value="${t.id}">${t.name}</option>`).join("")}</optgroup>`).join("")}</select></label><label class="field"><span>Front</span><textarea class="entry" rows="3" id="cf"></textarea></label><label class="field"><span>Back</span><textarea class="entry" rows="4" id="cb"></textarea></label><button class="btn" data-act="addcard">Add card</button>`;
+  page.innerHTML = `<label class="field"><span>Topic</span><select class="entry" id="ct">${s.map((x, i) => cardSub != null && cardSub !== i ? "" : `<optgroup label="${SUBJECTS[i]}">${x.topics.map(t => `<option value="${t.id}">${t.name}</option>`).join("")}</optgroup>`).join("")}</select></label><label class="field"><span>Front</span><textarea class="entry" rows="3" id="cf"></textarea></label><label class="field"><span>Back</span><textarea class="entry" rows="4" id="cb"></textarea></label><button class="btn" data-act="addcard">Add card</button>`;
 }
 Object.assign(ACT, {
   written: b => written(b.dataset.sub), tests, mistakes, dates, newcard: newCard,
   wmark: () => { q.marking = true; focus = null; question(); page.querySelector("h2").scrollIntoView({ block: "start" }); },
-  wdone: () => { ask("logWritten", { id: q.wid, got: q.ticks.filter(Boolean).length, secs: Math.round(secs()) }); save(); db.del("working", q.id); localStorage.removeItem("writing"); toast("Saved"); show("today"); },
+  wdone: () => { ask("logWritten", { id: q.wid, got: q.ticks.filter(Boolean).length, secs: Math.round(secs()) }); save(); db.del("working", q.id); localStorage.removeItem("writing"); toast("Saved"); show("practice"); },
   handin: () => { if (!confirm("Hand in your test?")) return; keep(); const t = get("test"); stopClock(); localStorage.removeItem("test"); const v = ask("handin", { secs: t?.used ?? 0 }); save(); begin(v).then(() => toast(`${+v.total.got.toFixed(1)} of ${v.total.outOf} marks. Go through them to see where you lost marks`)); },
   addcard: () => { const r = ask("addCard", { topic: $("#ct").value, front: $("#cf").value, back: $("#cb").value }); if (r.error) return toast(r.error); save(); toast("Card added"); newCard(); },
 });

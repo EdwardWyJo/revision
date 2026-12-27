@@ -180,3 +180,9 @@ body:has(#over.calc:not([hidden])) #cap{background:#000}
 figure{margin:4px 0 16px}figcaption{font-size:14px;color:var(--muted);line-height:1.4;margin-top:4px}.tfig{display:block;width:100%;max-width:520px;margin:0 auto}.tfig text{font-size:11px;fill:var(--muted)}.tfig .lb{fill:var(--text);font-size:12px}.tfig .axis,.tfig .ln2{stroke:var(--text);stroke-width:1.2}.tfig .dash{stroke-dasharray:4 3}.tfig .bar{fill:var(--s0)}.tfig .area{fill:var(--s0);opacity:.3}.tfig .a1{fill:var(--s1)}.tfig .shape{fill:var(--surface);stroke:var(--text);stroke-width:1.4}.tfig .gap{fill:var(--bg)}.tfig .tip,.tfig .dot2{fill:var(--text)}.read .step,.read p{overflow-wrap:anywhere}.read .scroll{margin-bottom:12px}.read table{font-size:15px}.read .display{overflow-x:auto}
 nav button{min-width:0}
 .tfig .gr{stroke:var(--line);stroke-width:1}
+
+/* the countdown to the next exam */
+.next{display:grid;gap:4px;padding:22px 20px;border-left:5px solid var(--c)}.next b{font-size:52px;line-height:1.1;font-variant-numeric:tabular-nums}.next span{font-size:19px;font-weight:600}
+/* one deck for each subject */
+.decks{display:grid;gap:12px}.decks .card{margin:0;width:100%;text-align:left}
+@media (min-width:700px){.decks{grid-template-columns:1fr 1fr}}

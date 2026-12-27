@@ -73,13 +73,15 @@ pub struct Settings {
     pub dark: bool,
     pub zoom: f32,
     pub minutes: u32,
+    /// New cards a day in each subject. Saved under a new name, as it used to be shared between them.
+    #[serde(rename = "new_cards_each")]
     pub new_cards: u32,
     pub target: f64,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { dark: false, zoom: 1.0, minutes: 45, new_cards: 20, target: 0.9 }
+        Settings { dark: false, zoom: 1.0, minutes: 45, new_cards: 10, target: 0.9 }
     }
 }
 
@@ -158,51 +160,35 @@ impl State {
         self.items.get(key).is_some_and(|i| i.due <= now)
     }
 
-    /// Cards to review now: those due, then new ones up to the daily limit,
-    /// taking new cards from each subject in turn.
+    /// Cards to review now: those due, then new ones up to the daily limit.
+    /// Subjects are never mixed: with none chosen, each one's cards follow the last's.
     pub fn card_queue(&self, subject: Option<Subject>, now: NaiveDate) -> Vec<Card> {
         self.queue(subject, now, 0)
     }
 
     /// The same, with this many new ones on top of the daily limit.
     pub fn queue(&self, subject: Option<Subject>, now: NaiveDate, extra: usize) -> Vec<Card> {
+        let Some(subject) = subject else {
+            return Subject::ALL.iter().flat_map(|s| self.queue(Some(*s), now, extra)).collect();
+        };
         let cards: Vec<Card> = self
             .all_cards()
             .into_iter()
-            .filter(|c| self.taught(c.topic.id) && subject.is_none_or(|s| s == c.topic.subject))
+            .filter(|c| self.taught(c.topic.id) && c.topic.subject == subject)
             .collect();
         let mut due: Vec<Card> = cards.iter().filter(|c| self.due(&card_key(&c.id), now)).cloned().collect();
         due.sort_by_key(|c| self.items[&card_key(&c.id)].due);
-        let first_seen_today =
-            self.items.iter().filter(|(k, i)| k.starts_with("c:") && i.reps == 1 && i.last == now).count();
+        let first_seen_today = cards.iter().filter(|c| self.items.get(&card_key(&c.id)).is_some_and(|i| i.reps == 1 && i.last == now)).count();
         let room = (self.settings.new_cards as usize).saturating_sub(first_seen_today) + extra;
-        let mut by_subject: Vec<Vec<Card>> = Subject::ALL
-            .iter()
-            .map(|s| cards.iter().filter(|c| c.topic.subject == *s && !self.items.contains_key(&card_key(&c.id))).cloned().collect())
-            .collect();
-        for (i, v) in by_subject.iter_mut().enumerate() {
-            // mix the topics, the same way all day, weakest first
-            Rng::new(now.to_epoch_days() as u64 * 7 + i as u64).shuffle(v);
-            v.sort_by_key(|c| match self.levels.get(c.topic.id) {
-                Some(Level::Weak) => 0,
-                Some(Level::Strong) => 2,
-                _ => 1,
-            });
-            v.reverse();
-        }
-        let mut new = vec![];
-        while new.len() < room {
-            let before = new.len();
-            for v in &mut by_subject {
-                if new.len() < room {
-                    new.extend(v.pop());
-                }
-            }
-            if new.len() == before {
-                break;
-            }
-        }
-        due.extend(new);
+        let mut new: Vec<Card> = cards.iter().filter(|c| !self.items.contains_key(&card_key(&c.id))).cloned().collect();
+        // mix the topics, the same way all day, weakest first
+        Rng::new(now.to_epoch_days() as u64 * 7 + subject as u64).shuffle(&mut new);
+        new.sort_by_key(|c| match self.levels.get(c.topic.id) {
+            Some(Level::Weak) => 0,
+            Some(Level::Strong) => 2,
+            _ => 1,
+        });
+        due.extend(new.into_iter().take(room));
         due
     }
 
@@ -346,9 +332,9 @@ mod tests {
         let now = day("2027-01-10");
         let mut s = State::default();
         let q = s.card_queue(None, now);
-        assert_eq!(q.len(), 20);
+        assert_eq!(q.len(), 40);
         for sub in Subject::ALL {
-            assert_eq!(q.iter().filter(|c| c.topic.subject == sub).count(), 5);
+            assert_eq!(q.iter().filter(|c| c.topic.subject == sub).count(), 10);
         }
         let set = s.practice_set(12, None, now);
         assert_eq!(set.len(), 12);
@@ -369,6 +355,23 @@ mod tests {
     }
 
     #[test]
+    fn each_subject_has_its_own_cards() {
+        let mut s = State::default();
+        let now = "2027-01-10".parse().unwrap();
+        for sub in Subject::ALL {
+            let q = s.card_queue(Some(sub), now);
+            assert!(q.len() == 10 && q.iter().all(|c| c.topic.subject == sub));
+        }
+        // finishing one subject leaves the others alone
+        for c in s.card_queue(Some(Subject::Maths), now) {
+            s.record(&card_key(&c.id), c.topic, Grade::Good, 1.0, 1.0, 5, now);
+        }
+        assert!(s.card_queue(Some(Subject::Maths), now).is_empty());
+        assert_eq!(s.card_queue(Some(Subject::Physics), now).len(), 10);
+        assert_eq!(s.queue(Some(Subject::Maths), now, 20).len(), 20);
+    }
+
+    #[test]
     fn learned_cards_leave_the_queue() {
         let now = day("2027-01-10");
         let mut s = State::default();
@@ -377,6 +380,6 @@ mod tests {
         }
         assert!(s.card_queue(None, now).is_empty());
         let later = now + chrono::Days::new(3);
-        assert_eq!(s.card_queue(None, later).len(), 40);
+        assert_eq!(s.card_queue(None, later).len(), 80);
     }
 }

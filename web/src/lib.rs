@@ -252,7 +252,11 @@ impl App {
                     e.1 += self.st.items.contains_key(&state::card_key(&c.id)) as usize;
                 }
                 json!({
-                    "today": self.st.card_queue(None, self.today).len(), "total": all.len(),
+                    "daily": Subject::ALL.iter().map(|s| {
+                        let q = self.st.card_queue(Some(*s), self.today);
+                        let due = q.iter().filter(|c| self.st.items.contains_key(&state::card_key(&c.id))).count();
+                        json!({"due": due, "new": q.len() - due})
+                    }).collect::<Vec<_>>(),
                     "topics": TOPICS.iter().filter_map(|t| n.get(t.id).map(|(a, b)| json!({"id": t.id, "name": t.name, "subject": t.subject as usize, "n": a, "seen": b}))).collect::<Vec<_>>(),
                 })
             }
@@ -533,7 +537,6 @@ impl App {
     }
 
     fn today_page(&self) -> Value {
-        let p = session::plan(&self.st, self.today);
         let mut exams: Vec<_> = PAPERS
             .iter()
             .map(|p| (self.st.exam(p.id), p))
@@ -541,13 +544,7 @@ impl App {
             .collect();
         exams.sort_by_key(|(d, p)| (*d, !p.am));
         json!({
-            "cards": p.cards.len(), "due": p.due, "cardMinutes": p.card_minutes, "questions": p.questions,
-            "questionMinutes": p.questions as u32 * session::MIN_PER_QUESTION,
-            "didQuestions": p.did_questions, "minutes": self.st.minutes_on(self.today), "goal": self.st.settings.minutes, "streak": self.st.streak(self.today),
-            "written": p.written.map(|w| json!({"topic": w.topic.name, "subject": w.topic.subject as usize, "marks": w.marks, "done": p.did_written})),
-            "exams": exams.iter().take(4).map(|(d, p)| json!({"name": p.name, "subject": p.subject as usize, "days": (*d - self.today).num_days(), "date": d.format("%-d %B").to_string(), "am": p.am})).collect::<Vec<_>>(),
-            "weak": session::weakest(&self.st).iter().take(4).map(|(t, a)| json!({"id": t.id, "name": t.name, "subject": t.subject as usize, "accuracy": a})).collect::<Vec<_>>(),
-            "levelsSet": self.st.levels.len(),
+            "exams": exams.iter().map(|(d, p)| json!({"name": p.name, "subject": p.subject as usize, "days": (*d - self.today).num_days(), "date": d.format("%A %-d %B").to_string(), "am": p.am})).collect::<Vec<_>>(),
         })
     }
 
