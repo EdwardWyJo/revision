@@ -34,7 +34,7 @@ Each question is shown on its own, without the answer lines, with space for work
 
 This has everything the phone version has, and keeps your progress, daily backups and papers as files in its own folder. It works offline and only goes online for papers it does not have yet.
 
-1. Download `Revision.zip` from [v0.8.2a](https://github.com/EdwardWyJo/revision/releases/tag/v0.8.2a).
+1. Download `Revision.zip` from [v0.8.3a](https://github.com/EdwardWyJo/revision/releases/tag/v0.8.3a).
 2. Right-click it, choose **Extract All**, and put the `Revision` folder somewhere you will keep it, such as Documents.
 3. Open `Revision.exe`.
 
@@ -55,6 +55,8 @@ It needs 64-bit Windows 11, or Windows 10 with Microsoft Edge WebView2. It is no
 | Timed test | A test on one paper's topics, at that paper's pace |
 | Formula booklet | Built in and open beside your work, with search. Switch between the typed version and the official booklet |
 | Formulae | Which Maths and Physics formulae are in the booklet and which you must learn |
+
+To change how it looks, open **More** and pick a **Theme**: Exercise books, Exam paper, iPhone style, or Exercise books with icons.
 
 ## Typing answers
 
