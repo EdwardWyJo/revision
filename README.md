@@ -23,24 +23,29 @@ Open the same address in Edge or Chrome. It has everything the iPhone version ha
 
 ## Past papers
 
-The exam boards own their papers, so they are not included here and cannot be put on the public site. Add your own copies once on the **Papers** page, as PDFs or as one zip, and they stay there. Each question is then shown on its own, without the answer lines, with blank space for working beside it.
+The exam boards own their papers, so none are included here or on the site.
+
+- **The Windows program** fetches Pearson and AQA papers from the boards' own sites and keeps them in its `papers` folder. OCR only gives papers to a person using a browser, so for Computer Science press **Get it from OCR**, save the PDF to Downloads, and the program picks it up.
+- **The phone and browser version** cannot fetch from the boards. It reads them from a private GitHub repository of your own called `revision-papers`, using a read-only key you make once. The **Papers** page has the steps. You can also add PDFs or a zip yourself.
+
+Each question is shown on its own, without the answer lines, with space for working beside it.
 
 ## The Windows program
 
-This has the same questions, flashcards and booklet. Doing past papers in full, the calculator and space for working are only in the browser version for now.
+This has everything the phone version has, and keeps your progress, daily backups and papers as files in its own folder. It works offline and only goes online for papers it does not have yet.
 
-1. Download `Revision.zip` from [v0.4.0a](https://github.com/EdwardWyJo/revision/releases/tag/v0.4.0a).
+1. Download `Revision.zip` from [v0.5.0a](https://github.com/EdwardWyJo/revision/releases/tag/v0.5.0a).
 2. Right-click it, choose **Extract All**, and put the `Revision` folder somewhere you will keep it, such as Documents.
 3. Open `Revision.exe`.
 
-It needs 64-bit Windows 10 or 11. It is not signed, so Windows may warn you the first time: choose **More info**, then **Run anyway**.
+It needs 64-bit Windows 11, or Windows 10 with Microsoft Edge WebView2. It is not signed, so Windows may warn you the first time: choose **More info**, then **Run anyway**.
 
 ## Using it
 
-1. Open **Topics** and mark what you have been taught and how sure you are of it. Topics marked "Not yet" stay out of your plan.
+1. Open **Practice** and mark each topic with what you have been taught and how sure you are of it. Topics marked "Not taught" stay out of your plan.
 2. Each day, work through the plan on **Today**: flashcards, mixed practice, then one written question.
-3. Go through **Mistakes** every few days. A question leaves the list once you can do it.
-4. As the exams get closer, use **Timed test**, then do real past papers and log the marks in **Past papers**.
+3. Go through **Questions you got wrong**, in **Practice**, every few days. A question leaves the list once you can do it.
+4. As the exams get closer, use **Timed test**, then do whole past papers in **Papers**. It keeps your scores.
 
 | Page | What it does |
 | --- | --- |
@@ -48,7 +53,7 @@ It needs 64-bit Windows 10 or 11. It is not signed, so Windows may warn you the 
 | Flashcards | 1,049 facts, definitions and formulae, brought back just before you would forget them. You can add your own |
 | Written questions | Proofs and explanations that you mark against a mark scheme |
 | Timed test | A test on one paper's topics, at that paper's pace |
-| Formula booklet | The formulae and statistical tables you are given in the exam, built in and open beside your work. Press F1 to open or close it, and Page Up or Page Down to turn the page |
+| Formula booklet | Built in and open beside your work, with search. Switch between the typed version and the official booklet |
 | Formulae | Which Maths and Physics formulae are in the booklet and which you must learn |
 
 ## Typing answers
@@ -64,7 +69,7 @@ You can also type everything:
 
 ## Your progress
 
-Everything is saved in the `data` folder next to the program, on this computer only. Two computers do not share progress: to carry it over, close the program and copy the `data` folder across. A backup is kept for each of the last 21 days you used it, in `data/backups`. To go back to one, close the program and copy it over `data/progress.json`.
+The Windows program saves everything in the `data` folder next to it. Devices do not share progress: use **More**, then **Save a copy** and **Load a copy**, to move it. A backup is kept for each of the last 21 days you used it, in `data/backups`. To go back to one, close the program and copy it over `data/progress.json`.
 
 ## Before you rely on it
 
@@ -78,7 +83,10 @@ Flashcards, formulae and written questions are plain text files in `content`. Qu
 
 ```
 cargo test
+sh web/build.sh
+cd win
+cargo test
 cargo build --release
 ```
 
-Then copy `target/release/revision.exe` over `Revision.exe`.
+Then copy `win/target/release/revision.exe` over `Revision.exe`.

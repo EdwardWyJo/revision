@@ -36,3 +36,9 @@ pub const PHYSICS: &[Section] = &[
     ("Magnetic, nuclear, astrophysics", 4, &["p.mag", "p.nuc", "a.tel", "a.star", "a.cos"]),
     ("Other options", 5, &[]),
 ];
+
+/// Each booklet's name here, its board and where the board keeps it.
+pub const BOOKS: [(&str, &str, &str); 2] = [
+    ("maths-book", "Pearson", "https://qualifications.pearson.com/content/dam/pdf/A%20Level/Mathematics/2017/specification-and-sample-assesment/pearson-edexcel-a-level-gce-in-mathematics-formulae-book.pdf"),
+    ("physics-book", "AQA", "https://www.aqa.org.uk/files/fHDU1dLPgDwvQhfFoKkMzz/ed28d77381e7a4fb02c252226c5fd628639400d8.pdf"),
+];

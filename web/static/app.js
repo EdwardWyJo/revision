@@ -285,11 +285,29 @@ function toast(t) { document.querySelector('.toast')?.remove(); const d = docume
 // ---- PDFs
 // the Windows program fetches a paper itself when it isn't in the folder yet
 const fetchable = u => native && u && !u.includes('ocr.org.uk');
-async function haveFiles() { const k = await db.keys('files'); return native ? [...k, ...await (await fetch('/local/papers')).json()] : k; }
+// on the web, papers come from the owner's private store, opened with a key kept only on this device
+const STORE = `https://api.github.com/repos/${location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : 'edwardwyjo'}/revision-papers/contents/`;
+async function cloud(path, kind, key = get('storekey')) {
+  const r = await fetch(STORE + path, { headers: { Authorization: 'Bearer ' + key, Accept: `application/vnd.github.${kind}+json` }, cache: 'no-store' });
+  if (!r.ok) throw Error(r.status === 401 ? 'GitHub didn’t accept that key. It may have run out' : r.status === 404 ? 'That key can’t open revision-papers. Check you chose that repository' : r.status === 403 ? 'That key isn’t allowed to read files. Check Contents is set to read-only' : 'GitHub didn’t answer. Try again soon');
+  return r;
+}
+async function cloudList(key) {
+  const l = (await (await cloud('', 'object', key)).json()).entries.map(f => f.name).filter(f => /\.pdf$/.test(f)).map(f => f.slice(0, -4));
+  put('storelist', l); return l;
+}
+async function haveFiles() {
+  const k = await db.keys('files');
+  return native ? [...k, ...await (await fetch('/local/papers')).json()] : get('storekey') ? [...k, ...get('storelist') ?? []] : k;
+}
 async function paperBytes(key) {
   if (native) { const r = await fetch('/local/paper/' + key).catch(() => null); if (r?.ok) return r.arrayBuffer(); }
-  return db.get('files', key);
+  const kept = await db.get('files', key); if (kept || native || !get('storekey')) return kept;
+  try { const b = await (await cloud(key + '.pdf', 'raw')).arrayBuffer(); await store(key, b); return b; }
+  catch (e) { toast(e instanceof TypeError ? 'You’re offline, and this one isn’t on this device yet' : e.message); return null; }
 }
+const KEYPAGE = 'https://github.com/settings/personal-access-tokens/new?name=Revision+papers&description=Lets+the+Revision+app+read+my+papers&expires_in=366&contents=read';
+const connect = () => `<h2>Get your papers</h2><div class="card"><p>Do this once on this device. After that, every paper opens with nothing to import.</p><ol class="steps"><li><a href="${KEYPAGE}" target="_blank" rel="noopener">Make a key on GitHub</a>, signed in as yourself</li><li>Under Repository access, choose <b>Only select repositories</b>, then <b>revision-papers</b></li><li>Check Contents says <b>Read-only</b>, generate the key and copy it</li><li>Paste it here:</li></ol><input class="entry" type="password" data-key placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Key"><button class="btn" data-act="connect" style="margin-top:10px">Connect</button><p class="muted" style="margin-top:10px">The key stays on this device and can only read that one private repository.</p></div>`;
 let pdfCode; const docs = new Map();
 async function openDoc(key) {
   if (docs.has(key)) return docs.get(key);
@@ -441,17 +459,33 @@ function plot(g) {
   <path class="ax" d="M0 ${ay}H${W}M${ax} 0V${H}"/><g clip-path="url(#gc)">${g.curves.map((c, i) => `<path class="cv c${i}" d="${c.map(p => 'M' + p.map(([x, y]) => `${X(x).toFixed(1)} ${Math.max(-900, Math.min(1200, Y(y))).toFixed(1)}`).join('L')).join('')}"/>`).join('')}
   ${g.points.map(([x, y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="3.5"/>`).join('')}</g></svg>`;
 }
+const kinds = official => `<div class="turn"><div class="seg wideseg"><button data-kind="typed" class="${official ? '' : 'on'}">Typed</button><button data-kind="official" class="${official ? 'on' : ''}">Official</button></div></div>`;
+async function officialBook(subject) {
+  const { key, sections } = ask('official', { subject }), topic = q?.topicId, here = sections.find(s => topic && s.topics.includes(topic));
+  over.hidden = false; over.className = 'book';
+  over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close booklet">✕</button><b>Formula booklet</b></div>${kinds(true)}
+  <div class="turn"><select class="entry" aria-label="Section">${sections.map(s => `<option value="${s.page}">${s.name}</option>`).join('')}</select></div><div class="obody"><div class="vhost"><p class="muted pad16">Opening…</p></div></div>`;
+  over.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { put('bookkind', b.dataset.kind); booklet(subject); });
+  const host = over.querySelector('.vhost'), sel = over.querySelector('select');
+  if (!native && !get('storekey') && !(await db.keys('files')).includes(key)) { host.innerHTML = '<div class="pad16"><p>To use the official booklet, connect your papers first: open <b>Papers</b> and follow the steps there. The typed one works without it.</p></div>'; return; }
+  const mark = n => { put('officialat' + subject, n); const s = sections.filter(s => s.page <= n).pop(); if (s) sel.value = s.page; };
+  const from = here?.page ?? get('officialat' + subject) ?? 1;
+  await viewer(host, key, from, { onpage: mark }); mark(from);
+  sel.onchange = () => host.goto?.(+sel.value);
+}
 function booklet(subject) {
   const { pages } = ask('book', { subject }); if (!pages.length) return;
+  if (get('bookkind') === 'official') return officialBook(subject);
   over.hidden = false; over.className = 'book';
   const topic = q?.topicId, here = pages.findIndex(p => topic && p.topics.includes(topic));
   let i = here >= 0 ? here : Math.max(0, pages.findIndex(p => p.name === get('bookat' + subject)));
-  over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close booklet">✕</button><b>Formula booklet</b></div>
+  over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close booklet">✕</button><b>Formula booklet</b></div>${kinds(false)}
   <div class="turn"><button class="icon" data-turn="-1" aria-label="Previous page">‹</button><select class="entry" aria-label="Page">${pages.map((p, n) => `<option value="${n}">${p.name}</option>`).join('')}</select><button class="icon" data-turn="1" aria-label="Next page">›</button></div>
   <div class="turn"><input class="entry" type="search" placeholder="Search the booklet" aria-label="Search the booklet"></div><div class="obody pad16"></div>`;
   const body = over.querySelector('.obody'), sel = over.querySelector('select'), find = over.querySelector('input');
   const plain = document.createElement('div'), words = pages.map(p => p.blocks.map(b => { plain.innerHTML = b; return (p.name + ' ' + plain.textContent).toLowerCase(); }));
   const go = n => { i = Math.max(0, Math.min(pages.length - 1, n)); find.value = ''; sel.value = i; body.innerHTML = `<h2>${pages[i].name}</h2>` + pages[i].blocks.join(''); body.scrollTop = 0; put('bookat' + subject, pages[i].name); over.querySelectorAll('[data-turn]').forEach(b => b.disabled = +b.dataset.turn < 0 ? i === 0 : i === pages.length - 1); };
+  over.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { put('bookkind', b.dataset.kind); booklet(subject); });
   sel.onchange = () => go(+sel.value);
   over.querySelectorAll('[data-turn]').forEach(b => b.onclick = () => go(i + +b.dataset.turn));
   find.oninput = () => {
@@ -479,12 +513,12 @@ async function papers() {
   top_.innerHTML = '<h1>Papers</h1>';
   const scores = ask('scores');
   const missing = list.some(b => b.papers.some(p => !p.fetched && !have.has(p.id + '-q')));
-  const got = [...have].filter(k => /-q$/.test(k)).length, setup = !native && got < 40;
-  const addBox = `<h2>${setup ? "Set up past papers once" : "Add more papers"}</h2><div class="card">${setup ? `<p>Choose <b>All papers.zip</b> and every paper in it is added here for good, with nothing else to import.</p><p class="muted">On your computer it’s in the Revision folder, inside papers. To use it on your phone, send it there first, for example with iCloud Drive or a cable. The exam boards own these papers, so they can’t be put on this public site.</p>` : `<p class="muted">Choose PDFs or a zip. They’re recognised by name, so don’t rename them.</p>`}<label class="btn ${setup ? "" : "quiet"}"><span data-saying>${setup ? "Choose All papers.zip" : "Choose files"}</span><input type="file" accept=".zip,application/zip,application/pdf,.pdf" multiple data-many hidden></label></div>`;
+  const got = [...have].filter(k => /-q$/.test(k)).length, setup = !native && !get('storekey') && got < 40;
+  const addBox = `<h2>${setup ? "Or add files yourself" : "Add more papers"}</h2><div class="card"><p class="muted">Choose PDFs or a zip. They’re recognised by name, so don’t rename them.</p><label class="btn quiet"><span data-saying>Choose files</span><input type="file" accept=".zip,application/zip,application/pdf,.pdf" multiple data-many hidden></label></div>`;
   page.innerHTML = `<div class="chips">${SUBJECTS.map((s, i) => `<button data-psub="${i}" class="${i === psub ? 'on' : ''}">${s}</button>`).join('')}</div>
-  ${setup ? addBox : ""}
+  ${setup ? connect() : ""}
   ${list.map(b => `<h2>${b.name} <small>${b.marks} marks, ${b.minutes} min</small></h2><div class="card">${b.papers.map(p => `<button class="item" data-paper="${p.id}"><span></span><span>${p.when}<small>${done[p.id] === 'open' ? 'Started' : done[p.id] ? done[p.id] : have.has(p.id + '-q') || (native && p.fetched) ? 'Ready' : p.hasQuestions ? 'Not added yet' : 'You’ll need to find the question paper'}</small></span><b class="muted">›</b></button>`).join('')}</div>`).join('')}
-  ${setup || (native && !missing) ? "" : addBox}
+  ${(native && !missing) || get("storekey") ? "" : addBox}
   ${scores.length ? `<h2>Your scores</h2><div class="card">${scores.map(s => `<div class="item">${dot(s.subject)}<span>${s.name}<small>${s.series}${s.lost ? '. ' + s.lost : ''}</small></span><b>${s.marks}/${s.outOf}</b></div>`).join('')}</div>` : ''}`;
 }
 async function openPaper(id) {
@@ -555,16 +589,29 @@ function finishPaper() {
 
 // ---- More
 async function more() {
-  const s = ask('settings'), n = new Set(await haveFiles()).size;
+  const s = ask('settings'), n = new Set(native ? await haveFiles() : await db.keys('files')).size;
   if (tab !== 'more' || q) return;
   top_.innerHTML = '<h1>More</h1>';
   page.innerHTML = `<div class="card"><button class="item" data-act="calc"><span></span><span>Calculator<small>For Maths, Further Maths and Physics</small></span><b class="muted">›</b></button>
   ${["Maths and Further Maths booklet", "Physics booklet"].map((t, i) => `<button class="item" data-bookof="${i + 1}"><span></span><span>${t}</span><b class="muted">›</b></button>`).join('')}</div>
   <h2>Your day</h2><div class="card"><button class="item" data-act="dates"><span></span><span>Exam dates</span><b class="muted">›</b></button><label class="item"><span></span><span>Minutes a day</span><input class="entry num" type="number" inputmode="numeric" data-set="minutes" value="${s.minutes}"></label><label class="item"><span></span><span>New cards a day</span><input class="entry num" type="number" inputmode="numeric" data-set="newCards" value="${s.newCards}"></label></div>
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it. Use a copy to move it to or from your phone." : "Progress is only kept on this device. Save a copy now and then, or use one to move between your phone and computer."}</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
-  <p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.5.0a</p>`;
+  ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 140 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : ""}<p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.5.0a</p>`;
 }
 Object.assign(ACT, {
+  connect: async b => {
+    const k = page.querySelector('[data-key]').value.trim(); if (!k) return toast('Paste the key first');
+    b.disabled = true; b.textContent = 'Checking…';
+    try { const l = await cloudList(k); put('storekey', k); navigator.storage?.persist?.(); toast(`Connected. ${l.filter(x => /-[qm]$/.test(x)).length} papers and mark schemes are ready`); papers(); }
+    catch (e) { b.disabled = false; b.textContent = 'Connect'; toast(e instanceof TypeError ? 'Check you’re online, then try again' : e.message); }
+  },
+  disconnect: () => { if (!confirm('Remove the key from this device? Papers already on it stay.')) return; localStorage.removeItem('storekey'); localStorage.removeItem('storelist'); more(); },
+  keepall: async b => {
+    let l; try { l = await cloudList(); } catch (e) { return toast(e instanceof TypeError ? 'Check you’re online, then try again' : e.message); }
+    const have = new Set(await db.keys('files')), want = l.filter(k => !have.has(k)); let n = 0; b.disabled = true;
+    for (const k of want) { b.textContent = `Saving ${++n} of ${want.length}…`; try { await store(k, await (await cloud(k + '.pdf', 'raw')).arrayBuffer()); } catch { toast('That stopped part way. What’s saved so far is kept'); break; } }
+    if (b.isConnected) more();
+  },
   calc: () => calculator(), shut: closeOver, book: () => booklet(q.subject), plist: paperList,
   useans: () => { if (q && focus) { ask('useAnswer', { entry: focus }); closeOver(); refresh(); stash(); } },
   pmark: () => { if (!confirm('Finish the paper and start marking?')) return; stopClock(); P.r.marking = true; P.side = 'm'; closeOver(); gotoPart(0); },
@@ -684,3 +731,4 @@ const s = ask('start', { today: day(), seed: Date.now(), state: native ? (await 
 if (s.error) page.textContent = s.error; else show('today');
 navigator.storage?.persist?.();
 if (!native && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+if (!native && get('storekey')) cloudList().catch(() => {});

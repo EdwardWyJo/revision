@@ -68,6 +68,9 @@ pub fn save(dir: &Path, text: &str) -> Res<()> {
 
 /// Where a paper is kept, for a name such as ma1-2306-q.
 pub fn paper(key: &str) -> Option<(PathBuf, Option<String>)> {
+    if let Some(b) = crate::books::BOOKS.iter().find(|b| b.0 == key) {
+        return Some((root().join("booklets").join(key.replace("-book", ".pdf")), Some(b.2.into())));
+    }
     let (id, end) = key.rsplit_once('-')?;
     let p = crate::papers::find(id)?;
     let url = match end {
@@ -164,6 +167,9 @@ pub fn by_hand(key: &str) -> Res<()> {
 
 /// Quietly collects every paper that isn't here yet, one at a time.
 pub fn collect() {
+    for b in crate::books::BOOKS {
+        let _ = read_paper(b.0);
+    }
     for p in crate::papers::all() {
         for end in ["q", "m"] {
             let key = format!("{}-{end}", p.id());
@@ -239,7 +245,7 @@ mod tests {
     #[ignore]
     fn fetches_from_each_board() {
         let d = scratch("fetch");
-        for key in ["ma1-2206-q", "ph1-2306-q", "ph1-2506-q"] {
+        for key in ["ma1-2206-q", "ph1-2306-q", "ph1-2506-q", "maths-book", "physics-book"] {
             let to = d.join(key);
             fetch(&paper(key).unwrap().1.unwrap(), &to).unwrap_or_else(|e| panic!("{key}: {e}"));
             assert!(fs::metadata(&to).unwrap().len() > 100_000);

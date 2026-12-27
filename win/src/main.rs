@@ -5,6 +5,9 @@
 
 mod files;
 #[allow(dead_code)]
+#[path = "../../src/books.rs"]
+mod books;
+#[allow(dead_code)]
 #[path = "../../src/papers.rs"]
 mod papers;
 #[allow(dead_code)]

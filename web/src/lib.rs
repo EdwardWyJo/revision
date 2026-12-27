@@ -16,6 +16,8 @@ mod fsrs;
 mod html;
 #[path = "../../src/model.rs"]
 mod model;
+#[path = "../../src/books.rs"]
+mod books;
 #[path = "../../src/papers.rs"]
 mod papers;
 #[path = "../../src/questions/mod.rs"]
@@ -292,6 +294,10 @@ impl App {
             }
             "papers" => self.papers_page(subject(r)),
             "paper" => paper(text(r, "id")),
+            "official" => {
+                let (key, sections) = if subject(r) == Some(Subject::Physics) { (BOOKS[1].0, books::PHYSICS) } else { (BOOKS[0].0, books::MATHS) };
+                json!({"key": key, "sections": sections.iter().map(|s| json!({"name": s.0, "page": s.1, "topics": s.2})).collect::<Vec<_>>()})
+            }
             "which" => json!(papers::recognise(text(r, "name")).or_else(|| book_file(text(r, "name")))),
             "score" => {
                 if let Some(p) = papers::find(text(r, "id")) {
@@ -606,10 +612,7 @@ fn paper(id: &str) -> Value {
     })
 }
 
-const BOOKS: [(&str, &str, &str); 2] = [
-    ("maths-book", "Pearson", "https://qualifications.pearson.com/content/dam/pdf/A%20Level/Mathematics/2017/specification-and-sample-assesment/pearson-edexcel-a-level-gce-in-mathematics-formulae-book.pdf"),
-    ("physics-book", "AQA", "https://www.aqa.org.uk/files/fHDU1dLPgDwvQhfFoKkMzz/ed28d77381e7a4fb02c252226c5fd628639400d8.pdf"),
-];
+use books::BOOKS;
 
 fn book_file(name: &str) -> Option<String> {
     let n = name.to_lowercase();
