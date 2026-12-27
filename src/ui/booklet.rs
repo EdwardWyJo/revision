@@ -198,7 +198,7 @@ impl App {
     fn current_topic(&self) -> Option<&'static Topic> {
         match self.page {
             Page::Practice => self.practice.as_ref().and_then(|s| s.items.get(s.at)).map(|a| a.topic()),
-            Page::Cards => self.cards.as_ref().and_then(|c| c.queue.get(c.at)).map(|c| c.topic),
+            Page::Cards => self.cards.as_ref().and_then(|c| c.run.queue.get(c.run.at)).map(|c| c.topic),
             Page::Written => self.writing.id.as_ref().and_then(|id| content::written().iter().find(|w| w.id == *id)).map(|w| w.topic),
             _ => None,
         }

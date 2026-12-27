@@ -6,7 +6,8 @@ use super::{App, Page};
 use crate::content;
 use crate::questions;
 use crate::rich::Rich;
-use crate::store::{Level, Score, card_key, today};
+use crate::session::{self, MIN_PER_QUESTION};
+use crate::store::{Level, Score, today};
 use crate::syllabus::{self, PAPERS, Subject, TOPICS};
 use chrono::{Datelike, Days, NaiveDate};
 use eframe::egui::{self, Align2, ComboBox, DragValue, FontId, RichText, Sense, Stroke, TextEdit, Ui, pos2, vec2};
@@ -18,9 +19,6 @@ pub fn days(n: i64) -> String {
         n => format!("{n} days"),
     }
 }
-
-/// Room for typing and thinking: about a minute a mark, plus reading the solution.
-const MIN_PER_QUESTION: u32 = 4;
 
 impl App {
     pub fn today_page(&mut self, ui: &mut Ui) {
@@ -54,14 +52,7 @@ impl App {
         }
 
         let st = &self.store.state;
-        let queue = st.card_queue(None, now);
-        let due = queue.iter().filter(|c| st.items.contains_key(&card_key(&c.id))).count();
-        let left = st.settings.minutes.saturating_sub(spent);
-        let card_min = (queue.len() as u32).div_ceil(5);
-        let questions = (left.saturating_sub(card_min + 6) / MIN_PER_QUESTION).clamp(3, 25) as usize;
-        let written = self.next_written();
-        let did = |p: &str| st.log.iter().rev().take_while(|e| e.day == now).any(|e| e.key.starts_with(p));
-        let (did_q, did_w) = (did("s:"), did("w:"));
+        let session::Plan { cards: queue, due, card_minutes: card_min, questions, written, did_questions: did_q, did_written: did_w } = session::plan(st, now);
         heading(ui, "Plan");
         let mut act = 0;
         panel(ui, |ui| {
@@ -145,21 +136,12 @@ impl App {
         }
 
         let st = &self.store.state;
-        let mut weak: Vec<_> = TOPICS
-            .iter()
-            .filter(|t| st.taught(t.id) && questions::all().iter().any(|s| s.topic == t.id))
-            .filter_map(|t| {
-                let acc = st.accuracy(t.id);
-                let level = st.levels.get(t.id) == Some(&Level::Weak);
-                (level || acc.is_some_and(|a| a < 0.6)).then(|| (acc.unwrap_or(0.55), t, acc))
-            })
-            .collect();
-        weak.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let weak = session::weakest(st);
         let mut go = None;
         if !weak.is_empty() {
             heading(ui, "Weakest topics");
             panel(ui, |ui| {
-                for (i, (_, t, acc)) in weak.iter().take(4).enumerate() {
+                for (i, (t, acc)) in weak.iter().take(4).enumerate() {
                     if i > 0 {
                         rule(ui);
                     }
@@ -188,11 +170,7 @@ impl App {
 
     pub fn start_topic(&mut self, id: &str, back: Page) {
         let Some(t) = syllabus::topic(id) else { return };
-        let mut v: Vec<&'static str> = questions::all().iter().filter(|s| s.topic == id).map(|s| s.id).collect();
-        let n = v.len();
-        while n > 0 && v.len() < 5 {
-            v.push(v[v.len() % n]);
-        }
+        let v = session::topic_set(id);
         self.start(t.name, &v, back);
     }
 

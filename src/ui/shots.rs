@@ -49,8 +49,8 @@ const SCENES: &[Scene] = &[
         let v: Vec<_> = a.store.state.all_cards().into_iter().filter(|c| c.topic.id == "f.de").collect();
         a.start_cards(v, Page::Cards);
         let c = a.cards.as_mut().unwrap();
-        c.at = 1;
-        c.shown = true;
+        c.run.at = 1;
+        c.run.shown = true;
     }),
     ("11-cards", |a| {
         a.cards = None;
@@ -288,7 +288,7 @@ mod tests {
             frame(&ctx, &mut a, key(if i == 0 { Key::Num1 } else { Key::Num3 }), 1200.0);
         }
         assert_eq!(a.store.state.items.len(), n);
-        assert_eq!(a.cards.as_ref().unwrap().queue.len(), n + 1, "the forgotten card comes round again");
+        assert_eq!(a.cards.as_ref().unwrap().run.queue.len(), n + 1, "the forgotten card comes round again");
         frame(&ctx, &mut a, key(Key::Space), 1200.0);
         frame(&ctx, &mut a, key(Key::Num3), 1200.0);
         assert_eq!(a.store.state.log.len(), n);

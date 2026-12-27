@@ -4,7 +4,7 @@
 //! Formulae: `# topic`, then `name :: maths :: learn|given`, and an optional note.
 //! Written:  `? topic marks`, the question, then one `* ` line for each mark.
 
-use crate::store::Card;
+use crate::state::Card;
 use crate::syllabus::{self, Topic};
 use std::sync::LazyLock;
 

@@ -242,7 +242,7 @@ impl App {
         }
         CentralPanel::default().frame(Frame::new().fill(p.bg)).show(ui, |ui| {
             // each page, and each question, keeps its own scroll position
-            let place = (self.page, self.practice.as_ref().map(|s| s.at), self.cards.as_ref().map(|c| c.at), self.writing.id.clone());
+            let place = (self.page, self.practice.as_ref().map(|s| s.at), self.cards.as_ref().map(|c| c.run.at), self.writing.id.clone());
             ScrollArea::vertical().id_salt(place).auto_shrink([false, false]).show(ui, |ui| {
                 let w = (ui.available_width() - 64.0).min(900.0);
                 let side = ((ui.available_width() - w) / 2.0).max(32.0);

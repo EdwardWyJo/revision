@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+
 mod content;
 mod expr;
 mod fmt;
@@ -9,6 +10,8 @@ mod pdf;
 mod questions;
 mod rich;
 mod rng;
+mod session;
+mod state;
 mod store;
 mod syllabus;
 mod tex;

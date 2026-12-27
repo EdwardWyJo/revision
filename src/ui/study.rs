@@ -5,20 +5,17 @@ use super::practice::tidy;
 use super::widgets::*;
 use super::{App, Page};
 use crate::content;
-use crate::fsrs::{self, Grade};
+use crate::fsrs::Grade;
 use crate::rich::Rich;
+use crate::session::{CardRun as Run, GRADES, log_written};
 use crate::store::{Card, OwnCard, card_key, today, written_key};
 use crate::syllabus::{self, Subject};
 use eframe::egui::{ComboBox, Key, TextEdit, Ui, vec2};
 use std::time::Instant;
 
 pub struct CardRun {
-    pub queue: Vec<Card>,
-    pub at: usize,
-    pub shown: bool,
+    pub run: Run,
     since: Instant,
-    good: usize,
-    total: usize,
     back: Page,
 }
 
@@ -44,8 +41,7 @@ impl App {
     pub fn start_cards(&mut self, queue: Vec<Card>, back: Page) {
         self.page = Page::Cards;
         if !queue.is_empty() {
-            let total = queue.len();
-            self.cards = Some(CardRun { queue, at: 0, shown: false, since: Instant::now(), good: 0, total, back });
+            self.cards = Some(CardRun { run: Run::new(queue), since: Instant::now(), back });
         }
     }
 
@@ -184,13 +180,13 @@ impl App {
 
     fn card_run(&mut self, ui: &mut Ui) {
         let now = today();
-        let run = self.cards.as_mut().unwrap();
+        let CardRun { run, since, back } = self.cards.as_mut().unwrap();
         if run.at >= run.queue.len() {
             title(ui, "Done");
             ui.label(format!("{} cards reviewed, {} known first time.", run.total, run.good));
             ui.add_space(10.0);
             if primary(ui, "Back").clicked() || ui.input(|i| i.key_pressed(Key::Enter)) {
-                self.page = run.back;
+                self.page = *back;
                 self.cards = None;
             }
             return;
@@ -222,14 +218,10 @@ impl App {
             ui.add_space(4.0);
             muted(ui, "Or press space");
         } else {
-            let old = self.store.state.items.get(&card_key(&card.id));
-            let exam = self.store.state.days_to_exam(card.topic, now);
-            let target = self.store.state.settings.target;
+            let st = &self.store.state;
             ui.horizontal(|ui| {
-                for (i, (g, name)) in [(Grade::Again, "Forgot"), (Grade::Hard, "Hard"), (Grade::Good, "Good"), (Grade::Easy, "Easy")].into_iter().enumerate() {
-                    let gap = old.map_or(0, |o| (now - o.last).num_days()) as f64;
-                    let d = fsrs::interval(&fsrs::review(old.map(|o| o.mem), gap, g), target, exam);
-                    let when = if g == Grade::Again { "again now".to_owned() } else if d == 1 { "1 day".into() } else { format!("{d} days") };
+                for (i, (g, name)) in GRADES.into_iter().enumerate() {
+                    let when = Run::next_review(st, &card, g, now);
                     let r = if g == Grade::Good { primary(ui, name) } else { button(ui, name) };
                     let r = r.on_hover_text(format!("Next review: {when}"));
                     if r.clicked() || ui.input(|x| x.key_pressed([Key::Num1, Key::Num2, Key::Num3, Key::Num4][i])) {
@@ -241,20 +233,9 @@ impl App {
             muted(ui, "Or press 1 to 4");
         }
         if let Some(g) = grade {
-            let secs = run.since.elapsed().as_secs().min(120) as u32;
-            // a card shown again after being forgotten is only practice
-            let repeat = run.at >= run.total;
-            run.at += 1;
-            run.shown = false;
-            run.since = Instant::now();
-            if g == Grade::Again {
-                run.queue.push(card.clone());
-            } else if !repeat {
-                run.good += 1;
-            }
-            if !repeat {
-                let ok = (g != Grade::Again) as u8 as f32;
-                self.store.state.record(&card_key(&card.id), card.topic, g, ok, 1.0, secs, now);
+            let secs = since.elapsed().as_secs() as u32;
+            *since = Instant::now();
+            if run.grade(&mut self.store.state, g, secs, now) {
                 self.store.save();
             }
         }
@@ -267,23 +248,6 @@ impl App {
         self.page = Page::Written;
         let n = content::written().iter().find(|w| w.id == id).map_or(0, |w| w.points.len());
         self.writing = Writing { id: Some(id.to_owned()), ticks: vec![false; n], since: Some(Instant::now()), ..Default::default() };
-    }
-
-    /// The written question most worth doing: never tried, then due longest.
-    pub fn next_written(&self) -> Option<&'static content::Written> {
-        let st = &self.store.state;
-        let now = today();
-        content::written()
-            .iter()
-            .filter(|w| st.taught(w.topic.id) && self.subject.is_none_or(|s| s == w.topic.subject))
-            .filter(|w| st.items.get(&written_key(&w.id)).is_none_or(|i| i.due <= now))
-            .min_by_key(|w| {
-                let i = st.items.get(&written_key(&w.id));
-                let seen = st.log.iter().filter(|e| e.key.starts_with("w:")).count();
-                // step through the subjects in turn
-                let turn = (w.topic.subject as usize + 4 - seen % 4) % 4;
-                (i.is_some(), turn, i.map(|i| i.due))
-            })
     }
 
     pub fn written_page(&mut self, ui: &mut Ui) {
@@ -375,11 +339,9 @@ impl App {
             });
         }
         if save {
-            let got = x.ticks.iter().filter(|t| **t).count() as f32;
-            let share = got / w.marks as f32;
-            let g = if share < 0.4 { Grade::Again } else if share < 0.75 { Grade::Hard } else { Grade::Good };
+            let got = x.ticks.iter().filter(|t| **t).count();
             let secs = x.since.map_or(0, |s| s.elapsed().as_secs() as u32);
-            self.store.state.record(&written_key(&w.id), w.topic, g, got, w.marks as f32, secs, today());
+            log_written(&mut self.store.state, w, got, secs, today());
             self.store.save();
             close = true;
         }

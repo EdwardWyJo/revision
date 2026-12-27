@@ -8,44 +8,12 @@ use crate::fsrs::Grade;
 use crate::model::{Answer, Field, Question, Verdict};
 use crate::questions;
 use crate::rich::Rich;
-use crate::store::{Item, Mistake, skill_key, today};
-use crate::syllabus::{self, Subject, Topic};
+use crate::session::{self, attempts};
+pub use crate::session::Attempt;
+use crate::store::{skill_key, today};
+use crate::syllabus::{self, Subject};
 use eframe::egui::{self, FontId, Key, RichText, TextEdit, Ui, vec2};
 use std::time::Instant;
-
-pub struct Attempt {
-    pub skill: &'static str,
-    pub seed: u64,
-    pub q: Question,
-    pub typed: Vec<String>,
-    pub verdicts: Vec<Option<Verdict>>,
-    tries: u32,
-    hints: usize,
-    pub done: bool,
-    pub got: f32,
-    grade: Option<Grade>,
-    secs: f32,
-    /// The scheduler's record before this attempt, so the grade can be changed.
-    before: Option<Option<Item>>,
-    retry: bool,
-}
-
-impl Attempt {
-    pub fn new(skill: &'static str, seed: u64) -> Option<Attempt> {
-        let q = questions::skill(skill)?.question(seed);
-        let n = q.fields.len();
-        Some(Attempt {
-            skill, seed, q, typed: vec![String::new(); n], verdicts: vec![None; n], tries: 0, hints: 0, done: false, got: 0.0,
-            grade: None, secs: 0.0, before: None, retry: false,
-        })
-    }
-    pub fn topic(&self) -> &'static Topic {
-        questions::skill(self.skill).and_then(|s| syllabus::topic(s.topic)).unwrap_or(&syllabus::TOPICS[0])
-    }
-    fn right(&self) -> usize {
-        self.verdicts.iter().filter(|v| **v == Some(Verdict::Right)).count()
-    }
-}
 
 pub struct Test {
     pub minutes: u32,
@@ -71,7 +39,7 @@ fn fresh_seed() -> u64 {
 impl Session {
     pub fn new(title: &str, skills: &[&'static str], back: Page) -> Session {
         let seed = fresh_seed();
-        let items = skills.iter().enumerate().filter_map(|(i, s)| Attempt::new(s, seed + i as u64 * 977)).collect();
+        let items = attempts(skills, seed);
         Session { title: title.into(), items, at: 0, test: None, back, seen: Instant::now(), used: 0.0, focus: true, summary: false }
     }
     pub fn marks(&self) -> (f32, u32) {
@@ -79,16 +47,10 @@ impl Session {
     }
     #[cfg(debug_assertions)]
     pub fn check_current(&mut self) {
-        let at = self.at;
-        check(&mut self.items[at]);
+        self.items[self.at].check();
     }
     pub fn finish_test(&mut self) {
-        for a in &mut self.items {
-            mark(a);
-            a.done = true;
-            a.got = a.q.marks as f32 * a.right() as f32 / a.q.fields.len().max(1) as f32;
-            a.grade = Some(if a.right() == a.q.fields.len() { Grade::Good } else { Grade::Again });
-        }
+        self.items.iter_mut().for_each(Attempt::finish_in_test);
         if let Some(t) = &mut self.test {
             t.finished = true;
         }
@@ -96,71 +58,10 @@ impl Session {
     }
 }
 
-fn mark(a: &mut Attempt) {
-    for (i, f) in a.q.fields.iter().enumerate() {
-        a.verdicts[i] = Some(f.check(&a.typed[i]));
-    }
-}
-
-/// First try: full marks. Second try or with a hint: half marks for the parts that needed it.
-fn check(a: &mut Attempt) {
-    let first: Vec<bool> = a.verdicts.iter().map(|v| *v == Some(Verdict::Right)).collect();
-    mark(a);
-    if a.verdicts.iter().any(|v| matches!(v, Some(Verdict::Unread(_)))) {
-        return;
-    }
-    a.tries += 1;
-    let n = a.q.fields.len().max(1) as f32;
-    let each = a.q.marks as f32 / n;
-    for (i, v) in a.verdicts.iter().enumerate() {
-        if *v == Some(Verdict::Right) && !first[i] {
-            a.got += if a.tries == 1 && a.hints == 0 { each } else { each / 2.0 };
-        }
-    }
-    let all = a.right() == a.q.fields.len();
-    if all || a.tries >= 2 {
-        a.done = true;
-        a.grade = Some(match (all, a.tries, a.hints) {
-            (true, 1, 0) => Grade::Good,
-            (true, _, _) => Grade::Hard,
-            _ => Grade::Again,
-        });
-    }
-}
-
 impl App {
     fn log_attempt(&mut self, i: usize) {
-        let now = today();
         let Some(s) = &mut self.practice else { return };
-        let a = &mut s.items[i];
-        let Some(g) = a.grade else { return };
-        let key = skill_key(a.skill);
-        let st = &mut self.store.state;
-        match a.before.take() {
-            // the grade was changed: put things back first
-            Some(old) => {
-                match old.clone() {
-                    Some(o) => st.items.insert(key.clone(), o),
-                    None => st.items.remove(&key),
-                };
-                if let Some(p) = st.log.iter().rposition(|e| e.key == key) {
-                    st.log.remove(p);
-                }
-                a.before = Some(old);
-            }
-            None => a.before = Some(st.items.get(&key).cloned()),
-        }
-        st.record(&key, a.topic(), g, a.got, a.q.marks as f32, a.secs as u32, now);
-        let wrong = a.right() < a.q.fields.len();
-        let known = st.mistakes.iter_mut().find(|m| m.skill == a.skill && m.seed == a.seed);
-        match (wrong, known) {
-            (true, Some(m)) => m.fixed = false,
-            (true, None) => {
-                st.mistakes.push(Mistake { skill: a.skill.into(), seed: a.seed, day: now, typed: a.typed.clone(), note: String::new(), fixed: false })
-            }
-            (false, Some(m)) => m.fixed = true,
-            _ => {}
-        }
+        s.items[i].log(&mut self.store.state, today());
         self.store.save();
     }
 
@@ -214,13 +115,11 @@ impl App {
                     if primary(ui, "Check").clicked() {
                         submit = true;
                     }
-                    if a.hints + 1 < a.q.steps.len() && button(ui, if a.hints == 0 { "Hint" } else { "Another hint" }).clicked() {
+                    if a.more_hints() && button(ui, if a.hints == 0 { "Hint" } else { "Another hint" }).clicked() {
                         a.hints += 1;
                     }
                     if button(ui, "Show solution").on_hover_text("Counts as not known, so it will come back soon").clicked() {
-                        mark(a);
-                        a.done = true;
-                        a.grade = Some(Grade::Again);
+                        a.give_up();
                         log = true;
                     }
                 });
@@ -231,12 +130,12 @@ impl App {
             }
         });
         if submit {
-            check(a);
+            a.check();
             log |= a.done;
         }
         if a.done {
             solution(ui, a);
-            if a.right() == a.q.fields.len() {
+            if a.all_right() {
                 let mut g = a.grade.unwrap_or(Grade::Good);
                 ui.horizontal(|ui| {
                     muted(ui, "How did that feel?");
@@ -247,7 +146,7 @@ impl App {
                 });
                 ui.add_space(8.0);
             }
-            let (skill, wrong, retry) = (a.skill, a.right() < a.q.fields.len(), a.retry);
+            let (skill, wrong, retry) = (a.skill, !a.all_right(), a.retry);
             let last = at + 1 == n;
             ui.horizontal(|ui| {
                 let label = if last && (!wrong || retry) { "See results" } else { "Next question" };
@@ -319,7 +218,7 @@ impl App {
             for i in 0..n {
                 let a = &s.items[i];
                 let filled = a.typed.iter().all(|t| !t.is_empty());
-                let mark = if finished { if a.right() == a.q.fields.len() { " ✔" } else { " ✖" } } else if filled { " •" } else { "" };
+                let mark = if finished { if a.all_right() { " ✔" } else { " ✖" } } else if filled { " •" } else { "" };
                 if chip(ui, i == s.at, &format!("{}{mark}", i + 1)).clicked() {
                     s.at = i;
                     s.focus = true;
@@ -381,9 +280,9 @@ impl App {
                     if i > 0 {
                         rule(ui);
                     }
-                    let full = a.right() == a.q.fields.len();
+                    let full = a.all_right();
                     split(ui, 230.0, |ui| {
-                        ui.label(questions::skill(a.skill).map_or("", |s| s.name));
+                        ui.label(a.name());
                         subject_line(ui, a.topic().subject, a.topic().name);
                     }, |ui| {
                         if small(ui, "More of these").clicked() {
@@ -489,21 +388,8 @@ impl App {
         }
     }
 
-    /// A mixed set, topped up with anything taught if little is due.
     pub fn mixed(&self, n: usize, now: chrono::NaiveDate) -> Vec<&'static str> {
-        let mut v = self.store.state.practice_set(n, self.subject, now);
-        if v.len() < n {
-            let mut r = crate::rng::Rng::new(fresh_seed());
-            let mut rest: Vec<&'static str> = questions::all()
-                .iter()
-                .filter(|s| self.store.state.taught(s.topic) && !v.contains(&s.id))
-                .filter(|s| self.subject.is_none_or(|x| syllabus::topic(s.topic).is_some_and(|t| t.subject == x)))
-                .map(|s| s.id)
-                .collect();
-            r.shuffle(&mut rest);
-            v.extend(rest.into_iter().take(n - v.len()));
-        }
-        v
+        session::mixed(&self.store.state, n, self.subject, fresh_seed(), now)
     }
 
     pub fn test_page(&mut self, ui: &mut Ui) {
@@ -530,28 +416,10 @@ impl App {
 
     pub fn begin_test(&mut self) {
         let Some(p) = syllabus::paper(self.test_paper) else { return };
-        let mut r = crate::rng::Rng::new(fresh_seed());
-        let mut pool: Vec<&'static str> = questions::all()
-            .iter()
-            .filter(|s| self.store.state.taught(s.topic) && syllabus::topic(s.topic).is_some_and(|t| t.papers.contains(&p.id)))
-            .map(|s| s.id)
-            .collect();
-        if pool.is_empty() {
+        let Some(chosen) = session::test_set(&self.store.state, p.id, self.test_minutes, fresh_seed()) else {
             self.store.notice = Some("Every topic on that paper is set to “Not taught yet” on the Topics page.".into());
             return;
-        }
-        r.shuffle(&mut pool);
-        let target = (self.test_minutes * p.marks) as f32 / p.minutes as f32;
-        let mut chosen = vec![];
-        let mut marks = 0.0;
-        for i in 0..200 {
-            let id = pool[i % pool.len()];
-            marks += questions::skill(id).map_or(0, |s| s.question(1).marks) as f32;
-            chosen.push(id);
-            if marks >= target {
-                break;
-            }
-        }
+        };
         let mut s = Session::new(p.name, &chosen, Page::Test);
         s.test = Some(Test { minutes: self.test_minutes, finished: false });
         self.practice = Some(s);
@@ -565,7 +433,7 @@ pub fn tidy(v: f32) -> String {
 }
 
 fn question(ui: &mut Ui, a: &mut Attempt, id: (u64, &str), focus: bool, quiet: bool) {
-    let name = questions::skill(a.skill).map_or("", |s| s.name);
+    let name = a.name();
     // in a test, naming the skill would give the method away
     split(ui, 90.0, |ui| subject_line(ui, a.topic().subject, if quiet { "" } else { name }), |ui| {
         muted(ui, &format!("{} mark{}", a.q.marks, if a.q.marks == 1 { "" } else { "s" }));
@@ -711,7 +579,7 @@ fn option(ui: &mut Ui, text: &str, on: bool, color: egui::Color32, live: bool) -
 }
 
 pub fn solution(ui: &mut Ui, a: &Attempt) {
-    worked(ui, &a.q, a.right() == a.q.fields.len());
+    worked(ui, &a.q, a.all_right());
 }
 
 pub fn worked(ui: &mut Ui, q: &Question, all_right: bool) {
