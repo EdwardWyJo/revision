@@ -35,11 +35,19 @@ const ICONS = {
 let tab = 'today', q = null, focus = null, padPage = '123', caps = false, started = Date.now();
 function bar() {
   tabs.innerHTML = [['today', 'Exams'], ["practice", "Practice"], ["books", "Books"], ["papers", "Papers"], ["cards", "Cards"], ["more", "More"]].map(([k, n]) =>
-    `<button data-tab="${k}" class="${tab === k ? 'on' : ''}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${n}</button>`).join('');
+    `<button data-tab="${k}" class="${tab === k ? 'on' : ''}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg><span>${n}</span></button>`).join('');
 }
-const THEMES = { books: ['Exercise books', 'A colour for each subject'], paper: ['Exam paper', 'Black and white'], iphone: ['iPhone style', 'Grouped lists and blue buttons'], mix: ['Exercise books with icons', 'Subject colours, with icons for the tabs'] };
-const theme = () => THEMES[get('theme')] ? get('theme') : 'books';
-document.documentElement.dataset.theme = theme();
+const THEMES = { books: ['Exercise books', 'A colour for each subject'], paper: ['Exam paper', 'Black and white'], iphone: ['iPhone style', 'Grouped lists and blue buttons'], original: ['Original', 'Navy boxes, as it first was'],
+  board: ['Blackboard', 'Chalk on green'], graph: ['Graph paper', 'Blue ink on squares'], marker: ['Highlighter', 'A highlighter for each subject'], pastel: ['Pastel', 'Soft colours, round corners'], screen: ['Green screen', 'Like an old computer'], night: ['Midnight', 'True black, day and night'] };
+const BARS = { auto: ['Match the theme', 'Whichever suits it best'], words: ['Words', 'A line over the one you’re on'], icons: ['Icons and words', ''], only: ['Icons only', ''], block: ['Filled', 'Words, with the one you’re on filled in'], pill: ['Floating', 'Icons and words in a rounded bar'] };
+// 0.8.3a had one theme that was really a theme and a bar
+if (get('theme') === 'mix') { put('theme', 'books'); put('tabbar', 'icons'); }
+const theme = () => THEMES[get('theme')] ? get('theme') : 'books', tabbar = () => BARS[get('tabbar')] ? get('tabbar') : 'auto';
+function dress() {
+  const t = theme(), b = tabbar(), d = document.documentElement.dataset;
+  d.theme = t; d.bar = b !== 'auto' ? b : t === 'iphone' || t === 'original' ? 'icons' : t === 'pastel' ? 'pill' : 'words';
+}
+dress();
 // each subject has its own colour, like an exercise book; on most screens the header is its cover
 function cover(s, band = true) {
   const b = document.body; if (s == null) delete b.dataset.s; else b.dataset.s = s;
@@ -49,7 +57,7 @@ function cover(s, band = true) {
 const subs = (attr, at) => `<div class="subs">${['Maths', 'Further Maths', 'Physics', 'Comp Sci'].map((n, i) => `<button data-${attr}="${i}" class="${i === at ? 'on' : ''}">${n}</button>`).join('')}</div>`;
 function show(name) {
   if (q) closeOver(); // the calculator and booklet belong to the question
-  tab = name; q = null; focus = null; pad.hidden = true; tabs.hidden = false; bar(); page.scrollTop = 0; cover();
+  tab = name; q = null; focus = null; moreAt = 'settings'; pad.hidden = true; tabs.hidden = false; bar(); page.scrollTop = 0; cover();
   ({ today, practice, books, cards: cardHome, papers, more })[name]();
 }
 
@@ -276,7 +284,8 @@ const ACT = {
 function mark(op) { focus = null; q = ask(op, { secs: secs() }); if (q.done) save(); keep(); question(); (page.querySelector('.verdict') ?? page.querySelector('.note'))?.scrollIntoView({ block: 'center' }); }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.closest('#pad')) return; const d = b.dataset;
-  if (d.themeTo) { put('theme', d.themeTo); document.documentElement.dataset.theme = d.themeTo; cover(); const y = page.scrollTop; more().then(() => page.scrollTop = y); }
+  if (d.themeTo || d.barTo) { d.themeTo ? put('theme', d.themeTo) : put('tabbar', d.barTo); dress(); cover(); const y = page.scrollTop; themes(); page.scrollTop = y; }
+  else if (d.moreAt) { moreAt = d.moreAt; page.scrollTop = 0; more(); }
   else if (d.act) ACT[d.act](b);
   else if (d.tab) show(d.tab);
   else if (d.subject) { subject = +d.subject; put('subject', subject); practice(); }
@@ -767,16 +776,24 @@ function finishPaper() {
 }
 
 // ---- More
+let moreAt = 'settings';
+const moreTop = () => top_.innerHTML = `<h1>More</h1><div class="subs few">${[['settings', 'Settings'], ['themes', 'Themes']].map(([k, n]) => `<button data-more-at="${k}" class="${moreAt === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+function themes() {
+  moreTop();
+  page.innerHTML = `<h2>Page</h2><div class="themes">${Object.entries(THEMES).map(([k, [n, say]]) => `<button data-theme-to="${k}" aria-pressed="${theme() === k}"><span class="pv" data-theme="${k}"><i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i><i class="p5"></i></span>${n}<small>${say}</small></button>`).join('')}</div>
+  <h2>Tab bar</h2><div class="card">${Object.entries(BARS).map(([k, [n, say]]) => `<button class="item" data-bar-to="${k}" aria-pressed="${tabbar() === k}"><span></span><span>${n}${say ? `<small>${say}</small>` : ''}</span>${tabbar() === k ? '<b class="tick2">✓</b>' : ''}</button>`).join('')}</div>`;
+}
 async function more() {
+  if (moreAt === 'themes') return themes();
   const s = ask('settings'), n = new Set(native ? await haveFiles() : await db.keys('files')).size;
-  if (tab !== 'more' || q) return;
-  top_.innerHTML = '<h1>More</h1>';
+  if (tab !== 'more' || q || moreAt !== 'settings') return;
+  moreTop();
   page.innerHTML = `<div class="card"><button class="item" data-act="calc"><span></span><span>Calculator<small>For Maths, Further Maths and Physics</small></span><b class="muted">›</b></button>
   ${["Maths and Further Maths booklet", "Physics booklet"].map((t, i) => `<button class="item" data-bookof="${i + 1}"><span></span><span>${t}</span><b class="muted">›</b></button>`).join('')}</div>
-  <h2>Theme</h2><div class="card">${Object.entries(THEMES).map(([k, [n, say]]) => `<button class="item" data-theme-to="${k}" aria-pressed="${theme() === k}"><span></span><span>${n}<small>${say}</small></span>${theme() === k ? '<b class="tick2">✓</b>' : ''}</button>`).join('')}</div>
+
   <h2>Exams and cards</h2><div class="card"><button class="item" data-act="dates"><span></span><span>Exam dates</span><b class="muted">›</b></button><label class="item"><span></span><span>New cards a day<small>In each subject</small></span><input class="entry num" type="number" inputmode="numeric" data-set="newCards" value="${s.newCards}"></label></div>
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it. Use a copy to move it to or from your phone." : "Progress is only kept on this device. Save a copy now and then, or use one to move between your phone and computer."}</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
-  ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}<p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.8.3a</p>`;
+  ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}<p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.8.4a</p>`;
 }
 Object.assign(ACT, {
   connect: async b => {
