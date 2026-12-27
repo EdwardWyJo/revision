@@ -1,0 +1,21 @@
+[package]
+name = "revision"
+version = "0.2.0"
+edition = "2024"
+description = "A-Level revision: Pearson Maths & Further Maths (FS1, D1), AQA Physics (Astrophysics), OCR Computer Science"
+
+[dependencies]
+chrono = { version = "0.4.46", features = ["serde"] }
+eframe = "0.38.1"
+hayro = "0.10.0"
+png = "0.18.1"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+windows = { version = "0.62.2", features = ["Win32_System_Com", "Win32_System_Com_Urlmon"] }
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+opt-level = 3
+strip = true

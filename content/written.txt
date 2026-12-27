@@ -1,0 +1,371 @@
+? m.proof 4
+Prove by contradiction that there is no greatest odd integer.
+* Assumes there **is** a greatest odd integer, and calls it $n$
+* Considers $n + 2$
+* Shows $n + 2$ is odd (for example $n = 2k + 1$ gives $n + 2 = 2(k + 1) + 1$) and greater than $n$
+* States that this contradicts the assumption, so there is no greatest odd integer
+
+? m.proof 4
+Prove that $n^3 - n$ is divisible by 6 for every positive integer $n$.
+* Factorises: $n^3 - n = (n - 1)n(n + 1)$
+* Recognises three **consecutive** integers
+* At least one is even, so the product is divisible by 2
+* Exactly one is a multiple of 3, so it is divisible by 3, and so by 6 as 2 and 3 have no common factor
+
+? m.trig 4
+Prove that $\frac{1 - \cos 2\theta}{\sin 2\theta} \equiv \tan\theta$, stating the values of $\theta$ for which it does not hold.
+* Uses $\cos 2\theta = 1 - 2\sin^2\theta$ to get $2\sin^2\theta$ on top
+* Uses $\sin 2\theta = 2\sin\theta\cos\theta$
+* Cancels to $\frac{\sin\theta}{\cos\theta} = \tan\theta$, with every step shown
+* Not valid when $\sin 2\theta = 0$, that is $\theta = \frac{n\pi}{2}$ for integer $n$
+
+? m.diff 5
+Differentiate $\cos x$ from first principles. You may use $\frac{\sin h}{h} \to 1$ and $\frac{\cos h - 1}{h} \to 0$ as $h \to 0$.
+* Writes $\lim_{h \to 0}\frac{\cos(x + h) - \cos x}{h}$
+* Expands $\cos(x + h) = \cos x\cos h - \sin x\sin h$
+* Groups as $\cos x\left(\frac{\cos h - 1}{h}\right) - \sin x\left(\frac{\sin h}{h}\right)$
+* Applies both limits
+* Concludes that the derivative is $-\sin x$, keeping the limit notation until the limit is taken
+
+? s.data 4
+A student records the daily mean temperature at Heathrow on the first 10 days of June 2015 and uses this to estimate the mean temperature in the UK for the whole of 2015. Give four criticisms.
+* The sample is small
+* Ten days in a row are not random, and neighbouring days have similar weather
+* June is not typical of the whole year (the large data set covers only May to October)
+* Heathrow is one place in the south-east and does not represent the UK
+
+? s.hyp 6
+A company claims 30% of its customers use its app. In a random sample of 40 customers, 18 use it. The manager thinks the proportion is higher. Describe fully how to test this at the 5% level, and state the conclusion given that $P(X \ge 18) = 0.0320$ for $X \sim B(40, 0.3)$.
+* Defines $X$ as the number in the sample who use the app, and $p$ as the proportion of all customers who do
+* $H_0: p = 0.3$ and $H_1: p > 0.3$
+* Under $H_0$, $X \sim B(40, 0.3)$
+* Uses $P(X \ge 18)$, not $P(X = 18)$
+* Compares $0.0320 < 0.05$ and rejects $H_0$
+* Conclusion in context, not certain: there is evidence at the 5% level that the proportion using the app is higher than 30%
+
+? k.force 3
+A block slides down a rough slope modelled as a plane, with the block as a particle and friction given by $F = \mu R$. Give three ways to make the model more realistic.
+* Include air resistance
+* Take account of the size and shape of the block, so that it could topple or rotate
+* Let the coefficient of friction vary with speed or along the slope, or use a more accurate value of $g$
+
+? f.proof 6
+Prove by induction that $\sum_{r=1}^{n} r(r + 1) = \frac{1}{3}n(n + 1)(n + 2)$ for all positive integers $n$.
+* Shows both sides equal 2 when $n = 1$
+* Assumes the result is true for $n = k$
+* Adds the next term: $\frac{1}{3}k(k + 1)(k + 2) + (k + 1)(k + 2)$
+* Factorises to $\frac{1}{3}(k + 1)(k + 2)(k + 3)$
+* Recognises this as the formula with $n = k + 1$
+* Full conclusion: if true for $n = k$ then true for $n = k + 1$; true for $n = 1$; so true for all positive integers $n$
+
+? f.matrix 4
+Prove that $(\mathbf{AB})^{-1} = \mathbf{B}^{-1}\mathbf{A}^{-1}$ for non-singular matrices $\mathbf{A}$ and $\mathbf{B}$.
+* Starts from $(\mathbf{AB})(\mathbf{AB})^{-1} = \mathbf{I}$
+* Multiplies on the **left** by $\mathbf{A}^{-1}$ to get $\mathbf{B}(\mathbf{AB})^{-1} = \mathbf{A}^{-1}$
+* Multiplies on the left by $\mathbf{B}^{-1}$ to get the result
+* Keeps the order of multiplication correct throughout
+
+? f.hyp 5
+Prove that $\text{arsinh}\,x = \ln\left(x + \sqrt{x^2 + 1}\right)$.
+* Lets $y = \text{arsinh}\,x$, so $x = \sinh y = \frac{e^y - e^{-y}}{2}$
+* Multiplies by $2e^y$ to get $e^{2y} - 2xe^y - 1 = 0$
+* Solves the quadratic: $e^y = x \pm \sqrt{x^2 + 1}$
+* Rejects the minus sign because $\sqrt{x^2 + 1} > x$ would make $e^y$ negative
+* Takes logs to finish
+
+? fs.pois 3
+Calls arrive at a help desk. State three conditions needed for the number of calls in an hour to be modelled by a Poisson distribution, in context.
+* Calls arrive independently of one another
+* Calls arrive singly, not at exactly the same time
+* Calls arrive at a constant average rate through the hour
+
+? fs.qual 4
+A test has size 0.05 and power 0.7 for a certain value of the parameter. Explain what each figure means, and give the probability of a Type II error for that value.
+* Size: the probability of rejecting $H_0$ when it is true is 0.05
+* Power: the probability of rejecting $H_0$ when it is false, for that value, is 0.7
+* A Type II error is not rejecting $H_0$ when it is false
+* Its probability is $1 - 0.7 = 0.3$
+
+? d.cpa 3
+Explain what a dummy activity is, and give two different reasons for using one in an activity network.
+* A dummy has no duration (it uses no time or resources) and shows a dependency
+* Reason 1: an activity depends on only some of the activities that another depends on
+* Reason 2: two activities would otherwise share the same start and end events, so they could not be described uniquely
+
+? d.tsp 3
+A student has a table of distances between 6 towns by direct road. Explain why it may need changing before the nearest neighbour algorithm is used, and how.
+* The direct road is not always the shortest way (the triangle inequality may not hold), or there may be no direct road
+* Replace each entry with the shortest distance between the two towns, by any route
+* This turns the practical problem into the classical problem
+
+? d.algo 3
+Explain why a bubble sort of a long list can stop early, and why the last pass still has to be shown.
+* The algorithm stops when a complete pass makes no swaps
+* No swaps means each item is in order with its neighbour, so the whole list is sorted
+* The pass without swaps is needed because the algorithm has no other way to know the list is sorted
+
+? p.part 4
+A carbon-14 nucleus decays by $\beta^-$ emission. Describe the change in terms of quarks, name the exchange particle, and explain how lepton number is conserved.
+* A down quark changes to an up quark
+* The exchange particle is the $W^-$ boson
+* An electron (lepton number +1) and an electron antineutrino (lepton number −1) are emitted
+* So total lepton number is 0 before and after
+
+? p.quant 6
+Ultraviolet light on a zinc plate releases electrons, but bright visible light does not. Explain how this and other observations support the photon model of light rather than the wave model.
+* Light arrives as photons, each with energy $hf$
+* One electron absorbs one photon, so the interaction is one to one
+* An electron escapes only if $hf$ is at least the work function; visible photons have too little energy whatever the brightness
+* The wave model says energy would build up, so any frequency would work in time
+* Emission is immediate even in dim ultraviolet light, which waves can't explain
+* Maximum kinetic energy depends on frequency and not on intensity; intensity changes only the number of electrons per second
+
+? p.quant 4
+Explain how the coating on the inside of a fluorescent tube, and the mercury vapour in it, produce visible light.
+* Fast electrons collide with mercury atoms and excite them (or ionise them)
+* The mercury atoms de-excite and emit ultraviolet photons
+* Atoms in the coating absorb the ultraviolet photons and are excited
+* They de-excite in smaller steps, emitting visible photons of lower energy
+
+? p.wave 5
+Explain how a stationary wave forms on a stretched string fixed at both ends, and why it appears only at certain frequencies.
+* A wave travels along the string and is reflected at the fixed end
+* Two waves of the same frequency and wavelength travel in opposite directions and superpose
+* Nodes form where they are always in antiphase, and antinodes where they are in phase
+* The fixed ends must be nodes
+* So a whole number of half wavelengths must fit the length, which allows only certain frequencies
+
+? p.mech 6
+Describe an experiment to find $g$ by a freefall method using light gates or an electromagnet and timer. Include the measurements, how you would use a graph, and how to reduce uncertainty.
+* Releases a small dense object from rest and measures the time $t$ to fall a distance $s$
+* Measures $s$ with a metre rule, from the bottom of the ball to the gate or trapdoor
+* Repeats for at least five or six different distances
+* Repeats the timing for each distance and finds a mean
+* Plots $s$ against $t^2$ and uses gradient $= \frac{g}{2}$
+* Reduces uncertainty with a valid step: large distances, eye level to avoid parallax, or a dense ball to reduce the effect of air resistance
+
+? p.mat 6
+Describe how to measure the Young modulus of a metal in the form of a wire.
+* Uses a long, thin wire clamped at one end, with a marker, over a pulley or hung beside a control wire
+* Measures the original length with a tape or metre rule
+* Measures the diameter with a **micrometer** in several places and finds the area from $\frac{\pi d^2}{4}$
+* Adds known loads and measures the extension each time
+* Plots force against extension (or stress against strain)
+* Finds Young modulus from gradient $\times \frac{L}{A}$ (or the gradient of stress against strain), using the straight part
+
+? p.elec 4
+The headlights of a car dim when the starter motor is switched on. Explain why.
+* The starter motor takes a very large current from the battery
+* The battery has internal resistance, so the lost volts, $Ir$, increase
+* The terminal pd, $\varepsilon - Ir$, falls
+* So there is less pd across, and less power in, the headlights
+
+? p.circ 5
+Describe the effect of increasing the damping of an oscillator on its amplitude at resonance, the resonant frequency and the sharpness of the resonance curve. Give an example of where damping is useful.
+* Resonance is when the driving frequency matches the natural frequency and amplitude is greatest
+* The maximum amplitude is smaller
+* The peak moves to a slightly lower frequency
+* The curve is broader (less sharp)
+* Sensible example: a car's suspension, or dampers on a bridge or tall building
+
+? p.therm 6
+A fixed mass of gas in a rigid container is heated. Use kinetic theory to explain why its pressure rises, and state two assumptions made about the molecules.
+* The mean kinetic energy, and so the mean square speed, of the molecules rises with temperature
+* Molecules hit the walls more often
+* Each collision has a greater change of momentum
+* Force is the rate of change of momentum, so the force on the walls rises; the area is constant, so the pressure rises
+* One valid assumption, such as elastic collisions
+* A second valid assumption, such as negligible volume, no forces between collisions, or random motion
+
+? p.grav 5
+A satellite is in a geostationary orbit. State the features of this orbit, and explain why it is useful for communications.
+* Its period is 24 hours, the same as the Earth's rotation
+* It orbits above the equator
+* It moves in the same direction as the Earth spins (west to east)
+* So it stays above the same point on the Earth
+* Ground aerials can point in a fixed direction and do not need to track it
+
+? p.cap 4
+A slab of dielectric is pushed between the plates of a capacitor that stays connected to a battery. Explain what happens to the capacitance and the charge stored.
+* Polar molecules in the dielectric turn (or are polarised) to line up with the field
+* They produce a field that opposes the field between the plates
+* So more charge is needed for the same pd: the capacitance increases by the factor $\varepsilon_r$
+* The pd stays constant, so the charge increases, $Q = CV$
+
+? p.mag 5
+A magnet is dropped through a long vertical copper tube. It falls much more slowly than an identical unmagnetised piece of steel. Explain why.
+* The flux linking the tube changes as the magnet moves
+* An emf is induced in the tube (Faraday's law)
+* Copper conducts, so (eddy) currents flow round the tube
+* By Lenz's law, their magnetic field opposes the motion of the magnet
+* The upward force grows with speed until it balances the weight, so the magnet reaches a low terminal speed
+
+? p.nuc 6
+Explain, with reference to binding energy per nucleon, why energy is released in both fission and fusion, and why fusion is hard to achieve on Earth.
+* Binding energy per nucleon rises with nucleon number to a peak near iron, then falls slowly
+* Fission: a large nucleus splits into two with greater binding energy per nucleon
+* Fusion: small nuclei join to make one with greater binding energy per nucleon
+* The increase in binding energy is the energy released (as a loss of mass, $E = mc^2$)
+* Nuclei are positive and repel, so they need very high kinetic energy to get within range of the strong force
+* This needs a temperature of many millions of kelvin, and the hot plasma is difficult to contain
+
+? p.prac 6
+Describe an experiment to show that the intensity of gamma radiation from a small source follows an inverse square law. Include safety and the analysis of the results.
+* Measures the background count rate with no source and subtracts it
+* Measures the count rate at several distances with a ruler, over a long enough time or with repeats
+* Keeps everything else the same, such as the detector's direction
+* Safety: handles the source with tongs, keeps a distance, points it away from people, stores it in a lead-lined box
+* Plots corrected count rate against $\frac{1}{d^2}$, or $d$ against $\frac{1}{\sqrt{C}}$
+* A straight line shows the law; an intercept can show the distance of the source from the end of its holder
+
+? a.tel 6
+Compare a large reflecting telescope with a refracting telescope of the same diameter, for observing faint, distant objects.
+* The reflector has no chromatic aberration (at the mirror), while a lens focuses colours at different points
+* A parabolic mirror has no spherical aberration
+* A mirror can be supported from behind, but a lens only at its edge, so it sags under its weight
+* A lens absorbs light and must be free of bubbles and flaws all through; a mirror needs only one good surface
+* The same diameter gives the same theoretical resolution and collecting power
+* The secondary mirror and its supports block some light and cause diffraction in the reflector
+
+? a.star 4
+The hydrogen Balmer lines are strong in the spectrum of a class A star but weak in both class O and class M stars. Explain why.
+* Balmer absorption needs hydrogen atoms with electrons already in the $n = 2$ state
+* In a class A star the temperature is right for many atoms to be in this state
+* Class M stars are too cool, so most atoms are in the ground state
+* In class O stars most of the hydrogen is ionised, or excited to higher levels
+
+? a.star 5
+Explain how type 1a supernovae are used to find the distance to a galaxy, and what they have suggested about the expansion of the universe.
+* All type 1a supernovae have nearly the same peak absolute magnitude, so they are standard candles
+* The peak apparent magnitude is measured from the light curve
+* Distance is found from $m - M = 5\log\frac{d}{10}$
+* Distant ones are fainter, so further away, than expected
+* This suggests the expansion is accelerating, which may be due to dark energy
+
+? a.cos 6
+Describe how the transit method and the radial velocity method are used to find exoplanets, and why it is hard to see such planets directly.
+* Transit: the planet passes in front of the star and the brightness dips slightly
+* The dip repeats at regular intervals, giving the period, and its depth depends on the planet's size
+* Radial velocity: star and planet orbit a common centre of mass, so the star moves towards and away from us
+* Its spectral lines show a periodic Doppler shift
+* The planet is far fainter than the star, whose glare hides it
+* The angle between them is very small, so they are hard to resolve
+
+? c.cpu 9
+A film studio is choosing computers to render computer-generated scenes. Discuss whether it should choose machines with multi-core processors, powerful graphics processors, or both.
+* Explains that a multi-core CPU runs several different instruction streams at once
+* Explains that a GPU has very many simple cores doing the same instruction on many pieces of data (SIMD)
+* Rendering does the same calculation for huge numbers of pixels
+* So it is highly suited to parallel processing on a GPU
+* Not all tasks can be split: some steps depend on earlier results, which limits the gain
+* The CPU is still needed for the operating system, the control of the program and general tasks
+* Software must be written to use the GPU
+* Considers cost, power use, heat or memory
+* Reaches a justified conclusion for the studio, such as a modest multi-core CPU with powerful GPUs
+
+? c.cpu 5
+Describe the fetch stage of the fetch-decode-execute cycle, naming the registers and buses used.
+* The contents of the PC are copied to the MAR
+* The PC is incremented
+* The address goes along the address bus and a read signal along the control bus
+* The instruction comes back along the data bus to the MDR
+* It is copied to the CIR
+
+? c.os 4
+Explain what happens when a printer raises an interrupt while the processor is running a program.
+* The processor checks for interrupts at the end of the current fetch-decode-execute cycle
+* If the priority is high enough, the contents of the registers are pushed onto a stack
+* The interrupt service routine for the printer is loaded and run
+* When it ends, the registers are popped off the stack and the program carries on
+
+? c.dev 6
+Describe what happens to source code during lexical analysis, syntax analysis and code generation.
+* Lexical analysis removes comments and white space
+* Code is turned into a stream of tokens
+* Identifiers are stored in a symbol table
+* Syntax analysis checks tokens against the grammar rules and reports errors
+* It builds an abstract syntax tree
+* Code generation turns the tree into object (machine) code
+
+? c.lang 4
+Explain what is meant by encapsulation in object-oriented programming, and give two advantages.
+* Attributes are kept private within the class
+* They can be reached or changed only through public methods (get and set)
+* Advantage: values can be checked before they are changed, so data can't be altered by accident
+* Advantage: the inside of a class can change without affecting the code that uses it
+
+? c.comp 6
+Alice sends Bob a message and wants him to be sure that it came from her and has not been changed, and that no one else can read it. Explain how asymmetric encryption and hashing can be used.
+* Each person has a public key, shared with everyone, and a private key, kept secret
+* Alice encrypts the message with **Bob's public** key, so only his private key can open it
+* She makes a hash of the message
+* She encrypts the hash with **her private** key: this is the digital signature
+* Bob decrypts the signature with Alice's public key, which shows it came from her
+* He hashes the message himself; if the hashes match, it has not been changed
+
+? c.db 5
+Explain why a table holding OrderID, CustomerName, CustomerAddress, ProductID, ProductName and Quantity, with key (OrderID, ProductID), is not in third normal form, and how to put it right.
+* ProductName depends only on ProductID, which is part of the key: a partial dependency
+* CustomerName and CustomerAddress depend only on OrderID (or on the customer), not on the whole key
+* So the table is not in 2NF and therefore not in 3NF
+* Splits off Product (ProductID, ProductName) and Customer (CustomerID, name, address)
+* Has Order (OrderID, CustomerID) and OrderLine (OrderID, ProductID, Quantity) with correct keys
+
+? c.net 6
+Explain how the layers of the TCP/IP stack are used when a web page is sent from a server to a browser.
+* The application layer uses HTTP or HTTPS to format the data
+* The transport layer splits it into packets, numbers them and adds port numbers
+* The internet layer adds the source and destination IP addresses, and routers pass packets on
+* The link layer adds MAC addresses and sends the frames over the hardware
+* At the browser, each layer removes its own header in reverse order
+* TCP puts packets back in order and asks again for any that are missing
+
+? c.struct 5
+A game stores its high scores in order. Compare using an array and using a linked list for this.
+* An array gives direct access to any position by index
+* A linked list must be followed from the start to reach an item
+* Inserting in an array means shifting later items; in a linked list only pointers change
+* An array has a fixed size; a linked list can grow and shrink
+* A linked list uses extra memory for pointers. Conclusion linked to the game, e.g. a small top ten suits an array
+
+? c.law 12
+Some employers use software to read job applications and reject people automatically. Discuss the moral, ethical and legal issues of using artificial intelligence in this way.
+* Benefit: large numbers of applications handled quickly and cheaply
+* Benefit: the same rules are applied to everyone, avoiding tiredness or mood
+* Risk: the system learns bias from past data and repeats it
+* Effect: certain groups may be treated unfairly, which may break equality law
+* The reasons for a decision may be hard to explain, and applicants can't challenge it
+* Data Protection Act: personal data must be used fairly, for stated purposes, kept secure and no longer than needed
+* The Act gives rights over decisions made only by automatic means
+* Accountability: who is responsible for a wrong decision, the employer or the maker?
+* Good applicants may be missed because they don't fit the pattern
+* Effect on staff who used to do the work
+* Suggests a sensible safeguard, such as human review or testing for bias
+* Reaches a supported conclusion that follows from the points made
+
+? c.think 4
+A satnav app is being designed. Explain how abstraction and caching could be used in it.
+* Abstraction removes detail that is not needed to find a route
+* Example: roads as edges with distances or times, junctions as nodes, leaving out buildings and trees
+* Caching stores data that is likely to be needed again
+* Example: keeping map tiles or recent routes on the phone, so they load faster and work with no signal
+
+? c.algo 9
+A delivery firm must find the shortest route between two places on a large road map, many times a second. Discuss whether it should use Dijkstra's algorithm or A*.
+* Dijkstra's finds the shortest path from the start to every node, in order of distance
+* A* uses a heuristic estimate of the distance left as well as the distance so far
+* So A* heads towards the goal and usually visits fewer nodes, which is faster
+* A suitable heuristic exists: the straight line distance
+* This never overestimates, so A* still finds the shortest route
+* A poor heuristic could make A* slower, or give a route that is not the shortest
+* Working out the heuristic takes extra time for each node
+* Dijkstra's is better if distances to many places from one start are needed
+* Conclusion: A* suits this firm, with a reason linked to the scenario
+
+? c.prog 5
+Compare a recursive and an iterative way of working out factorials.
+* The recursive version calls itself with a smaller value until it reaches a base case
+* The iterative version uses a loop and a running product
+* Each recursive call puts a new frame on the call stack, using more memory
+* A large input could cause stack overflow in the recursive version
+* The recursive version is close to the mathematical definition and may be easier to read; the iterative one is usually faster

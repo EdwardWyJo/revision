@@ -1,0 +1,179 @@
+# p.meas
+What is the difference between random and systematic error? :: Random: scatter about the true value, reduced by repeats and a mean. // Systematic: every reading shifted the same way, not fixed by repeating. A zero error is one example.
+Define precision, accuracy, repeatability and reproducibility. :: - Precise: little spread about the mean // - Accurate: close to the true value // - Repeatable: same person and method gets the same results // - Reproducible: another person or method gets the same results
+How do uncertainties combine? :: - Adding or subtracting: add **absolute** uncertainties // - Multiplying or dividing: add **percentage** uncertainties // - Raising to a power $n$: multiply the percentage uncertainty by $n$
+What is the uncertainty in the mean of repeated readings? :: Half the range.
+How do you find the uncertainty in a gradient? :: Draw the best line and the worst acceptable line through the error bars. Uncertainty = the difference between their gradients, often then given as a percentage.
+What are the SI base units used in A-Level physics? :: kg, m, s, A, K and mol.
+What are the prefixes tera, giga, micro, nano, pico and femto? :: $10^{12}$, $10^{9}$, $10^{-6}$, $10^{-9}$, $10^{-12}$, $10^{-15}$
+
+# p.part
+How does the strong nuclear force vary with distance? :: Very strongly repulsive below about 0.5 fm, attractive up to about 3 fm, then negligible.
+How do hadrons and leptons differ? :: Hadrons feel the strong interaction and are made of quarks. Leptons do not feel it and are fundamental.
+What are baryons and mesons made of? :: Baryon: three quarks. Antibaryon: three antiquarks. Meson: a quark and an antiquark.
+What are the quarks in a proton, neutron, $\pi^+$ and $K^+$? :: $uud$, $udd$, $u\bar{d}$, $u\bar{s}$
+What is conserved in every interaction? What about strangeness? :: Always: charge, baryon number, lepton number (electron and muon separately), energy and momentum. // Strangeness is conserved in the strong interaction but can change by 0 or ±1 in the **weak** interaction.
+What are the exchange particles of the four interactions? :: Electromagnetic: virtual photon. Weak: $W^+$ and $W^-$. Strong: pion (between nucleons) or gluon. Gravity: graviton, not observed.
+What happens in $\beta^-$ decay, in quarks and in particles? :: $d \to u$ in the nucleus: $n \to p + e^- + \bar{\nu}_e$, through a $W^-$.
+Why was the neutrino suggested? :: Beta particles come out with a **range** of energies. Another particle was needed to carry the rest so that energy and momentum were conserved.
+What is annihilation, and what is pair production? :: Annihilation: a particle meets its antiparticle and they become **two** photons moving in opposite directions. // Pair production: a photon with enough energy becomes a particle and its antiparticle.
+Which is the only stable baryon, and what do kaons decay into? :: The proton. Kaons decay into pions (by the weak interaction).
+
+# p.quant
+What are the threshold frequency and the work function? :: Threshold frequency: the least frequency of radiation that frees electrons from a metal. // Work function: the least energy needed for an electron to leave the **surface**.
+Give two photoelectric observations that wave theory can't explain. :: - No emission below the threshold frequency, however bright the light. // - Emission is immediate, even at low intensity. // - Maximum kinetic energy depends on frequency, not intensity.
+What does increasing the intensity do in the photoelectric effect? :: More photons each second, so more electrons each second. The maximum kinetic energy does **not** change.
+What is the stopping potential? :: The potential difference that just stops the fastest electrons: $eV_s = E_{k(max)}$.
+How does a fluorescent tube work? :: Electrons collide with mercury atoms, exciting and ionising them. They de-excite and emit UV photons. The coating absorbs the UV, and its atoms de-excite in steps, giving out visible light.
+How do line spectra show that atoms have discrete energy levels? :: Only certain photon energies appear. Each is the difference between two levels, $hf = E_1 - E_2$, so the levels must be discrete.
+What is the evidence for the wave nature of electrons, and for the particle nature of light? :: Electron **diffraction** shows wave nature. The **photoelectric effect** shows light acting as particles.
+How does an electron diffraction pattern change if the electrons go faster? :: Momentum rises, so $\lambda = \frac{h}{mv}$ falls, there is less diffraction, and the rings get closer together.
+
+# p.wave
+What is the evidence that light is a transverse wave? :: It can be **polarised**. Only transverse waves can.
+How does a stationary wave form? :: Two waves of the same frequency and wavelength (and similar amplitude) travel in opposite directions and superpose. Nodes form where they always cancel, antinodes where they reinforce.
+How do phase and amplitude compare in stationary and progressive waves? :: - Stationary: amplitude varies with position; all points between two nodes are in phase. // - Progressive: every point has the same amplitude; phase changes along the wave.
+What does coherent mean? :: The same frequency (wavelength) and a **constant phase difference**.
+How does the pattern from a double slit change with white light? :: A white central fringe, with spectra on each side, blue closest to the centre and red furthest out.
+Describe the single slit pattern for monochromatic light. :: A bright central maximum **twice** as wide as the others, with dimmer fringes on each side. A narrower slit makes it wider and dimmer.
+What is total internal reflection, and what two conditions are needed? :: All light reflects at a boundary. It must be going towards a medium of **lower** refractive index, at an angle **greater** than the critical angle.
+What are material and modal dispersion, and how are they reduced? :: - Material: different wavelengths travel at different speeds; use monochromatic light. // - Modal: rays take paths of different length; use a very narrow core (single mode fibre). // Both cause **pulse broadening**.
+Give two purposes of the cladding of an optical fibre. :: - It protects the core from scratches, where light would escape. // - It stops signals crossing between fibres that touch. // It also allows a larger critical angle, reducing modal dispersion.
+
+# p.mech
+State Newton's three laws. :: - An object stays at rest or at constant velocity unless a resultant force acts. // - Resultant force equals the rate of change of momentum. // - If A exerts a force on B, B exerts an equal and opposite force **of the same type** on A.
+State the principle of moments. :: For an object in equilibrium, the sum of the clockwise moments about any point equals the sum of the anticlockwise moments about that point.
+What is a couple, and what is its moment? :: Two equal, opposite, parallel forces that are not in line. Moment = one force × the **perpendicular distance between them**.
+Explain terminal speed for a falling object. :: At first weight is bigger than drag, so it accelerates. Drag grows with speed until it equals weight. Then the resultant force is zero and the speed is constant.
+State conservation of momentum. :: The total momentum of a system stays constant if no **external** resultant force acts.
+What is the difference between elastic and inelastic collisions? :: Momentum is conserved in both. Kinetic energy is conserved only in an elastic collision.
+How does a crumple zone make a crash safer? :: It increases the time taken to stop. The change of momentum is the same, so the average force, $\frac{\Delta(mv)}{\Delta t}$, is smaller.
+What does the area under a force-time graph give? And a force-displacement graph? :: Impulse, the change of momentum. Work done.
+
+# p.mat
+Define tensile stress, tensile strain and the Young modulus. :: Stress = force ÷ cross-sectional area. Strain = extension ÷ original length. Young modulus = stress ÷ strain, within the limit of proportionality.
+What is the elastic limit? :: The greatest force (or stress) after which a material still returns to its original length when the load is removed.
+What is plastic behaviour? :: The material stays permanently stretched when the load is removed, because atoms have moved past each other.
+On a stress-strain graph, what do the gradient and area give? :: Gradient of the straight part: Young modulus. Area: energy stored per unit volume.
+How do brittle and ductile materials look on a stress-strain graph? :: Brittle: straight, then breaks with little or no plastic region. Ductile: a long plastic region before breaking.
+Why is the loading and unloading of a metal wire past its elastic limit not the same line? :: The unloading line is parallel to the first, but there is a permanent extension. The area between them is the work done to deform the wire.
+
+# p.elec
+Define current, potential difference and resistance. :: Current: rate of flow of charge. // Pd: work done per unit charge. // Resistance: pd ÷ current.
+State Ohm's law. :: Current is directly proportional to pd, provided the temperature and other physical conditions are constant.
+Why does the resistance of a filament lamp rise with current? :: Current heats the filament, so the metal ions vibrate more and collide with electrons more often.
+What does a thermistor (ntc) do as it gets hotter, and why? :: Its resistance falls, because more charge carriers are released.
+What is a superconductor, and give two uses. :: A material with **zero** resistivity at and below its critical temperature. Used for very strong magnetic fields and to cut energy loss in power transmission.
+What is the emf of a source? :: The energy transferred by the source per unit charge. It equals the terminal pd when no current flows.
+Why does the terminal pd fall as the current rises? :: More pd is lost across the internal resistance: $V = \varepsilon - Ir$.
+State Kirchhoff's two laws and what each conserves. :: - Current into a junction equals current out: **charge**. // - Round a loop, the sum of emfs equals the sum of pds: **energy**.
+
+# p.circ
+Why is an object moving in a circle at constant speed accelerating? :: Its direction, and so its velocity, is always changing. The acceleration is towards the centre.
+Why does a centripetal force do no work? :: It is always at right angles to the direction of motion.
+Define simple harmonic motion. :: The acceleration is directly proportional to the displacement from equilibrium and always acts towards equilibrium: $a = -\omega^2x$.
+In simple harmonic motion, where are the speed and acceleration greatest? :: Speed: at the centre, $v_{max} = \omega A$. Acceleration: at the ends, $a_{max} = \omega^2A$.
+How does the energy change during simple harmonic motion? :: Kinetic and potential energy swap, each at twice the frequency of the motion. The total is constant without damping.
+What is resonance? :: When the driving frequency equals the natural frequency, energy is transferred most effectively and the amplitude is a maximum.
+What does damping do to a resonance curve? :: The peak is lower and broader, and moves to a slightly lower frequency.
+What is the phase difference between driver and oscillator below, at and above resonance? :: About 0, $\frac{\pi}{2}$, and about $\pi$.
+
+# p.therm
+What is internal energy? :: The sum of the **randomly distributed** kinetic and potential energies of all the particles.
+What happens to the energies of particles during a change of state? :: Potential energy changes. Mean kinetic energy does not, so the temperature is constant.
+Define specific heat capacity and specific latent heat. :: - Capacity: energy to raise 1 kg by 1 K without a change of state. // - Latent heat: energy to change the state of 1 kg without a change of temperature.
+What is absolute zero? :: 0 K (−273 °C): the temperature at which particles have minimum internal energy, and where the pressure or volume of an ideal gas would fall to zero.
+State the assumptions of the kinetic theory of gases. :: - Large number of identical molecules in **random** motion // - Their volume is negligible next to that of the gas // - No forces between them except in collisions // - Collisions are elastic and take negligible time
+Why does the pressure rise when a gas is heated at constant volume? :: Molecules move faster, so they hit the walls more often and with a greater change of momentum each time. So the force on the walls is greater.
+What does Brownian motion show? :: Smoke particles move randomly because they are hit unevenly by fast, randomly moving air molecules. It is evidence that atoms exist.
+
+# p.grav
+Define gravitational field strength and gravitational potential. :: Field strength: force per unit mass. // Potential at a point: work done per unit mass to bring a small mass from **infinity** to that point.
+Why is gravitational potential negative? :: It is zero at infinity and gravity is attractive, so work must be done to move a mass away.
+What do the gradient of a $V$-$r$ graph and the area under a $g$-$r$ graph give? :: $g = -\frac{\Delta V}{\Delta r}$. The area is the change in potential, $\Delta V$.
+What are equipotential surfaces? :: Surfaces of constant potential. No work is done moving along one, and they are at right angles to the field lines.
+What are the features of a geostationary orbit? :: Period of 24 hours, above the **equator**, moving the same way as the Earth rotates. It stays above one point.
+What happens to a satellite's speed and energy as its orbit gets lower? :: It speeds up. Kinetic energy rises, potential energy falls by twice as much, so the total energy falls.
+Show that $T^2 \propto r^3$. :: $\frac{GMm}{r^2} = m\omega^2r$ with $\omega = \frac{2\pi}{T}$ gives $T^2 = \frac{4\pi^2}{GM}r^3$.
+
+# p.efield
+Give two similarities and a difference between electric and gravitational fields. :: Both are inverse square for points or spheres, and both have potential proportional to $\frac{1}{r}$. // Gravity only attracts, while electric forces attract or repel.
+Define electric field strength and electric potential. :: Field strength: force per unit **positive** charge. // Potential: work done per unit positive charge to bring a small positive charge from infinity.
+Describe the field between parallel plates. :: Uniform: $E = \frac{V}{d}$, same size and direction everywhere, with evenly spaced parallel lines from positive to negative.
+What path does a charge take when it enters a uniform electric field at right angles? :: A parabola: constant velocity one way and constant acceleration along the field.
+What does the area under an $E$-$r$ graph give? :: The change in potential, $\Delta V$.
+
+# p.cap
+Define capacitance. :: Charge stored per unit potential difference: $C = \frac{Q}{V}$.
+How does a dielectric increase capacitance? :: Its polar molecules line up with the field, making an opposing field. This lowers the pd for the same charge, so $C = \frac{Q}{V}$ rises.
+What does the area under a $Q$-$V$ graph give? :: The energy stored, $\frac{1}{2}QV$.
+What is the time constant $RC$? :: The time for the charge, pd or current to fall to 37% ($\frac{1}{e}$) of its starting value when discharging. When charging, charge rises to 63% of its final value.
+How do you find $RC$ from data? :: Plot $\ln V$ against $t$ for discharge. The gradient is $-\frac{1}{RC}$.
+Only half of the energy from the battery is stored in a capacitor. Where does the rest go? :: It is dissipated as heat in the resistance of the circuit.
+
+# p.mag
+Define magnetic flux density and the tesla. :: Force per unit length per unit current on a wire at right angles to the field. // 1 T gives a force of 1 N on 1 m of wire carrying 1 A at right angles to the field.
+State Faraday's law and Lenz's law. :: Faraday: induced emf is equal to the rate of change of **flux linkage**. // Lenz: the induced current is in the direction that **opposes** the change causing it.
+Why does a charge move in a circle in a magnetic field? :: The force $BQv$ is always at right angles to the velocity, so it is a centripetal force. $r = \frac{mv}{BQ}$.
+How does a cyclotron work? :: Two D-shaped electrodes in a magnetic field. The field bends particles in semicircles, and an alternating pd accelerates them at each gap. The time for each semicircle does not depend on speed, so the frequency is constant.
+What causes energy losses in a transformer, and how are they reduced? :: - Resistance of the coils: thick copper wire // - Eddy currents: a **laminated** core // - Magnetising the core: a soft iron core // - Flux loss: coils wound on the same core
+Why is electricity transmitted at high voltage? :: For the same power the current is lower, so the loss, $I^2R$, in the cables is much smaller.
+What is the rms value of an alternating pd? :: The steady pd that would give the same heating effect: $\frac{V_0}{\sqrt{2}}$.
+When is the emf from a rotating coil greatest? :: When the plane of the coil is **parallel** to the field: flux linkage is zero but changing fastest.
+
+# p.nuc
+What did Rutherford scattering show? :: - Most alpha particles go straight through: the atom is mostly empty space. // - A few are deflected a lot: the nucleus is small, positive and holds most of the mass.
+Compare alpha, beta and gamma radiation. :: - Alpha: strongly ionising, few cm of air, stopped by paper // - Beta: weaker, about 1 m of air, stopped by a few mm of aluminium // - Gamma: very weakly ionising, inverse square law, reduced by several cm of lead
+What does random mean in radioactive decay? What is the decay constant? :: You can't tell which nucleus will decay next or when. // The decay constant is the probability of a nucleus decaying per unit time.
+How is nuclear radius measured, and which way is better? :: Closest approach of alpha particles gives an upper limit. **Electron diffraction** is better, as electrons do not feel the strong force.
+What does $R = R_0A^{1/3}$ tell you about nuclear density? :: It is constant, because volume is proportional to $A$. It is about $10^{17}$ kg m⁻³.
+What are mass defect and binding energy? :: Mass defect: mass of the separate nucleons minus the mass of the nucleus. // Binding energy: the energy needed to separate the nucleus into its nucleons.
+Why do fission and fusion release energy? :: Both move nuclei towards the peak of the binding energy per nucleon curve (near iron-56), so binding energy per nucleon increases.
+What do the moderator, control rods and coolant do in a reactor? :: - Moderator: slows neutrons to thermal speeds by elastic collisions, e.g. water // - Control rods: absorb neutrons, e.g. boron // - Coolant: carries heat from the core, e.g. water
+What is the critical mass? :: The least mass of fissile material that can keep up a chain reaction, with one neutron from each fission causing another.
+Why are spent fuel rods dangerous and how are they dealt with? :: They contain highly active, neutron-rich fission products. They are handled remotely, cooled in ponds, then sealed in glass and stored deep underground.
+
+# p.prac
+In the determination of $g$ by free fall, what do you plot? :: $s = \frac{1}{2}gt^2$: plot $s$ against $t^2$. The gradient is $\frac{g}{2}$. // Or $\frac{2s}{t}$ against $t$, gradient $g$, when it starts with some speed.
+How do you reduce uncertainty in the Young modulus experiment? :: Use a long thin wire for a bigger extension, measure the diameter with a micrometer at several places in two directions, and check it returns to its original length.
+How do you find emf and internal resistance from an experiment? :: Plot terminal pd $V$ against current $I$. The intercept is the emf and the gradient is $-r$. Switch off between readings to avoid heating.
+How do you improve timing of an oscillation? :: Time many (at least 10) swings and divide, use a fiducial marker at the **centre**, where it is fastest, and repeat.
+In the double slit experiment, how do you measure fringe spacing accurately? :: Measure across many fringes and divide by the number of **gaps**. Use a large slit-to-screen distance.
+How do you allow for background and source position in the gamma inverse square experiment? :: Subtract the background count rate. Plot $d$ against $\frac{1}{\sqrt{C}}$: the intercept gives the offset of the source inside its holder.
+How do you test whether data follows an exponential decay? :: Plot $\ln y$ against $t$: a straight line with negative gradient $-\lambda$. Or check the half-life is constant.
+What safety steps are needed with lasers and radioactive sources? :: - Laser: never look along the beam, avoid shiny surfaces, use a warning sign. // - Source: use tongs, keep it pointed away, limit the time, return it to a lead-lined box.
+
+# a.tel
+What is normal adjustment? :: The final image is at **infinity**, so the lenses are separated by $f_o + f_e$ and rays leave parallel.
+Describe a Cassegrain telescope. :: A parabolic concave primary mirror reflects light to a convex secondary mirror, which sends it back through a hole in the primary to the eyepiece.
+What are chromatic and spherical aberration? :: - Chromatic: a lens focuses different colours at different points, giving coloured edges. // - Spherical: rays at the edge focus at a different point from central ones. A **parabolic** mirror avoids this.
+Why are large telescopes reflectors rather than refractors? :: Mirrors have no chromatic aberration, can be supported from behind, and need only one good surface. Large lenses sag, absorb light and are hard to make free of defects.
+What does the Rayleigh criterion say? :: Two sources are just resolved when the central maximum of one is on the first minimum of the other: $\theta \approx \frac{\lambda}{D}$ in radians.
+How does collecting power depend on diameter? :: It is proportional to diameter squared, so greater means brighter and fainter objects can be seen.
+Compare the eye and a CCD. :: A CCD has a quantum efficiency of 80% or more, against 1 to 2% for the eye. It detects beyond visible light, can expose for a long time, and stores images for processing.
+Why do radio telescopes have large dishes, yet poor resolution? :: Radio wavelengths are far longer, so $\frac{\lambda}{D}$ is large even for a big dish. The mesh or surface need only be smooth to about $\frac{\lambda}{20}$.
+Where are infrared, ultraviolet and X-ray telescopes put, and why? :: Infrared: high and dry places or in space, as water vapour absorbs it. UV and X-ray: **in space**, as the atmosphere absorbs them.
+
+# a.star
+Define apparent and absolute magnitude. :: Apparent: how bright an object looks from Earth. // Absolute: the apparent magnitude it would have at a distance of **10 parsecs**.
+What does a difference of 1 in magnitude mean? :: A brightness ratio of 2.51. Five magnitudes is a factor of 100. **Smaller** numbers are brighter.
+What is a parsec? :: The distance at which 1 AU subtends an angle of 1 arc second. It is about 3.26 light years.
+Give the spectral classes in order with their colours. :: O blue, B blue, A blue-white, F white, G yellow-white, K orange, M red. Hottest to coolest.
+Why are hydrogen Balmer lines strongest in class A stars? :: They need atoms with electrons in the $n = 2$ state. In cooler stars too few are excited. In hotter ones most hydrogen is ionised or excited higher.
+What are the axes of a Hertzsprung-Russell diagram? :: Absolute magnitude from +15 up to −10. Temperature from 50 000 K on the **left** to 2500 K on the right, or OBAFGKM.
+Describe the evolution of a star like the Sun. :: Main sequence, then red giant when hydrogen in the core runs out, then the outer layers are lost, and the core is left as a white dwarf.
+What is a type 1a supernova and why is it useful? :: A white dwarf takes matter from a companion until it explodes. All have nearly the same peak absolute magnitude (about −19.3), so they are **standard candles**.
+What did type 1a supernovae suggest about the universe? :: Distant ones are fainter than expected, so the expansion is **accelerating**. Dark energy is one suggested explanation, though it is not understood.
+What are neutron stars and black holes? :: Neutron star: a very dense core of neutrons, about as dense as a nucleus. // Black hole: escape velocity from inside the event horizon is greater than the speed of light.
+What are gamma ray bursts? :: Very short, intense bursts from the collapse of supergiant stars to neutron stars or black holes. They can give out as much energy in seconds as the Sun does in its whole life.
+
+# a.cos
+What is red shift? :: The increase in wavelength of light from a source moving away. $z = \frac{\Delta\lambda}{\lambda}$, about $\frac{v}{c}$ when $v$ is much less than $c$.
+State Hubble's law and what it suggests. :: Speed of recession is proportional to distance: $v = Hd$. It suggests the universe is expanding from a single point.
+Give the evidence for the Big Bang. :: - Red shift of distant galaxies: expansion // - Cosmic microwave background: radiation from the early universe, stretched to a black body at 2.7 K // - About 3 to 1 hydrogen to helium by mass, matching early fusion
+What are quasars? :: Very distant, very powerful objects with large red shifts, first found as bright **radio** sources. They are the active supermassive black holes at the centres of young galaxies.
+How is an exoplanet found by the transit method? :: The star's brightness dips slightly and regularly as the planet passes in front. The size of the dip gives the ratio of areas. The orbit must be edge-on to us.
+How does the radial velocity method work? :: Star and planet orbit their common centre of mass, so the star's lines are shifted to and fro periodically by the Doppler effect.
+Why are exoplanets hard to see directly? :: They are very faint next to the star, and so close to it that the images are hard to resolve.
+How do the spectral lines of a binary star change if we view it in the plane of its orbit? :: Lines split into two (one star approaching, one receding), then join when both move across our view, **twice** each orbit.
+How is the age of the universe estimated, and what is assumed? :: $t = \frac{1}{H}$, with $H$ in s⁻¹. It assumes $H$ has always been constant.

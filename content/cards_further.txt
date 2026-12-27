@@ -1,0 +1,155 @@
+# f.proof
+What are the four parts of a proof by induction? :: - Basis: true for $n = 1$ // - Assumption: assume true for $n = k$ // - Inductive step: show true for $n = k + 1$ // - Conclusion: "If true for $n = k$ then true for $n = k + 1$. As true for $n = 1$, it is true for all positive integers $n$."
+What is the usual first move for a divisibility induction? :: Look at $f(k + 1) - f(k)$, or $f(k+1) - mf(k)$ for a handy $m$, and show it is a multiple of the divisor.
+How does the inductive step go for matrices? :: Write $\mathbf{M}^{k+1} = \mathbf{M}^k\mathbf{M}$, use the assumption for $\mathbf{M}^k$, multiply, and tidy to the formula with $k + 1$.
+
+# f.complex
+What do multiplying and dividing complex numbers do to the modulus and argument? :: Multiply: multiply moduli, **add** arguments. // Divide: divide moduli, **subtract** arguments.
+What does $|z - a| = r$ look like? What about $|z - a| = |z - b|$? :: A circle, centre $a$, radius $r$. // The perpendicular bisector of the line joining $a$ and $b$.
+What does $\arg(z - a) = \theta$ look like? :: A **half-line** from $a$ (not including $a$) at angle $\theta$ to the positive real direction.
+If a polynomial with real coefficients has root $a + bi$, what else do you know? :: $a - bi$ is a root too, and $z^2 - 2az + (a^2 + b^2)$ is a factor.
+What are $z^n + z^{-n}$ and $z^n - z^{-n}$ when $z = e^{i\theta}$? :: $2\cos n\theta$ and $2i\sin n\theta$
+What do the $n$th roots of a complex number look like on an Argand diagram? :: The vertices of a regular $n$-gon centred at the origin. The roots of unity add up to 0.
+What is Euler's relation? :: $e^{i\theta} = \cos\theta + i\sin\theta$
+
+# f.matrix
+What does the determinant of a 2×2 matrix tell you about the transformation? :: Its size is the **area scale factor**. If negative, the orientation is reversed. If zero, the matrix is singular.
+In what order are transformations done by the matrix $\mathbf{AB}$? :: $\mathbf{B}$ first, then $\mathbf{A}$.
+What is $(\mathbf{AB})^{-1}$? :: $\mathbf{B}^{-1}\mathbf{A}^{-1}$
+How do invariant points and invariant lines differ? :: Every invariant point maps to **itself**. An invariant line maps to itself as a line, but points may move along it.
+If three planes have a zero determinant, what are the possibilities? :: - Consistent: they meet in a line (a sheaf), or are all the same plane. // - Inconsistent: they form a prism, or at least two are parallel.
+What are the steps for inverting a 3×3 matrix? :: Determinant, matrix of minors, change signs to cofactors, transpose, divide by the determinant.
+
+# f.alg
+For $ax^3 + bx^2 + cx + d = 0$, what are $\Sigma\alpha$, $\Sigma\alpha\beta$ and $\alpha\beta\gamma$? :: $-\frac{b}{a}$, $\frac{c}{a}$, $-\frac{d}{a}$. The signs alternate.
+What is $\alpha^2 + \beta^2 + \gamma^2$ in terms of $\Sigma\alpha$ and $\Sigma\alpha\beta$? :: $(\Sigma\alpha)^2 - 2\Sigma\alpha\beta$
+How do you get the equation with roots $2\alpha + 1$, and so on? :: Let $w = 2x + 1$, so $x = \frac{w - 1}{2}$. Substitute into the original equation and tidy.
+What should you show in a method of differences question? :: Write out the first few and last few terms so the cancelling is clear, then say which terms are left.
+What is the general Maclaurin series? :: $$f(x) = f(0) + xf'(0) + \frac{x^2}{2!}f''(0) + \cdots + \frac{x^r}{r!}f^{(r)}(0) + \cdots$$
+For which $x$ is the series for $\ln(1 + x)$ valid? :: $-1 < x \le 1$
+
+# f.calc
+What makes an integral improper, and how must you write it? :: A limit is infinite, or the function is undefined in the interval. Replace the bad limit with $t$, integrate, then take the **limit** as $t$ tends to it.
+What is the mean value of $f$ over $[a, b]$? :: $$\frac{1}{b - a}\int_a^b f(x)\,dx$$
+What substitutions suit $\sqrt{a^2 - x^2}$, $\sqrt{a^2 + x^2}$ and $\sqrt{x^2 - a^2}$? :: $x = a\sin\theta$, $x = a\sinh u$, $x = a\cosh u$
+What is the volume when a curve is rotated about the $y$-axis? :: $$\pi\int x^2\,dy$$ // Remember to use $y$ limits.
+What partial fraction goes with a factor $(x^2 + a)$? :: $\frac{Bx + C}{x^2 + a}$
+
+# f.vec
+How do you find the angle between a line and a plane? :: Find the angle $\theta$ between the line's direction and the **normal**, using acute values. The answer is $90° - \theta$, so use sine directly.
+How do you show two lines are skew? :: Show they are not parallel, then show the equations for the parameters are inconsistent, so they do not meet.
+What does $\mathbf{r} \cdot \mathbf{n} = d$ describe? :: A plane with normal $\mathbf{n}$, where $d = \mathbf{a} \cdot \mathbf{n}$ for any point $\mathbf{a}$ on it.
+How do you reflect a point in a plane? :: Take the line through the point along the normal, find the parameter $t$ where it meets the plane, then use $2t$.
+How do you find the shortest distance from a point to a line? :: Take a general point on the line, form the vector to your point, make its scalar product with the direction zero, then find its length.
+
+# f.polar
+How do you convert between polar and Cartesian? :: $x = r\cos\theta$, $y = r\sin\theta$, $r^2 = x^2 + y^2$
+How do you find tangents parallel and perpendicular to the initial line? :: Parallel: $\frac{d}{d\theta}(r\sin\theta) = 0$. // Perpendicular: $\frac{d}{d\theta}(r\cos\theta) = 0$.
+What shape is $r = a(1 + \cos\theta)$? What about $r = a$ and $\theta = \alpha$? :: A cardioid. A circle about the pole. A half-line from the pole.
+What does $r = p + q\cos\theta$ look like for $q < p < 2q$, and for $p \ge 2q$? :: $q < p < 2q$: a dimple. $p \ge 2q$: a convex egg shape. If $p = q$ it is a cardioid with a cusp.
+
+# f.hyp
+Define $\sinh x$, $\cosh x$ and $\tanh x$. :: $\frac{e^x - e^{-x}}{2}$, $\frac{e^x + e^{-x}}{2}$, $\frac{e^{2x} - 1}{e^{2x} + 1}$
+What is Osborn's rule? :: Change each trig function to its hyperbolic one, and change the sign of any **product of two sines**, including hidden ones such as $\tan^2$.
+What are the ranges of $\cosh x$ and $\tanh x$? :: $\cosh x \ge 1$ and $-1 < \tanh x < 1$
+How do you prove the log form of $\text{arsinh}\,x$? :: Let $x = \sinh y$, write in exponentials, form a quadratic in $e^y$, solve, and reject the negative root because $e^y > 0$.
+What is the derivative of $\cosh x$? :: $\sinh x$, with **no** minus sign.
+
+# f.de
+What is the integrating factor for $\frac{dy}{dx} + P(x)y = Q(x)$? :: $e^{\int P\,dx}$. The left side becomes $\frac{d}{dx}\left(ye^{\int P\,dx}\right)$. Divide so the coefficient of $\frac{dy}{dx}$ is 1 first.
+What is the complementary function for each type of root of the auxiliary equation? :: - Real, different: $Ae^{mx} + Be^{nx}$ // - Repeated: $(A + Bx)e^{mx}$ // - Complex $p \pm qi$: $e^{px}(A\cos qx + B\sin qx)$
+What if the trial particular integral is already in the complementary function? :: Multiply the trial by $x$, and by $x$ again if needed.
+Which kinds of damping go with which auxiliary equations? :: - Real, different roots: heavy (over) damping // - Repeated root: critical damping // - Complex roots: light damping, which oscillates
+How do you solve a pair of coupled first order equations? :: Make one variable the subject of its equation, differentiate, and substitute to get a second order equation in the other.
+What is the differential equation for simple harmonic motion? :: $\frac{d^2x}{dt^2} = -\omega^2x$
+
+# fs.disc
+How do you find $E(X^2)$ and $\text{Var}(X)$ from a table? :: $E(X^2) = \Sigma x^2P(X = x)$ and $\text{Var}(X) = E(X^2) - [E(X)]^2$
+What are $E(aX + b)$ and $\text{Var}(aX + b)$? :: $aE(X) + b$ and $a^2\text{Var}(X)$
+Is $E(g(X))$ the same as $g(E(X))$? :: Not in general. Use $E(g(X)) = \Sigma g(x)P(X = x)$. They agree when $g$ is linear.
+
+# fs.pois
+What conditions are needed for a Poisson model? :: Events happen **singly**, **independently**, **at random**, and at a **constant average rate**.
+What evidence in data supports a Poisson model? :: The mean and variance are close.
+When does a Poisson approximate $B(n, p)$ and what is $\lambda$? :: When $n$ is large and $p$ is small. $\lambda = np$.
+What do you need to add two Poisson variables? :: They must be **independent**. The means add: $X + Y \sim \text{Po}(\lambda + \mu)$.
+
+# fs.geo
+What does $X \sim \text{Geo}(p)$ count, and what is $P(X > n)$? :: The trial on which the first success happens. $P(X > n) = (1 - p)^n$.
+What does a negative binomial variable count? :: The number of the trial on which the $r$th success happens.
+How do you get $P(X = x)$ for the $r$th success on trial $x$ from a binomial? :: Exactly $r - 1$ successes in the first $x - 1$ trials, then a success: $\binom{x-1}{r-1}p^r(1-p)^{x-r}$.
+
+# fs.hyp
+For $X \sim \text{Geo}(p)$, which tail do you use to test $H_1: p < p_0$? :: The **upper** tail: a smaller $p$ makes the first success come later, so large values of $X$ are evidence.
+How do you find a critical region for a Poisson test of $H_1: \lambda > \lambda_0$? :: Find the smallest $c$ with $P(X \ge c) \le$ the significance level, that is $P(X \le c - 1) \ge 1 -$ the level.
+When testing a Poisson mean over a longer time, what changes? :: Scale $\lambda$ to the new interval before working out any probabilities.
+
+# fs.clt
+State the central limit theorem. :: For a large random sample from any distribution with mean $\mu$ and variance $\sigma^2$, $\bar{X}$ is approximately $N\left(\mu, \frac{\sigma^2}{n}\right)$.
+When is the central limit theorem not needed? :: When the population is already normal: then $\bar{X}$ is exactly normal for any $n$.
+Do you use a continuity correction with the central limit theorem? :: Not normally for $\bar{X}$. It is not needed in Further Statistics 1.
+
+# fs.chi
+How many degrees of freedom are there in a contingency table and in a goodness of fit test? :: Contingency table: $(r - 1)(c - 1)$. // Goodness of fit: number of cells after combining, minus 1, minus the number of parameters **estimated from the data**.
+What must you do if an expected frequency is less than 5? :: Combine it with a neighbouring cell **before** finding the statistic and the degrees of freedom.
+What are the hypotheses for a contingency table test? :: $H_0$: there is no association between the two factors (they are independent). $H_1$: there is an association. Name the factors.
+What do you conclude if $X^2$ is greater than the critical value? :: Reject $H_0$: the data does not fit the model, or the factors are associated.
+
+# fs.pgf
+Define the probability generating function of $X$. :: $G_X(t) = E(t^X) = \Sigma P(X = x)t^x$. It always has $G_X(1) = 1$.
+How do you get the mean and variance from a PGF? :: $E(X) = G'(1)$ // $\text{Var}(X) = G''(1) + G'(1) - [G'(1)]^2$
+What is the PGF of the sum of two independent variables? :: The **product**: $G_{X+Y}(t) = G_X(t)G_Y(t)$
+What is the PGF of $aX + b$? :: $t^bG_X(t^a)$
+
+# fs.qual
+Define Type I and Type II errors. :: Type I: rejecting $H_0$ when it is **true**. // Type II: not rejecting $H_0$ when it is **false**.
+What are the size and power of a test? :: Size: $P(\text{Type I error})$. // Power: $P(\text{rejecting } H_0 \text{ when it is false}) = 1 - P(\text{Type II error})$.
+How can you increase the power without increasing the size? :: Take a larger sample.
+
+# d.algo
+How does first-fit decreasing bin packing work? :: Sort into descending order, then put each item in the **first** bin it fits.
+How do you find a lower bound for the number of bins? :: Total size ÷ bin size, rounded **up**. If a solution uses that many bins it is optimal.
+Which item is the pivot in the Edexcel quick sort? :: The middle item of each sublist. If there is an even number of items, take the one to the **right** of the middle.
+How do you know a bubble sort is finished? :: A complete pass is made with **no swaps**. You must show or state that pass.
+What is the maximum number of comparisons in a bubble sort of $n$ items? :: $\frac{n(n - 1)}{2}$, so it is of quadratic order.
+If an algorithm of order $n^2$ takes 4 s for 1000 items, how long for 3000? :: $4 \times 3^2 = 36$ s
+
+# d.graph
+What is the handshaking lemma? :: The sum of the degrees equals twice the number of edges. So there is always an **even** number of odd vertices.
+When is a connected graph Eulerian, semi-Eulerian or neither? :: Eulerian: no odd nodes. Semi-Eulerian: exactly two. Neither: more than two.
+What are a path, a cycle, a tree and a spanning tree? :: - Path: a route with no repeated vertex // - Cycle: a closed path // - Tree: connected with no cycles // - Spanning tree: a tree that includes every vertex
+What is a Hamiltonian cycle? :: A cycle that visits **every vertex** once and returns to the start.
+How many edges does the complete graph $K_n$ have? :: $\frac{n(n - 1)}{2}$
+What does the planarity algorithm do? :: Start with a Hamiltonian cycle drawn as a polygon, then sort the other edges into two sets, inside and outside, so none cross in a set.
+
+# d.net
+How do Prim's and Kruskal's algorithms differ? :: - Prim starts from a vertex and grows a connected tree; it can use a matrix and needs no check for cycles. // - Kruskal takes edges in order of weight from anywhere, rejecting any that make a **cycle**.
+In Dijkstra's algorithm, what do you write in each box? :: The order of labelling, the final label, and every working value in the order you got it.
+How do you find the route from Dijkstra's final labels? :: Work back from the end: an edge is on the route if the difference of final labels equals its weight.
+What does Floyd's algorithm find? :: The shortest distances between **every pair** of vertices, with a route matrix.
+Why does Dijkstra fail with negative weights? :: A label made permanent could later be improved by going through a negative arc.
+
+# d.route
+What is the route inspection method? :: List the odd nodes, find the shortest total for **every** way of pairing them, repeat the cheapest pairing, and add it to the total weight.
+How many ways can 4 odd nodes be paired? And 6? :: 3 and 15.
+If a route can start and finish at different nodes, what changes? :: Leave two odd nodes unpaired as the start and end. Repeat only the shortest path between the other two.
+
+# d.tsp
+How do you find a lower bound for the travelling salesman problem? :: Delete a vertex, find the MST of what is left, and add the **two shortest** arcs from the deleted vertex. The best lower bound is the **largest**.
+How do you find an upper bound? :: Twice the MST, improved with shortcuts, or nearest neighbour from a start. The best upper bound is the **smallest**.
+How do the classical and practical problems differ? :: Classical: visit each vertex **exactly** once. Practical: visit each vertex **at least** once. A table of least distances turns the practical into the classical.
+
+# d.cpa
+How are total float and independent float found? :: Total float = late finish $-$ early start $-$ duration. // Independent float = early finish event time $-$ late start event time $-$ duration, or 0 if negative.
+What makes an activity critical? :: Its total float is zero: any delay delays the whole project.
+Give the two reasons for using a dummy. :: - To show a precedence correctly when activities share some but not all predecessors. // - So each activity is described uniquely by its events.
+How do the forward and backward passes work? :: Forward: early time is the **largest** arriving value. Backward: late time is the **smallest** leaving value.
+How do you show a lower bound for workers is not enough? :: Look at a time where more activities **must** be happening at once than there are workers.
+
+# d.lp
+When do you add slack, surplus and artificial variables? :: - $\le$: add a slack variable // - $\ge$: subtract a surplus and add an artificial variable // - $=$: add an artificial variable
+How do you choose the pivot in a simplex tableau? :: Column: the most negative entry in the objective row. Row: the **smallest non-negative** ratio of value to positive pivot column entry.
+How do you know a simplex tableau is optimal? :: There are no negative entries in the objective row (when maximising).
+What does the two-stage simplex method do first? :: Minimise the sum of the artificial variables (by maximising its negative). If the minimum is 0 there is a feasible solution, and stage two starts from it.
+How do you solve a graphical LP that needs integers? :: Find the optimal vertex, then test nearby integer points **inside** the feasible region.
+What does it mean if a slack variable is zero in the final tableau? :: That constraint is fully used: there is nothing to spare.

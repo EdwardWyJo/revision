@@ -1,0 +1,191 @@
+# m.alg
+Quadratic formula :: x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a} :: learn
+Laws of indices :: a^xa^y = a^{x+y} \qquad \frac{a^x}{a^y} = a^{x-y} \qquad (a^x)^y = a^{xy} :: learn
+# m.coord
+Straight line through $(x_1, y_1)$ with gradient $m$ :: y - y_1 = m(x - x_1) :: learn
+Perpendicular gradients :: m_1m_2 = -1 :: learn
+Circle, centre $(a, b)$ and radius $r$ :: (x - a)^2 + (y - b)^2 = r^2 :: learn
+# m.seq
+$n$th term of an arithmetic sequence :: u_n = a + (n - 1)d :: learn
+Sum of an arithmetic series :: S_n = \frac{n}{2}\left(2a + (n - 1)d\right) = \frac{n}{2}(a + l) :: given
+$n$th term of a geometric sequence :: u_n = ar^{n-1} :: learn
+Sum of a geometric series :: S_n = \frac{a(1 - r^n)}{1 - r} \qquad S_{\infty} = \frac{a}{1 - r}, \; |r| < 1 :: given
+Binomial expansion, any power :: (1 + x)^n = 1 + nx + \frac{n(n-1)}{2!}x^2 + \frac{n(n-1)(n-2)}{3!}x^3 + \cdots \quad |x| < 1 :: given
+# m.trig
+Sine rule :: \frac{a}{\sin A} = \frac{b}{\sin B} = \frac{c}{\sin C} :: learn
+Cosine rule :: a^2 = b^2 + c^2 - 2bc\cos A :: learn
+Area of a triangle :: \frac{1}{2}ab\sin C :: learn
+Pythagorean identities :: \sin^2 A + \cos^2 A = 1 \qquad \sec^2 A = 1 + \tan^2 A \qquad \cosec^2 A = 1 + \cot^2 A :: learn
+Double angles :: \sin 2A = 2\sin A\cos A \qquad \cos 2A = \cos^2 A - \sin^2 A \qquad \tan 2A = \frac{2\tan A}{1 - \tan^2 A} :: learn
+Compound angles :: \sin(A \pm B) = \sin A\cos B \pm \cos A\sin B \qquad \cos(A \pm B) = \cos A\cos B \mp \sin A\sin B :: given
+Arc length and sector area (radians) :: s = r\theta \qquad A = \frac{1}{2}r^2\theta :: learn
+Small angles (radians) :: \sin\theta \approx \theta \qquad \cos\theta \approx 1 - \frac{\theta^2}{2} \qquad \tan\theta \approx \theta :: given
+# m.exp
+Laws of logarithms :: \log x + \log y = \log xy \qquad \log x - \log y = \log\frac{x}{y} \qquad k\log x = \log x^k :: learn
+Change of base :: \log_a x = \frac{\log_b x}{\log_b a} :: given
+# m.diff
+Derivatives of $\sin kx$, $\cos kx$, $e^{kx}$ and $\ln x$ :: k\cos kx \qquad -k\sin kx \qquad ke^{kx} \qquad \frac{1}{x} :: learn
+Product rule :: \frac{d}{dx}(uv) = u\frac{dv}{dx} + v\frac{du}{dx} :: learn
+Quotient rule :: \frac{d}{dx}\left(\frac{u}{v}\right) = \frac{v\frac{du}{dx} - u\frac{dv}{dx}}{v^2} :: given
+Chain rule :: \frac{dy}{dx} = \frac{dy}{du} \times \frac{du}{dx} :: learn
+Derivatives of $\tan kx$, $\sec kx$, $\cot kx$ and $\cosec kx$ :: k\sec^2 kx \qquad k\sec kx\tan kx \qquad -k\cosec^2 kx \qquad -k\cosec kx\cot kx :: given
+# m.int
+Integrals of $x^n$, $\cos kx$, $\sin kx$, $e^{kx}$ and $\frac{1}{x}$ (add $c$) :: \frac{x^{n+1}}{n+1} \qquad \frac{1}{k}\sin kx \qquad -\frac{1}{k}\cos kx \qquad \frac{1}{k}e^{kx} \qquad \ln|x| :: learn
+Integration by parts :: \int u\frac{dv}{dx}\,dx = uv - \int v\frac{du}{dx}\,dx :: given
+Area under a curve :: \int_a^b y\,dx \quad (y \ge 0) :: learn
+# m.num
+Newton-Raphson :: x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)} :: given
+Trapezium rule :: \int_a^b y\,dx \approx \frac{h}{2}\left(y_0 + y_n + 2(y_1 + \cdots + y_{n-1})\right), \; h = \frac{b - a}{n} :: given
+# m.vec
+Magnitude of a vector :: |x\mathbf{i} + y\mathbf{j} + z\mathbf{k}| = \sqrt{x^2 + y^2 + z^2} :: learn
+# s.data
+Mean :: \bar{x} = \frac{\Sigma x}{n} = \frac{\Sigma fx}{\Sigma f} :: learn
+Standard deviation :: \sigma = \sqrt{\frac{\Sigma x^2}{n} - \bar{x}^2} :: given
+# s.prob
+Union of two events :: P(A \cup B) = P(A) + P(B) - P(A \cap B) :: given
+Conditional probability :: P(A \cap B) = P(A)P(B \mid A) :: given
+# s.dist
+Binomial probabilities :: P(X = x) = \binom{n}{x}p^x(1 - p)^{n-x} :: given
+Binomial mean and variance :: np \qquad np(1 - p) :: given
+Standardising a normal :: Z = \frac{X - \mu}{\sigma} :: learn
+# s.hyp
+Distribution of a sample mean :: \frac{\bar{X} - \mu}{\sigma/\sqrt{n}} \sim N(0, 1) :: given
+# k.kin
+Constant acceleration :: v = u + at \qquad s = ut + \frac{1}{2}at^2 \qquad s = \frac{1}{2}(u + v)t \qquad v^2 = u^2 + 2as \qquad s = vt - \frac{1}{2}at^2 :: given
+Variable acceleration :: v = \frac{dr}{dt} \qquad a = \frac{dv}{dt} \qquad r = \int v\,dt \qquad v = \int a\,dt :: learn
+# k.force
+Weight, friction and Newton's second law :: W = mg \qquad F \le \mu R \qquad F = ma :: learn
+# k.mom
+Moment of a force :: \text{force} \times \text{perpendicular distance} :: learn
+# f.complex
+Products and quotients in polar form :: z_1z_2 = r_1r_2\left(\cos(\theta_1 + \theta_2) + i\sin(\theta_1 + \theta_2)\right) \qquad \left|\frac{z_1}{z_2}\right| = \frac{r_1}{r_2}, \; \arg\frac{z_1}{z_2} = \theta_1 - \theta_2 :: learn
+De Moivre's theorem :: \left(r(\cos\theta + i\sin\theta)\right)^n = r^n(\cos n\theta + i\sin n\theta) :: given
+Euler's relation :: e^{i\theta} = \cos\theta + i\sin\theta :: learn
+Roots of $z^n = 1$ :: z = e^{2\pi ki/n}, \quad k = 0, 1, \ldots, n - 1 :: given
+# f.matrix
+Determinant and inverse of a 2×2 matrix :: \det\mathbf{M} = ad - bc \qquad \mathbf{M}^{-1} = \frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix} :: learn
+Rotation by $\theta$ anticlockwise about the origin :: \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix} :: given
+Reflection in $y = (\tan\theta)x$ :: \begin{pmatrix} \cos 2\theta & \sin 2\theta \\ \sin 2\theta & -\cos 2\theta \end{pmatrix} :: given
+# f.alg
+Sum of the first $n$ integers :: \sum_{r=1}^{n} r = \frac{1}{2}n(n + 1) :: learn
+Sums of squares and cubes :: \sum_{r=1}^{n} r^2 = \frac{1}{6}n(n + 1)(2n + 1) \qquad \sum_{r=1}^{n} r^3 = \frac{1}{4}n^2(n + 1)^2 :: given
+Roots of a cubic :: \Sigma\alpha = -\frac{b}{a} \qquad \Sigma\alpha\beta = \frac{c}{a} \qquad \alpha\beta\gamma = -\frac{d}{a} :: learn
+Maclaurin series for $e^x$, $\sin x$ and $\cos x$ :: 1 + x + \frac{x^2}{2!} + \cdots \qquad x - \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots \qquad 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \cdots :: given
+# f.calc
+Volume of revolution about the $x$-axis and $y$-axis :: \pi\int_a^b y^2\,dx \qquad \pi\int_c^d x^2\,dy :: learn
+Integrals giving arcsin and arctan :: \int \frac{1}{\sqrt{a^2 - x^2}}\,dx = \arcsin\frac{x}{a} \qquad \int \frac{1}{a^2 + x^2}\,dx = \frac{1}{a}\arctan\frac{x}{a} :: given
+Mean value of a function :: \frac{1}{b - a}\int_a^b f(x)\,dx :: learn
+# f.vec
+Scalar product :: \mathbf{a} \cdot \mathbf{b} = |\mathbf{a}||\mathbf{b}|\cos\theta = a_1b_1 + a_2b_2 + a_3b_3 :: learn
+Vector equations of a line and a plane :: \mathbf{r} = \mathbf{a} + \lambda\mathbf{b} \qquad \mathbf{r} = \mathbf{a} + \lambda\mathbf{b} + \mu\mathbf{c} \qquad \mathbf{r} \cdot \mathbf{n} = \mathbf{a} \cdot \mathbf{n} :: learn
+Distance from $(\alpha, \beta, \gamma)$ to the plane $n_1x + n_2y + n_3z + d = 0$ :: \frac{|n_1\alpha + n_2\beta + n_3\gamma + d|}{\sqrt{n_1^2 + n_2^2 + n_3^2}} :: given
+# f.polar
+Area of a polar sector :: \frac{1}{2}\int r^2\,d\theta :: given
+# f.hyp
+Definitions of $\sinh x$ and $\cosh x$ :: \sinh x = \frac{e^x - e^{-x}}{2} \qquad \cosh x = \frac{e^x + e^{-x}}{2} :: learn
+Main hyperbolic identity :: \cosh^2 x - \sinh^2 x = 1 :: given
+Inverse hyperbolics as logs :: \text{arsinh}\,x = \ln\left(x + \sqrt{x^2 + 1}\right) \qquad \text{arcosh}\,x = \ln\left(x + \sqrt{x^2 - 1}\right) \qquad \text{artanh}\,x = \frac{1}{2}\ln\frac{1 + x}{1 - x} :: given
+Derivatives of $\sinh x$, $\cosh x$ and $\tanh x$ :: \cosh x \qquad \sinh x \qquad \text{sech}^2\,x :: given
+# f.de
+Integrating factor for $\frac{dy}{dx} + Py = Q$ :: e^{\int P\,dx} :: learn
+Simple harmonic motion :: \ddot{x} = -\omega^2x :: learn
+# fs.disc
+Expectation and variance :: E(X) = \Sigma xP(X = x) \qquad \text{Var}(X) = E(X^2) - [E(X)]^2 :: given
+# fs.pois
+Poisson probabilities, mean and variance :: P(X = x) = \frac{e^{-\lambda}\lambda^x}{x!} \qquad E(X) = \text{Var}(X) = \lambda :: given
+# fs.geo
+Geometric distribution :: P(X = x) = p(1 - p)^{x-1} \qquad E(X) = \frac{1}{p} \qquad \text{Var}(X) = \frac{1 - p}{p^2} :: given
+Negative binomial distribution :: P(X = x) = \binom{x - 1}{r - 1}p^r(1 - p)^{x-r} \qquad E(X) = \frac{r}{p} \qquad \text{Var}(X) = \frac{r(1 - p)}{p^2} :: given
+# fs.clt
+Central limit theorem :: \bar{X} \approx N\left(\mu, \frac{\sigma^2}{n}\right) :: learn
+# fs.chi
+Chi-squared statistic :: X^2 = \sum\frac{(O - E)^2}{E} = \sum\frac{O^2}{E} - N :: given
+Expected frequency in a contingency table :: \frac{\text{row total} \times \text{column total}}{\text{grand total}} :: learn
+# fs.pgf
+Mean and variance from a PGF :: E(X) = G'(1) \qquad \text{Var}(X) = G''(1) + G'(1) - [G'(1)]^2 :: given
+PGF of a sum of independent variables :: G_{X+Y}(t) = G_X(t) \times G_Y(t) :: given
+# d.cpa
+Total float :: \text{late finish} - \text{early start} - \text{duration} :: learn
+Lower bound for the number of workers :: \frac{\text{total of all durations}}{\text{critical time}}, \; \text{rounded up} :: learn
+# d.algo
+Time for an algorithm of order $n^k$ :: \text{new time} \approx \text{old time} \times \left(\frac{\text{new size}}{\text{old size}}\right)^k :: learn
+# p.meas
+Percentage uncertainty :: \frac{\text{absolute uncertainty}}{\text{value}} \times 100\% :: learn
+# p.part
+Specific charge :: \frac{\text{charge}}{\text{mass}} :: learn
+# p.quant
+Photon energy :: E = hf = \frac{hc}{\lambda} :: given
+Photoelectric equation :: hf = \phi + E_{k(max)} :: given
+De Broglie wavelength :: \lambda = \frac{h}{p} = \frac{h}{mv} :: given
+# p.wave
+First harmonic on a string :: f = \frac{1}{2l}\sqrt{\frac{T}{\mu}} :: given
+Double slit fringe spacing :: w = \frac{\lambda D}{s} :: given
+Diffraction grating :: d\sin\theta = n\lambda :: given
+Refraction and critical angle :: n_1\sin\theta_1 = n_2\sin\theta_2 \qquad \sin\theta_c = \frac{n_2}{n_1} :: given
+# p.mech
+Force and impulse :: F = \frac{\Delta(mv)}{\Delta t} \qquad F\Delta t = \Delta(mv) :: given
+Kinetic and gravitational potential energy :: E_k = \frac{1}{2}mv^2 \qquad \Delta E_p = mg\Delta h :: given
+Power :: P = \frac{\Delta W}{\Delta t} = Fv :: given
+# p.mat
+Young modulus :: E = \frac{\text{stress}}{\text{strain}} = \frac{FL}{A\Delta L} :: given
+Energy stored in a stretched wire or spring :: \frac{1}{2}F\Delta L :: given
+# p.elec
+Resistivity :: \rho = \frac{RA}{L} :: given
+Emf and internal resistance :: \varepsilon = I(R + r) :: given
+Resistors in parallel :: \frac{1}{R_T} = \frac{1}{R_1} + \frac{1}{R_2} + \cdots :: given
+Potential divider :: V_{out} = V_{in}\frac{R_2}{R_1 + R_2} :: learn
+# p.circ
+Centripetal acceleration and force :: a = \frac{v^2}{r} = \omega^2r \qquad F = \frac{mv^2}{r} = m\omega^2r :: given
+Simple harmonic motion :: a = -\omega^2x \qquad x = A\cos\omega t \qquad v = \pm\omega\sqrt{A^2 - x^2} :: given
+Period of a mass on a spring and of a simple pendulum :: T = 2\pi\sqrt{\frac{m}{k}} \qquad T = 2\pi\sqrt{\frac{l}{g}} :: given
+# p.therm
+Heating and changing state :: Q = mc\Delta\theta \qquad Q = ml :: given
+Ideal gas :: pV = nRT = NkT :: given
+Kinetic theory :: pV = \frac{1}{3}Nm(c_{rms})^2 \qquad \frac{1}{2}m(c_{rms})^2 = \frac{3}{2}kT :: given
+# p.grav
+Newton's law of gravitation :: F = \frac{Gm_1m_2}{r^2} :: given
+Radial field strength and potential :: g = \frac{GM}{r^2} \qquad V = -\frac{GM}{r} :: given
+Speed in a circular orbit, and escape velocity :: v = \sqrt{\frac{GM}{r}} \qquad v_{esc} = \sqrt{\frac{2GM}{r}} :: learn
+# p.efield
+Coulomb's law :: F = \frac{1}{4\pi\varepsilon_0}\frac{Q_1Q_2}{r^2} :: given
+Radial field strength and potential from a charge :: E = \frac{1}{4\pi\varepsilon_0}\frac{Q}{r^2} \qquad V = \frac{1}{4\pi\varepsilon_0}\frac{Q}{r} :: given
+Uniform field :: E = \frac{V}{d} :: given
+# p.cap
+Capacitance of parallel plates :: C = \frac{A\varepsilon_0\varepsilon_r}{d} :: given
+Energy stored in a capacitor :: E = \frac{1}{2}QV = \frac{1}{2}CV^2 = \frac{1}{2}\frac{Q^2}{C} :: given
+Discharging and charging :: Q = Q_0e^{-t/RC} \qquad Q = Q_0\left(1 - e^{-t/RC}\right) :: given
+Time to halve :: T_{1/2} = RC\ln 2 \approx 0.69RC :: learn
+# p.mag
+Force on a wire and on a moving charge :: F = BIl \qquad F = BQv :: given
+Flux linkage and induced emf :: N\Phi = BAN\cos\theta \qquad \varepsilon = N\frac{\Delta\Phi}{\Delta t} :: given
+Rotating coil :: \varepsilon = BAN\omega\sin\omega t :: given
+Radius of a charge's path in a magnetic field :: r = \frac{mv}{BQ} :: learn
+Transformer :: \frac{N_s}{N_p} = \frac{V_s}{V_p} \qquad \text{efficiency} = \frac{I_sV_s}{I_pV_p} :: given
+# p.nuc
+Radioactive decay :: N = N_0e^{-\lambda t} \qquad A = \lambda N \qquad T_{1/2} = \frac{\ln 2}{\lambda} :: given
+Nuclear radius :: R = R_0A^{1/3} :: given
+Inverse square law for gamma :: I = \frac{k}{x^2} :: given
+# a.tel
+Magnification in normal adjustment :: M = \frac{f_o}{f_e} :: given
+Rayleigh criterion :: \theta \approx \frac{\lambda}{D} :: given
+# a.star
+Apparent and absolute magnitude ($d$ in parsecs) :: m - M = 5\log\frac{d}{10} :: given
+Wien's displacement law :: \lambda_{max}T = 2.9 \times 10^{-3}\text{ m K} :: given
+Stefan's law :: P = \sigma AT^4 :: given
+Schwarzschild radius :: R_s \approx \frac{2GM}{c^2} :: given
+Ratio of brightness for a difference in magnitude :: \frac{I_A}{I_B} = 2.51^{m_B - m_A} :: learn
+# a.cos
+Red shift ($v$ much less than $c$) :: \frac{\Delta f}{f} = \frac{v}{c} \qquad z = \frac{\Delta\lambda}{\lambda} = -\frac{v}{c} :: given :: Here $v$ is positive for a source coming **towards** you. For a source moving away, wavelength increases and the speed is $c\frac{\Delta\lambda}{\lambda}$.
+Hubble's law :: v = Hd :: given
+Age of the universe :: t \approx \frac{1}{H} :: learn
+# c.data
+Size of a bitmap image, in bits :: \text{width} \times \text{height} \times \text{colour depth} :: learn
+Size of a sound file, in bits :: \text{sample rate} \times \text{bit depth} \times \text{seconds} \times \text{channels} :: learn
+# c.bool
+De Morgan's laws :: \neg(A \land B) = \neg A \lor \neg B \qquad \neg(A \lor B) = \neg A \land \neg B :: learn
+Distribution and absorption :: A \land (B \lor C) = (A \land B) \lor (A \land C) \qquad A \lor (A \land B) = A :: learn
+Half adder :: S = A \oplus B \qquad C = A \land B :: learn
+# c.net
+PageRank :: PR(A) = (1 - d) + d\left(\frac{PR(T_1)}{C(T_1)} + \cdots + \frac{PR(T_n)}{C(T_n)}\right) :: learn :: $C(T)$ is the number of links out of page $T$ and $d$ is usually 0.85.
+# c.algo
+A* search :: f(n) = g(n) + h(n) :: learn :: $g$ is the distance so far and $h$ the estimate of the distance left.

@@ -1,0 +1,132 @@
+# c.cpu
+What do the PC, MAR, MDR, CIR and ACC hold? :: - PC: address of the next instruction // - MAR: address being read or written // - MDR: data or instruction just read, or about to be written // - CIR: the current instruction // - ACC: results from the ALU
+Describe the fetch stage. :: PC copied to MAR. PC incremented. Address sent on the address bus and a read signal on the control bus. The contents come back on the data bus to the MDR, then go to the CIR.
+What do the three buses carry, and in which directions? :: - Data: data and instructions, both ways // - Address: addresses, from the CPU only // - Control: signals such as read, write and clock, both ways
+Name three factors that affect CPU performance, and a limit on each. :: - Clock speed: more cycles per second, but more heat // - Cores: more done at once, but only if the task can be split // - Cache: faster access to common data, but small and expensive
+What is pipelining, and when does it go wrong? :: Fetching one instruction while decoding another and executing a third. A **branch** means the pipeline must be flushed.
+Compare Von Neumann and Harvard architectures. :: Von Neumann: one memory and one set of buses for data and instructions. // Harvard: separate memory and buses for each, so both can be fetched at once.
+Compare CISC and RISC. :: - CISC: many complex instructions, taking several cycles; shorter programs; more complex hardware. // - RISC: few simple instructions, each about one cycle; easy to pipeline; more RAM used; lower power.
+What is a GPU good for besides graphics? :: Doing the **same operation on lots of data at once** (SIMD): machine learning, modelling, data mining, breaking encryption.
+Compare magnetic, flash and optical storage. :: - Magnetic: large and cheap, but moving parts // - Flash: fast, tough and low power, but dearer and limited writes // - Optical: cheap to hand out, but small and slow
+What are RAM and ROM for? :: RAM: volatile, holds programs and data in use. // ROM: non-volatile, holds the bootstrap loader.
+
+# c.os
+What are the main jobs of an operating system? :: Memory management, processor scheduling, interrupt handling, file management, device control through drivers, user interface, security.
+Compare paging and segmentation. :: - Paging: memory split into **fixed-size** physical blocks. // - Segmentation: split into **logical** parts of different sizes, such as a function.
+What is virtual memory, and what is disk thrashing? :: Using secondary storage as if it were RAM by swapping pages. // Thrashing: spending more time swapping pages than doing work.
+What happens when an interrupt is raised? :: It is checked at the **end** of each fetch-decode-execute cycle. If its priority is higher than the current task, registers are pushed onto a stack, the service routine runs, then registers are popped.
+Name five scheduling algorithms. :: Round robin, first come first served, shortest job first, shortest remaining time, multi-level feedback queues.
+What is the drawback of shortest job first? :: Long jobs may starve, and the time each job needs must be known.
+Name five types of operating system. :: Distributed, embedded, multi-tasking, multi-user, real-time.
+What is a real-time operating system? :: One that is guaranteed to respond within a set time, for example in a flight control system.
+What are BIOS and device drivers? :: BIOS: the first program run; it tests the hardware and loads the operating system. // Driver: software that lets the operating system talk to a particular piece of hardware.
+What is a virtual machine? Give two uses. :: Software that behaves like a computer. Running intermediate code such as Java bytecode, and running one operating system inside another.
+
+# c.dev
+Compare compilers and interpreters. :: - Compiler: translates all code at once into an executable that runs fast, without the source. // - Interpreter: translates and runs line by line; stops at the first error, so good for testing, but slower.
+What are the four stages of compilation? :: Lexical analysis, syntax analysis, code generation, optimisation.
+What happens in lexical analysis? :: Comments and white space are removed. The code becomes **tokens**. Names go in a **symbol table**.
+What happens in syntax analysis? :: Tokens are checked against the rules of the language, building an **abstract syntax tree**. Errors are reported.
+What do a linker, a loader and a library do? :: - Library: ready-made, tested, compiled code // - Linker: joins compiled code with libraries, statically or dynamically // - Loader: puts the program in memory
+Compare waterfall, spiral, agile/extreme programming and RAD. :: - Waterfall: stages in order; clear, but hard to change // - Spiral: repeats with **risk** analysis; good for large risky projects // - Extreme programming: pair programming, frequent releases, high quality // - RAD: repeated **prototypes** with user feedback
+Compare open source and closed source software. :: - Open: source code available to change and share; may lack support. // - Closed: source kept secret and sold under licence; supported, but users can't change it.
+What is the difference between applications and utilities? :: Applications do a job for the user, such as a word processor. Utilities maintain the system, such as backup or compression.
+
+# c.lang
+What are the four ideas of object-oriented programming? :: - Class and object: a template and an instance of it // - Encapsulation: private attributes reached through public methods // - Inheritance: a subclass takes on attributes and methods // - Polymorphism: the same method acts differently in different classes
+What are the four addressing modes? :: - Immediate: the operand **is** the value // - Direct: operand is the address of the value // - Indirect: operand is the address of the address // - Indexed: operand + index register gives the address
+What do the LMC branch instructions do? :: BRA: always branch. BRZ: branch if the accumulator is **zero**. BRP: branch if it is **zero or positive**.
+Why are there different programming paradigms? :: Different problems suit different approaches: procedural for step by step tasks, object-oriented for large systems of things that interact, assembly for direct hardware control.
+What does the constructor do? :: It runs when an object is created with `new`, setting the starting values of its attributes.
+In OCR pseudocode, how is inheritance written, and how is the parent constructor called? :: `class Dog inherits Pet` // `super.new(name)`
+
+# c.comp
+Compare lossy and lossless compression. :: Lossy removes data for good, giving smaller files: JPEG, MP3. // Lossless lets the original be rebuilt exactly: needed for text and programs.
+How does dictionary compression work? :: Repeated patterns are stored once in a dictionary and replaced by a shorter reference. The dictionary must be stored too.
+Compare symmetric and asymmetric encryption. :: - Symmetric: one shared key; fast, but the key must be exchanged safely. // - Asymmetric: a public and a private key; what one locks only the other unlocks; slower.
+How is a digital signature made and checked? :: The sender hashes the message and encrypts the hash with their **private** key. The receiver decrypts it with the sender's **public** key and compares it with their own hash of the message.
+What makes a good hash function? :: One-way, quick, few collisions, output smaller than the input, and always the same output for the same input.
+Why are passwords stored as hashes? :: The original can't be worked out from the hash if it is stolen. At log-in, the typed password is hashed and compared.
+
+# c.db
+Define primary, foreign, composite and secondary keys. :: - Primary: uniquely identifies each record // - Foreign: a primary key from another table, making a link // - Composite: two or more fields that together are unique // - Secondary: indexed for faster searching
+State first, second and third normal form. :: - 1NF: no repeating groups, values atomic, a primary key // - 2NF: 1NF and no **partial** dependencies on part of a composite key // - 3NF: 2NF and no dependencies on **non-key** fields
+What does ACID stand for? :: - Atomicity: all of a transaction happens or none does // - Consistency: rules are kept // - Isolation: transactions don't affect each other // - Durability: once done, it stays done
+What is referential integrity? :: Every foreign key value must match an existing primary key, so there are no orphan records.
+What is record locking and what problem can it cause? :: A record being edited can't be changed by others. Two users each waiting for the other's record leads to **deadlock**.
+How is a many-to-many relationship dealt with? :: Add a linking table with a foreign key to each side.
+What do these SQL keywords do: LIKE, wildcard %, JOIN? :: LIKE matches a pattern. The % (or * at OCR) stands for any characters. JOIN combines rows from tables where a key matches.
+
+# c.net
+Name the four TCP/IP layers and what each does. :: - Application: protocols such as HTTP // - Transport: splits into packets, numbers them, adds ports // - Internet: adds IP addresses and routes // - Link: adds MAC addresses and sends on the hardware
+Compare packet and circuit switching. :: - Packet: data split up and sent by different routes, then put in order; uses the network well and avoids faults. // - Circuit: one fixed route for the whole time; steady, but wastes capacity.
+What do DNS, a router, a switch and a gateway do? :: - DNS: turns a domain name into an IP address // - Router: sends packets between networks // - Switch: sends frames to the right device on a network // - Gateway: joins networks with different protocols
+Compare client-server and peer-to-peer networks. :: - Client-server: central control, backup and security; costly and relies on the server. // - Peer-to-peer: cheap and no single point of failure, but hard to manage.
+What is a packet made of? :: Header (sender, receiver, packet number, protocol), payload, and trailer (error check such as a checksum).
+What do FTP, SMTP, IMAP, POP3 and HTTPS do? :: FTP: transfers files. SMTP: sends email. IMAP: reads email kept on the server. POP3: downloads email. HTTPS: encrypted web pages.
+How do firewalls, proxies and encryption protect a network? :: - Firewall: filters packets by rules // - Proxy: stands between users and the internet, hiding addresses and caching // - Encryption: makes intercepted data unreadable
+When is processing better on the client, and when on the server? :: - Client: quick feedback, such as checking a form, and less load on the server. // - Server: anything that must be trusted, private data, and big databases.
+What does a page's PageRank depend on? :: The number of pages linking to it, the rank of those pages, how many links each has, and the damping factor (usually 0.85).
+How does a search engine index the web? :: Crawlers follow links from page to page, recording words, positions and metadata in an index that is searched later.
+What is the difference between id and class in CSS? :: An `id` (#) is for **one** element. A `class` (.) can be used by many.
+
+# c.data
+How do you negate a number in two's complement? :: Flip all the bits and add 1. The leftmost bit has a **negative** place value.
+What is the range of an 8-bit two's complement number? :: $-128$ to 127
+How do you spot a normalised floating point number? :: The mantissa starts 01 (positive) or 10 (negative).
+What does a longer mantissa or a longer exponent give? :: Mantissa: more **precision**. Exponent: more **range**.
+How do you add two floating point numbers? :: Make the exponents the same, shift the mantissa to match, add, then normalise.
+What do AND, OR and XOR masks do? :: AND with 0 clears bits and keeps those with 1. OR with 1 sets bits. XOR with 1 flips bits.
+Compare ASCII and Unicode. :: ASCII: 7 bits, 128 characters. Unicode: far more bits, covering the world's languages and symbols, and it matches ASCII for the first 128.
+What does a logical shift left or right by $n$ places do to an unsigned integer? :: Left multiplies by $2^n$. Right divides by $2^n$, losing any remainder.
+
+# c.struct
+How do stacks and queues differ? :: Stack: last in, first out, with one pointer. Queue: first in, first out, with a front and a rear pointer.
+How do you test whether a circular queue of size $n$ is full? :: `(rear + 1) MOD n == front` when one space is left empty, or keep a count of items.
+How do arrays, records, lists and tuples differ? :: - Array: one type, fixed size // - Record: fields of different types // - List: can grow, mixed types // - Tuple: can't be changed once made
+Compare arrays and linked lists. :: - Array: straight to any item by index; fixed size; inserting means shifting. // - Linked list: grows and shrinks, easy inserting by changing pointers; must be followed from the start; pointers use memory.
+How do you delete a node with two children from a binary search tree? :: Replace it with its in-order successor (the leftmost node of its right subtree), then delete that one.
+Compare an adjacency matrix and an adjacency list. :: - Matrix: quick to check an edge; wastes space for sparse graphs. // - List: stores only edges that exist; slower to check one.
+What is a collision in a hash table, and how can it be handled? :: Two keys give the same address. Use the next free space (linear probing), or a linked list at each address.
+
+# c.bool
+State De Morgan's laws. :: $\neg(A \lor B) = \neg A \land \neg B$ // $\neg(A \land B) = \neg A \lor \neg B$
+State the absorption laws. :: $A \lor (A \land B) = A$ // $A \land (A \lor B) = A$
+What are the rules for groups in a Karnaugh map? :: Groups of 1, 2, 4 or 8 ones, as **large** as possible, in rectangles. They may overlap and wrap round the edges. Every 1 is covered.
+What are the outputs of a half adder? :: Sum $= A \oplus B$, carry $= A \land B$
+How is a full adder built? :: From two half adders and an OR gate for the carry. It takes a carry in as well as $A$ and $B$.
+What does a D-type flip-flop do? :: It stores one bit. The output $Q$ takes the value of D at the **rising edge** of the clock and holds it until the next.
+
+# c.law
+What do the Data Protection Act, Computer Misuse Act, Copyright Designs and Patents Act and RIPA cover? :: - DPA 2018: how personal data is held and used // - CMA 1990: unauthorised access to computers // - CDPA 1988: copying work without permission // - RIPA 2000: when public bodies may monitor communications
+What are the three original offences in the Computer Misuse Act 1990? :: - Unauthorised access to computer material // - Unauthorised access with intent to commit further crimes // - Unauthorised changes to computer material
+Which discussion topics does the OCR specification list? :: Computers in the workforce, automated decisions, artificial intelligence, environmental effects, censorship and the internet, monitoring behaviour, analysing personal information, piracy and offensive communications, layout, colour and character sets.
+How do you score well on a 9 or 12 mark discussion? :: Give both sides with specific points, link each to the **scenario**, explain the effects on different people, and finish with a supported conclusion.
+
+# c.think
+Define abstraction and give a use. :: Removing unnecessary detail to focus on what matters. A map of the Underground shows stations and links but not true distances.
+What does thinking ahead include? :: Working out inputs, outputs and preconditions, and using caching and reusable components.
+What is caching in thinking ahead, and what is the drawback? :: Storing data that may be needed again so it can be reached faster. If the guess is wrong, time and memory are wasted, and cached data may be out of date.
+What is concurrent thinking, and what limits it? :: Finding parts of a problem that can be worked on at the same time. Parts that depend on each other's results must wait, and coordinating has a cost.
+What are decomposition and stepwise refinement? :: Breaking a problem into smaller parts, and breaking those again until each can be written as one module.
+
+# c.prog
+What must every recursive routine have? :: A **base case** that stops it, and a call to itself that moves towards the base case.
+Compare recursion and iteration. :: - Recursion: shorter and natural for trees; each call uses stack space, risking **stack overflow**. // - Iteration: uses less memory and is often faster, but may be longer to write.
+Compare passing by value and by reference. :: - By value: a **copy** is passed; the original is unchanged. // - By reference: the **address** is passed; changes affect the original.
+Compare local and global variables. :: - Local: exists only in its subroutine; same name can be reused; safer. // - Global: reached from anywhere, but hard to trace changes and uses memory all the time.
+What makes a problem solvable by computers? :: It can be written as an algorithm that finishes in a reasonable time with the resources available.
+Define backtracking, heuristics, data mining, performance modelling and visualisation. :: - Backtracking: build a solution step by step, going back at a dead end // - Heuristic: a rule of thumb giving a good enough answer quickly // - Data mining: finding patterns in large data // - Performance modelling: testing behaviour by simulation // - Visualisation: showing data so patterns are easy to see
+What IDE features help with debugging? :: Breakpoints, stepping, variable watch, error diagnostics, syntax highlighting.
+Compare black-box and white-box testing. :: Black-box: test inputs against expected outputs without seeing the code. // White-box: test every path through the code.
+
+# c.algo
+Give the time complexity of linear search, binary search and hash table look-up. :: $O(n)$, $O(\log n)$, $O(1)$
+Give the average and worst time complexity of bubble, insertion, merge and quick sort. :: - Bubble and insertion: $O(n^2)$, best case $O(n)$ // - Merge: always $O(n\log n)$ // - Quick: $O(n\log n)$ on average, $O(n^2)$ at worst
+How does space use compare for merge sort and quick sort? :: Merge sort needs $O(n)$ extra memory. Quick sort works in place, needing only the stack, $O(\log n)$ on average.
+What must be true for a binary search? :: The data must be **sorted**.
+How is A* different from Dijkstra's algorithm? :: A* adds a **heuristic** estimate of the distance left: $f = g + h$. It heads towards the goal, so usually visits fewer nodes.
+What must be true of an A* heuristic to be sure of the shortest path? :: It must never **overestimate** the distance left.
+Which structures do depth-first and breadth-first traversal use? :: Depth-first: a **stack** (or recursion). Breadth-first: a **queue**.
+In what order do pre-order, in-order and post-order visit? :: - Pre: node, left, right // - In: left, node, right // - Post: left, right, node // In-order on a binary search tree gives sorted order.
+Put these in order of growth: $n^2$, $\log n$, $2^n$, 1, $n\log n$, $n$. :: $1$, $\log n$, $n$, $n\log n$, $n^2$, $2^n$

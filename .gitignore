@@ -1,0 +1,7 @@
+/target
+# your own progress
+/data
+# the exam boards' booklets are their copyright; the program fetches them
+/booklets
+/Revision.exe
+/dist

@@ -1,0 +1,138 @@
+# m.proof
+How does a proof by contradiction start and end? :: Assume the statement is **false**. Reason correctly until you reach something impossible. Say what contradicts what, then conclude the statement must be true.
+What is the first line of the proof that $\sqrt{2}$ is irrational? :: Assume $\sqrt{2} = \frac{a}{b}$ where $a$ and $b$ are integers with **no common factors**. // Both turn out to be even, which is the contradiction.
+What is the key step in proving there are infinitely many primes? :: Assume a complete list $p_1, \ldots, p_n$ and form $N = p_1p_2\cdots p_n + 1$. No prime on the list divides $N$, as each leaves remainder 1.
+How do you write a general odd number, and two consecutive even numbers? :: Odd: $2n + 1$. Consecutive even: $2n$ and $2n + 2$, with $n$ an integer.
+How many counter-examples disprove a statement? How many examples prove it? :: One counter-example is enough to disprove. No number of examples proves a general statement, unless you have checked **every** case (exhaustion).
+How do you show a quadratic such as $n^2 - 4n + 7$ is always positive? :: Complete the square: $(n - 2)^2 + 3 \ge 3 > 0$, since a square is never negative.
+
+# m.alg
+What does the discriminant tell you? :: $b^2 - 4ac > 0$: two distinct real roots // $b^2 - 4ac = 0$: one repeated root // $b^2 - 4ac < 0$: no real roots
+How do you solve a quadratic inequality safely? :: Find the critical values, **sketch**, then read off the region. Below the axis gives one interval; above gives two, joined with "or".
+When may you multiply an inequality by an expression containing $x$? :: Only if you know its sign. Otherwise multiply by its **square**, which is never negative.
+What is the factor theorem for a factor $(ax - b)$? :: $(ax - b)$ is a factor of $f(x)$ exactly when $f\left(\frac{b}{a}\right) = 0$.
+When does a function have an inverse, and how are the domain and range related? :: It must be **one-to-one**. The domain of $f^{-1}$ is the range of $f$, and the range of $f^{-1}$ is the domain of $f$.
+What does $fg(x)$ mean? :: $f(g(x))$: do $g$ first, then $f$. The range of $g$ must fit inside the domain of $f$.
+How is the graph of $y = f(2x + 6)$ obtained from $y = f(x)$? :: Translate 6 left, then stretch by scale factor $\frac{1}{2}$ in the $x$ direction. // Equivalently, stretch first and then translate by 3 left, as $2x + 6 = 2(x + 3)$.
+How do $y = |f(x)|$ and $y = f(|x|)$ differ? :: $|f(x)|$ reflects the parts below the $x$-axis upwards. // $f(|x|)$ throws away the left half and reflects the right half in the $y$-axis.
+What form of partial fractions goes with a repeated factor $(x - a)^2$? :: $\frac{A}{x - a} + \frac{B}{(x - a)^2}$
+What must you do first if a fraction is improper (top degree at least the bottom degree)? :: Divide, or add a polynomial part, before using partial fractions.
+
+# m.coord
+What are the three circle facts used most in coordinate geometry? :: - A tangent is perpendicular to the radius at that point. // - The perpendicular from the centre bisects a chord. // - The angle in a semicircle is a right angle.
+How do you tell whether a line meets a circle? :: Substitute the line into the circle and use the discriminant: two points, a tangent, or no intersection.
+How do you find the centre of a circle through three points? :: Find the perpendicular bisectors of two of the chords and solve them simultaneously.
+How do you find the domain and range of a curve given by parametric equations? :: The domain of $f$ is the range of $x(t)$. The range of $f$ is the range of $y(t)$.
+How do you find where a parametric curve meets a line or an axis? :: Substitute $x(t)$ and $y(t)$ into the line's equation, solve for $t$, then find the points.
+
+# m.seq
+When does a geometric series converge? :: When $|r| < 1$. Then $S_{\infty} = \frac{a}{1 - r}$.
+When is the expansion of $(1 + bx)^n$ valid if $n$ is not a positive integer? :: When $|bx| < 1$, that is $|x| < \frac{1}{|b|}$.
+What must you do before expanding $(4 + x)^{1/2}$? :: Take out the 4: $4^{1/2}\left(1 + \frac{x}{4}\right)^{1/2} = 2\left(1 + \frac{x}{4}\right)^{1/2}$.
+How do you use logs to find the least $n$ when $r^n < k$ with $0 < r < 1$? :: $n\ln r < \ln k$, and dividing by $\ln r$ **reverses** the inequality because $\ln r$ is negative.
+What are increasing, decreasing and periodic sequences? :: Increasing: $u_{n+1} > u_n$ for all $n$. Decreasing: $u_{n+1} < u_n$ for all $n$. Periodic: terms repeat, $u_{n+k} = u_n$, with order $k$.
+
+# m.trig
+Which identities link $\sec$, $\tan$, $\cosec$ and $\cot$? :: $1 + \tan^2\theta = \sec^2\theta$ // $1 + \cot^2\theta = \cosec^2\theta$
+Give the three forms of $\cos 2A$. :: $\cos^2 A - \sin^2 A$ // $2\cos^2 A - 1$ // $1 - 2\sin^2 A$
+What are the domain and range of $\arcsin x$ and $\arccos x$? :: Domain of both: $-1 \le x \le 1$. // Range of arcsin: $-\frac{\pi}{2} \le y \le \frac{\pi}{2}$. Range of arccos: $0 \le y \le \pi$.
+Why should you never divide a trig equation by $\sin x$ or $\cos x$ without thinking? :: You lose the solutions where it is zero. Factorise instead.
+How do you find all solutions of $\sin(2x + 30°) = k$ for $0 \le x \le 360°$? :: Change the interval **first**: $30° \le 2x + 30° \le 750°$. Find every solution there, then solve each for $x$.
+What are the maximum and minimum of $R\cos(\theta - \alpha) + k$? :: Maximum $k + R$ when $\theta = \alpha$. Minimum $k - R$ when $\theta = \alpha + 180°$.
+What are the exact values of $\sin$, $\cos$ and $\tan$ of 60°? :: $\sin 60° = \frac{\sqrt{3}}{2}$, $\cos 60° = \frac{1}{2}$, $\tan 60° = \sqrt{3}$
+
+# m.exp
+State the three laws of logarithms. :: $\log a + \log b = \log ab$ // $\log a - \log b = \log\frac{a}{b}$ // $k\log a = \log a^k$
+If $y = ax^n$, which graph is a straight line, and what do its gradient and intercept give? :: $\log y$ against $\log x$: gradient $n$, intercept $\log a$.
+If $y = kb^x$, which graph is a straight line, and what do its gradient and intercept give? :: $\log y$ against $x$: gradient $\log b$, intercept $\log k$.
+What must you check after solving a log equation? :: That every log in the **original** equation has a positive argument. Reject solutions that fail.
+What is special about the gradient of $e^{kx}$? :: The gradient is $ke^{kx}$, which is proportional to the function itself. This is why it models growth and decay.
+Give two ways to criticise an exponential growth model. :: - It predicts unlimited growth, which is unrealistic in the long run. // - It treats a changing rate or a whole-number quantity as smooth and constant. // Always link the criticism to the context.
+
+# m.diff
+What is the definition of the derivative from first principles? :: $$f'(x) = \lim_{h \to 0}\frac{f(x + h) - f(x)}{h}$$
+How do you decide the nature of a stationary point? :: $\frac{d^2y}{dx^2} > 0$: minimum. $\frac{d^2y}{dx^2} < 0$: maximum. // If it is zero, check the sign of the gradient on each side.
+What is a point of inflection? :: A point where the curve changes between convex and concave, so $\frac{d^2y}{dx^2}$ **changes sign**. Being zero is not enough.
+What are convex and concave? :: Convex: $f''(x) \ge 0$, curving upwards like a cup. Concave: $f''(x) \le 0$.
+How do you find $\frac{dy}{dx}$ for parametric equations? :: $$\frac{dy}{dx} = \frac{dy/dt}{dx/dt}$$
+What is the derivative of $a^x$, and why? :: $a^x\ln a$, since $a^x = e^{x\ln a}$.
+What does implicit differentiation do to $y^2$ and to $xy$? :: $\frac{d}{dx}(y^2) = 2y\frac{dy}{dx}$ // $\frac{d}{dx}(xy) = y + x\frac{dy}{dx}$
+How do you tackle a connected rates question? :: Write the rate you know and the one you want, join them with the chain rule, for example $\frac{dV}{dt} = \frac{dV}{dr} \times \frac{dr}{dt}$, then put in the values last.
+
+# m.int
+How do you integrate $\sin^2 x$ and $\cos^2 x$? :: Use the double angle formula: // $\sin^2 x = \frac{1}{2}(1 - \cos 2x)$ and $\cos^2 x = \frac{1}{2}(1 + \cos 2x)$
+How do you integrate $\ln x$? :: By parts, as $1 \times \ln x$: the answer is $x\ln x - x + c$.
+How do you choose $u$ in integration by parts? :: Choose the part that gets simpler when differentiated: ln first, then powers of $x$, then exponentials and trig.
+What is $\int \frac{f'(x)}{f(x)}\,dx$? :: $\ln|f(x)| + c$
+What must change when you substitute in a definite integral? :: The function, the $dx$ and the **limits**.
+How do you find the area between two curves? :: Integrate (upper minus lower) between the points of intersection. If they cross, split the integral.
+What is the method for a separable differential equation? :: Get all $y$ with $dy$ and all $x$ with $dx$, integrate both sides, add **one** constant, then use the given condition to find it.
+What is the area under a parametric curve? :: $$\int y\,\frac{dx}{dt}\,dt$$ // with the limits changed to values of $t$.
+What does $\lim_{\delta x \to 0} \sum_{x=a}^{b} f(x)\,\delta x$ mean? :: It is the definite integral $\int_a^b f(x)\,dx$.
+
+# m.num
+What must you write to show a root lies in an interval? :: Work out $f$ at both ends, say there is a **change of sign**, say $f$ is **continuous**, and conclude there is a root between.
+When does a change of sign test fail? :: - If there is a discontinuity, such as an asymptote, in the interval. // - If there is an even number of roots, or a repeated root, no sign change shows.
+When does the iteration $x_{n+1} = g(x_n)$ converge to a root? :: When $|g'(x)| < 1$ near the root. $g' > 0$ gives a staircase, $g' < 0$ gives a cobweb.
+Why might Newton-Raphson fail? :: The start is at or near a stationary point, where $f'(x)$ is close to 0, so the tangent goes far away or never meets the axis.
+When does the trapezium rule overestimate? :: When the curve is **convex**, since the straight tops lie above it. It underestimates when concave.
+
+# m.vec
+How do you show three points $A$, $B$ and $C$ are on a straight line? :: Show $\overrightarrow{AB} = k\,\overrightarrow{BC}$, so they are parallel, and say they **share the point** $B$.
+How do you find a unit vector in the direction of $\mathbf{a}$? :: $\frac{\mathbf{a}}{|\mathbf{a}|}$
+How do you compare coefficients in a vector geometry problem? :: Write the same vector along two routes. If $\mathbf{a}$ and $\mathbf{b}$ are not parallel, the coefficients of $\mathbf{a}$ must match, and so must those of $\mathbf{b}$.
+What must be true of the sides of a parallelogram $ABCD$? :: $\overrightarrow{AB} = \overrightarrow{DC}$. Watch the order of the letters.
+
+# s.data
+Describe simple random, systematic and stratified sampling. :: - Simple random: every sample of that size is equally likely; number the list and use random numbers. // - Systematic: every $k$th item from a random start. // - Stratified: random samples from each group, in proportion to the group's size.
+How do quota and opportunity sampling differ from random sampling? :: They need no sampling frame, but they are **not random**, so they may be biased.
+What are the two usual definitions of an outlier? :: - More than $1.5 \times$ IQR beyond the quartiles. // - More than 2 (or 3) standard deviations from the mean. // The question tells you which to use.
+In a histogram, what represents frequency? :: The **area** of the bar: frequency density × class width, times a constant if the scale is not direct.
+How should you compare two distributions? :: Compare one measure of location and one of spread, using figures, **in context**. Pair the mean with the standard deviation, or the median with the IQR.
+What does "tr" mean in the Pearson large data set, and what do you do with it? :: A trace of rain: less than 0.05 mm. Treat it as 0 in calculations. (Some readings are "n/a", not available, and must be left out.)
+Which weather stations are in the Pearson large data set? :: UK: Camborne, Heathrow, Hurn, Leeming, Leuchars. // Overseas: Beijing, Jacksonville, Perth. // The data covers May to October in 1987 and 2015.
+
+# s.prob
+What is the test for independence of $A$ and $B$? :: $P(A \cap B) = P(A) \times P(B)$, or $P(A \mid B) = P(A)$. Show the numbers.
+How do mutually exclusive and independent events differ? :: Mutually exclusive: they cannot both happen, $P(A \cap B) = 0$. // Independent: one does not affect the chance of the other. Events with non-zero probability cannot be both.
+How do you write $P(A \mid B)$ from a Venn diagram? :: $\frac{P(A \cap B)}{P(B)}$: only look inside $B$.
+
+# s.dist
+What four conditions does a binomial model need? :: - A fixed number of trials // - Two outcomes in each trial // - A constant probability of success // - Independent trials
+When can $B(n, p)$ be approximated by a normal, and with what mean and variance? :: When $n$ is large and $p$ is close to 0.5. // $\mu = np$, $\sigma^2 = np(1 - p)$, with a **continuity correction**.
+For the normal approximation, what does $P(X \ge 20)$ become? :: $P(Y > 19.5)$. And $P(X > 20)$ becomes $P(Y > 20.5)$.
+Where are the points of inflection of a normal curve? :: At $\mu \pm \sigma$.
+Roughly what proportion of a normal distribution lies within 1, 2 and 3 standard deviations? :: 68%, 95% and 99.7%.
+Why might a normal model be unsuitable? :: The data is skewed, discrete with few values, or the model gives a real chance of impossible values such as negative lengths.
+
+# s.hyp
+What is the significance level of a test? :: The probability of rejecting $H_0$ when it is actually true.
+What is the actual significance level in a binomial test? :: The probability of the critical region under $H_0$. It is usually less than the stated level because the distribution is discrete.
+How should you word the conclusion of a hypothesis test? :: State whether you reject $H_0$, then in context and without certainty: "there is sufficient evidence at the 5% level to suggest that…". Never say it is proved.
+What are the hypotheses for a two-tailed correlation test? :: $H_0: \rho = 0$, $H_1: \rho \ne 0$. Use $\rho$, the **population** coefficient, not $r$.
+What is the distribution of the sample mean for $X \sim N(\mu, \sigma^2)$? :: $\bar{X} \sim N\left(\mu, \frac{\sigma^2}{n}\right)$
+What does the product moment correlation coefficient measure? :: The strength of **linear** association, from $-1$ to 1. It does not show that one causes the other.
+Why is it risky to use a regression line outside the range of the data? :: That is extrapolation: the pattern may not continue. Also, only use the line of $y$ on $x$ to predict $y$.
+
+# k.kin
+What do the gradient and area give on displacement, velocity and acceleration graphs? :: - Displacement-time: gradient = velocity // - Velocity-time: gradient = acceleration, area = displacement // - Acceleration-time: area = change in velocity
+When can you use the suvat equations? :: Only when the acceleration is **constant**. Otherwise use calculus.
+How do you find total distance, not displacement, when a particle turns round? :: Find when $v = 0$, integrate each part separately, and add the sizes.
+In vector motion, how do you find when a particle is moving north-east, or due north? :: North-east: the $\mathbf{i}$ and $\mathbf{j}$ components of velocity are equal and positive. // Due north: the $\mathbf{i}$ component is zero and $\mathbf{j}$ is positive.
+
+# k.proj
+What are the assumptions of the projectile model? :: The object is a particle, there is no air resistance or spin, and $g$ is constant. So the horizontal velocity is constant.
+What is true at the highest point of a projectile's path? :: The **vertical** velocity is zero. The horizontal velocity is unchanged.
+How do you find the direction of motion of a projectile at a given time? :: $\tan\theta = \frac{v_y}{v_x}$ using the components of velocity, not of position.
+
+# k.force
+What does "smooth pulley, light inextensible string" let you assume? :: - Smooth pulley: the tension is the same on both sides. // - Light string: the tension is the same all along it. // - Inextensible: both particles have accelerations of the same size.
+When does friction equal $\mu R$? :: When the object is moving, or **on the point** of moving. Otherwise friction is just as big as it needs to be: $F \le \mu R$.
+What is the normal reaction on a slope if a force also acts at an angle? :: Resolve perpendicular to the plane. It is only $mg\cos\alpha$ if nothing else acts in that direction.
+How do you find the force a string exerts on a pulley? :: Combine the two tensions as vectors. For strings at right angles it is $T\sqrt{2}$ along the bisector.
+
+# k.mom
+What two conditions make a rigid body balance? :: The resultant force is zero, and the total moment about **any** point is zero.
+What does "on the point of tilting about C" tell you? :: The reaction at the other support is zero.
+For a ladder, which point is best to take moments about? :: Usually the foot, since the friction and normal reaction there have no moment and drop out.
+What do "uniform", "rod" and "light" mean in moments questions? :: Uniform: weight acts at the midpoint. Rod: a straight line that does not bend. Light: no weight.
