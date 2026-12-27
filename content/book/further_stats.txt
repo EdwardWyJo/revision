@@ -1,0 +1,493 @@
+# fs.disc
+## What a discrete random variable is
+A **random variable** is a number whose value depends on chance. It is **discrete** if you can list its possible values, such as the score on a dice. A capital letter such as $X$ is the variable itself, and a small $x$ is one value it might take.
+A **probability distribution** gives the probability of every value, as a table or as a formula called a **probability function**.
+KEY The probabilities always add up to 1: $\sum P(X = x) = 1$. This one fact finds most unknown constants.
+EX The random variable $X$ has $P(X = x) = kx$ for $x = 1, 2, 3, 4$. Find $k$ and $P(X \geq 3)$.
+> The probabilities are $k, 2k, 3k, 4k$.
+> They add up to 1, so $10k = 1$ and $k = 0.1$.
+> $P(X \geq 3) = 3k + 4k = 0.7$
+? 1/10 = 0.1
+? 3*0.1+4*0.1 = 0.7
+FIG 0 5 0 0.5 | The distribution of $X$. The heights add up to 1. | x | P(X = x)
+xt 1 2 3 4
+yt 0.1 0.2 0.3 0.4
+bars 1:0.1 2:0.2 3:0.3 4:0.4
+END
+## Expected value
+The **expected value** $E(X)$, also written $\mu$, is the long-run average. Multiply each value by its probability and add up.
+$$E(X) = \sum x\,P(X = x)$$
+It doesn't have to be a value $X$ can take. The expected score on a fair dice is 3.5.
+EX For the distribution above, find $E(X)$.
+> $E(X) = 1(0.1) + 2(0.2) + 3(0.3) + 4(0.4)$
+> $E(X) = 3$
+? 1*0.1+2*0.2+3*0.3+4*0.4 = 3
+## Expected value of a function of X
+To find $E(g(X))$, apply the function to each value first and leave the probabilities alone.
+$$E(g(X)) = \sum g(x)\,P(X = x)$$
+EX Using the same distribution, find $E(X^2)$ and $E\left(\frac{1}{X}\right)$.
+> $E(X^2) = 1(0.1) + 4(0.2) + 9(0.3) + 16(0.4) = 10$
+> $E\left(\frac{1}{X}\right) = 1(0.1) + \frac{1}{2}(0.2) + \frac{1}{3}(0.3) + \frac{1}{4}(0.4) = 0.4$
+? 0.1+4*0.2+9*0.3+16*0.4 = 10
+? 0.1+0.2/2+0.3/3+0.4/4 = 0.4
+SLIP $E(X^2)$ is not $(E(X))^2$. Here $E(X^2) = 10$ but $(E(X))^2 = 9$. In the same way, $E\left(\frac{1}{X}\right)$ is not $\frac{1}{E(X)}$.
+## Variance
+The **variance** measures spread: the average squared distance from the mean. It is easier to calculate as "the mean of the squares minus the square of the mean".
+$$\text{Var}(X) = E(X^2) - (E(X))^2$$
+The **standard deviation** is the square root of the variance.
+EX Find the variance and standard deviation of $X$.
+> $\text{Var}(X) = 10 - 3^2 = 1$
+> The standard deviation is $\sqrt{1} = 1$.
+? 10-3^2 = 1
+EXAM A variance can never be negative. If yours is, you have probably forgotten to square the mean, or squared the probabilities by mistake.
+## Changing X by a rule: E(aX + b)
+KEY $E(aX + b) = aE(X) + b$ and $\text{Var}(aX + b) = a^2\,\text{Var}(X)$
+Adding $b$ slides every value along by the same amount, so the mean moves but the spread doesn't. Multiplying by $a$ stretches the distances, and because variance uses squared distances, it grows by $a^2$.
+EX $E(X) = 3$ and $\text{Var}(X) = 1$. Find $E(5 - 2X)$ and $\text{Var}(5 - 2X)$.
+> $E(5 - 2X) = 5 - 2(3) = -1$
+> $\text{Var}(5 - 2X) = (-2)^2 \times 1 = 4$
+? 5-2*3 = -1
+? (-2)^2*1 = 4
+SLIP The minus sign disappears in the variance because it is squared. A variance of $-2$ or $-4$ is always wrong.
+For two **independent** variables, $E(X + Y) = E(X) + E(Y)$ and $\text{Var}(X + Y) = \text{Var}(X) + \text{Var}(Y)$.
+## Finding unknown probabilities
+Exam questions often leave two probabilities unknown and tell you the mean or variance. That gives two equations: one from the total of 1, and one from the mean.
+EX $X$ takes the values $0, 1, 2, 3$ with probabilities $0.2, a, b, 0.1$, and $E(X) = 1.3$. Find $a$, $b$ and $\text{Var}(X)$.
+> Total: $a + b = 0.7$
+> Mean: $a + 2b + 0.3 = 1.3$, so $a + 2b = 1$
+> Subtracting gives $b = 0.3$, and then $a = 0.4$.
+> $E(X^2) = 1(0.4) + 4(0.3) + 9(0.1) = 2.5$
+> $\text{Var}(X) = 2.5 - 1.3^2 = 0.81$
+? 0.4+2*0.3+3*0.1 = 1.3
+? 0.4+4*0.3+9*0.1-1.3^2 = 0.81
+EXAM Check your answers back in the table. The probabilities must each be between 0 and 1.
+TRY A game costs £2 to play. You win £5 with probability 0.3 and nothing otherwise. What is your expected profit? :: Winnings $W$ have $E(W) = 1.5$. Profit is $W - 2$, so the expected profit is $1.5 - 2 = -£0.50$. You lose 50p a game on average.
+
+# fs.pois
+## When to use a Poisson distribution
+The **Poisson distribution** counts how many times something happens in a fixed interval of time or space: calls in an hour, or flaws in a metre of cloth. It has one parameter, $\lambda$, the average number in that interval.
+$$P(X = x) = \frac{e^{-\lambda}\lambda^x}{x!}, \quad x = 0, 1, 2, \ldots$$
+KEY A Poisson model needs events to happen **independently**, **singly** (one at a time) and at a **constant average rate**.
+EXAM Always put the conditions in context. "Calls arrive independently of each other" earns the mark. "Events are independent" often doesn't.
+FIG -0.7 10.7 0 0.26 | $Po(3)$. It leans to the left, with a long tail to the right. | x | P(X = x)
+xt 0 2 4 6 8 10
+yt 0.05 0.1 0.15 0.2
+bars 0:0.0498 1:0.1494 2:0.2240 3:0.2240 4:0.1680 5:0.1008 6:0.0504 7:0.0216 8:0.0081 9:0.0027 10:0.0008
+END
+EX Calls arrive at a mean rate of 3 an hour. Find the probability of exactly 2 calls in an hour, and of at least 5.
+> Let $X$ be the number of calls in an hour, so $X \sim Po(3)$.
+> $P(X = 2) = \frac{e^{-3} \times 3^2}{2!} = 0.2240$
+> $P(X \geq 5) = 1 - P(X \leq 4) = 1 - 0.8153 = 0.1847$
+? poispdf(3,2) = 0.2240
+? poiscdf(3,4) = 0.8153
+? 1-poiscdf(3,4) = 0.1847
+SLIP $P(X \geq 5)$ is $1 - P(X \leq 4)$, not $1 - P(X \leq 5)$. Write the values out if you're unsure: 5, 6, 7... are in, so 0 to 4 are out.
+## Changing the interval
+If the rate is constant, the mean scales with the length of the interval. Three calls an hour means $Po(1.5)$ for half an hour and $Po(6)$ for two hours.
+EX Using the same calls, find the probability of no calls in 20 minutes.
+> 20 minutes is a third of an hour, so the mean is $3 \times \frac{1}{3} = 1$.
+> $P(X = 0) = e^{-1} = 0.3679$
+? e^(-1) = 0.3679
+Questions often build a binomial on top. If you look at 6 separate 20-minute periods, the number with no calls is $B(6, 0.3679)$.
+EX Find the probability that exactly 2 of 6 separate 20-minute periods have no calls.
+> Let $Y$ be the number of periods with no calls, so $Y \sim B(6, 0.3679)$.
+> $P(Y = 2) = \binom{6}{2} \times 0.3679^2 \times 0.6321^4 = 0.3241$
+? binpdf(6,e^(-1),2) = 0.3241
+## Mean and variance
+KEY If $X \sim Po(\lambda)$ then $E(X) = \lambda$ and $\text{Var}(X) = \lambda$. If $X \sim B(n, p)$ then $E(X) = np$ and $\text{Var}(X) = np(1 - p)$.
+The Poisson's mean and variance are **equal**, and that is how you judge whether data could be Poisson.
+EX A sample of 50 matches has a mean of 2.7 goals and a variance of 2.62. Is a Poisson model suitable?
+> For a Poisson distribution the mean and variance are equal.
+> $2.7$ and $2.62$ are close, so a Poisson model is suitable.
+SLIP You need both numbers in your answer. Saying "the mean equals the variance" about data like this is wrong, as they are only close.
+## Adding Poisson variables
+If $X \sim Po(\lambda)$ and $Y \sim Po(\mu)$ are **independent**, then $X + Y \sim Po(\lambda + \mu)$.
+EX A shop gets a mean of 1.2 phone orders and 2.3 online orders a day, independently. Find the probability of more than 5 orders in a day.
+> The total is $T \sim Po(1.2 + 2.3) = Po(3.5)$.
+> $P(T > 5) = 1 - P(T \leq 5) = 1 - 0.8576 = 0.1424$
+? poiscdf(3.5,5) = 0.8576
+? 1-poiscdf(3.5,5) = 0.1424
+SLIP This only works for adding. $X - Y$ is not Poisson, as it can be negative, and neither is $2X$, as it can only be even.
+## Approximating a binomial
+When $n$ is large and $p$ is small, $B(n, p)$ is very close to $Po(np)$. The variance $np(1 - p)$ is then almost the same as the mean $np$, because $1 - p$ is close to 1.
+EX 0.8% of components are faulty. Use an approximation to find the probability that a box of 250 has at most 3 faulty.
+> The exact distribution is $X \sim B(250, 0.008)$.
+> $n$ is large and $p$ is small, so $X$ is approximately $Po(250 \times 0.008) = Po(2)$.
+> $P(X \leq 3) = 0.8571$
+? 250*0.008 = 2
+? poiscdf(2,3) = 0.8571
+The exact binomial answer is 0.8579, so the approximation is a good one.
+? bincdf(250,0.008,3) = 0.8579
+EXAM If you're asked to use an approximation, state the exact distribution, the approximate one, and why it's allowed: "$n$ is large and $p$ is small".
+TRY Typing errors occur at a mean rate of 0.4 a page. What is the probability of at least one error in 5 pages? :: The mean is $5 \times 0.4 = 2$, so $P(X \geq 1) = 1 - e^{-2} = 0.8647$.
+
+# fs.geo
+## The geometric distribution
+Keep repeating a trial until it first succeeds. If each trial succeeds with probability $p$, the number of trials $X$ has a **geometric distribution**, $X \sim \text{Geo}(p)$. The successful trial is counted.
+$$P(X = x) = p(1 - p)^{x - 1}, \quad x = 1, 2, 3, \ldots$$
+To first succeed on trial $x$ you need $x - 1$ failures and then a success, which is where the formula comes from.
+KEY The trials must be **independent** with a **constant** probability of success.
+FIG 0.3 10.7 0 0.35 | $\text{Geo}(0.3)$. The first trial is always the most likely, and each bar is 0.7 of the one before. | x | P(X = x)
+xt 1 2 3 4 5 6 7 8 9 10
+yt 0.1 0.2 0.3
+bars 1:0.3 2:0.21 3:0.147 4:0.1029 5:0.0720 6:0.0504 7:0.0353 8:0.0247 9:0.0173 10:0.0121
+END
+## Cumulative probabilities
+Needing more than $x$ trials means the first $x$ all failed. That gives very quick results.
+KEY $P(X > x) = (1 - p)^x$, $\quad P(X \leq x) = 1 - (1 - p)^x$, $\quad P(X \geq x) = (1 - p)^{x - 1}$
+EX Sam scores each penalty with probability 0.3. Find the probability that the first goal comes on the 4th attempt, and that it takes at least 6 attempts.
+> $X \sim \text{Geo}(0.3)$
+> $P(X = 4) = 0.3 \times 0.7^3 = 0.1029$
+> $P(X \geq 6) = 0.7^5 = 0.1681$
+? 0.3*0.7^3 = 0.1029
+? 0.7^5 = 0.1681
+SLIP $P(X \geq 6)$ needs five failures, not six. Say it in words first: "at least 6 attempts means the first 5 all failed".
+EX How many attempts are needed for the chance of at least one goal to be over 0.95?
+> We need $1 - 0.7^n > 0.95$, so $0.7^n < 0.05$.
+> Taking logs, $n > \frac{\ln 0.05}{\ln 0.7} = 8.40$
+> The smallest whole number is $n = 9$.
+? ln(0.05)/ln(0.7) = 8.40
+SLIP $\ln 0.7$ is negative, so dividing by it turns the inequality round.
+## Mean, variance and no memory
+KEY If $X \sim \text{Geo}(p)$ then $E(X) = \frac{1}{p}$ and $\text{Var}(X) = \frac{1 - p}{p^2}$
+EX $X \sim \text{Geo}(p)$ has a mean of 5. Find $p$ and the standard deviation.
+> $\frac{1}{p} = 5$, so $p = 0.2$
+> $\text{Var}(X) = \frac{0.8}{0.2^2} = 20$, so the standard deviation is $\sqrt{20} = 4.47$
+? 0.8/0.2^2 = 20
+? sqrt(20) = 4.47
+The geometric distribution has **no memory**. If Sam has already missed 10 in a row, the chance of needing at least 6 more attempts is still $0.7^5$.
+## The negative binomial distribution
+Now keep going until the $r$th success. The number of trials has a **negative binomial distribution** with parameters $r$ and $p$.
+$$P(X = x) = \binom{x - 1}{r - 1}p^r(1 - p)^{x - r}, \quad x = r, r + 1, \ldots$$
+The last trial has to be a success. The other $r - 1$ successes can fall anywhere in the first $x - 1$ trials, which gives the binomial coefficient.
+KEY $E(X) = \frac{r}{p}$ and $\text{Var}(X) = \frac{r(1 - p)}{p^2}$. With $r = 1$ these are the geometric results.
+EX Find the probability that Sam's 3rd goal comes on the 8th attempt, and the mean number of attempts needed for 3 goals.
+> $r = 3$, $p = 0.3$, $x = 8$
+> $P(X = 8) = \binom{7}{2} \times 0.3^3 \times 0.7^5 = 21 \times 0.3^3 \times 0.7^5 = 0.0953$
+> $E(X) = \frac{3}{0.3} = 10$
+? 21*0.3^3*0.7^5 = 0.0953
+? 3/0.3 = 10
+## Which distribution?
+| What you're counting | Distribution
+| Successes in a fixed number of trials | Binomial
+| Trials up to the 1st success | Geometric
+| Trials up to the $r$th success | Negative binomial
+| Events in a fixed interval | Poisson
+EX Find the probability that Sam needs more than 10 attempts to score 3 goals.
+> More than 10 attempts means at most 2 goals in the first 10.
+> Let $Y \sim B(10, 0.3)$. Then $P(Y \leq 2) = 0.3828$
+? bincdf(10,0.3,2) = 0.3828
+EXAM Turning a negative binomial question into a binomial one like this is a favourite. Ask what must have happened by that point.
+TRY A fair dice is rolled until a six appears. What is the probability that it takes more than 6 rolls? :: $\left(\frac{5}{6}\right)^6 = 0.3349$
+
+# fs.hyp
+## How a hypothesis test works
+A test asks whether data is too unusual to be put down to chance.
+- $H_0$, the **null hypothesis**, says nothing has changed.
+- $H_1$, the **alternative hypothesis**, says what you suspect.
+- You find the probability of a result **at least as extreme** as yours, assuming $H_0$ is true.
+- If that is smaller than the **significance level**, you reject $H_0$.
+KEY Write hypotheses about the population parameter, $\lambda$ or $p$, never about $X$ or a sample result.
+## Testing a Poisson mean
+EX A road has had a mean of 6 accidents a year. After a new speed limit there are 2 in a year. Test at the 5% level whether the rate has fallen.
+> $H_0: \lambda = 6$ and $H_1: \lambda < 6$
+> Assume $X \sim Po(6)$.
+> $P(X \leq 2) = 0.0620$
+> $0.0620 > 0.05$, so this is not significant and we do not reject $H_0$.
+> There is not enough evidence that the rate of accidents has fallen.
+? poiscdf(6,2) = 0.0620
+SLIP Use $P(X \leq 2)$, not $P(X = 2)$. A test always uses the whole tail.
+If the data covers a different interval, scale the mean first.
+EX A website had a mean of 2 crashes a week. In the next 4 weeks there are 14. Test at the 5% level whether the rate has increased.
+> Let $\lambda$ be the mean number of crashes in 4 weeks. $H_0: \lambda = 8$ and $H_1: \lambda > 8$
+> Assume $X \sim Po(8)$.
+> $P(X \geq 14) = 1 - P(X \leq 13) = 1 - 0.9658 = 0.0342$
+> $0.0342 < 0.05$, so reject $H_0$. There is evidence that the crash rate has increased.
+? poiscdf(8,13) = 0.9658
+? 1-poiscdf(8,13) = 0.0342
+## Critical regions
+The **critical region** is every value that would make you reject $H_0$. For a discrete variable you usually can't hit the significance level exactly, so you choose the largest region that doesn't go over it.
+The **actual significance level** is the probability of being in the critical region when $H_0$ is true.
+EX $X \sim Po(9)$ under $H_0$. Find the critical region for a two-tailed test at the 5% level, with each tail as close as possible to 2.5% without going over.
+> Lower tail: $P(X \leq 3) = 0.0212$ and $P(X \leq 4) = 0.0550$, so the lower region is $X \leq 3$.
+> Upper tail: $P(X \geq 16) = 0.0220$ and $P(X \geq 15) = 0.0415$, so the upper region is $X \geq 16$.
+> The actual significance level is the total, $0.0433$ (adding the unrounded values).
+? poiscdf(9,3) = 0.0212
+? poiscdf(9,4) = 0.0550
+? 1-poiscdf(9,15) = 0.0220
+? 1-poiscdf(9,14) = 0.0415
+? poiscdf(9,3)+1-poiscdf(9,15) = 0.0433
+EXAM Read the wording. Sometimes each tail should be "as close as possible to 2.5%", which can allow a tail that is slightly over.
+SLIP A critical region is a set of values such as $X \leq 3$, not a probability such as $P(X \leq 3)$.
+## Testing a geometric probability
+Here the direction is easy to get backwards. If $p$ is **smaller**, the first success takes **longer**, so large values of $X$ support $H_1: p < p_0$.
+| $H_1$ | Evidence for it | Probability to find
+| $p < p_0$ | $X$ is large | $P(X \geq x) = (1 - p_0)^{x - 1}$
+| $p > p_0$ | $X$ is small | $P(X \leq x) = 1 - (1 - p_0)^x$
+EX A machine is said to give a prize with probability 0.2. Jo plays until winning, which takes 15 goes. Test at the 5% level whether the probability is lower than claimed.
+> $H_0: p = 0.2$ and $H_1: p < 0.2$
+> Assume $X \sim \text{Geo}(0.2)$.
+> $P(X \geq 15) = 0.8^{14} = 0.0440$
+> $0.0440 < 0.05$, so reject $H_0$. There is evidence that the probability of a prize is lower than claimed.
+? 0.8^14 = 0.0440
+EX Find the critical region for this test.
+> We need the smallest $c$ with $0.8^{c - 1} \leq 0.05$.
+> $c - 1 \geq \frac{\ln 0.05}{\ln 0.8} = 13.4$, so $c = 15$.
+> The critical region is $X \geq 15$.
+? ln(0.05)/ln(0.8) = 13.4
+## Writing the conclusion
+Every conclusion needs two parts: a **decision** about $H_0$, and a sentence **in context**.
+EXAM Never write "the rate has fallen" or "$H_0$ is true". A test gives evidence, not proof. Say "there is evidence that..." or "there is not enough evidence that...".
+TRY $H_0: \lambda = 5$ and $H_1: \lambda > 5$ at the 5% level. What is the critical region? :: $P(X \geq 10) = 0.0318$ but $P(X \geq 9) = 0.0681$, so it is $X \geq 10$.
+? 1-poiscdf(5,9) = 0.0318
+? 1-poiscdf(5,8) = 0.0681
+
+# fs.clt
+## Samples have their own distribution
+Take a random sample of $n$ values and work out its mean, $\bar{X}$. Another sample would give a different mean, so $\bar{X}$ is itself a random variable. Averages vary less than single values, because high and low values tend to cancel out.
+KEY If a population has mean $\mu$ and variance $\sigma^2$, then $E(\bar{X}) = \mu$ and $\text{Var}(\bar{X}) = \frac{\sigma^2}{n}$
+The standard deviation of $\bar{X}$ is $\frac{\sigma}{\sqrt{n}}$, called the **standard error**. To halve it you need four times as many values.
+## The central limit theorem
+The **central limit theorem** says that for a large random sample from **any** distribution with mean $\mu$ and variance $\sigma^2$, the sample mean is approximately normal.
+$$\bar{X} \approx N\left(\mu, \frac{\sigma^2}{n}\right)$$
+The population can be skewed, discrete or any other shape. The bigger the sample, the better the approximation.
+FIG 0 8 0 1.5 | One population's sample means for $n = 4$ (wide) and $n = 16$ (narrow). Bigger samples cluster more tightly round the mean. | sample mean |
+xt 0 2 4 6 8
+curve 0 8 0 0.7979*e^(-2*(x-4)^2/1)*0.8
+curve 0 8 1 1.36*e^(-8*(x-4)^2)
+line 4 0 4 1.45 dash
+END
+KEY If the population is already normal, $\bar{X}$ is **exactly** normal for any size of sample, and you don't need the theorem.
+## Using it
+EX The number of emails in an hour is $Po(5)$. A random sample of 80 hours is taken. Estimate the probability that the sample mean is more than 5.4.
+> For $Po(5)$ the mean is 5 and the variance is 5.
+> $n = 80$ is large, so by the central limit theorem $\bar{X} \approx N\left(5, \frac{5}{80}\right) = N(5, 0.0625)$.
+> The standard deviation is $\sqrt{0.0625} = 0.25$.
+> $P(\bar{X} > 5.4) = P(Z > 1.6) = 0.0548$
+? 5/80 = 0.0625
+? (5.4-5)/0.25 = 1.6
+? 1-normcdf(1.6) = 0.0548
+SLIP Divide the **variance** by $n$, not the standard deviation. Using $\frac{\sigma}{n}$ is the most common mistake here.
+| Population | Mean | Variance | Approximate $\bar{X}$
+| $B(m, p)$ | $mp$ | $mp(1 - p)$ | $N\left(mp, \frac{mp(1 - p)}{n}\right)$
+| $Po(\lambda)$ | $\lambda$ | $\lambda$ | $N\left(\lambda, \frac{\lambda}{n}\right)$
+| $\text{Geo}(p)$ | $\frac{1}{p}$ | $\frac{1 - p}{p^2}$ | $N\left(\frac{1}{p}, \frac{1 - p}{np^2}\right)$
+EX $X \sim \text{Geo}(0.25)$. For a random sample of 60, estimate $P(\bar{X} < 3.5)$.
+> $E(X) = \frac{1}{0.25} = 4$ and $\text{Var}(X) = \frac{0.75}{0.25^2} = 12$
+> $\bar{X} \approx N\left(4, \frac{12}{60}\right) = N(4, 0.2)$
+> $P(\bar{X} < 3.5) = P\left(Z < \frac{3.5 - 4}{\sqrt{0.2}}\right) = P(Z < -1.118) = 0.1318$
+? 0.75/0.25^2 = 12
+? (3.5-4)/sqrt(0.2) = -1.118
+? normcdf(-0.5/sqrt(0.2)) = 0.1318
+## Finding the sample size
+EX A population has mean 20 and standard deviation 6. How large must a sample be for $P(\bar{X} > 21)$ to be less than 0.05?
+> $\bar{X} \approx N\left(20, \frac{36}{n}\right)$
+> We need $\frac{21 - 20}{6 / \sqrt{n}} > 1.6449$, so $\sqrt{n} > 9.869$.
+> $n > 97.4$, so the smallest sample is 98.
+? 6*1.6449 = 9.869
+? (6*1.6449)^2 = 97.4
+EXAM If you're asked why the theorem is needed, say that the population isn't normal (or isn't known to be), and that the sample is large.
+TRY Must the population be normal to use the central limit theorem? :: No. That is the point of it. Any distribution works, as long as the sample is random and large.
+
+# fs.chi
+## Comparing what you saw with what you expected
+A **chi-squared test** measures how far observed frequencies $O_i$ are from the frequencies $E_i$ you would expect if $H_0$ were true.
+$$X^2 = \sum \frac{(O_i - E_i)^2}{E_i} = \sum \frac{O_i^2}{E_i} - N$$
+If the model fits, $X^2$ is small. A large value means the differences are too big to be chance. The second form is quicker, with $N$ as the total frequency.
+FIG 0 14 0 0.2 | The $\chi^2$ distribution with 4 degrees of freedom. The shaded 5% to the right of 9.488 is the critical region. | X² |
+xt 0 2 4 6 8 10 12 14
+curve 0 14 0 0.25*x*e^(-x/2)
+area 9.488 14 0.25*x*e^(-x/2)
+line 9.488 0 9.488 0.06 dash
+text 10.6 0.065 9.488
+END
+KEY The test is always one-tailed. Reject $H_0$ if $X^2$ is **greater** than the critical value.
+## Degrees of freedom
+The critical value depends on the **degrees of freedom**, $\nu$.
+KEY Goodness of fit: $\nu = $ (number of cells after combining) $- 1 - $ (number of parameters estimated from the data)
+You lose 1 because the expected frequencies must add up to the right total. You lose another for each parameter you estimated from the data, because that forces the model closer to it.
+| Model | Parameter given | Parameter estimated
+| Discrete uniform | cells $- 1$ | none to estimate
+| Binomial, $p$ | cells $- 1$ | cells $- 2$
+| Poisson, $\lambda$ | cells $- 1$ | cells $- 2$
+| Geometric, $p$ | cells $- 1$ | cells $- 2$
+## Combining cells
+The $\chi^2$ distribution is only an approximation, and it is poor when expected frequencies are small. Combine neighbouring cells until every **expected** frequency is at least 5.
+SLIP It is the expected frequencies that must be at least 5. A small observed frequency is fine. Count the cells **after** combining.
+## Goodness of fit: uniform
+EX A dice is rolled 120 times. The scores 1 to 6 come up 15, 24, 18, 26, 22 and 15 times. Test at the 5% level whether it is fair.
+> $H_0$: the scores follow a discrete uniform distribution. $H_1$: they do not.
+> Each expected frequency is $\frac{120}{6} = 20$.
+> $X^2 = \frac{(-5)^2 + 4^2 + (-2)^2 + 6^2 + 2^2 + (-5)^2}{20} = \frac{110}{20} = 5.5$
+> $\nu = 6 - 1 = 5$ and the critical value is $11.070$.
+> $5.5 < 11.070$, so do not reject $H_0$. There is not enough evidence that the dice is unfair.
+? (25+16+4+36+4+25)/20 = 5.5
+? chicrit(0.05,5) = 11.070
+## Goodness of fit: Poisson
+EX The number of goals in 100 matches is shown. Test at the 5% level whether a Poisson distribution fits.
+> | Goals | 0 | 1 | 2 | 3 | 4 | 5 or more
+> | Matches | 20 | 34 | 24 | 14 | 8 | 0
+> $H_0$: a Poisson distribution is a suitable model. $H_1$: it is not.
+> The mean isn't given, so estimate it: $\lambda = \frac{0 + 34 + 48 + 42 + 32}{100} = 1.56$
+> Multiply each Poisson probability by 100:
+> | Goals | 0 | 1 | 2 | 3 | 4 | 5 or more
+> | Expected | 21.01 | 32.78 | 25.57 | 13.30 | 5.19 | 2.15
+> The last cell is under 5, so combine it with the one before: expected 7.34, observed 8.
+> $X^2 = \frac{20^2}{21.01} + \frac{34^2}{32.78} + \frac{24^2}{25.57} + \frac{14^2}{13.30} + \frac{8^2}{7.34} - 100 = 0.29$
+> There are 5 cells and 1 estimated parameter, so $\nu = 5 - 1 - 1 = 3$.
+> The critical value is $7.815$. $0.29 < 7.815$, so do not reject $H_0$. A Poisson distribution is a suitable model.
+? (34+48+42+32)/100 = 1.56
+? 100*poispdf(1.56,0) = 21.01
+? 100*poispdf(1.56,1) = 32.78
+? 100*poispdf(1.56,2) = 25.57
+? 100*poispdf(1.56,3) = 13.30
+? 100*poispdf(1.56,4) = 5.19
+? 100*(1-poiscdf(1.56,4)) = 2.15
+? 100*(1-poiscdf(1.56,3)) = 7.34
+? 400/(100*poispdf(1.56,0))+1156/(100*poispdf(1.56,1))+576/(100*poispdf(1.56,2))+196/(100*poispdf(1.56,3))+64/(100*(1-poiscdf(1.56,3)))-100 = 0.29
+? chicrit(0.05,3) = 7.815
+EXAM The last cell must be "or more", so the expected frequencies add up to the total. Work it out by subtracting the others.
+For a binomial model with $n$ trials, estimate $p$ from the data with $p = \frac{\text{mean}}{n}$. For a geometric model, use $p = \frac{1}{\text{mean}}$.
+## Contingency tables
+A **contingency table** tests whether two things are **associated**, such as favourite subject and year group.
+KEY Expected frequency $= \frac{\text{row total} \times \text{column total}}{\text{grand total}}$ and $\nu = (\text{rows} - 1)(\text{columns} - 1)$
+EX 200 students were asked how they travel. Test at the 5% level whether travel is associated with year group.
+> | | Bus | Walk | Car | Total
+> | Year 12 | 40 | 35 | 25 | 100
+> | Year 13 | 30 | 25 | 45 | 100
+> | Total | 70 | 60 | 70 | 200
+> $H_0$: there is no association between travel and year group. $H_1$: there is an association.
+> The expected frequencies in each row are $\frac{100 \times 70}{200} = 35$, $\frac{100 \times 60}{200} = 30$ and $35$.
+> $X^2 = 2\left(\frac{5^2}{35} + \frac{5^2}{30} + \frac{10^2}{35}\right) = 8.81$
+> $\nu = (2 - 1)(3 - 1) = 2$ and the critical value is $5.991$.
+> $8.81 > 5.991$, so reject $H_0$. There is evidence of an association between travel and year group.
+? 100*70/200 = 35
+? 100*60/200 = 30
+? 2*(25/35+25/30+100/35) = 8.81
+? chicrit(0.05,2) = 5.991
+SLIP $H_0$ is always "no association" or "independent". Writing them the wrong way round loses the hypothesis mark and the conclusion.
+TRY Data is put into 7 cells to test a binomial model with $p$ estimated. Two cells are then combined. What is $\nu$? :: 6 cells are left, so $\nu = 6 - 1 - 1 = 4$.
+
+# fs.pgf
+## What a generating function is
+A **probability generating function** (PGF) packs a whole distribution into one expression. The powers of $t$ are the values, and the coefficients are their probabilities.
+$$G_X(t) = E(t^X) = \sum P(X = x)\,t^x$$
+EX $X$ takes the values $0, 1, 3$ with probabilities $0.5, 0.3, 0.2$. Write down its PGF.
+> $G_X(t) = 0.5 + 0.3t + 0.2t^3$
+KEY $G_X(1) = 1$, because putting $t = 1$ adds up all the probabilities.
+EX $G_X(t) = k(2 + t)^3$. Find $k$ and $P(X = 1)$.
+> $G_X(1) = 27k = 1$, so $k = \frac{1}{27}$
+> $(2 + t)^3 = 8 + 12t + 6t^2 + t^3$
+> $P(X = 1)$ is the coefficient of $t$, which is $\frac{12}{27} = \frac{4}{9}$
+? 12/27 = 0.4444
+? (2+1)^3 = 27
+? 4/9 = 0.4444
+## The standard ones
+| Distribution | $G_X(t)$
+| $B(n, p)$ | $(1 - p + pt)^n$
+| $Po(\lambda)$ | $e^{\lambda(t - 1)}$
+| $\text{Geo}(p)$ | $\frac{pt}{1 - (1 - p)t}$
+| Negative binomial | $\left(\frac{pt}{1 - (1 - p)t}\right)^r$
+These are in the formula booklet, but you can be asked to derive them.
+EX Show that the PGF of $Po(\lambda)$ is $e^{\lambda(t - 1)}$.
+> $G_X(t) = \sum_{x=0}^{\infty} \frac{e^{-\lambda}\lambda^x}{x!}t^x = e^{-\lambda}\sum_{x=0}^{\infty} \frac{(\lambda t)^x}{x!}$
+> The sum is the Maclaurin series of $e^{\lambda t}$.
+> $G_X(t) = e^{-\lambda} \times e^{\lambda t} = e^{\lambda(t - 1)}$
+EX Show that the PGF of $\text{Geo}(p)$ is $\frac{pt}{1 - (1 - p)t}$.
+> $G_X(t) = pt + p(1 - p)t^2 + p(1 - p)^2t^3 + \cdots$
+> This is a geometric series with first term $pt$ and common ratio $(1 - p)t$.
+> Its sum to infinity is $\frac{pt}{1 - (1 - p)t}$.
+## Mean and variance
+KEY $E(X) = G_X'(1)$ and $\text{Var}(X) = G_X''(1) + G_X'(1) - (G_X'(1))^2$
+This works because differentiating $t^x$ brings down $x$, so $G_X'(1) = \sum x\,P(X = x)$. Differentiating again gives $G_X''(1) = E(X(X - 1))$, which is $E(X^2) - E(X)$.
+EX Use a PGF to find the mean and variance of $Po(\lambda)$.
+> $G_X(t) = e^{\lambda(t - 1)}$, so $G_X'(t) = \lambda e^{\lambda(t - 1)}$ and $G_X''(t) = \lambda^2 e^{\lambda(t - 1)}$
+> $E(X) = G_X'(1) = \lambda$
+> $\text{Var}(X) = \lambda^2 + \lambda - \lambda^2 = \lambda$
+EX $G_X(t) = \frac{1}{27}(2 + t)^3$. Find $E(X)$ and $\text{Var}(X)$.
+> $G_X'(t) = \frac{1}{9}(2 + t)^2$, so $E(X) = \frac{9}{9} = 1$
+> $G_X''(t) = \frac{2}{9}(2 + t)$, so $G_X''(1) = \frac{6}{9} = \frac{2}{3}$
+> $\text{Var}(X) = \frac{2}{3} + 1 - 1^2 = \frac{2}{3}$
+? (2+1)^2/9 = 1
+? 2*(2+1)/9+1-1^2 = 0.6667
+SLIP $G_X''(1)$ is not the variance. Don't forget the $+\,G_X'(1) - (G_X'(1))^2$.
+This variable is $B\left(3, \frac{1}{3}\right)$, since $\frac{1}{27}(2 + t)^3 = \left(\frac{2}{3} + \frac{1}{3}t\right)^3$. Recognising a standard PGF tells you the distribution straight away.
+## Sums of independent variables
+KEY If $X$ and $Y$ are independent, $G_{X+Y}(t) = G_X(t) \times G_Y(t)$
+EX $X \sim Po(\lambda)$ and $Y \sim Po(\mu)$ are independent. Show that $X + Y$ is Poisson.
+> $G_{X+Y}(t) = e^{\lambda(t - 1)} \times e^{\mu(t - 1)} = e^{(\lambda + \mu)(t - 1)}$
+> This is the PGF of $Po(\lambda + \mu)$, and a PGF belongs to only one distribution.
+> So $X + Y \sim Po(\lambda + \mu)$.
+EXAM In "show that" questions, finish by naming the distribution whose PGF you have reached. That last line is usually a mark.
+## Changing X by a rule
+KEY If $Y = aX + b$ then $G_Y(t) = t^b\,G_X(t^a)$
+EX $X$ has PGF $e^{2(t - 1)}$. Find the PGF of $Y = 3X + 1$.
+> Replace $t$ with $t^3$ and multiply by $t$.
+> $G_Y(t) = t\,e^{2(t^3 - 1)}$
+TRY $G_X(t) = 0.4t + 0.6t^2$. What is $E(X)$? :: $G_X'(t) = 0.4 + 1.2t$, so $E(X) = 1.6$.
+? 0.4+1.2 = 1.6
+
+# fs.qual
+## Two ways to be wrong
+A hypothesis test can go wrong in two different ways.
+| | $H_0$ is true | $H_0$ is false
+| Reject $H_0$ | **Type I error** | Correct
+| Don't reject $H_0$ | Correct | **Type II error**
+KEY **Type I**: rejecting $H_0$ when it is true. **Type II**: not rejecting $H_0$ when it is false.
+Think of a fire alarm. A Type I error is an alarm with no fire. A Type II error is a fire with no alarm.
+## The size of a test
+The **size** of a test is the probability of a Type I error. It is the same as the actual significance level.
+$$\text{Size} = P(\text{in the critical region} \mid H_0 \text{ is true})$$
+For a continuous distribution such as the normal, the size equals the significance level. For a discrete one it is usually less.
+EX $X \sim Po(\lambda)$. $H_0: \lambda = 7$ is tested against $H_1: \lambda > 7$ at the 5% level using one observation. Find the critical region and the size.
+> $P(X \geq 13) = 1 - 0.9730 = 0.0270$ and $P(X \geq 12) = 1 - 0.9467 = 0.0533$
+> The critical region is $X \geq 13$.
+> The size is $0.0270$.
+? poiscdf(7,12) = 0.9730
+? 1-poiscdf(7,12) = 0.0270
+? poiscdf(7,11) = 0.9467
+? 1-poiscdf(7,11) = 0.0533
+## Type II errors and power
+To find $P(\text{Type II error})$ you need to know the **true** value of the parameter.
+KEY Find the critical region using $H_0$. Then find the probability of **missing** it using the true value.
+The **power** is the probability of correctly rejecting $H_0$ when it is false.
+$$\text{Power} = 1 - P(\text{Type II error})$$
+EX In the test above, $\lambda$ is really 10. Find the probability of a Type II error and the power.
+> A Type II error happens if $X$ is not in the critical region, so $X \leq 12$.
+> Using the true value, $X \sim Po(10)$: $P(X \leq 12) = 0.7916$
+> Power $= 1 - 0.7916 = 0.2084$
+? poiscdf(10,12) = 0.7916
+? 1-poiscdf(10,12) = 0.2084
+A power of about 0.21 is low. This test would usually miss the change.
+SLIP Don't find a new critical region from the true value. The region always comes from $H_0$. Only the probability uses the true value.
+## Normal tests
+EX $X \sim N(\mu, 4^2)$. $H_0: \mu = 50$ is tested against $H_1: \mu > 50$ at the 5% level with a sample of 25. Find the power when $\mu = 52$.
+> $\bar{X} \sim N\left(\mu, \frac{16}{25}\right)$, with standard deviation $0.8$.
+> The critical region is $\bar{X} > 50 + 1.6449 \times 0.8 = 51.316$.
+> If $\mu = 52$, power $= P\left(Z > \frac{51.316 - 52}{0.8}\right) = P(Z > -0.855) = 0.8038$
+? 50+1.6449*0.8 = 51.316
+? (50+1.6449*0.8-52)/0.8 = -0.855
+? 1-normcdf((50+1.6449*0.8-52)/0.8) = 0.8038
+FIG 47 55 0 0.65 | Where the two distributions overlap, mistakes happen. Blue is $H_0$ and orange is the truth. To the right of the line, the orange area is the power. | sample mean |
+xt 48 50 52 54
+curve 47 55 0 0.4987*e^(-(x-50)^2/1.28)
+curve 47 55 1 0.4987*e^(-(x-52)^2/1.28)
+area1 51.316 55 0.4987*e^(-(x-52)^2/1.28)
+line 51.316 0 51.316 0.6 dash
+text 50 0.55 H₀
+text 52.6 0.55 true
+END
+## The power function
+If the true value isn't known, you can write the power as a formula. This is the **power function**.
+EX $X \sim \text{Geo}(p)$. $H_0: p = 0.1$ is tested against $H_1: p < 0.1$ with critical region $X \geq 30$. Find the size and the power function.
+> Size $= P(X \geq 30 \mid p = 0.1) = 0.9^{29} = 0.0471$
+> Power $= P(X \geq 30) = (1 - p)^{29}$
+> When $p = 0.05$, the power is $0.95^{29} = 0.2259$.
+? 0.9^29 = 0.0471
+? 0.95^29 = 0.2259
+## Improving a test
+- A **bigger sample** increases the power without making a Type I error more likely.
+- A **higher significance level** increases the power, but makes a Type I error more likely.
+- The power is greater when the true value is **further from** the one in $H_0$.
+EXAM When asked which of two tests is better, compare their sizes and their powers at the same true value, and use the numbers in your answer.
+TRY A test has size 0.04 and a power of 0.7 at some true value. What are the probabilities of each error? :: Type I is 0.04. Type II is $1 - 0.7 = 0.3$ at that value.

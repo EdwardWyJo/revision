@@ -29,16 +29,17 @@ const ICONS = {
   practice: '<path d="M5 19l1-4L16.5 4.5a2 2 0 0 1 3 3L9 18z"/><path d="M13 20h7"/>',
   cards: '<rect x="3.5" y="8" width="13" height="12" rx="2.5"/><path d="M8 4.5h10a2.5 2.5 0 0 1 2.5 2.5v9"/>',
   papers: '<path d="M6 3.5h8l4.5 4.5v12.5H6z"/><path d="M13.5 3.5V8.5H18.5M9 13h6.5M9 16.5h6.5"/>',
+  books: '<path d="M12 6.5C10 5 7 4.5 3.5 4.8v13.4c3.5-.3 6.5.2 8.5 1.8 2-1.6 5-2.1 8.5-1.8V4.8C17 4.5 14 5 12 6.5zM12 6.500V20"/>',
   more: '<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>',
 };
 let tab = 'today', q = null, focus = null, padPage = '123', caps = false, started = Date.now();
 function bar() {
-  tabs.innerHTML = [['today', 'Today'], ["practice", "Practice"], ["papers", "Papers"], ["cards", "Cards"], ["more", "More"]].map(([k, n]) =>
+  tabs.innerHTML = [['today', 'Today'], ["practice", "Practice"], ["books", "Books"], ["papers", "Papers"], ["cards", "Cards"], ["more", "More"]].map(([k, n]) =>
     `<button data-tab="${k}" class="${tab === k ? 'on' : ''}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${n}</button>`).join('');
 }
 function show(name) {
   tab = name; q = null; focus = null; pad.hidden = true; tabs.hidden = false; bar(); page.scrollTop = 0;
-  ({ today, practice, cards: cardHome, papers, more })[name]();
+  ({ today, practice, books, cards: cardHome, papers, more })[name]();
 }
 
 // ---- Today
@@ -71,7 +72,7 @@ function practice() {
   <h2>Topics</h2><div class="card">${s[subject].topics.map(t => `<details data-t="${t.id}" ${t.id === openTopic ? 'open' : ''}><summary><span>${t.name}<div class="bar" style="margin-top:7px"><i style="width:${Math.round(t.strength * 100)}%;background:var(--s${subject})"></i></div></span></summary>
   <p class="muted" style="font-size:15px">${t.covers}</p>
   <div class="lv">${['Not taught', 'Shaky', 'OK', 'Strong'].map((n, i) => { const v = [4, 1, 2, 3][i]; return `<button data-level="${v}" class="${t.level === v ? 'on' : ''}">${n}</button>`; }).join('')}</div>
-  ${t.questions ? `<button class="btn quiet" data-topic="${t.id}" style="margin-bottom:14px">Practise this</button>` : ''}</details>`).join('')}</div>`;
+  ${t.questions ? `<button class="btn quiet" data-topic="${t.id}" style="margin-bottom:10px">Practise this</button>` : ''}${chapters().some(c => c.id === t.id) ? `<button class="btn quiet" data-chapter="${t.id}" style="margin-bottom:14px">Read the chapter</button>` : ''}</details>`).join('')}</div>`;
 }
 
 // ---- Questions
@@ -116,6 +117,7 @@ function question() {
   ${f}
   ${q.done ? `<div class="verdict ${q.allRight ? 'right' : 'wrong'}">${q.allRight ? 'Correct' : 'Not this time'} · ${+q.got.toFixed(1)} of ${plural(q.marks, 'mark')}</div>` : ''}
   ${q.steps.length ? `<h2>${q.done ? 'Worked solution' : 'Hint'}</h2><div class="card">${q.steps.map(s => `<div class="step">${s}</div>`).join('')}</div>` : ''}
+  ${q.done && !q.allRight && chapters().some(c => c.id === q.topicId) ? `<button class="btn quiet" data-act="readup" style="margin-bottom:10px">Read about this</button>` : ''}
   ${T && !q.done ? `<div class="two"><button class="btn quiet" data-goto="${q.at - 1}" ${q.at ? "" : "disabled"}>Previous</button>${last ? "<button class=\"btn\" data-act=\"handin\">Hand in</button>" : `<button class="btn" data-goto="${q.at + 1}">Next</button>`}</div>` : q.done ? `<button class="btn" data-act="${last ? 'finish' : 'next'}">${last ? 'Finish' : 'Next question'}</button>`
     : `<button class="btn" data-act="check">Check</button><div class="two" style="margin-top:10px">${q.canHint ? '<button class="btn quiet" data-act="hint">Hint</button>' : ''}<button class="btn quiet" data-act="solution">Show solution</button></div>`}</div></div>`;
   workBody(); keys();
@@ -566,6 +568,45 @@ const getFile = (key, url, board, fetches) => fetches
   : native && url ? `<p class="muted">OCR only gives papers to a person using a browser. This opens it there. Save it to Downloads, and it appears here by itself.</p><button class="btn" data-byhand="${key}">Get it from ${board}</button>`
   : `<ol class="steps"><li>${url ? `<a href="${url}" target="_blank" rel="noopener">Open it on ${board}’s site</a>` : `Find it on <a href="https://www.ocr.org.uk/qualifications/as-and-a-level/computer-science-h046-h446-from-2015/assessment/" target="_blank" rel="noopener">${board}’s past paper page</a>`}</li><li>Tap Share, then Save to Files</li><li><label class="btn quiet">Choose the file<input type="file" accept="application/pdf,.pdf" data-put="${key}" hidden></label></li></ol>`;
 
+// ---- Textbooks
+let bsub = get('bsub') ?? 0, chaps;
+const chapters = () => chaps ??= ask('chapters');
+const hitList = (text, only) => { const l = ask('find', { text }).filter(h => !only || h.id === only); return l.length ? l.map(h => `<button class="item hit" data-chapter="${h.id}" data-at="${h.at}">${dot(h.subject)}<span>${h.name}<small>${h.chapter}</small><small class="said">${h.line}</small></span></button>`).join('') : '<p class="muted">Nothing found. Try fewer words.</p>'; };
+function books() {
+  top_.innerHTML = '<h1>Books</h1>';
+  const list = chapters().filter(c => c.subject === bsub), last = get('reading'), lc = last && chapters().find(c => c.id === last.id), groups = [...new Set(list.map(c => c.paper))];
+  page.innerHTML = `<input class="entry" type="search" placeholder="Search every book" aria-label="Search every book" style="margin-bottom:12px"><div class="card" data-hits hidden></div><div data-shelf>
+  <div class="chips">${SUBJECTS.map((s, i) => `<button data-bsub="${i}" class="${i === bsub ? 'on' : ''}">${s}</button>`).join('')}</div>
+  ${lc ? `<button class="btn" data-chapter="${lc.id}" data-at="${last.at}" style="margin-bottom:4px">Carry on: ${lc.sections[last.at] ?? lc.name}</button>` : ''}
+  ${groups.map(g => `<h2>${g}</h2><div class="card">${list.filter(c => c.paper === g).map(c => `<button class="item" data-chapter="${c.id}">${dot(c.subject)}<span>${c.name}<small>${c.covers}</small></span><b class="muted">›</b></button>`).join('')}</div>`).join('') || '<div class="card"><p class="muted">This book isn’t written yet.</p></div>'}</div>`;
+  page.querySelector('input').oninput = e => { const t = e.target.value.trim(), h = page.querySelector('[data-hits]'); h.hidden = t.length < 2; page.querySelector('[data-shelf]').hidden = !h.hidden; if (!h.hidden) h.innerHTML = hitList(t); };
+}
+// one chapter, in the page or beside a question
+function chapterIn(host, id, at, keepPlace) {
+  const c = ask('chapter', { id }); if (!c) return;
+  host.innerHTML = `<div class="read"><details class="card toc"><summary>In this chapter</summary>${c.sections.map((s, i) => `<button class="item" data-sec="${i}"><span></span><span>${s.name}</span></button>`).join('')}</details>${c.sections.map((s, i) => `<section data-s="${i}"><h2>${s.name}</h2>${s.html}</section>`).join('')}</div>`;
+  const go = i => { const s = host.querySelector(`[data-s="${i}"]`); if (s) host.scrollTop += s.getBoundingClientRect().top - host.getBoundingClientRect().top - 4; };
+  host.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { host.querySelector('.toc').open = false; go(b.dataset.sec); });
+  host.scrollTop = 0; if (at) go(at);
+  let wait; host.onscroll = !keepPlace ? null : () => { clearTimeout(wait); wait = setTimeout(() => {
+    if (!host.querySelector('.read')) return host.onscroll = null;
+    const top = host.getBoundingClientRect().top + 80; let n = 0; host.querySelectorAll('[data-s]').forEach((s, i) => { if (s.getBoundingClientRect().top <= top) n = i; }); put('reading', { id, at: n }); }, 200); };
+  return c;
+}
+function openChapter(id, at = 0) {
+  const c = chapters().find(x => x.id === id); if (!c) return;
+  if (tab !== 'books') { tab = 'books'; bar(); } bsub = c.subject; put('bsub', bsub); put('reading', { id, at });
+  top_.innerHTML = `<button class="icon" data-tab="books" aria-label="Back">‹</button><div class="mid"><b>${c.name}</b><small>${c.paper}</small></div>`;
+  chapterIn(page, id, at, true);
+  const same = chapters().filter(x => x.paper === c.paper && x.subject === c.subject), next = same[same.indexOf(c) + 1], n = ask('topics')[c.subject].topics.find(t => t.id === id)?.questions;
+  page.insertAdjacentHTML('beforeend', `<h2>Now try it</h2>${n ? `<button class="btn" data-topic="${id}">Practise this</button>` : ''}<button class="btn quiet" data-deck="${id}" style="margin-top:10px">Flashcards on this</button>${next ? `<button class="btn quiet" data-chapter="${next.id}" style="margin-top:10px">Next: ${next.name}</button>` : ''}`);
+}
+function readBeside(id) {
+  over.hidden = false; over.className = 'book';
+  over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close book">✕</button><b>${chapters().find(c => c.id === id).name}</b></div><div class="obody pad16"></div>`;
+  chapterIn(over.querySelector('.obody'), id, 0, false);
+}
+
 // ---- Papers
 let psub = get('psub') ?? 0, clock;
 const stopClock = () => { clearInterval(clock); clock = null; };
@@ -679,7 +720,7 @@ async function more() {
   ${["Maths and Further Maths booklet", "Physics booklet"].map((t, i) => `<button class="item" data-bookof="${i + 1}"><span></span><span>${t}</span><b class="muted">›</b></button>`).join('')}</div>
   <h2>Your day</h2><div class="card"><button class="item" data-act="dates"><span></span><span>Exam dates</span><b class="muted">›</b></button><label class="item"><span></span><span>Minutes a day</span><input class="entry num" type="number" inputmode="numeric" data-set="minutes" value="${s.minutes}"></label><label class="item"><span></span><span>New cards a day</span><input class="entry num" type="number" inputmode="numeric" data-set="newCards" value="${s.newCards}"></label></div>
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it. Use a copy to move it to or from your phone." : "Progress is only kept on this device. Save a copy now and then, or use one to move between your phone and computer."}</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
-  ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}<p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.7.1a</p>`;
+  ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}<p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.8.0a</p>`;
 }
 Object.assign(ACT, {
   connect: async b => {
@@ -688,6 +729,7 @@ Object.assign(ACT, {
     try { const l = await cloudList(k); put('storekey', k); navigator.storage?.persist?.(); toast(`Connected. ${l.filter(x => /-[qm]$/.test(x)).length} papers and mark schemes are ready`); papers(); }
     catch (e) { b.disabled = false; b.textContent = 'Connect'; toast(e instanceof TypeError ? 'Check you’re online, then try again' : e.message); }
   },
+  readup: () => readBeside(q.topicId),
   addkey: () => { document.querySelector('[data-tab=papers]').click(); setTimeout(() => document.querySelector('[data-key]')?.scrollIntoView({ block: 'center' }), 300); },
   disconnect: () => { if (!confirm('Remove the key from this device? Papers already on it stay.')) return; localStorage.removeItem('storekey'); localStorage.removeItem('storelist'); more(); },
   keepall: async b => {
@@ -710,6 +752,8 @@ const again = () => (over.hidden ? page.again : over.again)?.();
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.ct) calculator({ tap: d.ct });
+  else if (d.bsub) { bsub = +d.bsub; put('bsub', bsub); books(); }
+  else if (d.chapter) openChapter(d.chapter, +(d.at ?? 0));
   else if (d.psub) { psub = +d.psub; put('psub', psub); papers(); }
   else if (d.paper) openPaper(d.paper);
   else if (d.start) startPaper(d.start);

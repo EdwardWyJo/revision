@@ -34,6 +34,7 @@ mod state;
 mod syllabus;
 #[path = "../../src/tex.rs"]
 mod tex;
+mod textbook;
 
 use calc::apps::{Calc, KEYS, Row};
 use calc::edit::{Editor, Kind};
@@ -382,6 +383,9 @@ impl App {
                 json!({})
             }
             "book" => book(index(r, "subject")),
+            "chapters" => json!(textbook::chapters().iter().filter_map(|c| syllabus::topic(c.topic).map(|t| json!({"id": t.id, "name": t.name, "covers": t.covers, "subject": t.subject as usize, "paper": syllabus::paper(t.papers[0]).map(|p| p.name), "sections": c.sections.iter().map(|s| s.name).collect::<Vec<_>>()}))).collect::<Vec<_>>()),
+            "chapter" => textbook::chapter(text(r, "id")).map_or(Value::Null, |c| json!({"id": c.topic, "name": syllabus::topic(c.topic).map(|t| t.name), "sections": c.sections.iter().map(|s| json!({"name": s.name, "html": textbook::html(s)})).collect::<Vec<_>>()})),
+            "find" => json!(textbook::find(text(r, "text")).iter().filter_map(|(id, n, line)| { let c = textbook::chapter(id)?; let t = syllabus::topic(id)?; Some(json!({"id": id, "at": n, "chapter": t.name, "subject": t.subject as usize, "name": c.sections[*n].name, "line": line})) }).collect::<Vec<_>>()),
             "settings" => {
                 let s = &mut self.st.settings;
                 if let Some(m) = r["minutes"].as_u64() {

@@ -1,0 +1,432 @@
+# d.algo
+## What an algorithm is
+An **algorithm** is a finite list of steps for solving a problem. Follow it exactly, even if you can see a shortcut, because the marks are for showing each step.
+You may be given one as a **flow chart**, where an oval is a start or end, a rectangle is an instruction and a diamond is a decision. Trace it with a table that has a column for each variable and a row for each change.
+EXAM If the question says "use the algorithm", the right answer on its own earns very little. Show every pass or stage.
+## Bubble sort
+Compare each neighbouring pair and swap them if they're in the wrong order. One trip through the list is a **pass**. After the first pass the largest number has "bubbled" to the end, after the second pass the two largest are in place, and so on.
+KEY Stop after a pass with **no swaps**, and say that the list is sorted.
+EX Use a bubble sort to put 7, 3, 9, 2, 5 into ascending order. Show the list after each pass.
+> After pass 1: 3, 7, 2, 5, **9**
+> After pass 2: 3, 2, 5, **7, 9**
+> After pass 3: 2, 3, **5, 7, 9**
+> Pass 4 has no swaps, so the list is sorted.
+SLIP Don't stop as soon as the list looks sorted. You need the pass with no swaps, or a statement that no swaps were made.
+## Quick sort
+- Choose a **pivot**: the middle item, or the right-hand one of the middle two.
+- Put smaller items before it and larger items after it, **keeping their order**.
+- Repeat on each group until every item has been a pivot or is on its own.
+EX Use a quick sort to put 14, 6, 19, 3, 11, 8, 17 into ascending order.
+> There are 7 items, so the pivot is the 4th: 3.
+> **3** | 14, 6, 19, 11, 8, 17
+> There are 6 items left, so the pivot is the right-hand middle one: 11.
+> **3** | 6, 8 | **11** | 14, 19, 17
+> The next pivots are 8 and 19.
+> **3** | 6 | **8** | **11** | 14, 17 | **19**
+> The last pivot is 17: 3, 6, 8, 11, 14, 17, 19. The sort is complete.
+SLIP Keep the original order inside each group. Tidying the numbers as you go loses marks, even though the final list is right.
+## Bin packing
+You have items of different sizes and bins that all hold the same amount. The aim is to use as few bins as possible.
+KEY Lower bound $= \frac{\text{total of all items}}{\text{size of a bin}}$, rounded **up**
+- **First-fit**: take items in the order given and put each in the first bin with room. Quick, but often wasteful.
+- **First-fit decreasing**: sort into descending order first. Usually better.
+- **Full-bin**: look for combinations that fill a bin exactly, then use first-fit for the rest. Good results, but hard to do with many items.
+EX Pack 8, 5, 6, 3, 7, 4, 2 into bins of size 12.
+> Lower bound: $\frac{35}{12} = 2.92$, so at least 3 bins.
+> First-fit: 8 and 3, then 5 and 6, then 7 and 4, then 2. That is 4 bins.
+> First-fit decreasing uses the order 8, 7, 6, 5, 4, 3, 2: 8 and 4, then 7 and 5, then 6, 3 and 2. That is 3 bins.
+> 3 bins matches the lower bound, so it is optimal.
+? 8+5+6+3+7+4+2 = 35
+? 35/12 = 2.92
+SLIP In first-fit, always go back and check from bin 1. A small item may still fit in an early bin.
+## The order of an algorithm
+The **order** says how the work grows with the size of the problem, $n$. Doubling $n$ roughly doubles the time for order $n$, but multiplies it by 4 for order $n^2$ and by 8 for order $n^3$.
+A bubble sort on $n$ items needs at most $(n - 1) + (n - 2) + \cdots + 1 = \frac{1}{2}n(n - 1)$ comparisons, so it has **quadratic order**, $n^2$.
+EX An algorithm of order $n^2$ takes 3 seconds for 1000 items. Estimate the time for 5000 items.
+> The problem is 5 times bigger, so the time is $5^2 = 25$ times longer.
+> $25 \times 3 = 75$ seconds
+? 5^2*3 = 75
+TRY What is the greatest number of comparisons in a bubble sort of 10 items? :: $\frac{1}{2} \times 10 \times 9 = 45$
+? 10*9/2 = 45
+
+# d.graph
+## The language of graphs
+A **graph** is a set of points, called **vertices** or nodes, joined by lines, called **edges** or arcs. If the edges have numbers on, it is a **network** and the numbers are **weights**.
+| Word | Meaning
+| Degree (valency) | The number of edge ends at a vertex
+| Walk | A route along edges, where you can repeat anything
+| Path | A walk that never repeats a vertex
+| Trail | A walk that never repeats an edge
+| Cycle | A path that returns to its start, with no other vertex repeated
+| Connected | You can get from any vertex to any other
+| Loop | An edge from a vertex to itself
+| Simple graph | No loops, and at most one edge between any two vertices
+| Tree | A connected graph with no cycles
+| Spanning tree | A tree that includes every vertex
+| Digraph | A graph whose edges have directions
+| Complete graph $K_n$ | Every pair of the $n$ vertices is joined by one edge
+| Isomorphic | The same graph, drawn or labelled differently
+EXAM Definitions are easy marks but need the exact words. For a tree you must say **both** "connected" and "no cycles".
+KEY $K_n$ has $\frac{1}{2}n(n - 1)$ edges. A tree with $n$ vertices has $n - 1$ edges.
+## The handshaking lemma
+Every edge has two ends, so it adds 2 to the total of the degrees.
+KEY The sum of the degrees is **twice the number of edges**, so the number of vertices with odd degree is always **even**.
+EX A graph has vertices of degree 1, 2, 3, 3 and $x$, and 7 edges. Find $x$.
+> The degrees add up to $2 \times 7 = 14$.
+> $1 + 2 + 3 + 3 + x = 14$, so $x = 5$.
+? 2*7-1-2-3-3 = 5
+## Eulerian graphs
+Can you travel along every edge exactly once? It depends only on the degrees.
+| Number of odd vertices | Type | What you can do
+| 0 | Eulerian | Use every edge once and return to the start
+| 2 | Semi-Eulerian | Use every edge once, starting at one odd vertex and ending at the other
+| More than 2 | Neither | It can't be done without repeats
+Each time you pass through a vertex you use two edges, one in and one out. So only the start and finish can have an odd number.
+FIG 0 10 0 6 | $B$ and $D$ have degree 3 and the rest are even, so this graph is semi-Eulerian. |  |
+bare
+nodes A:0.8,3 B:3.3,5 C:3.3,1 D:7,5 E:7,1
+edges AB AC BC BD CD CE DE
+END
+## Hamiltonian cycles
+A **Hamiltonian cycle** visits every **vertex** exactly once and returns to the start. There is no quick test for one.
+SLIP Eulerian is about **edges**. Hamiltonian is about **vertices**.
+## Planarity
+A graph is **planar** if it can be drawn with no edges crossing. $K_5$ and $K_{3,3}$ are the famous ones that can't be.
+The **planarity algorithm** works for a graph with a Hamiltonian cycle:
+- Draw the Hamiltonian cycle as a polygon.
+- List the edges that aren't in the cycle.
+- Put the first one inside. Any edge that would cross it must go outside.
+- Carry on, using each edge you have placed to fix the ones it would cross.
+- If an edge would cross something both inside and outside, the graph is **not planar**.
+EX A graph has the Hamiltonian cycle $ABCDEFA$ and the extra edges $AC$, $BE$ and $DF$. Is it planar?
+> Put $AC$ inside.
+> $BE$ would cross $AC$, so $BE$ goes outside.
+> $DF$ would cross $BE$, so $DF$ goes inside.
+> $DF$ and $AC$ don't cross, so the graph is planar.
+FIG 0 10 0 6.4 | $AC$ and $DF$ are drawn inside the cycle. $BE$ has to go round the outside. |  |
+bare
+nodes A:3.4,5.6 B:6.6,5.6 C:8.2,3.2 D:6.6,0.8 E:3.4,0.8 F:1.8,3.2
+edges AB BC CD DE EF FA AC DF
+END
+TRY How many edges does $K_8$ have, and is it Eulerian? :: $\frac{1}{2} \times 8 \times 7 = 28$ edges. Every vertex has degree 7, which is odd, so it isn't Eulerian.
+? 8*7/2 = 28
+
+# d.net
+## Minimum spanning trees
+A **minimum spanning tree** (MST) joins every vertex using the smallest total weight. Think of laying cable to connect every house as cheaply as possible.
+FIG 0 10 0 6 | This network is used throughout the chapter. |  |
+bare
+nodes A:0.8,3 B:3.3,5.2 C:3.3,0.8 D:7,5.2 E:7,0.8
+edges AB:4 AC:7 BC:2 BD:6 CD:5 CE:8 DE:3
+END
+## Kruskal's algorithm
+Sort the edges by weight. Add the smallest each time, unless it would make a cycle. Stop when every vertex is joined.
+EX Use Kruskal's algorithm on the network above.
+> In order: $BC$ 2, $DE$ 3, $AB$ 4, $CD$ 5, $BD$ 6, $AC$ 7, $CE$ 8
+> Add $BC$, add $DE$, add $AB$, add $CD$.
+> All 5 vertices are joined with 4 edges, so stop.
+> Weight $= 2 + 3 + 4 + 5 = 14$
+? 2+3+4+5 = 14
+EXAM List the edges you **reject** as well, in the order you consider them. That is how you show you are using Kruskal's.
+## Prim's algorithm
+Start at any vertex. Each time, add the smallest edge that joins a **new** vertex to the tree you have so far.
+EX Use Prim's algorithm on the same network, starting at $A$.
+> $AB$ (4), $BC$ (2), $CD$ (5), $DE$ (3)
+> Weight $= 14$, the same tree as before.
+? 4+2+5+3 = 14
+| | Kruskal | Prim
+| Starts with | The smallest edge | Any vertex
+| While running | May be in separate pieces | Always one connected tree
+| Checks for cycles | Yes | Not needed
+| Works from a table | Awkward | Easily
+## Prim's on a distance matrix
+- Pick a starting vertex. Number its **column** 1 and cross out its **row**.
+- Circle the smallest number left in any numbered column.
+- That number's row is the new vertex. Cross out the row and number its column next.
+- Repeat until every column is numbered.
+SLIP Look down **all** the numbered columns each time, not just the newest one.
+## Dijkstra's algorithm
+This finds the **shortest path** from one vertex to another. Each vertex gets a box for the order it is finalised, its final value, and its working values.
+- Give the start the final value 0.
+- From the vertex just finalised, work out final value + edge for each neighbour. Write it down only if it is **smaller** than the working value there.
+- Finalise the smallest working value anywhere in the network.
+- Repeat until the destination is finalised.
+EX Find the shortest path from $A$ to $E$.
+> | Vertex | Order | Final value | Working values
+> | $A$ | 1 | 0 | 0
+> | $B$ | 2 | 4 | 4
+> | $C$ | 3 | 6 | 7, 6
+> | $D$ | 4 | 10 | 10
+> | $E$ | 5 | 13 | 14, 13
+> To find the route, work backwards. An edge is used if the difference between final values equals its weight.
+> $13 - 3 = 10$ so $DE$, $\; 10 - 6 = 4$ so $BD$, $\; 4 - 4 = 0$ so $AB$
+> The shortest path is $ABDE$, with length 13.
+? 4+6+3 = 13
+SLIP Working values must be in the order you found them, and you must not write one that isn't an improvement. The examiner uses them to check your method.
+## Floyd's algorithm
+Dijkstra's gives shortest distances from **one** vertex. **Floyd's algorithm** gives them between **every** pair, using a distance table and a route table.
+For each vertex $V$ in turn, look at every other pair and ask whether going through $V$ is shorter. If it is, change the distance, and copy the route table's entry for the first leg.
+EX Three towns have $AB = 3$, $BC = 2$ and $AC = 8$. Use Floyd's algorithm.
+> Through $A$: $BC$ would be $3 + 8 = 11$, which is no better than 2. No change.
+> Through $B$: $AC$ would be $3 + 2 = 5$, which beats 8. Change $AC$ and $CA$ to 5, and their route entries to $B$.
+> Through $C$: $AB$ would be $5 + 2 = 7$, which is no better than 3. No change.
+> The final distances are $AB = 3$, $BC = 2$, $AC = 5$.
+? 3+2 = 5
+KEY With $n$ vertices, Floyd's needs $n$ iterations, one for each vertex. Its order is $n^3$, while Dijkstra's is $n^2$.
+TRY A tree joins 12 vertices. How many edges does it have? :: 11, always one fewer than the number of vertices.
+
+# d.route
+## The problem
+You need to travel along **every edge** at least once and return to the start, in the shortest distance. A postal worker walking every street has this problem, so it is also called the Chinese postman problem.
+Everything depends on the odd vertices. If there are none, the network is Eulerian and the answer is just the total weight. Otherwise some edges must be repeated.
+## The algorithm
+- Find the vertices with **odd** degree.
+- List every way of **pairing** them.
+- For each pairing, find the shortest distance between each pair and add up.
+- Choose the smallest total. Those paths are repeated.
+KEY Shortest route = total weight of the network + smallest pairing total
+EX Find the shortest inspection route for this network, starting and finishing at $A$.
+> The odd vertices are $B$ and $D$, both with degree 3.
+> The shortest path from $B$ to $D$ is 6, directly. Going through $C$ would be 7.
+> The total weight is 35, so the route has length $35 + 6 = 41$.
+> One route is $A\,B\,D\,B\,C\,D\,E\,C\,A$.
+? 4+7+2+6+5+8+3 = 35
+? 35+6 = 41
+? 4+6+6+2+5+3+8+7 = 41
+FIG 0 10 0 6 | Total weight 35. |  |
+bare
+nodes A:0.8,3 B:3.3,5.2 C:3.3,0.8 D:7,5.2 E:7,0.8
+edges AB:4 AC:7 BC:2 BD:6 CD:5 CE:8 DE:3
+END
+## Four odd vertices
+Four odd vertices can be paired in 3 ways, and you must show all three.
+EX A network of total weight 60 has odd vertices $P, Q, R, S$. The shortest distances are $PQ = 8$, $RS = 5$, $PR = 6$, $QS = 9$, $PS = 7$ and $QR = 4$. Find the length of the shortest route.
+> $PQ + RS = 8 + 5 = 13$
+> $PR + QS = 6 + 9 = 15$
+> $PS + QR = 7 + 4 = 11$, the smallest
+> Repeat $PS$ and $QR$. The length is $60 + 11 = 71$.
+? 8+5 = 13
+? 6+9 = 15
+? 60+7+4 = 71
+SLIP Use the **shortest path** between two vertices, which may go through others. It isn't always the direct edge.
+## Different start and finish
+If you may start and finish at different places, two odd vertices can be left as they are. Repeat only the pair with the smallest distance, and start and finish at the other two.
+EX For the network above, you may start and finish anywhere. Find the shortest length and where to start and finish.
+> The smallest single distance is $QR = 4$, so repeat $QR$.
+> The length is $60 + 4 = 64$, starting at $P$ and finishing at $S$, or the other way round.
+? 60+4 = 64
+If the start is fixed at one odd vertex, you choose the best pair from the other three. The one left over is the finish.
+EXAM To count how often a vertex appears in the route, add the repeated edges to its degree and halve it. The start of a closed route appears one more time.
+TRY How many ways are there to pair 6 odd vertices? :: $5 \times 3 \times 1 = 15$
+? 5*3*1 = 15
+
+# d.tsp
+## The problem
+A salesperson must visit **every vertex** and return to the start in the shortest distance. No quick method always finds the best answer, so you find an **upper bound** and a **lower bound** and squeeze the answer between them.
+- The **classical** problem visits each vertex exactly **once**.
+- The **practical** problem visits each vertex **at least** once.
+To turn a practical problem into a classical one, make a **table of least distances**: the shortest distance between every pair, going through other vertices if that is shorter.
+These distances are used in this chapter:
+| | A | B | C | D | E
+| A | – | 10 | 15 | 8 | 12
+| B | 10 | – | 9 | 14 | 11
+| C | 15 | 9 | – | 13 | 7
+| D | 8 | 14 | 13 | – | 10
+| E | 12 | 11 | 7 | 10 | –
+## Upper bound from a minimum spanning tree
+Walking along every edge of the minimum spanning tree and back visits everywhere, so **twice the MST** is an upper bound. You can then improve it with **shortcuts**, which replace a repeated stretch with a direct edge.
+EX Find an initial upper bound for the table above.
+> The MST is $CE$ 7, $AD$ 8, $BC$ 9, $AB$ 10, with weight 34.
+> The initial upper bound is $2 \times 34 = 68$.
+? 7+8+9+10 = 34
+? 2*34 = 68
+> The tree is the chain $D\,A\,B\,C\,E$. Going straight back with $ED$ (10) replaces 34, giving $34 + 10 = 44$.
+? 34+10 = 44
+## Upper bound from the nearest neighbour algorithm
+Start somewhere, always go to the nearest vertex you haven't visited, and return to the start at the end.
+EX Use the nearest neighbour algorithm from $A$.
+> $A \to D$ (8), $D \to E$ (10), $E \to C$ (7), $C \to B$ (9), $B \to A$ (10)
+> The upper bound is $8 + 10 + 7 + 9 + 10 = 44$.
+? 8+10+7+9+10 = 44
+SLIP Don't forget to go back to the start. That last edge is often long, which is why this method isn't always the best.
+KEY The best upper bound is the **smallest** one you can find.
+## Lower bound
+- **Delete** a vertex and all its edges.
+- Find the MST of what is left, called the **residual** MST.
+- Add the **two shortest** edges from the deleted vertex.
+EX Find a lower bound by deleting $A$.
+> The residual MST of $B, C, D, E$ is $CE$ 7, $BC$ 9, $DE$ 10, with weight 26.
+> The two shortest edges from $A$ are 8 and 10.
+> The lower bound is $26 + 8 + 10 = 44$.
+? 7+9+10 = 26
+? 26+8+10 = 44
+KEY The best lower bound is the **largest** one you can find.
+This works because any tour that goes through $A$ uses two edges there, and the rest of it joins the other vertices, which can't be done for less than their MST.
+## Putting them together
+$$\text{best lower bound} \leq \text{optimal tour} \leq \text{best upper bound}$$
+Here both bounds are 44, so the tour $A\,D\,E\,C\,B\,A$ is **optimal**.
+EXAM If the residual MST and the two edges join up into a single cycle, that cycle is a real tour, so it must be optimal.
+SLIP Write the interval with the smallest region you can justify. If you actually have a tour of the upper bound's length, use $\leq$ there, not $<$.
+TRY Upper bounds of 95, 88 and 91 and lower bounds of 79, 83 and 80 have been found. What can you say about the best tour? :: $83 \leq \text{length} \leq 88$. Take the largest lower bound and the smallest upper bound.
+
+# d.cpa
+## Activity networks
+A project is split into **activities**, each with a duration, and some can't start until others finish. A **precedence table** lists what each depends on.
+| Activity | Depends on | Duration (days)
+| A | – | 3
+| B | – | 6
+| C | A | 4
+| D | A | 2
+| E | B, C | 5
+| F | D | 8
+| G | E | 3
+In an **activity on arc** network, each arc is an activity and each node is an **event**: the moment when everything going into it is finished.
+FIG 0 12 0 6.4 | Each node is numbered, and each arrow shows its activity and duration. |  |
+bare
+nodes 1:0.7,3.2 2:3,5.2 3:5.4,2.6 4:6,5.6 5:8.6,1.6 6:11.3,3.4
+arcs 12:A(3) 13:B(6) 23:C(4) 24:D(2) 35:E(5) 46:F(8) 56:G(3)
+END
+## Dummy activities
+A **dummy** is a dotted arrow with duration 0. There are two reasons to need one:
+- To show a **dependency** properly, when two activities share some but not all of what they depend on.
+- To make sure two activities don't share both the same start and end nodes, so that each can be described **uniquely** by its nodes.
+EX Activity P depends on A. Activity Q depends on A and B. Why is a dummy needed?
+> Both P and Q need A, but only Q needs B.
+> A dummy from the end of A to the start of Q lets Q wait for A, without making P wait for B.
+## Early and late event times
+KEY **Forward pass** for early times: take the **largest** arriving at each node. **Backward pass** for late times: take the **smallest** leaving each node.
+EX Find the early and late event times for the network above.
+> Forward: node 1 is 0, node 2 is 3, node 3 is the larger of 6 and $3 + 4 = 7$, so 7.
+> Node 4 is $3 + 2 = 5$, node 5 is $7 + 5 = 12$, node 6 is the larger of $5 + 8 = 13$ and $12 + 3 = 15$, so 15.
+> Backward: node 6 is 15, node 5 is $15 - 3 = 12$, node 4 is $15 - 8 = 7$, node 3 is $12 - 5 = 7$.
+> Node 2 is the smaller of $7 - 4 = 3$ and $7 - 2 = 5$, so 3. Node 1 is 0.
+? 7+5+3 = 15
+? 15-8 = 7
+The project takes at least 15 days.
+SLIP The start node's late time must come out as 0. If it doesn't, check the backward pass.
+## Critical activities and floats
+KEY Total float = late finish − early start − duration
+An activity is **critical** if its total float is 0. Any delay to it delays the whole project. The critical activities form at least one **critical path** from start to finish.
+EX Find the critical path and the floats.
+> $A$, $C$, $E$ and $G$ all have zero float, so the critical path is $A\,C\,E\,G$.
+> $B$: $7 - 0 - 6 = 1$
+> $D$: $7 - 3 - 2 = 2$
+> $F$: $15 - 5 - 8 = 2$
+? 7-0-6 = 1
+? 7-3-2 = 2
+? 15-5-8 = 2
+SLIP A critical activity's two nodes are both critical, but the reverse isn't true. $B$ joins two critical nodes and still has a float of 1. Always check the duration.
+## Gantt charts
+A **Gantt (cascade) chart** shows activities against time. Draw the critical activities along the top row. Give each of the others its own row, with a solid bar from its early start and a dotted box for its float.
+EXAM "Which activities **must** be happening on day 9?" Day 9 runs from time 8 to time 9. An activity must be happening only if it can't be slid out of the way.
+## Scheduling workers
+KEY Lower bound for workers $= \frac{\text{total of all durations}}{\text{critical time}}$, rounded **up**
+EX Find a lower bound for the number of workers needed to finish in 15 days, if each activity needs one worker.
+> The durations add up to $3 + 6 + 4 + 2 + 5 + 8 + 3 = 31$.
+> $\frac{31}{15} = 2.07$, so at least 3 workers.
+? 3+6+4+2+5+8+3 = 31
+? 31/15 = 2.07
+> With 3 workers: the first does $A\,C\,E\,G$, the second does $B$, and the third does $D$ then $F$. So 3 is enough.
+The lower bound may not be possible, so you have to find a schedule to prove it. When scheduling by hand, give a free worker the available activity with the **earliest late finish**.
+A **resource histogram** shows how many workers are needed at each time. **Levelling** it means sliding non-critical activities within their floats to lower the peak.
+TRY An activity has early start 5, late finish 14 and duration 6. What is its total float? :: $14 - 5 - 6 = 3$
+? 14-5-6 = 3
+
+# d.lp
+## Setting up the problem
+**Linear programming** finds the best value of something when there are limits. A formulation needs three things:
+- **Decision variables**: what you can choose, such as "let $x$ be the number of tables made".
+- An **objective**: what to maximise or minimise.
+- **Constraints**: the limits, as inequalities. Include $x, y \geq 0$.
+EX A workshop makes $x$ tables and $y$ chairs. A table needs 2 hours of cutting and 1 of painting. A chair needs 1 hour of cutting and 2 of painting. There are 10 hours for cutting and 11 for painting. The profit is £3 on a table and £2 on a chair. Formulate this.
+> Let $x$ be the number of tables and $y$ the number of chairs.
+> Maximise $P = 3x + 2y$
+> Subject to $2x + y \leq 10$, $\; x + 2y \leq 11$, $\; x, y \geq 0$
+SLIP "Let $x$ be tables" loses the mark. Say "the **number** of tables".
+Words such as "at least twice as many chairs as tables" are worth testing with numbers. It means $y \geq 2x$, because 1 table needs 2 or more chairs.
+## Solving with a graph
+Draw each constraint as a line and shade the side you **don't** want. What is left is the **feasible region**, usually labelled $R$.
+KEY The best value is always at a **vertex** of the feasible region.
+FIG 0 8 0 8 | The feasible region is shaded here to make it stand out. The best point is where the two lines cross. | x | y
+xt 0 2 4 6 8
+yt 2 4 6 8
+area 0 3 (11-x)/2
+area 3 5 10-2x
+curve 1 5 0 10-2x
+curve 0 8 1 (11-x)/2
+text 3.9 4.5 (3, 4)
+END
+- **Objective line**: draw a line such as $3x + 2y = 6$ and slide it, keeping it parallel. For a maximum, the last vertex it touches is the answer.
+- **Vertex testing**: work out the objective at every vertex.
+EX Solve the workshop problem by vertex testing.
+> The vertices are $(0, 0)$, $(5, 0)$, $(3, 4)$ and $(0, 5.5)$.
+> $P$ is $0$, $15$, $17$ and $11$.
+> Make 3 tables and 4 chairs for a profit of £17.
+? 3*3+2*4 = 17
+? 2*3+4 = 10
+? 3+2*4 = 11
+? 3*5 = 15
+? 2*5.5 = 11
+If the answers must be whole numbers and the best vertex isn't, test the nearby integer points that are inside the region.
+## Slack variables and the simplex tableau
+The **simplex algorithm** moves from vertex to vertex without a graph, so it works with three or more variables. First, turn each $\leq$ into an equation by adding a **slack variable**, the amount left over.
+$$2x + y + r = 10, \quad x + 2y + s = 11, \quad P - 3x - 2y = 0$$
+| Basic | $x$ | $y$ | $r$ | $s$ | Value
+| $r$ | 2 | 1 | 1 | 0 | 10
+| $s$ | 1 | 2 | 0 | 1 | 11
+| $P$ | −3 | −2 | 0 | 0 | 0
+SLIP The signs change in the $P$ row, because everything moves to the same side as $P$.
+## Running the simplex algorithm
+- **Pivot column**: the most negative number in the $P$ row.
+- **Pivot row**: divide each value by the positive number in the pivot column. The smallest result (the $\theta$ value) wins.
+- Divide the pivot row by the pivot, so it becomes 1. Change the row's basic variable.
+- Add multiples of that row to the others to make the rest of the column 0.
+- Stop when the $P$ row has no negatives.
+EX Solve the workshop problem using simplex.
+> Pivot column $x$. The $\theta$ values are $\frac{10}{2} = 5$ and $\frac{11}{1} = 11$, so the pivot is the 2 in row $r$.
+> | Basic | $x$ | $y$ | $r$ | $s$ | Value | Row operation
+> | $x$ | 1 | ½ | ½ | 0 | 5 | R1 ÷ 2
+> | $s$ | 0 | 1½ | −½ | 1 | 6 | R2 − R1
+> | $P$ | 0 | −½ | 1½ | 0 | 15 | R3 + 3R1
+> Pivot column $y$. The $\theta$ values are $5 \div \frac{1}{2} = 10$ and $6 \div \frac{3}{2} = 4$, so the pivot is the $1\frac{1}{2}$.
+> | Basic | $x$ | $y$ | $r$ | $s$ | Value | Row operation
+> | $x$ | 1 | 0 | ⅔ | −⅓ | 3 | R1 − ½R2
+> | $y$ | 0 | 1 | −⅓ | ⅔ | 4 | R2 ÷ 1½
+> | $P$ | 0 | 0 | 4/3 | ⅓ | 17 | R3 + ½R2
+> There are no negatives in the $P$ row, so this is optimal: $P = 17$ when $x = 3$, $y = 4$, $r = s = 0$.
+? 6/1.5 = 4
+? 5-4/2 = 3
+? 15+4/2 = 17
+EXAM Write the row operations, using the **new** pivot row. To read a tableau, basic variables equal the value column and every other variable is 0.
+To **minimise** $C$, maximise $P = -C$ instead.
+## Two-stage simplex
+A constraint with $\geq$ needs a **surplus variable** taken away, and then an **artificial variable** added so there is somewhere to start. For example, $x \geq 2$ becomes $x - s_2 + a = 2$.
+The first stage makes the artificial variables 0. The second stage solves the real problem.
+EX Maximise $P = x + 2y$ subject to $x + y \leq 6$ and $x \geq 2$, using the two-stage method.
+> $x + y + s_1 = 6$ and $x - s_2 + a = 2$
+> First maximise $I = -a = x - s_2 - 2$, so $I - x + s_2 = -2$.
+> | Basic | $x$ | $y$ | $s_1$ | $s_2$ | $a$ | Value
+> | $s_1$ | 1 | 1 | 1 | 0 | 0 | 6
+> | $a$ | 1 | 0 | 0 | −1 | 1 | 2
+> | $P$ | −1 | −2 | 0 | 0 | 0 | 0
+> | $I$ | −1 | 0 | 0 | 1 | 0 | −2
+> Pivot on the 1 in row $a$, column $x$:
+> | Basic | $x$ | $y$ | $s_1$ | $s_2$ | $a$ | Value
+> | $s_1$ | 0 | 1 | 1 | 1 | −1 | 4
+> | $x$ | 1 | 0 | 0 | −1 | 1 | 2
+> | $P$ | 0 | −2 | 0 | −1 | 1 | 2
+> | $I$ | 0 | 0 | 0 | 0 | 1 | 0
+> $I = 0$, so there is a feasible solution. Drop the $I$ row and the $a$ column.
+> Pivot on the 1 in row $s_1$, column $y$. The $P$ row becomes $0, 0, 2, 1$ with value 10.
+> $P = 10$ when $x = 2$ and $y = 4$.
+? 2+2*4 = 10
+KEY If the first stage ends with $I < 0$, the problem has **no feasible solution**.
+## The big-M method
+This does both stages at once. $M$ stands for a very large number, and taking away $Ma$ from the objective makes it too costly to keep $a$ above 0.
+EX Set up the same problem with the big-M method.
+> $P = x + 2y - Ma$, and $a = 2 - x + s_2$
+> $P = x + 2y - M(2 - x + s_2)$
+> $P - (1 + M)x - 2y + Ms_2 = -2M$
+> The most negative entry is $-(1 + M)$, so the first pivot column is $x$, just as before.
+EXAM Get rid of the artificial variable from the objective before writing the tableau. Leaving $Ma$ in the $P$ row is the most common way to lose marks here.
+TRY In a final tableau, $x$ is not a basic variable. What is its value? :: 0. Only basic variables can be anything else.
