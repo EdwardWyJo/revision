@@ -5,3 +5,8 @@
 /booklets
 /Revision.exe
 /dist
+# past papers belong to the exam boards; the program fetches them
+/papers
+/web/target
+/site
+/.claude

@@ -1,0 +1,440 @@
+//! A line of maths being typed as it would be written: fractions, roots and
+//! powers are boxes that the cursor moves in and out of.
+
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub enum Kind {
+    Frac,
+    Sqrt,
+    /// index, then what is under the root
+    Root,
+    Pow,
+    /// × 10 to a power
+    Sci,
+    Abs,
+    /// lower limit, upper limit, function of x
+    Int,
+    /// function of x, then where
+    Diff,
+    /// first x, last x, expression in x
+    Sum,
+    /// base, then number
+    Log,
+}
+
+impl Kind {
+    fn slots(self) -> usize {
+        match self {
+            Kind::Sqrt | Kind::Pow | Kind::Sci | Kind::Abs => 1,
+            Kind::Frac | Kind::Root | Kind::Diff | Kind::Log => 2,
+            Kind::Int | Kind::Sum => 3,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub enum Item {
+    Tok(String),
+    Box(Kind, Vec<Row>),
+}
+pub type Row = Vec<Item>;
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Editor {
+    pub row: Row,
+    /// Boxes the cursor is inside: which item, and which of its slots.
+    path: Vec<(usize, usize)>,
+    at: usize,
+}
+
+/// Functions typed with their opening bracket, and how each is typeset.
+pub const FUNCTIONS: &[(&str, &str)] = &[
+    ("asinh(", r"\sinh^{-1}"), ("acosh(", r"\cosh^{-1}"), ("atanh(", r"\tanh^{-1}"),
+    ("asin(", r"\sin^{-1}"), ("acos(", r"\cos^{-1}"), ("atan(", r"\tan^{-1}"),
+    ("sinh(", r"\sinh"), ("cosh(", r"\cosh"), ("tanh(", r"\tanh"),
+    ("sin(", r"\sin"), ("cos(", r"\cos"), ("tan(", r"\tan"),
+    ("sec(", r"\sec"), ("cosec(", r"\cosec"), ("cot(", r"\cot"),
+    ("ln(", r"\ln"), ("log(", r"\log"), ("arg(", r"\arg"), ("conj(", r"\text{Conj}"),
+    ("re(", r"\Re"), ("im(", r"\Im"), ("det(", r"\det"), ("trn(", r"\text{Trn}"),
+    ("dot(", r"\text{Dot}"), ("cross(", r"\text{Cross}"), ("angle(", r"\text{Angle}"), ("unit(", r"\text{Unit}"),
+    ("gcd(", r"\text{GCD}"), ("lcm(", r"\text{LCM}"), ("rnd(", r"\text{Round}"), ("int(", r"\text{Int}"), ("ran(", r"\text{RanInt}"),
+];
+
+fn latex_of(t: &str) -> String {
+    if let Some((_, l)) = FUNCTIONS.iter().find(|(n, _)| *n == t) {
+        return format!("{l}(");
+    }
+    match t {
+        "×" => r"\times ".into(),
+        "÷" => r"\div ".into(),
+        "−" => "-".into(),
+        "π" => r"\pi ".into(),
+        "θ" => r"\theta ".into(),
+        "λ" => r"\lambda ".into(),
+        "²" => "^{2}".into(),
+        "³" => "^{3}".into(),
+        "⁻¹" => "^{-1}".into(),
+        "°" => r"\degree ".into(),
+        "%" => r"\% ".into(),
+        "nCr" => r"\text{C}".into(),
+        "nPr" => r"\text{P}".into(),
+        _ if t.starts_with("k.") => super::constants::CONSTANTS.iter().find(|k| k.token == t).map_or(String::new(), |k| format!("{} ", k.latex)),
+        _ if t.chars().count() > 1 => format!(r"\text{{{t}}}"),
+        _ => t.into(),
+    }
+}
+
+impl Editor {
+    pub fn is_empty(&self) -> bool {
+        self.row.is_empty()
+    }
+    pub fn clear(&mut self) {
+        *self = Editor::default();
+    }
+    /// An entry holding a plain number or word, one character to a token.
+    pub fn of(text: &str) -> Editor {
+        let row: Row = text.chars().map(|c| Item::Tok(if c == '-' { "−".into() } else { c.into() })).collect();
+        Editor { at: row.len(), path: vec![], row }
+    }
+
+    fn cur(&mut self) -> &mut Row {
+        let mut r = &mut self.row;
+        for (i, s) in &self.path {
+            r = match &mut r[*i] {
+                Item::Box(_, slots) => &mut slots[*s],
+                Item::Tok(_) => unreachable!("the cursor is only ever inside a box"),
+            };
+        }
+        r
+    }
+
+    pub fn token(&mut self, t: &str) {
+        let at = self.at;
+        self.cur().insert(at, Item::Tok(t.into()));
+        self.at += 1;
+    }
+
+    pub fn open(&mut self, kind: Kind) {
+        let mut slots = vec![vec![]; kind.slots()];
+        let mut at = self.at;
+        let mut slot = 0;
+        if kind == Kind::Frac {
+            // a number or bracket just typed becomes the top
+            let from = operand(&self.cur()[..at]);
+            if from < at {
+                slots[0] = self.cur().drain(from..at).collect();
+                at = from;
+                slot = 1;
+            }
+        }
+        self.cur().insert(at, Item::Box(kind, slots));
+        self.path.push((at, slot));
+        self.at = 0;
+    }
+
+    pub fn right(&mut self) -> bool {
+        let at = self.at;
+        match self.cur().get(at) {
+            Some(Item::Box(..)) => {
+                self.path.push((at, 0));
+                self.at = 0;
+            }
+            Some(_) => self.at += 1,
+            None => match self.path.pop() {
+                Some((i, s)) => {
+                    let n = match &self.cur()[i] {
+                        Item::Box(k, _) => k.slots(),
+                        _ => 0,
+                    };
+                    if s + 1 < n {
+                        self.path.push((i, s + 1));
+                        self.at = 0;
+                    } else {
+                        self.at = i + 1;
+                    }
+                }
+                None => return false,
+            },
+        }
+        true
+    }
+
+    pub fn left(&mut self) -> bool {
+        if self.at == 0 {
+            let Some((i, s)) = self.path.pop() else { return false };
+            if s > 0 {
+                self.path.push((i, s - 1));
+                self.at = self.cur().len();
+            } else {
+                self.at = i;
+            }
+            return true;
+        }
+        let at = self.at - 1;
+        if let Item::Box(k, _) = self.cur()[at] {
+            self.path.push((at, k.slots() - 1));
+            self.at = self.cur().len();
+        } else {
+            self.at = at;
+        }
+        true
+    }
+
+    /// Up or down between the parts of a fraction or limits. False if there is nowhere to go.
+    pub fn vertical(&mut self, up: bool) -> bool {
+        let path = self.path.clone();
+        for depth in (0..path.len()).rev() {
+            let (i, s) = path[depth];
+            self.path.truncate(depth);
+            let Item::Box(k, _) = self.cur()[i] else { continue };
+            let to = match (k, s, up) {
+                (Kind::Frac, 1, true) | (Kind::Root, 1, true) => Some(0),
+                (Kind::Frac, 0, false) | (Kind::Root, 0, false) => Some(1),
+                (Kind::Int | Kind::Sum, 0 | 2, true) => Some(1),
+                (Kind::Int | Kind::Sum, 1 | 2, false) => Some(0),
+                (Kind::Log, 1, false) => Some(0),
+                (Kind::Log, 0, true) => Some(1),
+                (Kind::Pow | Kind::Sci, 0, false) => {
+                    self.at = i + 1;
+                    return true;
+                }
+                _ => None,
+            };
+            if let Some(t) = to {
+                self.path.push((i, t));
+                self.at = self.cur().len();
+                return true;
+            }
+        }
+        self.path = path;
+        false
+    }
+
+    pub fn end(&mut self) {
+        self.path.clear();
+        self.at = self.row.len();
+    }
+
+    pub fn delete(&mut self) {
+        if self.at == 0 {
+            // remove the box, keeping what was in it
+            if let Some((i, _)) = self.path.pop()
+                && let Item::Box(_, slots) = self.cur().remove(i)
+            {
+                let inside: Row = slots.into_iter().flatten().collect();
+                self.cur().splice(i..i, inside);
+                self.at = i;
+            }
+            return;
+        }
+        let at = self.at - 1;
+        match &self.cur()[at] {
+            Item::Box(_, slots) if slots.iter().any(|s| !s.is_empty()) => {
+                self.left();
+            }
+            _ => {
+                self.cur().remove(at);
+                self.at = at;
+            }
+        }
+    }
+
+    /// Typeset, with a cursor if this is where typing goes.
+    pub fn latex(&self, caret: bool) -> String {
+        row_latex(&self.row, caret.then_some((&self.path[..], self.at)))
+    }
+
+    /// As the one-line text used for marking answers.
+    pub fn linear(&self) -> String {
+        row_linear(&self.row)
+    }
+}
+
+/// Where the number, letter or bracket ending here begins.
+fn operand(r: &[Item]) -> usize {
+    let tok = |i: usize| match &r[i] {
+        Item::Tok(t) => t.as_str(),
+        Item::Box(..) => "",
+    };
+    let digit = |i: usize| matches!(tok(i).as_bytes(), [b'0'..=b'9' | b'.']);
+    let mut i = r.len();
+    while i > 0 {
+        let t = tok(i - 1);
+        if t == ")" {
+            let mut depth = 0;
+            let mut j = i;
+            while j > 0 {
+                j -= 1;
+                depth += (tok(j) == ")") as i32 - tok(j).ends_with('(') as i32;
+                if depth == 0 {
+                    break;
+                }
+            }
+            i = j;
+        } else if t.ends_with('(') || ["+", "−", "×", "÷", "=", ",", "nCr", "nPr"].contains(&t) {
+            break;
+        } else if digit(i - 1) {
+            while i > 0 && digit(i - 1) {
+                i -= 1;
+            }
+        } else {
+            i -= 1;
+        }
+    }
+    i
+}
+
+fn row_latex(r: &[Item], cur: Option<(&[(usize, usize)], usize)>) -> String {
+    let here = cur.and_then(|(p, at)| p.is_empty().then_some(at));
+    if r.is_empty() {
+        return if here.is_some() { r"\caret \blank ".into() } else { r"\blank ".into() };
+    }
+    let mut out = String::new();
+    for (i, it) in r.iter().enumerate() {
+        if here == Some(i) {
+            out += r"\caret ";
+        }
+        match it {
+            Item::Tok(t) => out += &latex_of(t),
+            Item::Box(k, slots) => {
+                let s = |n: usize| {
+                    let inner = cur.and_then(|(p, at)| p.first().filter(|x| **x == (i, n)).map(|_| (&p[1..], at)));
+                    row_latex(&slots[n], inner)
+                };
+                out += &match k {
+                    Kind::Frac => format!(r"\frac{{{}}}{{{}}}", s(0), s(1)),
+                    Kind::Sqrt => format!(r"\sqrt{{{}}}", s(0)),
+                    Kind::Root => format!(r"{{}}^{{{}}}\sqrt{{{}}}", s(0), s(1)),
+                    Kind::Pow => format!(r"^{{{}}}", s(0)),
+                    Kind::Sci => format!(r"\times 10^{{{}}}", s(0)),
+                    Kind::Abs => format!(r"\left|{}\right|", s(0)),
+                    Kind::Int => format!(r"\int_{{{}}}^{{{}}}{{{}}}\,dx", s(0), s(1), s(2)),
+                    Kind::Diff => format!(r"\frac{{d}}{{dx}}\left({}\right)_{{x={}}}", s(0), s(1)),
+                    Kind::Sum => format!(r"\sum_{{x={}}}^{{{}}}\left({}\right)", s(0), s(1), s(2)),
+                    Kind::Log => format!(r"\log_{{{}}}\left({}\right)", s(0), s(1)),
+                };
+            }
+        }
+    }
+    if here == Some(r.len()) {
+        out += r"\caret ";
+    }
+    out
+}
+
+fn row_linear(r: &[Item]) -> String {
+    r.iter()
+        .map(|it| match it {
+            Item::Tok(t) => match t.as_str() {
+                "×" => "*".into(),
+                "÷" => "/".into(),
+                "−" => "-".into(),
+                "⁻¹" => "^(-1)".into(),
+                "asin(" => "arcsin(".into(),
+                "acos(" => "arccos(".into(),
+                "atan(" => "arctan(".into(),
+                "asinh(" => "arsinh(".into(),
+                "acosh(" => "arcosh(".into(),
+                "atanh(" => "artanh(".into(),
+                _ => t.clone(),
+            },
+            Item::Box(k, s) => {
+                let s: Vec<String> = s.iter().map(|x| row_linear(x)).collect();
+                match k {
+                    Kind::Frac => format!("(({})/({}))", s[0], s[1]),
+                    Kind::Sqrt => format!("√({})", s[0]),
+                    Kind::Root => format!("(({})^(1/({})))", s[1], s[0]),
+                    Kind::Pow => format!("^({})", s[0]),
+                    Kind::Sci => format!("*10^({})", s[0]),
+                    Kind::Abs => format!("abs({})", s[0]),
+                    Kind::Log => format!("(ln({})/ln({}))", s[1], s[0]),
+                    Kind::Int | Kind::Diff | Kind::Sum => String::new(),
+                }
+            }
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn typed(s: &str) -> Editor {
+        let mut e = Editor::default();
+        for c in s.chars() {
+            match c {
+                '/' => e.open(Kind::Frac),
+                'r' => e.open(Kind::Sqrt),
+                '^' => e.open(Kind::Pow),
+                '>' => {
+                    e.right();
+                }
+                '<' => {
+                    e.left();
+                }
+                'u' => {
+                    e.vertical(true);
+                }
+                '!' => e.delete(),
+                '*' => e.token("×"),
+                '-' => e.token("−"),
+                c => e.token(&c.to_string()),
+            }
+        }
+        e
+    }
+
+    #[test]
+    fn typing_builds_boxes() {
+        assert_eq!(typed("5r3").linear(), "5√(3)");
+        assert_eq!(typed("2+12/7").linear(), "2+((12)/(7))");
+        assert_eq!(typed("(1+x)/2>+3").linear(), "(((1+x))/(2))+3");
+        assert_eq!(typed("/1>2>x^2").linear(), "((1)/(2))x^(2)");
+        assert_eq!(typed("1/2u5").linear(), "((15)/(2))");
+        assert_eq!(typed("3x^2>*2").linear(), "3x^(2)*2");
+        for s in ["5r3", "2+12/7", "(1+x)/2>+3", "3x^2>*2"] {
+            assert!(crate::expr::parse(&typed(s).linear()).is_ok(), "{s}");
+        }
+    }
+
+    #[test]
+    fn deleting_and_moving() {
+        // delete steps into a full box, and an empty box goes in one press
+        assert_eq!(typed("r3>!!").linear(), "√()");
+        assert_eq!(typed("r3>!!!").linear(), "");
+        assert_eq!(typed("1/2<!").linear(), "12");
+        let mut e = typed("1/r2>+3");
+        e.end();
+        let mut n = 0;
+        while e.left() {
+            n += 1;
+        }
+        let mut m = 0;
+        while e.right() {
+            m += 1;
+        }
+        assert_eq!(n, m, "the same stops in both directions");
+        e.end();
+        for _ in 0..40 {
+            e.delete();
+        }
+        assert!(e.is_empty());
+    }
+
+    #[test]
+    fn typeset_forms_are_valid() {
+        for k in [Kind::Frac, Kind::Sqrt, Kind::Root, Kind::Pow, Kind::Sci, Kind::Abs, Kind::Int, Kind::Diff, Kind::Sum, Kind::Log] {
+            let mut e = typed("4");
+            e.open(k);
+            e.token("2");
+            let mut errs = vec![];
+            for f in FUNCTIONS {
+                e.token(f.0);
+            }
+            crate::tex::parse(&e.latex(true), &mut errs);
+            crate::tex::parse(&e.latex(false), &mut errs);
+            assert!(errs.is_empty(), "{k:?}: {errs:?}");
+        }
+    }
+}

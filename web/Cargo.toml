@@ -1,0 +1,22 @@
+[package]
+name = "revision-web"
+version = "0.3.0"
+edition = "2024"
+description = "The phone version of Revision, sharing its questions and marking"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[workspace]
+
+[dependencies]
+chrono = { version = "0.4.46", default-features = false, features = ["alloc", "std", "serde"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

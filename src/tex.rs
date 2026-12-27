@@ -32,6 +32,8 @@ pub enum Node {
     Matrix(Vec<Vec<Node>>, bool),
     Over(Accent, Box<Node>),
     Space(f32),
+    /// The typing cursor.
+    Caret,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -300,6 +302,8 @@ impl P<'_> {
             ";" | ":" => Node::Space(0.28),
             " " => Node::Space(0.28),
             "!" => Node::Space(-0.1),
+            "caret" => Node::Caret,
+            "blank" => Node::Sym("□".into(), Face::Roman, Class::Ord),
             "quad" => Node::Space(1.0),
             "qquad" => Node::Space(2.0),
             "{" | "}" | "|" => Node::Sym(name, Face::Roman, Class::Ord),

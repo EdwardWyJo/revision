@@ -163,3 +163,36 @@ mod tests {
         assert!(cut.is_empty(), "{} points hidden: {:?}", cut.len(), cut.iter().step_by(cut.len() / 12 + 1).collect::<Vec<_>>());
     }
 }
+
+#[cfg(test)]
+mod sheet {
+    use super::*;
+    /// Draws every page of a file side by side, for looking at by eye.
+    #[test]
+    #[ignore]
+    fn contact_sheet() {
+        let (src, dst) = (std::env::var("SHEET_IN").unwrap(), std::env::var("SHEET_OUT").unwrap());
+        let (from, to): (usize, usize) = (std::env::var("SHEET_FROM").unwrap().parse().unwrap(), std::env::var("SHEET_TO").unwrap().parse().unwrap());
+        let pdf = Pdf::new(std::fs::read(src).unwrap()).unwrap();
+        let (cache, set) = (RenderCache::new(), InterpreterSettings::default());
+        let pages: Vec<_> = pdf.pages().iter().take(to).skip(from).map(|p| {
+            let k = 420.0 / p.render_dimensions().0;
+            hayro::render(p, &cache, &set, &RenderSettings::default(), &PixmapSettings { x_scale: k, y_scale: k, bg_color: WHITE })
+        }).collect();
+        let (cols, h) = (4, pages.iter().map(|p| p.height() as usize).max().unwrap());
+        let (w, rows) = (420 * cols, pages.len().div_ceil(cols));
+        let mut out = vec![255u8; w * h * rows * 3];
+        for (i, p) in pages.iter().enumerate() {
+            let data = p.data_as_u8_slice();
+            for y in 0..p.height() as usize {
+                for x in 0..(p.width() as usize).min(420) {
+                    let o = ((i / cols * h + y) * w + i % cols * 420 + x) * 3;
+                    out[o..o + 3].copy_from_slice(&data[(y * p.width() as usize + x) * 4..][..3]);
+                }
+            }
+        }
+        let mut e = png::Encoder::new(std::fs::File::create(dst).unwrap(), w as u32, (h * rows) as u32);
+        e.set_color(png::ColorType::Rgb);
+        e.write_header().unwrap().write_image_data(&out).unwrap();
+    }
+}

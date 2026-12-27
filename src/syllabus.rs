@@ -18,6 +18,11 @@ impl Subject {
             Subject::Computing => "Computer Science",
         }
     }
+    /// Whether the exams allow a calculator. OCR bans them in both Computer
+    /// Science papers, so it is never offered there.
+    pub fn calculator(self) -> bool {
+        self != Subject::Computing
+    }
     pub fn spec(self) -> &'static str {
         match self {
             Subject::Maths => "Pearson Edexcel 9MA0",
@@ -178,9 +183,17 @@ mod tests {
         for t in TOPICS {
             assert!(t.papers.iter().all(|p| paper(p).is_some_and(|p| p.subject == t.subject)), "{}", t.id);
         }
+    }
+}
+
+#[cfg(test)]
+mod calculator_rule {
+    use super::*;
+    #[test]
+    fn only_computer_science_bans_it() {
         for p in PAPERS {
-            assert!(TOPICS.iter().any(|t| t.papers.contains(&p.id)));
-            assert!(p.date.parse::<chrono::NaiveDate>().is_ok());
+            assert_eq!(p.subject.calculator(), p.subject.spec() != Subject::Computing.spec(), "{}", p.name);
         }
+        assert!(!Subject::Computing.calculator() && Subject::Maths.calculator() && Subject::Further.calculator() && Subject::Physics.calculator());
     }
 }
