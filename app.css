@@ -500,3 +500,12 @@ canvas.ink{background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/22px 
 .pv:is([data-theme=books],[data-theme=mix]) .p2{background:#fff}.pv[data-theme=marker] .p1{left:8px;top:7px;right:46%;height:16px;background:#ffe600}.pv[data-theme=marker] .p2{background:#111;left:13px;width:36%}.pv[data-theme=pastel] .p2{background:#3b3247}.pv:is([data-theme=pastel],[data-theme=iphone],[data-theme=original]) .p5{border-radius:6px}
 .pv[data-theme=graph]{background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/10px 10px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/10px 10px,var(--bg)}.pv[data-theme=graph] .p1{background:none}.pv[data-theme=paper] .p1{border-bottom:2px solid var(--text)}.pv[data-theme=board]{border-bottom:6px solid #8a5a33}
 @media (min-width:1150px) and (min-height:501px){#page>h2:has(+.card>:is(.item,details):nth-child(5)){max-width:1100px}}
+/* 0.9: what to revise next, results and syncing */
+.why{display:block;color:var(--muted);font-size:15px;font-weight:400;margin-top:2px}
+summary>span:has(.why){flex:1}
+.links{display:flex;flex-wrap:wrap;gap:10px;padding:2px 0 14px}
+.links .btn{width:auto;flex:1 1 130px;margin:0}
+.gr{display:inline-block;min-width:1.9em;text-align:right}
+.est{margin-bottom:6px}
+details[open]>summary>b.muted{transform:rotate(90deg)}
+main .card p a{color:inherit}
