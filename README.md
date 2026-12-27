@@ -1,15 +1,25 @@
 # Revision
 
-A revision program for Windows, written in Rust. It covers:
+A revision program for Windows and iPhone, written in Rust. It is an early alpha, so expect mistakes and changes. It covers:
 
 - Pearson Edexcel A-Level Maths (9MA0)
 - Pearson Edexcel A-Level Further Maths (9FM0), with Further Statistics 1 and Decision 1
 - AQA A-Level Physics (7408), with Astrophysics
 - OCR A-Level Computer Science (H446)
 
-## Getting it
+## On an iPhone
 
-1. Download `Revision.zip` from the [latest release](https://github.com/EdwardWyJo/revision/releases/latest).
+1. Open **https://edwardwyjo.github.io/revision/** in Safari.
+2. Tap Share, then **Add to Home Screen**.
+3. Open it from the new icon. After the first time it works offline.
+
+It has the questions, flashcards, written questions, timed tests, space for working, a calculator and past papers. The exam boards do not let other sites fetch their papers, so save them from the boards' websites (the app links to each one), then add them on the **Papers** page, as many at once as you like. There is no calculator for Computer Science, because OCR does not allow one.
+
+Progress stays on the phone. Use **More**, then **Save a copy**, to back it up or move it.
+
+## On Windows
+
+1. Download `Revision.zip` from [v0.2.0](https://github.com/EdwardWyJo/revision/releases/tag/v0.2.0).
 2. Right-click it, choose **Extract All**, and put the `Revision` folder somewhere you will keep it, such as Documents.
 3. Open `Revision.exe`.
 

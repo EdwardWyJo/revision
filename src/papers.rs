@@ -1,0 +1,174 @@
+//! The list of past papers on the exam boards' own websites. Only links and
+//! question numbers are kept: the papers themselves belong to the boards.
+
+use crate::syllabus::Subject;
+use std::sync::OnceLock;
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Part {
+    pub label: &'static str,
+    pub marks: u32,
+    /// Counted from 1.
+    pub page: usize,
+    /// Answered by choosing A, B, C or D.
+    pub choice: bool,
+}
+
+#[derive(Clone, Debug)]
+pub struct Past {
+    pub paper: &'static str,
+    /// Year and month, such as 2306.
+    pub series: &'static str,
+    pub question: Option<String>,
+    pub scheme: Option<String>,
+    /// Empty if the question numbers aren't known.
+    pub parts: Vec<Part>,
+}
+
+/// The separate booklets papers come in: id, exam it belongs to, name, marks, minutes.
+pub const BOOKLETS: &[(&str, &str, &str, u32, u32)] = &[
+    ("ma1", "ma1", "Pure Mathematics 1", 100, 120),
+    ("ma2", "ma2", "Pure Mathematics 2", 100, 120),
+    ("ma3", "ma3", "Statistics and Mechanics", 100, 120),
+    ("ma31", "ma3", "Statistics", 50, 60),
+    ("ma32", "ma3", "Mechanics", 50, 60),
+    ("fm1", "fm1", "Core Pure 1", 75, 90),
+    ("fm2", "fm2", "Core Pure 2", 75, 90),
+    ("fs1", "fs1", "Further Statistics 1", 75, 90),
+    ("d1", "d1", "Decision Mathematics 1", 75, 90),
+    ("ph1", "ph1", "Paper 1", 85, 120),
+    ("ph2", "ph2", "Paper 2", 85, 120),
+    ("ph3a", "ph3", "Paper 3A: practical skills", 45, 70),
+    ("ph3b", "ph3", "Paper 3B: astrophysics", 35, 50),
+    ("cs1", "cs1", "Computer Systems", 140, 150),
+    ("cs2", "cs2", "Algorithms and Programming", 140, 150),
+];
+
+fn link(s: &str) -> Option<String> {
+    let s = s.trim();
+    Some(match s.split_once(':')? {
+        ("P", f) => format!("https://qualifications.pearson.com/content/dam/pdf/A-Level/Mathematics/2017/Exam-materials/{f}"),
+        ("A", f) => format!("https://filestore.aqa.org.uk/sample-papers-and-mark-schemes/{f}"),
+        ("O", f) => format!("https://www.ocr.org.uk/Images/{f}"),
+        _ => s.into(),
+    })
+}
+
+pub fn all() -> &'static [Past] {
+    static ALL: OnceLock<Vec<Past>> = OnceLock::new();
+    ALL.get_or_init(|| {
+        include_str!("../content/papers.txt")
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
+            .filter_map(|l| {
+                let mut f = l.split('|');
+                let (paper, series) = f.next()?.trim().split_once(' ')?;
+                let (question, scheme) = (link(f.next()?), link(f.next()?));
+                let mut parts: Vec<Part> = f
+                    .next()?
+                    .split_whitespace()
+                    .filter_map(|p| {
+                        let (label, rest) = p.split_once(':')?;
+                        let (marks, page) = rest.split_once('@')?;
+                        Some(Part { label, marks: marks.parse().ok()?, page: page.parse().ok()?, choice: false })
+                    })
+                    .collect();
+                if paper == "ph1" || paper == "ph2" {
+                    // section B is 25 multiple choice questions
+                    let n = parts.len().saturating_sub(25);
+                    parts[n..].iter_mut().for_each(|p| p.choice = true);
+                }
+                Some(Past { paper, series, question, scheme, parts })
+            })
+            .collect()
+    })
+}
+
+impl Past {
+    pub fn id(&self) -> String {
+        format!("{}-{}", self.paper, self.series)
+    }
+    fn booklet(&self) -> &'static (&'static str, &'static str, &'static str, u32, u32) {
+        BOOKLETS.iter().find(|b| b.0 == self.paper).unwrap_or(&BOOKLETS[0])
+    }
+    pub fn exam(&self) -> &'static str {
+        self.booklet().1
+    }
+    pub fn subject(&self) -> Subject {
+        crate::syllabus::paper(self.exam()).map_or(Subject::Maths, |p| p.subject)
+    }
+    pub fn name(&self) -> &'static str {
+        self.booklet().2
+    }
+    pub fn marks(&self) -> u32 {
+        self.booklet().3
+    }
+    pub fn minutes(&self) -> u32 {
+        self.booklet().4
+    }
+    pub fn when(&self) -> String {
+        format!("{} 20{}", if self.series.ends_with("06") { "June" } else { "Autumn" }, &self.series[..2])
+    }
+}
+
+pub fn find(id: &str) -> Option<&'static Past> {
+    all().iter().find(|p| p.id() == id)
+}
+
+/// Which paper a file is, from the name it has on the board's site. Gives the
+/// paper's id with -q for the questions or -m for the mark scheme.
+pub fn recognise(file: &str) -> Option<String> {
+    let bare = |s: &str| {
+        let s = s.rsplit(['/', '\\']).next().unwrap_or(s).to_lowercase();
+        let s = s.strip_suffix(".pdf").unwrap_or(&s).to_string();
+        // a second download is saved as "name (1)" or "name 2"
+        s.split([' ', '(']).next().unwrap_or("").to_string()
+    };
+    let f = bare(file);
+    for p in all() {
+        for (link, end) in [(&p.question, "q"), (&p.scheme, "m")] {
+            let key = format!("{}-{end}", p.id());
+            if f == key || link.as_ref().is_some_and(|l| bare(l) == f) {
+                return Some(key);
+            }
+        }
+    }
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashSet;
+
+    #[test]
+    fn every_paper_adds_up() {
+        assert!(all().len() > 100);
+        let mut seen = HashSet::new();
+        for p in all() {
+            assert!(seen.insert(p.id()), "{} is listed twice", p.id());
+            assert!(BOOKLETS.iter().any(|b| b.0 == p.paper) && p.question.is_some() | p.scheme.is_some());
+            if p.subject() == Subject::Computing {
+                continue;
+            }
+            assert_eq!(p.parts.iter().map(|q| q.marks).sum::<u32>(), p.marks(), "{}", p.id());
+            assert!(p.parts.iter().all(|q| q.marks > 0 && q.page > 1), "{}", p.id());
+            assert!(p.parts.windows(2).all(|w| w[0].page <= w[1].page), "{} pages", p.id());
+        }
+    }
+    #[test]
+    fn files_are_recognised() {
+        assert_eq!(recognise("AQA-74083BA-QP-JUN23.PDF").as_deref(), Some("ph3b-2306-q"));
+        assert_eq!(recognise("9ma0-01-rms-20230817 (1).pdf").as_deref(), Some("ma1-2306-m"));
+        assert_eq!(recognise("676742-question-paper-computer-systems.pdf").as_deref(), Some("cs1-2206-q"));
+        assert_eq!(recognise("fs1-2406-q.pdf").as_deref(), Some("fs1-2406-q"));
+        assert_eq!(recognise("holiday.pdf"), None);
+        // no two papers share a file name
+        let mut names = HashSet::new();
+        for p in all() {
+            for l in [&p.question, &p.scheme].into_iter().flatten() {
+                assert!(names.insert(l.rsplit('/').next().unwrap().to_lowercase()), "{l}");
+            }
+        }
+    }
+}

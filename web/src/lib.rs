@@ -3,6 +3,8 @@
 
 #![allow(dead_code)]
 
+#[path = "../../src/books.rs"]
+mod books;
 #[path = "../../src/calc/mod.rs"]
 mod calc;
 #[path = "../../src/content.rs"]
@@ -16,6 +18,8 @@ mod fsrs;
 mod html;
 #[path = "../../src/model.rs"]
 mod model;
+#[path = "../../src/papers.rs"]
+mod papers;
 #[path = "../../src/questions/mod.rs"]
 mod questions;
 #[path = "../../src/rng.rs"]
@@ -29,6 +33,7 @@ mod syllabus;
 #[path = "../../src/tex.rs"]
 mod tex;
 
+use calc::apps::{Calc, KEYS, Row};
 use calc::edit::{Editor, Kind};
 use chrono::NaiveDate;
 use fsrs::Grade;
@@ -55,6 +60,7 @@ struct App {
     /// Every maths entry on the page, by name: answers are f0, f1… and working is w0, w1…
     entries: BTreeMap<String, Editor>,
     cards: Option<CardRun>,
+    calc: Calc,
 }
 
 /// Enough to rebuild a set of questions if the phone closes the app part-way.
@@ -241,6 +247,130 @@ impl App {
                 }
                 self.card()
             }
+            "calc" => {
+                if let Ok(c) = serde_json::from_value(r["saved"].clone()) {
+                    self.calc = c;
+                }
+                if let Some(k) = r["press"].as_str() {
+                    self.calc.press(k);
+                }
+                if let Some(t) = r["tap"].as_str() {
+                    self.calc.tap(t);
+                }
+                self.calculator()
+            }
+            "keys" => json!(KEYS.iter().map(|r| r.iter().map(|k| json!([k.id, k.label, k.shift_label, k.alpha])).collect::<Vec<_>>()).collect::<Vec<_>>()),
+            "useAnswer" => {
+                if let Some(e) = self.calc.answer() {
+                    let to = self.entries.entry(text(r, "entry").into()).or_default();
+                    for i in e.row {
+                        if let calc::edit::Item::Tok(t) = i {
+                            to.token(&t);
+                        }
+                    }
+                }
+                self.key(text(r, "entry"), "")
+            }
+            "papers" => self.papers_page(subject(r)),
+            "paper" => paper(text(r, "id")),
+            "which" => json!(papers::recognise(text(r, "name")).or_else(|| book_file(text(r, "name")))),
+            "score" => {
+                if let Some(p) = papers::find(text(r, "id")) {
+                    self.st.scores.push(state::Score {
+                        paper: p.exam().into(),
+                        series: if p.exam() == p.paper { p.when() } else { format!("{} ({})", p.when(), p.name()) },
+                        day: self.today,
+                        marks: index(r, "marks") as u32,
+                        out_of: index(r, "outOf") as u32,
+                        lost_on: text(r, "lost").into(),
+                    });
+                }
+                json!({})
+            }
+            "scores" => json!(self.st.scores.iter().rev().take(12).map(|s| json!({
+                "name": syllabus::paper(&s.paper).map_or("", |p| p.name), "series": s.series, "marks": s.marks, "outOf": s.out_of, "lost": s.lost_on,
+                "subject": syllabus::paper(&s.paper).map_or(0, |p| p.subject as usize),
+            })).collect::<Vec<_>>()),
+            "tests" => json!(PAPERS.iter().map(|p| json!({"id": p.id, "name": p.name, "subject": p.subject as usize, "marks": p.marks, "minutes": p.minutes})).collect::<Vec<_>>()),
+            "test" => {
+                let seed = self.next_seed();
+                let minutes = index(r, "minutes").clamp(10, 180) as u32;
+                let Some(skills) = session::test_set(&self.st, text(r, "paper"), minutes, seed) else {
+                    return json!({"error": "You’ve marked every topic in this paper as not taught"});
+                };
+                self.title = format!("{} test", syllabus::paper(text(r, "paper")).map_or("Timed", |p| p.name));
+                self.run = session::attempts(&skills, seed);
+                self.go(0);
+                self.question()
+            }
+            "handin" => {
+                let now = self.today;
+                // the time is shared out, as only the whole test is timed
+                let each = r["secs"].as_f64().unwrap_or(0.0) as f32 / self.run.len().max(1) as f32;
+                for a in self.run.iter_mut().filter(|a| !a.done) {
+                    a.secs = each;
+                    a.finish_in_test();
+                    a.log(&mut self.st, now);
+                }
+                self.go(0);
+                self.question()
+            }
+            "written" => {
+                let id = text(r, "id");
+                let w = if id.is_empty() { session::next_written(&self.st, subject(r), self.today) } else { content::written().iter().find(|w| w.id == id) };
+                let Some(w) = w else { return json!({"none": true}) };
+                json!({"id": w.id, "topic": w.topic.name, "topicId": w.topic.id, "subject": w.topic.subject as usize, "calculator": w.topic.subject.calculator(),
+                    "marks": w.marks, "text": rich(&w.text), "points": w.points.iter().map(|p| rich(p)).collect::<Vec<_>>()})
+            }
+            "logWritten" => {
+                if let Some(w) = content::written().iter().find(|w| w.id == text(r, "id")) {
+                    session::log_written(&mut self.st, w, index(r, "got").min(w.marks as usize), index(r, "secs") as u32, self.today);
+                }
+                json!({})
+            }
+            "mistakes" => json!(self.st.mistakes.iter().rev().filter(|m| !m.fixed).filter_map(|m| {
+                let a = Attempt::new(&m.skill, m.seed)?;
+                let t = a.topic();
+                subject(r).is_none_or(|s| s == t.subject).then(|| json!({"skill": a.skill, "seed": m.seed.to_string(), "name": a.name(), "subject": t.subject as usize, "day": m.day.format("%-d %B").to_string(), "note": m.note}))
+            }).take(40).collect::<Vec<_>>()),
+            "note" => {
+                if let Some(m) = self.st.mistakes.iter_mut().find(|m| m.skill == text(r, "skill") && m.seed.to_string() == text(r, "seed")) {
+                    m.note = text(r, "text").into();
+                }
+                json!({})
+            }
+            "retry" => {
+                self.title = "Try again".into();
+                self.run = Attempt::new(text(r, "skill"), text(r, "seed").parse().unwrap_or(1)).into_iter().collect();
+                self.go(0);
+                self.question()
+            }
+            "exams" => {
+                if let Ok(d) = text(r, "date").parse() {
+                    self.st.dates.insert(text(r, "id").into(), d);
+                }
+                json!(PAPERS.iter().map(|p| json!({"id": p.id, "name": p.name, "subject": p.subject as usize, "date": self.st.exam(p.id).to_string()})).collect::<Vec<_>>())
+            }
+            "addCard" => {
+                let (front, back) = (text(r, "front").trim(), text(r, "back").trim());
+                if front.is_empty() || back.is_empty() || syllabus::topic(text(r, "topic")).is_none() {
+                    return json!({"error": "Fill in both sides"});
+                }
+                let id = format!("own{}", self.next_seed());
+                self.st.cards.push(state::OwnCard { id, topic: text(r, "topic").into(), front: front.into(), back: back.into() });
+                json!({})
+            }
+            "book" => book(index(r, "subject")),
+            "settings" => {
+                let s = &mut self.st.settings;
+                if let Some(m) = r["minutes"].as_u64() {
+                    s.minutes = (m as u32).clamp(10, 300);
+                }
+                if let Some(n) = r["newCards"].as_u64() {
+                    s.new_cards = (n as u32).min(100);
+                }
+                json!({"minutes": s.minutes, "newCards": s.new_cards})
+            }
             other => json!({"error": format!("unknown request {other}")}),
         }
     }
@@ -356,7 +486,7 @@ impl App {
             .collect();
         json!({
             "id": format!("{}:{}", a.skill, a.seed), "title": self.title, "name": a.name(), "topic": topic.name,
-            "subject": topic.subject as usize, "calculator": topic.subject.calculator(),
+            "topicId": topic.id, "subject": topic.subject as usize, "calculator": topic.subject.calculator(),
             "at": self.at, "of": self.run.len(), "marks": a.q.marks, "got": a.got, "tries": a.tries, "done": a.done, "allRight": a.all_right(),
             "text": rich(&a.q.text), "figures": a.q.figures.iter().map(html::figure).collect::<String>(),
             "fields": fields, "canHint": a.more_hints(), "secs": a.secs,
@@ -396,6 +526,41 @@ impl App {
         })
     }
 
+    fn calculator(&self) -> Value {
+        let c = &self.calc;
+        let m = |l: &str| if l.is_empty() { String::new() } else { math(l, true) };
+        let rows: Vec<Value> = c
+            .screen()
+            .into_iter()
+            .map(|r| match r {
+                Row::Text { text } => json!({"row": "text", "html": rich(&text)}),
+                Row::Error { text } => json!({"row": "error", "html": inline(&text)}),
+                Row::Input { id, label, latex, focus } => json!({"row": "input", "id": id, "label": inline(&label), "math": m(&latex), "focus": focus}),
+                Row::Pick { id, options, selected } => json!({"row": "pick", "id": id, "options": options.iter().map(|o| inline(o)).collect::<Vec<_>>(), "selected": selected}),
+                Row::Grid { head, cells } => json!({"row": "grid", "head": head.iter().map(|h| inline(h)).collect::<Vec<_>>(),
+                    "cells": cells.iter().map(|r| r.iter().map(|c| json!([c.id, m(&c.latex), c.focus])).collect::<Vec<_>>()).collect::<Vec<_>>()}),
+                Row::Out { label, latex } => json!({"row": "out", "label": inline(&label), "math": m(&latex)}),
+                Row::Past { id, latex, result } => json!({"row": "past", "id": id, "math": m(&latex), "result": m(&result)}),
+                Row::Button { id, latex, note } => json!({"row": "button", "id": id, "math": m(&latex), "note": note}),
+                Row::Graph(g) => json!({"row": "graph", "graph": g}),
+            })
+            .collect();
+        let (shift, alpha, deg, dec) = c.lights();
+        json!({"title": c.title(), "rows": rows, "shift": shift, "alpha": alpha, "deg": deg, "decimal": dec, "saved": c})
+    }
+
+    fn papers_page(&self, s: Option<Subject>) -> Value {
+        json!(papers::BOOKLETS
+            .iter()
+            .filter(|b| syllabus::paper(b.1).is_some_and(|p| Some(p.subject) == s))
+            .map(|b| json!({
+                "name": b.2, "marks": b.3, "minutes": b.4,
+                "papers": papers::all().iter().filter(|p| p.paper == b.0).map(|p| json!({"id": p.id(), "when": p.when(), "hasQuestions": p.question.is_some(), "hasScheme": p.scheme.is_some()})).collect::<Vec<_>>(),
+            }))
+            .filter(|b| b["papers"].as_array().is_some_and(|p| !p.is_empty()))
+            .collect::<Vec<_>>())
+    }
+
     fn topics_page(&self) -> Value {
         json!(SUBJECTS.iter().map(|s| json!({
             "name": s.name(), "spec": s.spec(),
@@ -406,5 +571,94 @@ impl App {
                 "questions": questions::all().iter().filter(|q| q.topic == t.id).count(),
             })).collect::<Vec<_>>(),
         })).collect::<Vec<_>>())
+    }
+}
+
+fn paper(id: &str) -> Value {
+    let Some(p) = papers::find(id) else { return json!({"error": "That paper isn’t in the list"}) };
+    let s = p.subject();
+    json!({
+        "id": p.id(), "name": p.name(), "when": p.when(), "marks": p.marks(), "minutes": p.minutes(), "subject": s as usize, "calculator": s.calculator(),
+        "board": match s { Subject::Physics => "AQA", Subject::Computing => "OCR", _ => "Pearson" },
+        // none of the boards let a web app fetch its files, so they are saved by hand
+        "fetches": false,
+        "q": p.question, "m": p.scheme,
+        "parts": p.parts.iter().map(|q| json!({"label": q.label, "marks": q.marks, "page": q.page, "choice": q.choice})).collect::<Vec<_>>(),
+    })
+}
+
+const BOOKS: [(&str, &str, &str); 2] = [
+    ("maths-book", "Pearson", "https://qualifications.pearson.com/content/dam/pdf/A%20Level/Mathematics/2017/specification-and-sample-assesment/pearson-edexcel-a-level-gce-in-mathematics-formulae-book.pdf"),
+    ("physics-book", "AQA", "https://www.aqa.org.uk/files/fHDU1dLPgDwvQhfFoKkMzz/ed28d77381e7a4fb02c252226c5fd628639400d8.pdf"),
+];
+
+fn book_file(name: &str) -> Option<String> {
+    let n = name.to_lowercase();
+    let n = n.strip_suffix(".pdf").unwrap_or(&n);
+    BOOKS.iter().find(|b| b.2.to_lowercase().contains(&format!("/{n}.pdf")) || n == b.0.trim_end_matches("-book")).map(|b| b.0.into())
+}
+
+fn book(subject: usize) -> Value {
+    let formulae = |s: Subject| {
+        let mut out = String::new();
+        let mut last = "";
+        for f in content::formulae().iter().filter(|f| f.topic.subject == s) {
+            if f.topic.name != last {
+                last = f.topic.name;
+                out += &format!("<h2>{}</h2>", html::esc(last));
+            }
+            out += &format!("<div class=\"card\"><b>{}</b><div class=\"display\">{}</div>{}</div>", inline(f.name), math(&f.maths, true), if f.note.is_empty() { String::new() } else { format!("<small>{}</small>", inline(f.note)) });
+        }
+        out
+    };
+    let (b, sections) = match subject {
+        0 | 1 => (BOOKS[0], books::MATHS),
+        2 => (BOOKS[1], books::PHYSICS),
+        _ => return json!({"formulae": formulae(Subject::Computing)}),
+    };
+    json!({
+        "key": b.0, "board": b.1, "url": b.2, "fetches": false,
+        "sections": sections.iter().map(|s| json!({"name": s.0, "page": s.1, "topics": s.2})).collect::<Vec<_>>(),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ask(v: Value) -> Value {
+        handle(v.to_string().as_bytes())
+    }
+
+    /// Every question type draws, can be answered and is marked right.
+    #[test]
+    fn every_question_works_on_the_phone() {
+        ask(json!({"op": "start", "today": "2027-01-10", "seed": 5}));
+        for t in TOPICS {
+            let v = ask(json!({"op": "begin", "topic": t.id}));
+            for at in 0..v["of"].as_u64().unwrap_or(0) {
+                let q = ask(json!({"op": "go", "at": at}));
+                assert_eq!(q["calculator"], json!(t.subject != Subject::Computing), "{}", t.id);
+                let html = q.to_string();
+                assert!(!html.contains("undefined") && !html.contains("NaN"), "{}", t.id);
+                let done = ask(json!({"op": "show"}));
+                assert!(done["done"] == true && !done["steps"].as_array().unwrap().is_empty(), "{}", t.id);
+            }
+        }
+    }
+
+    #[test]
+    fn an_interrupted_set_comes_back() {
+        ask(json!({"op": "start", "today": "2027-01-10", "seed": 77}));
+        let q = ask(json!({"op": "begin", "topic": "m.alg"}));
+        let state = ask(json!({"op": "state"}));
+        ask(json!({"op": "key", "entry": "f0", "key": "7"}));
+        let q2 = ask(json!({"op": "question"}));
+        ask(json!({"op": "end"}));
+        let r = ask(json!({"op": "start", "today": "2027-01-10", "seed": 99, "state": state, "run": q2["kept"], "at": 0, "title": "x"}));
+        assert_eq!(r["running"], true);
+        let back = ask(json!({"op": "question"}));
+        assert_eq!(back["id"], q["id"]);
+        assert_eq!(back["text"], q["text"]);
     }
 }

@@ -1,3 +1,4 @@
+pub mod apps;
 pub mod constants;
 pub mod dist;
 pub mod edit;

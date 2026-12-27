@@ -1,11 +1,13 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod books;
 mod calc;
 mod content;
 mod expr;
 mod fmt;
 mod fsrs;
 mod model;
+mod papers;
 mod pdf;
 mod questions;
 mod rich;

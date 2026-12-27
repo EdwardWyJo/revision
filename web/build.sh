@@ -6,4 +6,7 @@ RUSTFLAGS="--remap-path-prefix=$(cygpath -w "$HOME" 2>/dev/null || echo "$HOME")
 mkdir -p ../site
 cp static/* ../site/
 cp target/wasm32-unknown-unknown/release/revision_web.wasm ../site/engine.wasm
+if [ -f pdf/target/wasm32-unknown-unknown/release/revision_pdf.wasm ]; then cp pdf/target/wasm32-unknown-unknown/release/revision_pdf.wasm ../site/pdf.wasm; fi
+v=$(cat ../site/engine.wasm ../site/app.js ../site/app.css ../site/index.html | sha256sum | cut -c1-12)
+sed -i "s/VERSION/$v/" ../site/sw.js
 ls -la ../site

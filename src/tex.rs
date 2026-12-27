@@ -335,3 +335,38 @@ mod tests {
         }
     }
 }
+
+/// Every maths error in a piece of rich text. Used to test the content.
+#[cfg(test)]
+pub fn problems(text: &str) -> Vec<String> {
+    let mut errs = vec![];
+    if text.matches("```").count() % 2 != 0 {
+        errs.push(format!("unbalanced code fence in {text}"));
+    }
+    let mut in_code = false;
+    for line in text.split('\n') {
+        if line.trim() == "```" {
+            in_code = !in_code;
+            continue;
+        }
+        if in_code {
+            continue;
+        }
+        let bare = line.replace("$$", "$");
+        let parts: Vec<&str> = bare.split('$').collect();
+        if parts.len() % 2 == 0 {
+            errs.push(format!("unbalanced $ in: {line}"));
+        }
+        for (i, p) in parts.iter().enumerate() {
+            if i % 2 == 1 {
+                parse(p, &mut errs);
+                if p.trim().is_empty() {
+                    errs.push(format!("empty maths in: {line}"));
+                }
+            } else if p.contains('\\') || p.contains('@') {
+                errs.push(format!("maths outside $ in: {line}"));
+            }
+        }
+    }
+    errs
+}

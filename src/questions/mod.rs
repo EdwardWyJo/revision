@@ -71,7 +71,7 @@ fn is_derivative(_: &str, _: &str, _: f64, _: f64) -> bool {
 mod tests {
     use super::*;
     use crate::model::{Answer, Verdict};
-    use crate::rich::problems;
+    use crate::tex::problems;
 
     /// Builds hundreds of versions of every question: checks that nothing
     /// panics, the model answer is marked right, and the maths can be drawn.

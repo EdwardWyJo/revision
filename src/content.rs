@@ -125,7 +125,7 @@ pub fn written() -> &'static [Written] {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::rich::problems;
+    use crate::tex::problems;
     use std::collections::HashSet;
 
     #[test]

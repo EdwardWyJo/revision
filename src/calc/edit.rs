@@ -219,12 +219,13 @@ impl Editor {
     pub fn delete(&mut self) {
         if self.at == 0 {
             // remove the box, keeping what was in it
-            if let Some((i, _)) = self.path.pop()
+            if let Some((i, s)) = self.path.pop()
                 && let Item::Box(_, slots) = self.cur().remove(i)
             {
+                let before: usize = slots[..s].iter().map(Vec::len).sum();
                 let inside: Row = slots.into_iter().flatten().collect();
                 self.cur().splice(i..i, inside);
-                self.at = i;
+                self.at = i + before;
             }
             return;
         }

@@ -8,5 +8,6 @@
 # past papers belong to the exam boards; the program fetches them
 /papers
 /web/target
+/web/pdf/target
 /site
 /.claude
