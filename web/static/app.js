@@ -32,7 +32,7 @@ function bar() {
 }
 function show(name) {
   tab = name; q = null; focus = null; pad.hidden = true; tabs.hidden = false; bar(); page.scrollTop = 0;
-  ({ today, practice, cards, papers, more })[name]();
+  ({ today, practice, cards: cardHome, papers, more })[name]();
 }
 
 // ---- Today
@@ -74,7 +74,7 @@ let ink = null;
 function keep() {
   if (!q) return;
   if (q.paper) keepPaper(); else if (q.written) put("writing", { id: q.wid, text: q.answer }); else put("run", { run: q.kept, at: q.at, title: q.title });
-  if (work.lines.length || work.ink.length) db.put("working", q.id, { lines: ask("entries"), order: work.lines.map(l => l.id), ink: work.ink });
+  if (work.lines.length || work.ink.length) db.put("working", q.id, { lines: ask("entries"), order: work.lines.map(l => l.id), ink: work.ink, iw: work.iw, ih: work.ih });
   else db.del("working", q.id);
 }
 async function begin(view) {
@@ -84,7 +84,7 @@ async function begin(view) {
   q = view; focus = null; started = Date.now() - (q.secs || 0) * 1000;
   const m = Object.fromEntries(ask('working', { lines: w?.lines ?? {} }).map(x => [x.id, x.math]));
   work.lines = (w?.order ?? []).filter(i => i in m).map(id => ({ id, math: m[id] }));
-  work.ink = w?.ink ?? []; work.open = !!w; work.mode = work.lines.length || !work.ink.length ? "type" : "draw"; work.n = work.lines.length ? Math.max(...work.lines.map(l => +l.id.slice(1))) + 1 : 0;
+  work.ink = w?.ink ?? []; work.iw = w?.iw ?? 361; work.ih = w?.ih ?? 340; work.open = !!w || !!q?.paper || matchMedia("(min-width:1150px)").matches; work.mode = work.lines.length || !work.ink.length ? "type" : "draw"; work.n = work.lines.length ? Math.max(...work.lines.map(l => +l.id.slice(1))) + 1 : 0;
   tabs.hidden = true; page.scrollTop = 0; question();
 }
 function question() {
@@ -97,20 +97,20 @@ function question() {
     if (f.kind === 'choice') box = f.options.map((o, k) => `<button class="opt ${f.typed === String(k) ? 'on' : ''}" data-choice="${k}" data-i="${i}" ${q.done ? 'disabled' : ''}>${o}</button>`).join('');
     else if (f.kind === 'text') box = `<input class="entry ${f.mark}" data-i="${i}" value="${f.typed.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" placeholder="Type your answer" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" ${q.done ? 'disabled' : ''}>`;
     else box = `<button class="entry ${f.mark} ${focus === 'f' + i ? 'on' : ''}" data-entry="f${i}" ${q.done ? 'disabled' : ''}>${f.empty && focus !== 'f' + i ? `<span class="ph">${f.list ? 'Values, separated by commas' : 'Tap to answer'}</span>` : f.math}</button>`;
-    const said = { right: 'Correct', wrong: f.note || (q.done ? 'Not right' : 'Not right yet'), unread: f.note }[f.mark];
+    const said = { right: 'Correct', wrong: f.note || (q.done ? 'Not right' : 'Not right yet'), unread: q.done ? '' : f.note }[f.mark];
     return `<div class="field">${f.label ? `<label>${f.label}</label>` : ''}<div class="${f.kind === 'maths' && f.unit ? 'withunit' : ''}">${box}${f.unit ? `<span>${f.unit}</span>` : ''}</div>
     ${said ? `<div class="note ${f.mark}">${f.note && f.mark === 'wrong' ? 'Not right. ' + f.note : said}</div>` : ''}${q.done && f.mark !== 'right' ? `<div class="note">Answer: ${f.answer}</div>` : ''}</div>`;
   }).join('');
   const last = q.at + 1 === q.of, T = get("test");
   if (T && !q.done) top_.querySelector(".mid small").innerHTML = `Question ${q.at + 1} of ${q.of} · ${plural(q.marks, "mark")} · <span id="clock">${time(T.left)}</span>`;
   page.innerHTML = `<div class="dots">${q.progress.map((p, i) => `<i class="${i === q.at && !p ? 'now' : ['', 'r', 'w'][p]}"></i>`).join('')}</div>
-  <div class="card">${q.text}${q.figures}</div>
+  <div class="split"><div><div class="card">${q.text}${q.figures}</div></div><div>
   <div class="work">${workHead()}<div id="workbody" ${work.open ? '' : 'hidden'}></div></div>
   ${f}
   ${q.done ? `<div class="verdict ${q.allRight ? 'right' : 'wrong'}">${q.allRight ? 'Correct' : 'Not this time'} · ${+q.got.toFixed(1)} of ${plural(q.marks, 'mark')}</div>` : ''}
   ${q.steps.length ? `<h2>${q.done ? 'Worked solution' : 'Hint'}</h2><div class="card">${q.steps.map(s => `<div class="step">${s}</div>`).join('')}</div>` : ''}
   ${T && !q.done ? `<div class="two"><button class="btn quiet" data-goto="${q.at - 1}" ${q.at ? "" : "disabled"}>Previous</button>${last ? "<button class=\"btn\" data-act=\"handin\">Hand in</button>" : `<button class="btn" data-goto="${q.at + 1}">Next</button>`}</div>` : q.done ? `<button class="btn" data-act="${last ? 'finish' : 'next'}">${last ? 'Finish' : 'Next question'}</button>`
-    : `<button class="btn" data-act="check">Check</button><div class="two" style="margin-top:10px">${q.canHint ? '<button class="btn quiet" data-act="hint">Hint</button>' : ''}<button class="btn quiet" data-act="solution">Show solution</button></div>`}`;
+    : `<button class="btn" data-act="check">Check</button><div class="two" style="margin-top:10px">${q.canHint ? '<button class="btn quiet" data-act="hint">Hint</button>' : ''}<button class="btn quiet" data-act="solution">Show solution</button></div>`}</div></div>`;
   workBody(); keys();
 }
 const workHead = () => `<div class="head"><b>Working</b>${work.open ? `<div class="seg"><button data-mode="type" class="${work.mode === 'type' ? 'on' : ''}">Type</button><button data-mode="draw" class="${work.mode === 'draw' ? 'on' : ''}">Draw</button></div>` : ''}<button class="icon" data-act="work" aria-label="${work.open ? 'Close' : 'Open'} working">${work.open ? '⌃' : '＋'}</button></div>`;
@@ -120,16 +120,16 @@ function workBody() {
     b.innerHTML = `<div class="lines">${work.lines.map(l => `<button class="ln ${focus === l.id ? 'on' : ''}" data-entry="${l.id}">${l.math}</button>`).join('')}</div>
     <div class="tools"><button data-act="line">New line</button>${work.lines.length ? '<button data-act="copyline">Copy last line</button><button data-act="dropline">Delete line</button>' : ''}</div>`;
   } else {
-    b.innerHTML = `<canvas class="ink"></canvas><div class="tools"><button data-pen="pen">Pen</button><button data-pen="rub">Rubber</button><button data-act="undo">Undo</button><button data-act="wipe">Clear</button></div>`;
+    b.innerHTML = `<canvas class="ink"></canvas><div class="tools"><button data-pen="pen">Pen</button><button data-pen="rub">Rubber</button><button data-act="undo">Undo</button><button data-act="wipe">Clear</button><button data-act="taller">More space</button></div>`; b.querySelector("canvas").style.height = work.ih + "px";
     sketch(b.querySelector('canvas'));
   }
 }
 let pen = 'pen';
 function sketch(c) {
   const g = c.getContext('2d'), k = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
-  c.width = w * k; c.height = h * k; g.scale(k, k); g.lineCap = g.lineJoin = 'round';
+  if (!work.ink.length) work.iw = w; const z = w / work.iw; c.width = w * k; c.height = h * k; g.scale(k * z, k * z); g.lineCap = g.lineJoin = 'round';
   const draw = () => {
-    g.clearRect(0, 0, w, h); g.strokeStyle = getComputedStyle(document.body).color; g.lineWidth = 2.2;
+    g.clearRect(0, 0, w / z, h / z); g.strokeStyle = getComputedStyle(document.body).color; g.lineWidth = 2.2;
     for (const s of work.ink) {
       g.beginPath(); g.moveTo(s[0] , s[1]);
       if (s.length === 2) g.lineTo(s[0] + .1, s[1]);
@@ -141,7 +141,7 @@ function sketch(c) {
     }
   };
   let cur = null;
-  const at = e => { const r = c.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * 10) / 10, Math.round((e.clientY - r.top) * 10) / 10]; };
+  const at = e => { const r = c.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / z * 10) / 10, Math.round((e.clientY - r.top) / z * 10) / 10]; };
   const rub = ([x, y]) => { work.ink = work.ink.filter(s => { for (let i = 0; i < s.length; i += 2) if (Math.hypot(s[i] - x, s[i + 1] - y) < 12) return false; return true; }); };
   c.onpointerdown = e => { e.preventDefault(); c.setPointerCapture(e.pointerId); cur = []; if (pen === 'rub') rub(at(e)); else { cur = at(e); work.ink.push(cur); } draw(); };
   c.onpointermove = e => { if (!cur) return; const all = e.getCoalescedEvents?.() ?? []; for (const p of all.length ? all : [e]) pen === 'rub' ? rub(at(p)) : cur.push(...at(p)); draw(); };
@@ -212,9 +212,19 @@ function newLine(copy) {
 
 // ---- Cards
 let cardStart = 0;
-function cards(c = ask('cards')) {
-  top_.innerHTML = `<h1>Cards</h1>${c.of ? `<small>${c.at + 1} of ${c.of}</small>` : ''}<button class="use" data-act="newcard">New card</button>`;
-  if (c.none || c.finished) { page.innerHTML = `<div class="card"><b>${c.total ? 'All done' : 'Nothing due today'}</b><p class="muted">${c.total ? `You remembered ${c.good} of ${c.total}.` : 'Come back tomorrow, or practise some questions.'}</p></div>`; return; }
+function cardHome() {
+  const d = ask('deck'), sub = +(get('cardsub') ?? 0), list = d.topics.filter(t => t.subject === sub), sum = k => list.reduce((a, t) => a + t[k], 0);
+  top_.innerHTML = '<h1>Cards</h1><button class="use" data-act="newcard">New card</button>';
+  const item = (attr, name, n, seen) => `<button class="item" ${attr}>${dot(sub)}<span>${name}<small>${plural(n, 'card')}${seen ? `, ${seen} seen` : ''}</small></span><b class="muted">›</b></button>`;
+  page.innerHTML = `<div class="card"><b>${d.today ? plural(d.today, 'card') + ' to do today' : 'Today’s cards are done'}</b><p class="muted">These come back just before you’d forget them. ${d.total} cards in all.</p>
+  <div class="two">${d.today ? '<button class="btn" data-act="cards">Start</button>' : ''}<button class="btn quiet" data-act="morecards">${d.today ? 'Add 20 more' : '20 new cards'}</button></div></div>
+  <h2>Pick a topic</h2><div class="chips">${SUBJECTS.map((s, i) => `<button data-cardsub="${i}" class="${i === sub ? 'on' : ''}">${s}</button>`).join('')}</div>
+  <div class="card">${item('data-deckall="1"', 'Everything', sum('n'), sum('seen'))}${list.map(t => item(`data-deck="${t.id}"`, t.name, t.n, t.seen)).join('')}</div>`;
+}
+const startCards = set => { tab = 'cards'; tabs.hidden = false; bar(); page.scrollTop = 0; cards(ask('cards', set)); };
+function cards(c) {
+  top_.innerHTML = `<button class="icon" data-tab="cards" aria-label="Back">‹</button><h1>Cards</h1>${c.of ? `<small>${c.at + 1} of ${c.of}</small>` : ''}<button class="use" data-act="newcard">New card</button>`;
+  if (c.none || c.finished) { page.innerHTML = `<div class="card"><b>${c.total ? 'All done' : 'Nothing due today'}</b><p class="muted">${c.total ? `You remembered ${c.good} of ${c.total}.` : "Pick a topic for as many as you like."}</p></div><button class="btn" data-tab="cards">Back to cards</button>`; return; }
   if (!c.shown) cardStart = Date.now();
   page.innerHTML = `<div class="card flash"><small style="margin-bottom:16px">${c.topic}</small>${c.front}${c.shown ? `<hr>${c.back}` : ''}</div>
   ${c.shown ? `<div class="grades">${c.grades.map((g, i) => `<button data-grade="${i}">${g.name}<small>${g.when}</small></button>`).join('')}</div>` : '<button class="btn" data-act="flip">Show answer</button>'}`;
@@ -223,7 +233,7 @@ function cards(c = ask('cards')) {
 // ---- taps
 const secs = () => Math.min(3600, (Date.now() - started) / 1000);
 const ACT = {
-  cards: () => show('cards'), flip: () => cards(ask('flip')),
+  cards: () => startCards({}), morecards: () => startCards({ more: 20 }), flip: () => cards(ask('flip')),
   mixed: b => { localStorage.removeItem("test"); return begin(ask('begin', { n: +b.dataset.n, ...(b.dataset.sub ? { subject: +b.dataset.sub } : {}) })); },
   resume: () => { begin(ask("question")); if (get("test")) testClock(); },
   leave: () => { keep(); const p = q.paper; stopClock(); show(p ? "papers" : "today"); },
@@ -233,7 +243,7 @@ const ACT = {
   work: () => { work.open = !work.open; if (!work.open && focus?.[0] === 'w') focus = null; question(); if (work.open && !work.lines.length && work.mode === 'type') newLine(false); },
   line: () => newLine(false), copyline: () => newLine(true),
   dropline: () => { const id = focus?.[0] === 'w' ? focus : work.lines.at(-1).id; ask('drop', { entry: id }); work.lines = work.lines.filter(l => l.id !== id); focus = null; workBody(); keys(); keep(); },
-  undo: () => { work.ink.pop(); ink(); keep(); }, wipe: () => { work.ink = []; ink(); keep(); },
+  undo: () => { work.ink.pop(); ink(); keep(); }, wipe: () => { work.ink = []; ink(); keep(); }, taller: () => { work.ih += 260; workBody(); keep(); },
 };
 function mark(op) { focus = null; q = ask(op, { secs: secs() }); if (q.done) save(); keep(); question(); (page.querySelector('.verdict') ?? page.querySelector('.note'))?.scrollIntoView({ block: 'center' }); }
 document.addEventListener('click', e => {
@@ -260,7 +270,7 @@ const db = {
   open: () => db.p ??= new Promise((ok, no) => { const r = indexedDB.open('revision', 1); r.onupgradeneeded = () => ['files', 'working', 'papers'].forEach(s => r.result.createObjectStore(s)); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }),
   run: async (s, mode, f) => { const d = await db.open(); return new Promise((ok, no) => { const t = d.transaction(s, mode), r = f(t.objectStore(s)); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error); }); },
   get: (s, k) => db.run(s, 'readonly', o => o.get(k)),
-  put: (s, k, v) => db.run(s, 'readwrite', o => o.put(v, k)).catch(() => toast('Your phone is out of space, so that wasn’t saved')),
+  put: (s, k, v) => db.run(s, 'readwrite', o => o.put(v, k)).catch(() => toast('This device is out of space, so that wasn’t saved')),
   del: (s, k) => db.run(s, 'readwrite', o => o.delete(k)),
   keys: s => db.run(s, 'readonly', o => o.getAllKeys()),
 };
@@ -274,7 +284,7 @@ async function openDoc(key) {
   pdfCode ??= WebAssembly.compileStreaming(fetch('pdf.wasm'));
   const e = (await WebAssembly.instantiate(await pdfCode)).exports, b = new Uint8Array(bytes), p = e.alloc(b.length);
   new Uint8Array(e.memory.buffer, p, b.length).set(b);
-  const doc = { n: e.open(p, b.length), shape: i => e.shape(i), draw(i, w) { const r = e.draw(i, w); return r ? new ImageData(new Uint8ClampedArray(e.memory.buffer.slice(r, r + e.width() * e.height() * 4)), e.width(), e.height()) : null; } };
+  const doc = { n: e.open(p, b.length), shape: i => e.shape(i), draw(i, w) { return this.take(e.draw(i, w)); }, cut(a, b, last, w) { return this.take(e.question(a, b, last, w)); }, take(r) { return r ? new ImageData(new Uint8ClampedArray(e.memory.buffer.slice(r, r + e.width() * e.height() * 4)), e.width(), e.height()) : null; } };
   if (docs.size > 2) docs.delete(docs.keys().next().value);
   docs.set(key, doc); return doc;
 }
@@ -286,25 +296,26 @@ async function store(key, data) {
 async function download(key, url) { const r = await fetch(url); if (!r.ok) throw Error('The website didn’t answer'); await store(key, await r.arrayBuffer()); }
 const TRIM = key => /^(ma|fm|fs|d1|maths-book)/.test(key) ? .055 : .035;
 // one page with arrows; `ink` lets you write on it
-async function viewer(host, key, page, { onpage, inks, wide } = {}) {
+async function viewer(host, key, page, { onpage, inks, wide, back } = {}) {
   const doc = await openDoc(key); if (!host.isConnected) return;
   if (!doc || !doc.n) { host.innerHTML = '<div class="card">This file couldn’t be opened.</div>'; return; }
   let i = Math.max(0, Math.min(doc.n - 1, page - 1)), zoom = wide ? 1.7 : 1, writing = false;
-  host.innerHTML = `<div class="flip"><button data-v="-1" aria-label="Previous page">‹</button><span></span><button data-v="1" aria-label="Next page">›</button><i></i>${inks ? '<button data-v="ink">Write on it</button><button data-v="undo" hidden>Undo</button>' : ''}<button data-v="zoom">Zoom</button></div><div class="sheet"><div class="paper"><canvas></canvas><canvas class="over"></canvas></div></div>`;
+  host.innerHTML = `<div class="flip"><button data-v="-1" aria-label="Previous page">‹</button><span></span><button data-v="1" aria-label="Next page">›</button><i></i>${inks ? '<button data-v="ink">Draw on it</button><button data-v="undo" hidden>Undo</button>' : ''}<button data-v="zoom">Zoom</button>${back ? `<button data-v="back">Question only</button>` : ""}</div><div class="sheet"><div class="paper"><canvas></canvas><canvas class="over"></canvas></div></div>`;
   const [c, o] = host.querySelectorAll('canvas'), sheet = host.querySelector('.sheet'), box = host.querySelector('.paper'), t = TRIM(key);
   const g = o.getContext('2d');
   const strokes = () => (inks[i + 1] ??= []);
   const drawInk = () => { g.clearRect(0, 0, o.width, o.height); if (!inks) return; g.strokeStyle = '#1238b8'; g.lineWidth = o.width / 330; g.lineCap = g.lineJoin = 'round'; for (const s of strokes()) { g.beginPath(); g.moveTo(s[0] * o.width, s[1] * o.width); if (s.length === 2) g.lineTo(s[0] * o.width + 1, s[1] * o.width); for (let k = 2; k < s.length; k += 2) g.lineTo(s[k] * o.width, s[k + 1] * o.width); g.stroke(); } };
   const paint = () => {
-    host.querySelector('span').textContent = `Page ${i + 1} of ${doc.n}`;
+    host.querySelector('span').textContent = `${i + 1} of ${doc.n}`;
     const w = sheet.clientWidth * zoom, full = w / (1 - 2 * t), h = full * doc.shape(i);
     box.style.cssText = `width:${w}px;height:${h * (1 - 1.1 * t)}px`;
     for (const x of [c, o]) x.style.cssText = `width:${full}px;height:${h}px;left:${-full * t}px;top:${-h * t * .55}px`;
     const px = Math.round(Math.min(2400, full * Math.min(3, devicePixelRatio || 1)));
     const at = i; requestAnimationFrame(() => setTimeout(() => { if (at !== i) return; const m = doc.draw(i, px); if (!m) return; c.width = o.width = m.width; c.height = o.height = m.height; c.getContext('2d').putImageData(m, 0, 0); drawInk(); }));
   };
+  host.redraw = paint;
   host.goto = p => { i = Math.max(0, Math.min(doc.n - 1, p - 1)); sheet.scrollTo(0, 0); paint(); onpage?.(i + 1); };
-  host.onclick = e => { const v = e.target.closest('[data-v]')?.dataset.v; if (!v) return; if (v === 'zoom') { zoom = zoom > 1 ? 1 : 1.7; paint(); } else if (v === 'ink') { writing = !writing; o.style.pointerEvents = writing ? 'auto' : ''; box.classList.toggle('writing', writing); e.target.classList.toggle('on', writing); host.querySelector('[data-v=undo]').hidden = !writing; } else if (v === 'undo') { strokes().pop(); drawInk(); keep(); } else host.goto(i + 1 + +v); };
+  host.onclick = e => { const v = e.target.closest('[data-v]')?.dataset.v; if (!v) return; if (v === "back") { host.onclick = null; return back(); } if (v === 'zoom') { zoom = zoom > 1 ? 1 : 1.7; paint(); } else if (v === 'ink') { writing = !writing; o.style.pointerEvents = writing ? 'auto' : ''; box.classList.toggle('writing', writing); e.target.classList.toggle('on', writing); host.querySelector('[data-v=undo]').hidden = !writing; } else if (v === 'undo') { strokes().pop(); drawInk(); keep(); } else host.goto(i + 1 + +v); };
   let cur = null; const at = e => { const r = o.getBoundingClientRect(); return [+((e.clientX - r.left) / r.width).toFixed(4), +((e.clientY - r.top) / r.width).toFixed(4)]; };
   o.onpointerdown = e => { if (!writing) return; e.preventDefault(); try { o.setPointerCapture(e.pointerId); } catch {} cur = at(e); strokes().push(cur); drawInk(); };
   o.onpointermove = e => { if (!cur) return; const all = e.getCoalescedEvents?.() ?? []; for (const p of all.length ? all : [e]) cur.push(...at(p)); drawInk(); };
@@ -312,9 +323,70 @@ async function viewer(host, key, page, { onpage, inks, wide } = {}) {
   paint(); seeEntry();
 }
 
+// the files inside a zip, one at a time so a big one doesn't fill the memory
+async function* unzip(f) {
+  const view = async (a, b) => new DataView(await f.slice(a, b).arrayBuffer());
+  const base = Math.max(0, f.size - 66000), end = await view(base, f.size); let e = end.byteLength - 22;
+  while (e >= 0 && end.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw Error('not a zip');
+  const n = end.getUint16(e + 10, true), at = end.getUint32(e + 16, true), dir = await view(at, at + end.getUint32(e + 12, true));
+  for (let i = 0, p = 0; i < n; i++) {
+    const how = dir.getUint16(p + 10, true), size = dir.getUint32(p + 20, true), nl = dir.getUint16(p + 28, true), start = dir.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(new Uint8Array(dir.buffer, p + 46, nl)).split(/[\\/]/).pop();
+    p += 46 + nl + dir.getUint16(p + 30, true) + dir.getUint16(p + 32, true);
+    if (!/\.pdf$/i.test(name)) continue;
+    const h = await view(start, start + 30), from = start + 30 + h.getUint16(26, true) + h.getUint16(28, true), part = f.slice(from, from + size);
+    yield { name, of: n, i, arrayBuffer: () => how ? new Response(part.stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer() : part.arrayBuffer() };
+  }
+}
+async function* everyFile(files) { for (const f of files) if (/\.zip$/i.test(f.name)) yield* unzip(f); else yield f; }
+
+// just the question, without the paper's lines, margins or empty pages
+async function questionOnly(host, p, part, r) {
+  const key = p.id + '-q', doc = await openDoc(key); if (!host.isConnected) return;
+  if (!doc?.n) { host.innerHTML = '<div class="card">This file couldn’t be opened.</div>'; return; }
+  const known = part.marks != null;
+  let from = known ? part.page : r.pages[part.label] ?? part.page, to = known ? Math.min(part.to, doc.n + 1) : from + 1, big = false;
+  host.innerHTML = `<div class="flip">${known ? '' : '<button data-v="-1" aria-label="Previous page">‹</button><span></span><button data-v="1" aria-label="Next page">›</button>'}<i></i><button data-v="big">Bigger</button>${part.book ? "<button data-v=\"answer\">Answer book</button>" : ""}<button data-v="page">Whole page</button></div><div class="sheet clean"><canvas class="just" role="img" aria-label="Question ${part.label}"></canvas></div>`;
+  const sheet = host.querySelector('.sheet'), c = host.querySelector('canvas'); let drawn = 0;
+  const paint = () => {
+    const s = host.querySelector('span'); if (s) s.textContent = `${from} of ${doc.n}`;
+    const cs = getComputedStyle(sheet), w = (sheet.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) * (big ? 1.6 : 1), px = Math.round(Math.min(2000, Math.max(900, w * 1.15 * Math.min(3, devicePixelRatio || 1))));
+    if (Math.abs(px - drawn) > 80) { const m = doc.cut(from - 1, to - 1, (known ? part.last : from) - 1, px); if (!m) { host.querySelector('.sheet').innerHTML = '<p class="muted pad16">Nothing is printed on this page.</p>'; return; } drawn = px; c.width = m.width; c.height = m.height; c.getContext('2d').putImageData(m, 0, 0); }
+    // short questions aren't blown up past a comfortable reading size
+    c.style.width = Math.min(w, big ? 1500 : 860, c.width) + 'px';
+  };
+  host.onclick = e => { const v = e.target.closest('[data-v]')?.dataset.v; if (!v) return; if (v === 'big') { big = !big; e.target.closest('button').classList.toggle('on', big); paint(); } else if (v === "answer" || v === "page") { host.onclick = null; viewer(host, key, v === "answer" ? part.book : from, { inks: r.inks, back: () => questionOnly(host, p, part, r) }); } else { from = Math.max(1, Math.min(doc.n, from + +v)); r.pages[part.label] = from; keepPaper(); questionOnly(host, p, part, r); } };
+  let was = 0; new ResizeObserver(() => { const n = sheet.clientWidth; if (n && Math.abs(n - was) > 1) { was = n; paint(); } }).observe(sheet); seeEntry();
+}
+let resized; addEventListener('resize', () => { clearTimeout(resized); resized = setTimeout(() => { document.querySelectorAll('.vhost').forEach(h => h.redraw?.()); if ($('#workbody canvas')) workBody(); }, 150); });
+
+// a real keyboard types into the same boxes
+const WORDS = [['asin', 'asin('], ['acos', 'acos('], ['atan', 'atan('], ['sqrt', 'sqrt'], ['theta', 'θ'], ['lambda', 'λ'], ['sin', 'sin('], ['cos', 'cos('], ['tan', 'tan('], ['ln', 'ln('], ['log', 'log('], ['pi', 'π']];
+let word = '';
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input,textarea,select')) return;
+  const calc = !over.hidden && over.classList.contains('calc') && (!focus || over.contains(document.activeElement) || calculator.active);
+  if (e.key === 'Escape') { if (!over.hidden) closeOver(); else if (focus) setFocus(null); return; }
+  if (!calc && !focus) return;
+  const send = calc ? k => calculator({ press: k }) : press;
+  const map = { Backspace: 'del', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Enter: calc ? 'exe' : 'enter', '*': '×', '/': 'frac', '-': '−', '^': 'pow' };
+  let k = map[e.key] ?? (e.key.length === 1 && /[0-9a-zA-Z.,+=()!<>|]/.test(e.key) ? e.key : null);
+  if (!k) return;
+  e.preventDefault(); if (k === '|') k = 'abs';
+  if (/^[a-z]$/.test(k)) {
+    if (k === 'h' && /^(sin|cos|tan)$/.test(word)) { send('del'); send(word + 'h('); word = ''; return; }
+    word = /^(sin|cos|tan)$/.test(word) ? k : word + k;
+    const hit = WORDS.find(w => word.endsWith(w[0]));
+    if (hit) { for (let i = 1; i < hit[0].length; i++) send('del'); send(hit[1]); word = /^(sin|cos|tan)$/.test(hit[0]) ? hit[0] : ''; return; }
+  } else word = '';
+  send(k);
+});
+document.addEventListener('pointerdown', e => { calculator.active = over.contains(e.target); }, true);
+
 // ---- panels over the question: calculator and booklet
 const over = $('#over');
-const aids = x => `${x.calculator ? '<button class="icon" data-act="calc" aria-label="Calculator"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg></button>' : ''}<button class="icon" data-act="book" aria-label="Formula booklet"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-1.8V19c3-.2 6 .2 8 1.8 2-1.6 5-2 8-1.8V4.200c-3-.2-6 .2-8 1.800zM12 6v14.500"/></svg></button>`;
+const aids = x => `${x.calculator ? '<button class="icon" data-act="calc" aria-label="Calculator"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg></button>' : ''}${x.subject === 3 ? "" : `<button class="icon" data-act="book" aria-label="Formula booklet"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-1.8V19c3-.2 6 .2 8 1.8 2-1.6 5-2 8-1.8V4.200c-3-.2-6 .2-8 1.800zM12 6v14.500"/></svg></button>`}`;
 function closeOver() { over.hidden = true; over.innerHTML = ''; }
 let calcKeys;
 function calculator(more = {}) {
@@ -356,21 +428,29 @@ function plot(g) {
   <path class="ax" d="M0 ${ay}H${W}M${ax} 0V${H}"/><g clip-path="url(#gc)">${g.curves.map((c, i) => `<path class="cv c${i}" d="${c.map(p => 'M' + p.map(([x, y]) => `${X(x).toFixed(1)} ${Math.max(-900, Math.min(1200, Y(y))).toFixed(1)}`).join('L')).join('')}"/>`).join('')}
   ${g.points.map(([x, y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="3.5"/>`).join('')}</g></svg>`;
 }
-async function booklet(subject) {
-  const b = ask('book', { subject }); over.hidden = false; over.className = 'book';
-  over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close booklet">✕</button><b>${b.key ? 'Formula booklet' : 'Formulae to learn'}</b></div><div class="obody"></div>`;
-  const body = over.querySelector('.obody');
-  if (!b.key) { body.innerHTML = '<div class="pad16"><p class="muted">OCR doesn’t give you a booklet, so you need to learn these.</p>' + b.formulae + '</div>'; return; }
-  if (!(await db.get('files', b.key))) {
-    body.innerHTML = `<div class="pad16"><div class="card"><b>Get ${b.board}’s booklet</b><p class="muted">You only need to do this once. After that it works offline.</p></div>${getFile(b.key, b.url, b.board, b.fetches)}</div>`;
-    over.again = () => booklet(subject); return;
-  }
-  const topic = q?.topicId;
-  body.innerHTML = `<div class="pad16"><select class="entry" aria-label="Section">${b.sections.map(s => `<option value="${s.page}">${s.name}</option>`).join('')}</select></div><div class="vhost"></div>`;
-  const here = b.sections.find(s => topic && s.topics.includes(topic)), sel = body.querySelector('select'), host = body.querySelector('.vhost');
-  const start = here?.page ?? get('bookpage' + subject) ?? b.sections[0].page; if (here) sel.value = here.page;
-  sel.onchange = () => host.goto(+sel.value);
-  viewer(host, b.key, start, { onpage: p => { put('bookpage' + subject, p); const s = b.sections.filter(s => s.page <= p).at(-1); if (s) sel.value = s.page; } });
+function booklet(subject) {
+  const { pages } = ask('book', { subject }); if (!pages.length) return;
+  over.hidden = false; over.className = 'book';
+  const topic = q?.topicId, here = pages.findIndex(p => topic && p.topics.includes(topic));
+  let i = here >= 0 ? here : Math.max(0, pages.findIndex(p => p.name === get('bookat' + subject)));
+  over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close booklet">✕</button><b>Formula booklet</b></div>
+  <div class="turn"><button class="icon" data-turn="-1" aria-label="Previous page">‹</button><select class="entry" aria-label="Page">${pages.map((p, n) => `<option value="${n}">${p.name}</option>`).join('')}</select><button class="icon" data-turn="1" aria-label="Next page">›</button></div>
+  <div class="turn"><input class="entry" type="search" placeholder="Search the booklet" aria-label="Search the booklet"></div><div class="obody pad16"></div>`;
+  const body = over.querySelector('.obody'), sel = over.querySelector('select'), find = over.querySelector('input');
+  const plain = document.createElement('div'), words = pages.map(p => p.blocks.map(b => { plain.innerHTML = b; return (p.name + ' ' + plain.textContent).toLowerCase(); }));
+  const go = n => { i = Math.max(0, Math.min(pages.length - 1, n)); find.value = ''; sel.value = i; body.innerHTML = `<h2>${pages[i].name}</h2>` + pages[i].blocks.join(''); body.scrollTop = 0; put('bookat' + subject, pages[i].name); over.querySelectorAll('[data-turn]').forEach(b => b.disabled = +b.dataset.turn < 0 ? i === 0 : i === pages.length - 1); };
+  sel.onchange = () => go(+sel.value);
+  over.querySelectorAll('[data-turn]').forEach(b => b.onclick = () => go(i + +b.dataset.turn));
+  find.oninput = () => {
+    const w = find.value.toLowerCase().split(/\s+/).filter(Boolean); if (!w.length) return go(i);
+    const out = pages.map((p, n) => { const hit = p.blocks.filter((_, k) => w.every(x => words[n][k].includes(x))); return hit.length ? `<h2>${p.name}</h2>${hit.slice(0, 6).join('')}` : ''; }).join('');
+    body.innerHTML = out || '<p class="muted">Nothing found.</p>'; body.scrollTop = 0;
+  };
+  // a sideways flick turns the page, unless it is scrolling something wide
+  let at = null;
+  body.ontouchstart = e => { let n = e.target; while (n !== body && n.scrollWidth <= n.clientWidth + 2) n = n.parentElement; at = n === body && e.touches.length === 1 && !find.value ? [e.touches[0].clientX, e.touches[0].clientY] : null; };
+  body.ontouchend = e => { if (!at) return; const x = e.changedTouches[0].clientX - at[0], y = e.changedTouches[0].clientY - at[1]; at = null; if (Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y)) go(i + (x < 0 ? 1 : -1)); };
+  go(i);
 }
 const getFile = (key, url, board, fetches) => fetches
   ? `<button class="btn" data-fetch="${key}" data-url="${url}">Download from ${board}</button>`
@@ -384,9 +464,12 @@ async function papers() {
   if (tab !== 'papers' || q) return;
   top_.innerHTML = '<h1>Papers</h1>';
   const scores = ask('scores');
+  const got = [...have].filter(k => /-q$/.test(k)).length, setup = got < 40;
+  const addBox = `<h2>${setup ? "Set up past papers once" : "Add more papers"}</h2><div class="card">${setup ? `<p>Choose <b>All papers.zip</b> and every paper in it is added here for good, with nothing else to import.</p><p class="muted">On your computer it’s in the Revision folder, inside papers. To use it on your phone, send it there first, for example with iCloud Drive or a cable. The exam boards own these papers, so they can’t be put on this public site.</p>` : `<p class="muted">Choose PDFs or a zip. They’re recognised by name, so don’t rename them.</p>`}<label class="btn ${setup ? "" : "quiet"}"><span data-saying>${setup ? "Choose All papers.zip" : "Choose files"}</span><input type="file" accept=".zip,application/zip,application/pdf,.pdf" multiple data-many hidden></label></div>`;
   page.innerHTML = `<div class="chips">${SUBJECTS.map((s, i) => `<button data-psub="${i}" class="${i === psub ? 'on' : ''}">${s}</button>`).join('')}</div>
-  ${list.map(b => `<h2>${b.name} <small>${b.marks} marks, ${b.minutes} min</small></h2><div class="card">${b.papers.map(p => `<button class="item" data-paper="${p.id}"><span></span><span>${p.when}<small>${done[p.id] === 'open' ? 'Started' : done[p.id] ? done[p.id] : have.has(p.id + '-q') ? 'On this phone' : p.hasQuestions ? 'Not added yet' : 'You’ll need to find the question paper'}</small></span><b class="muted">›</b></button>`).join('')}</div>`).join('')}
-  <h2>Add papers you’ve saved</h2><div class="card"><p class="muted">Choose as many PDFs as you like. They’re recognised by name, so don’t rename them. You can choose the whole papers folder from your computer once it’s on your phone.</p><label class="btn quiet">Choose files<input type="file" accept="application/pdf,.pdf" multiple data-many hidden></label></div>
+  ${setup ? addBox : ""}
+  ${list.map(b => `<h2>${b.name} <small>${b.marks} marks, ${b.minutes} min</small></h2><div class="card">${b.papers.map(p => `<button class="item" data-paper="${p.id}"><span></span><span>${p.when}<small>${done[p.id] === 'open' ? 'Started' : done[p.id] ? done[p.id] : have.has(p.id + '-q') ? 'Ready' : p.hasQuestions ? 'Not added yet' : 'You’ll need to find the question paper'}</small></span><b class="muted">›</b></button>`).join('')}</div>`).join('')}
+  ${setup ? "" : addBox}
   ${scores.length ? `<h2>Your scores</h2><div class="card">${scores.map(s => `<div class="item">${dot(s.subject)}<span>${s.name}<small>${s.series}${s.lost ? '. ' + s.lost : ''}</small></span><b>${s.marks}/${s.outOf}</b></div>`).join('')}</div>` : ''}`;
 }
 async function openPaper(id) {
@@ -426,15 +509,15 @@ function paperScreen() {
   top_.innerHTML = `<button class="icon" data-act="leave" aria-label="Stop for now">✕</button><button class="mid" data-act="plist"><b>Question ${part.label} ▾</b><small>${part.marks ? plural(part.marks, 'mark') + (m ? '' : ' · ') : ''}${m ? '' : `<span id="clock" class="${r.left < 300 ? 'late' : ''}">${time(r.left)}</span>`}</small></button>${aids(q)}`;
   const text = r.text[part.label] ?? '', pick = r.choice[part.label];
   page.innerHTML = `${m ? `<div class="seg wide"><button data-side="q" class="${P.side === 'q' ? 'on' : ''}">Question</button><button data-side="m" class="${P.side === 'm' ? 'on' : ''}">Mark scheme</button></div>` : ''}
-  <div id="view" class="vhost"></div>
+  <div class="split"><div><div id="view" class="vhost"></div></div><div>
   ${part.choice ? `<div class="abcd">${['A', 'B', 'C', 'D'].map(c => `<button data-abcd="${c}" class="${pick === c ? 'on' : ''}" ${m ? 'disabled' : ''}>${c}</button>`).join('')}</div>` : ''}
   <div class="work">${workHead()}<div id="workbody" ${work.open ? '' : 'hidden'}></div></div>
   ${part.choice ? '' : `<label class="field"><span>Written answer</span><textarea class="entry" rows="3" data-written ${m ? 'readonly' : ''} placeholder="${m ? 'Nothing written' : 'For explanations and descriptions'}">${text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea></label>`}
   ${m ? `<h2>Marks for question ${part.label}</h2>${part.marks ? `<div class="marks">${Array.from({ length: part.marks + 1 }, (_, i) => `<button data-got="${i}" class="${r.got[part.label] === i ? 'on' : ''}">${i}</button>`).join('')}</div>` : `<input class="entry" type="number" inputmode="numeric" min="0" max="${p.marks}" data-gotn value="${r.got[part.label] ?? ''}" placeholder="Marks">`}` : ''}
-  <div class="two" style="margin-top:16px"><button class="btn quiet" data-part="${r.at - 1}" ${r.at ? '' : 'disabled'}>Previous</button>${last ? `<button class="btn" data-act="${m ? 'pdone' : 'pmark'}">${m ? 'Finish marking' : 'Finish paper'}</button>` : `<button class="btn" data-part="${r.at + 1}">Next</button>`}</div>`;
+  <div class="two" style="margin-top:16px"><button class="btn quiet" data-part="${r.at - 1}" ${r.at ? '' : 'disabled'}>Previous</button>${last ? `<button class="btn" data-act="${m ? 'pdone' : 'pmark'}">${m ? 'Finish marking' : 'Finish paper'}</button>` : `<button class="btn" data-part="${r.at + 1}">Next</button>`}</div></div></div>`;
   const v = $('#view');
   if (m && P.side === 'm') P.hasM ? viewer(v, p.id + '-m', r.mpage, { onpage: n => { r.mpage = n; keepPaper(); } }) : v.innerHTML = '<div class="card">You haven’t added the mark scheme for this paper. You can still enter your marks.</div>';
-  else viewer(v, p.id + '-q', r.pages[part.label] ?? part.page, { inks: r.inks, onpage: n => { r.pages[part.label] = n; } });
+  else questionOnly(v, p, part, r);
   workBody(); keys();
 }
 function paperList() {
@@ -461,10 +544,10 @@ async function more() {
   if (tab !== 'more' || q) return;
   top_.innerHTML = '<h1>More</h1>';
   page.innerHTML = `<div class="card"><button class="item" data-act="calc"><span></span><span>Calculator<small>For Maths, Further Maths and Physics</small></span><b class="muted">›</b></button>
-  ${['Maths and Further Maths booklet', 'Physics booklet', 'Computer Science formulae'].map((t, i) => `<button class="item" data-bookof="${[0, 2, 3][i]}"><span></span><span>${t}</span><b class="muted">›</b></button>`).join('')}</div>
+  ${["Maths and Further Maths booklet", "Physics booklet"].map((t, i) => `<button class="item" data-bookof="${i + 1}"><span></span><span>${t}</span><b class="muted">›</b></button>`).join('')}</div>
   <h2>Your day</h2><div class="card"><button class="item" data-act="dates"><span></span><span>Exam dates</span><b class="muted">›</b></button><label class="item"><span></span><span>Minutes a day</span><input class="entry num" type="number" inputmode="numeric" data-set="minutes" value="${s.minutes}"></label><label class="item"><span></span><span>New cards a day</span><input class="entry num" type="number" inputmode="numeric" data-set="newCards" value="${s.newCards}"></label></div>
-  <h2>Your progress</h2><div class="card"><p class="muted">Progress is only kept on this phone. Save a copy now and then, or use one to move between your phone and computer.</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
-  <p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this phone.` : ''}</p><p class="muted">Version 0.3.0a</p>`;
+  <h2>Your progress</h2><div class="card"><p class="muted">Progress is only kept on this device. Save a copy now and then, or use one to move between your phone and computer.</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
+  <p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this phone.` : ''}</p><p class="muted">Version 0.4.0a</p>`;
 }
 Object.assign(ACT, {
   calc: () => calculator(), shut: closeOver, book: () => booklet(q.subject), plist: paperList,
@@ -489,6 +572,9 @@ document.addEventListener('click', async e => {
   else if (d.abcd) { P.r.choice[P.p.parts[P.r.at].label] = d.abcd; b.parentElement.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); keepPaper(); }
   else if (d.side) { P.side = d.side; const y = page.scrollTop; paperScreen(); page.scrollTop = y; }
   else if (d.got) { P.r.got[P.p.parts[P.r.at].label] = +d.got; b.parentElement.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); keepPaper(); }
+  else if (d.cardsub) { put("cardsub", +d.cardsub); cardHome(); }
+  else if (d.deck) startCards({ topic: d.deck });
+  else if (d.deckall) startCards({ all: true, subject: +(get("cardsub") ?? 0) });
   else if (d.bookof) booklet(+d.bookof);
   else if (d.fetch) { b.disabled = true; b.textContent = 'Downloading…'; try { await download(d.fetch, d.url); again(); } catch { b.disabled = false; b.textContent = "Try again"; toast("That didn’t download. Check you’re online, or save it by hand"); if (!b.nextElementSibling?.matches(".steps")) b.insertAdjacentHTML("afterend", `<p class="muted">Or save it by hand:</p>` + getFile(d.fetch, d.url, "Pearson", false)); } }
 });
@@ -496,7 +582,7 @@ document.addEventListener('change', async e => {
   const i = e.target, d = i.dataset; if (!i.files) { if (d.set) { ask('settings', { [d.set]: Math.max(0, +i.value || 0) }); save(); } return; }
   const files = [...i.files]; i.value = '';
   if ('import' in d) {
-    if (!files[0] || !confirm('Replace the progress on this phone with this copy?')) return;
+    if (!files[0] || !confirm('Replace the progress on this device with this copy?')) return;
     const old = localStorage.getItem('progress'), text = await files[0].text();
     const r = ask('start', { today: day(), seed: Date.now(), state: text });
     if (r.error) { ask('start', { today: day(), seed: Date.now(), state: old }); return toast('That isn’t a Revision progress file, so nothing changed'); }
@@ -505,7 +591,8 @@ document.addEventListener('change', async e => {
   if (d.put) { try { await store(d.put, await files[0].arrayBuffer()); again(); } catch (x) { toast(x.message); } return; }
   if ('many' in d) {
     let ok = 0; const no = [];
-    for (const f of files) { const k = ask('which', { name: f.name }); if (!k) { no.push(f.name); continue; } try { await store(k, await f.arrayBuffer()); ok++; } catch { no.push(f.name); } }
+    navigator.storage?.persist?.();
+    try { for await (const f of everyFile(files)) { const say = document.querySelector("[data-saying]"); if (say) say.textContent = f.of ? `Adding ${f.i + 1} of ${f.of}…` : "Adding…"; const k = ask("which", { name: f.name }); if (!k) { no.push(f.name); continue; } try { await store(k, await f.arrayBuffer()); ok++; } catch { no.push(f.name); } } } catch { toast("That zip couldn’t be opened"); return papers(); }
     toast(`${plural(ok, 'file')} added.${no.length ? ` Not recognised: ${no.slice(0, 3).join(', ')}${no.length > 3 ? '…' : ''}` : ''}`); papers();
   }
 });
@@ -526,9 +613,9 @@ const SYMBOLS = ["²", "³", "√", "π", "×", "÷", "±", "≤", "≥", "≠",
 function writtenScreen() {
   const w = q.w;
   top_.innerHTML = `<button class="icon" data-act="leave" aria-label="Stop">✕</button><div class="mid"><b>Written question</b><small>${w.topic} · ${plural(w.marks, "mark")}</small></div>${aids(q)}`;
-  page.innerHTML = `<div class="card">${w.text}</div><div class="work">${workHead()}<div id="workbody" ${work.open ? "" : "hidden"}></div></div>
+  page.innerHTML = `<div class="split"><div><div class="card">${w.text}</div></div><div><div class="work">${workHead()}<div id="workbody" ${work.open ? "" : "hidden"}></div></div>
   <label class="field"><span>Your answer</span><textarea class="entry" rows="6" data-wtext ${q.marking ? "readonly" : ""}></textarea></label>${q.marking ? "" : `<div class="syms">${SYMBOLS.map(s => `<button data-sym="${s}">${s}</button>`).join("")}</div>`}
-  ${q.marking ? `<h2>Tick what you got</h2><div class="card">${w.points.map((p, i) => `<label class="tick"><input type="checkbox" data-tick="${i}" ${q.ticks[i] ? "checked" : ""}><span>${p}</span></label>`).join("")}</div><button class="btn" data-act="wdone">Save ${Math.min(w.marks, q.ticks.filter(Boolean).length)} of ${plural(w.marks, "mark")}</button>` : `<button class="btn" data-act="wmark">Show mark scheme</button>`}`;
+  ${q.marking ? `<h2>Tick what you got</h2><div class="card">${w.points.map((p, i) => `<label class="tick"><input type="checkbox" data-tick="${i}" ${q.ticks[i] ? "checked" : ""}><span>${p}</span></label>`).join("")}</div><button class="btn" data-act="wdone">Save ${Math.min(w.marks, q.ticks.filter(Boolean).length)} of ${plural(w.marks, "mark")}</button>` : `<button class="btn" data-act="wmark">Show mark scheme</button>`}</div></div>`;
   page.querySelector("[data-wtext]").value = q.answer; workBody(); keys();
 }
 function tests() {

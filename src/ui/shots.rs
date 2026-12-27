@@ -83,7 +83,7 @@ const SCENES: &[Scene] = &[
     ("24-booklet", |a| {
         ask(a, "m.diff.quotient", 4, Page::Today);
         a.booklet.open = true;
-        a.booklet.go(9);
+        a.booklet.go(3);
         a.practice.as_mut().unwrap().items[0].typed[0] = "(3x²√(x+1))/(2π)".into();
     }),
     ("25-booklet-physics", |a| ask(a, "p.quant.photo", 4, Page::Today)),
@@ -102,7 +102,7 @@ const SCENES: &[Scene] = &[
         ask(a, "fs.hyp.pois", 4, Page::Today);
         a.booklet.open = true;
     }),
-    ("31-table", |a| a.booklet.go(38)),
+    ("31-table", |a| a.booklet.go(99)),
     ("27-booklet-closed", |a| a.booklet.open = false),
     ("22-dark-today", |a| {
         a.store.state.settings.dark = true;
@@ -165,8 +165,6 @@ pub fn step(app: &mut App, ctx: &egui::Context) {
             None => return ctx.send_viewport_cmd(ViewportCommand::Close),
         }
         app.apply_settings(ctx);
-    } else if f == 8 && !app.booklet.settled() {
-        FRAME.set(8);
     } else if f == 8 {
         let path = std::path::Path::new(&dir).join(format!("{}.png", SCENES[i].0));
         ctx.send_viewport_cmd(ViewportCommand::Screenshot(ScreenshotCallback::new(move |img| {

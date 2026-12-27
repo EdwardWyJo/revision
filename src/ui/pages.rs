@@ -259,7 +259,7 @@ impl App {
 
     pub fn formulae_page(&mut self, ui: &mut Ui) {
         title(ui, "Formulae");
-        ui.label("“Learn” means it isn’t in the exam’s formula booklet, so it’s a flashcard too. Check anything you’re unsure of against the current booklet.");
+        ui.label("“Learn” means it isn’t in the exam’s formula booklet, so it’s a flashcard too.");
         ui.add_space(8.0);
         subject_chips(ui, &mut self.subject);
         ui.add_space(4.0);
@@ -271,7 +271,7 @@ impl App {
         });
         let find = self.search.to_lowercase();
         let mut any = false;
-        for t in TOPICS.iter().filter(|t| self.subject.is_none_or(|s| s == t.subject)) {
+        for t in TOPICS.iter().filter(|t| t.subject != Subject::Computing && self.subject.is_none_or(|s| s == t.subject)) {
             let fs: Vec<_> = content::formulae()
                 .iter()
                 .filter(|f| f.topic.id == t.id && (f.learn || !self.learn_only))
@@ -306,7 +306,7 @@ impl App {
             });
         }
         if !any {
-            ui.label("Nothing matches that.");
+            ui.label(if self.subject == Some(Subject::Computing) { "Computer Science formulae aren’t given in the exam, so you’ll only see them in hints and flashcards." } else { "Nothing matches that." });
         }
     }
 

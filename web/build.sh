@@ -7,6 +7,6 @@ mkdir -p ../site
 cp static/* ../site/
 cp target/wasm32-unknown-unknown/release/revision_web.wasm ../site/engine.wasm
 if [ -f pdf/target/wasm32-unknown-unknown/release/revision_pdf.wasm ]; then cp pdf/target/wasm32-unknown-unknown/release/revision_pdf.wasm ../site/pdf.wasm; fi
-v=$(cat ../site/engine.wasm ../site/app.js ../site/app.css ../site/index.html | sha256sum | cut -c1-12)
+v=$(cat ../site/engine.wasm ../site/pdf.wasm ../site/app.js ../site/app.css ../site/index.html | sha256sum | cut -c1-12)
 sed -i "s/VERSION/$v/" ../site/sw.js
 ls -la ../site

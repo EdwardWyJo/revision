@@ -353,7 +353,7 @@ mod tests {
             assert!(v.iter().all(|s| syllabus::topic(questions::skill(s).unwrap().topic).unwrap().papers.contains(&p.id)));
         }
         let p = plan(&st, now());
-        assert!(p.cards.len() == 12 && p.questions >= 3 && p.written.is_some() && !p.did_questions);
+        assert!(p.cards.len() == 20 && p.questions >= 3 && p.written.is_some() && !p.did_questions);
         for t in TOPICS {
             st.levels.insert(t.id.into(), Level::NotTaught);
         }

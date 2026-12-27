@@ -1,0 +1,254 @@
+# m | Series, logs and shapes | m.alg m.seq m.exp m.coord
+Surface area of a sphere :: 4\pi r^2
+Curved surface of a cone (slant height $l$) :: \pi rl
+Arithmetic series :: S_n = \frac{1}{2}n(a + l) = \frac{1}{2}n\left(2a + (n - 1)d\right)
+Geometric series :: S_n = \frac{a(1 - r^n)}{1 - r} \qquad S_{\infty} = \frac{a}{1 - r}, \; |r| < 1
+Binomial series, $n$ a positive whole number :: (a + b)^n = a^n + \binom{n}{1}a^{n-1}b + \binom{n}{2}a^{n-2}b^2 + \cdots + \binom{n}{r}a^{n-r}b^r + \cdots + b^n
+Binomial coefficient :: \binom{n}{r} = \frac{n!}{r!(n - r)!}
+Binomial series, any power :: (1 + x)^n = 1 + nx + \frac{n(n-1)}{2!}x^2 + \cdots + \frac{n(n-1)\cdots(n-r+1)}{r!}x^r + \cdots, \; |x| < 1
+Change of base :: \log_a x = \frac{\log_b x}{\log_b a}
+Powers as exponentials :: e^{x\ln a} = a^x
+# m | Trigonometry | m.trig
+Sine of a sum :: \sin(A \pm B) = \sin A\cos B \pm \cos A\sin B
+Cosine of a sum :: \cos(A \pm B) = \cos A\cos B \mp \sin A\sin B
+Tangent of a sum :: \tan(A \pm B) = \frac{\tan A \pm \tan B}{1 \mp \tan A\tan B}
+Sums into products: sines :: \sin A + \sin B = 2\sin\frac{A + B}{2}\cos\frac{A - B}{2}
+ :: \sin A - \sin B = 2\cos\frac{A + B}{2}\sin\frac{A - B}{2}
+Sums into products: cosines :: \cos A + \cos B = 2\cos\frac{A + B}{2}\cos\frac{A - B}{2}
+ :: \cos A - \cos B = -2\sin\frac{A + B}{2}\sin\frac{A - B}{2}
+Small angles, in radians :: \sin\theta \approx \theta \qquad \cos\theta \approx 1 - \frac{\theta^2}{2} \qquad \tan\theta \approx \theta
+# m | Differentiation | m.diff
+First principles :: f'(x) = \lim_{h \to 0}\frac{f(x + h) - f(x)}{h}
+| $f(x)$ | $f'(x)$
+| $\tan kx$ | $k\sec^2 kx$
+| $\sec kx$ | $k\sec kx\tan kx$
+| $\cot kx$ | $-k\cosec^2 kx$
+| $\cosec kx$ | $-k\cosec kx\cot kx$
+Quotient rule :: \frac{d}{dx}\left(\frac{f(x)}{g(x)}\right) = \frac{f'(x)g(x) - f(x)g'(x)}{(g(x))^2}
+# m | Integration and numerical methods | m.int m.num
+> Add a constant to each of these.
+| $f(x)$ | $\int f(x)\,dx$
+| $\sec^2 kx$ | $\frac{1}{k}\tan kx$
+| $\tan kx$ | $\frac{1}{k}\ln|\sec kx|$
+| $\cot kx$ | $\frac{1}{k}\ln|\sin kx|$
+| $\cosec kx$ | $-\frac{1}{k}\ln|\cosec kx + \cot kx|$
+| $\sec kx$ | $\frac{1}{k}\ln|\sec kx + \tan kx|$
+Two of those another way :: \int \cosec kx\,dx = \frac{1}{k}\ln\left|\tan\frac{kx}{2}\right| \qquad \int \sec kx\,dx = \frac{1}{k}\ln\left|\tan\left(\frac{kx}{2} + \frac{\pi}{4}\right)\right|
+Integration by parts :: \int u\frac{dv}{dx}\,dx = uv - \int v\frac{du}{dx}\,dx
+Trapezium rule :: \int_a^b y\,dx \approx \frac{1}{2}h\left(y_0 + y_n + 2(y_1 + y_2 + \cdots + y_{n-1})\right), \; h = \frac{b - a}{n}
+Newton-Raphson for $f(x) = 0$ :: x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}
+# m | Probability and statistics | s.prob s.data s.dist s.hyp
+Complement :: P(A') = 1 - P(A)
+Union :: P(A \cup B) = P(A) + P(B) - P(A \cap B)
+Intersection :: P(A \cap B) = P(A)P(B \mid A)
+Bayes' theorem :: P(A \mid B) = \frac{P(B \mid A)P(A)}{P(B \mid A)P(A) + P(B \mid A')P(A')}
+Independent events :: P(B \mid A) = P(B) \qquad P(A \mid B) = P(A) \qquad P(A \cap B) = P(A)P(B)
+Interquartile range :: Q_3 - Q_1
+Sum of squares :: S_{xx} = \Sigma(x - \bar{x})^2 = \Sigma x^2 - \frac{(\Sigma x)^2}{n}
+Standard deviation :: \sqrt{\frac{S_{xx}}{n}} = \sqrt{\frac{\Sigma x^2}{n} - \bar{x}^2}
+Binomial $B(n, p)$ :: P(X = x) = \binom{n}{x}p^x(1 - p)^{n-x} \qquad \text{mean } np \qquad \text{variance } np(1 - p)
+Mean of a sample of $n$ from $N(\mu, \sigma^2)$ :: \frac{\bar{X} - \mu}{\sigma/\sqrt{n}} \sim N(0, 1)
+# m | Mechanics: constant acceleration | k.kin k.proj k.force k.mom
+Velocity and time :: v = u + at
+Displacement :: s = ut + \frac{1}{2}at^2 \qquad s = vt - \frac{1}{2}at^2
+Velocity and displacement :: v^2 = u^2 + 2as
+Average velocity :: s = \frac{1}{2}(u + v)t
+# f | Further: sums, matrices, polar, complex | f.alg f.matrix f.polar f.complex
+Sums :: \sum_{r=1}^{n} r^2 = \frac{1}{6}n(n + 1)(2n + 1) \qquad \sum_{r=1}^{n} r^3 = \frac{1}{4}n^2(n + 1)^2
+Rotation by $\theta$ anticlockwise about $O$ :: \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}
+Reflection in $y = (\tan\theta)x$ :: \begin{pmatrix} \cos 2\theta & \sin 2\theta \\ \sin 2\theta & -\cos 2\theta \end{pmatrix}
+Area of a polar sector :: A = \frac{1}{2}\int r^2\,d\theta
+De Moivre's theorem :: \left(r(\cos\theta + i\sin\theta)\right)^n = r^n(\cos n\theta + i\sin n\theta)
+Roots of $z^n = 1$ :: z = e^{2\pi ki/n}, \quad k = 0, 1, 2, \ldots, n - 1
+# f | Further: Maclaurin series | f.alg
+General :: f(x) = f(0) + xf'(0) + \frac{x^2}{2!}f''(0) + \cdots + \frac{x^r}{r!}f^{(r)}(0) + \cdots
+All $x$ :: e^x = 1 + x + \frac{x^2}{2!} + \cdots + \frac{x^r}{r!} + \cdots
+$-1 < x \leq 1$ :: \ln(1 + x) = x - \frac{x^2}{2} + \frac{x^3}{3} - \cdots + (-1)^{r+1}\frac{x^r}{r} + \cdots
+All $x$ :: \sin x = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots + (-1)^r\frac{x^{2r+1}}{(2r+1)!} + \cdots
+All $x$ :: \cos x = 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \cdots + (-1)^r\frac{x^{2r}}{(2r)!} + \cdots
+$-1 \leq x \leq 1$ :: \arctan x = x - \frac{x^3}{3} + \frac{x^5}{5} - \cdots + (-1)^r\frac{x^{2r+1}}{2r+1} + \cdots
+# f | Further: vectors | f.vec m.vec
+Vector product :: a \times b = |a||b|\sin\theta\,\hat{n} = \begin{pmatrix} a_2b_3 - a_3b_2 \\ a_3b_1 - a_1b_3 \\ a_1b_2 - a_2b_1 \end{pmatrix}
+Scalar triple product :: a \cdot (b \times c) = b \cdot (c \times a) = c \cdot (a \times b)
+Line through $(a_1, a_2, a_3)$ in direction $b$ :: \frac{x - a_1}{b_1} = \frac{y - a_2}{b_2} = \frac{z - a_3}{b_3} = \lambda
+Plane through $A$ with normal $n$ :: n_1x + n_2y + n_3z + d = 0, \quad d = -a \cdot n
+Plane through $A$, $B$ and $C$ :: r = a + \lambda(b - a) + \mu(c - a) = (1 - \lambda - \mu)a + \lambda b + \mu c
+Plane through $A$ parallel to $b$ and $c$ :: r = a + sb + tc
+Distance from $(\alpha, \beta, \gamma)$ to a plane :: \frac{|n_1\alpha + n_2\beta + n_3\gamma + d|}{\sqrt{n_1^2 + n_2^2 + n_3^2}}
+# f | Further: hyperbolic functions | f.hyp
+Identities :: \cosh^2 x - \sinh^2 x = 1
+ :: \sinh 2x = 2\sinh x\cosh x \qquad \cosh 2x = \cosh^2 x + \sinh^2 x
+Inverses as logs :: \text{arcosh}\,x = \ln\left(x + \sqrt{x^2 - 1}\right), \; x \geq 1
+ :: \text{arsinh}\,x = \ln\left(x + \sqrt{x^2 + 1}\right)
+ :: \text{artanh}\,x = \frac{1}{2}\ln\frac{1 + x}{1 - x}, \; |x| < 1
+# f | Further: differentiation and integration | f.calc f.hyp f.de
+| $f(x)$ | $f'(x)$
+| $\arcsin x$ | $\frac{1}{\sqrt{1 - x^2}}$
+| $\arccos x$ | $-\frac{1}{\sqrt{1 - x^2}}$
+| $\arctan x$ | $\frac{1}{1 + x^2}$
+| $\sinh x$ | $\cosh x$
+| $\cosh x$ | $\sinh x$
+| $\tanh x$ | $\text{sech}^2\,x$
+| $\text{arsinh}\,x$ | $\frac{1}{\sqrt{1 + x^2}}$
+| $\text{arcosh}\,x$ | $\frac{1}{\sqrt{x^2 - 1}}$
+| $\text{artanh}\,x$ | $\frac{1}{1 - x^2}$
+> For the integrals, add a constant and take $a > 0$.
+| $f(x)$ | $\int f(x)\,dx$
+| $\sinh x$ | $\cosh x$
+| $\cosh x$ | $\sinh x$
+| $\tanh x$ | $\ln\cosh x$
+| $\frac{1}{\sqrt{a^2 - x^2}}$ | $\arcsin\frac{x}{a}, \; |x| < a$
+| $\frac{1}{a^2 + x^2}$ | $\frac{1}{a}\arctan\frac{x}{a}$
+| $\frac{1}{\sqrt{x^2 - a^2}}$ | $\text{arcosh}\frac{x}{a}, \; x > a$
+| $\frac{1}{\sqrt{a^2 + x^2}}$ | $\text{arsinh}\frac{x}{a}$
+| $\frac{1}{a^2 - x^2}$ | $\frac{1}{2a}\ln\left|\frac{a + x}{a - x}\right|, \; |x| < a$
+| $\frac{1}{x^2 - a^2}$ | $\frac{1}{2a}\ln\left|\frac{x - a}{x + a}\right|$
+Two of those as logs :: \text{arcosh}\frac{x}{a} \to \ln\left(x + \sqrt{x^2 - a^2}\right) \qquad \text{arsinh}\frac{x}{a} \to \ln\left(x + \sqrt{x^2 + a^2}\right)
+# f | Further stats: discrete distributions | fs.disc fs.pois fs.geo fs.pgf
+Mean :: E(X) = \mu = \Sigma xP(X = x)
+Variance :: \text{Var}(X) = \sigma^2 = \Sigma(x - \mu)^2P(X = x) = \Sigma x^2P(X = x) - \mu^2
+Function of $X$ :: E(g(X)) = \Sigma g(x)P(X = x)
+Probability generating function :: G_X(t) = E(t^X)
+Mean and variance from a PGF :: E(X) = G_X'(1) \qquad \text{Var}(X) = G_X''(1) + G_X'(1) - [G_X'(1)]^2
+$Z = X + Y$, independent :: G_Z(t) = G_X(t) \times G_Y(t)
+| Distribution | $P(X = x)$ | Mean | Variance | PGF
+| Binomial $B(n, p)$ | $\binom{n}{x}p^x(1 - p)^{n-x}$ | $np$ | $np(1 - p)$ | $(1 - p + pt)^n$
+| Poisson $Po(\lambda)$ | $\frac{e^{-\lambda}\lambda^x}{x!}$ | $\lambda$ | $\lambda$ | $e^{\lambda(t - 1)}$
+| Geometric $Geo(p)$, $x = 1, 2, \ldots$ | $p(1 - p)^{x-1}$ | $\frac{1}{p}$ | $\frac{1 - p}{p^2}$ | $\frac{pt}{1 - (1 - p)t}$
+| Negative binomial, $x = r, r + 1, \ldots$ | $\binom{x - 1}{r - 1}p^r(1 - p)^{x-r}$ | $\frac{r}{p}$ | $\frac{r(1 - p)}{p^2}$ | $\left(\frac{pt}{1 - (1 - p)t}\right)^r$
+# f | Further stats: samples and chi-squared | fs.clt fs.chi fs.hyp fs.qual
+Sample mean :: \text{Var}(\bar{X}) = \frac{\sigma^2}{n} \qquad \frac{\bar{X} - \mu}{\sigma/\sqrt{n}} \sim N(0, 1)
+Unbiased estimate of $\sigma^2$ :: S^2 = \frac{\Sigma(X - \bar{X})^2}{n - 1}
+Goodness of fit and contingency tables :: \sum\frac{(O_i - E_i)^2}{E_i} \sim \chi^2_{\nu}
+# p | Constants | p.meas
+| Quantity | Symbol | Value
+| Speed of light in a vacuum | $c$ | $3.00 \times 10^{8}\text{ m s}^{-1}$
+| Permeability of free space | $\mu_0$ | $4\pi \times 10^{-7}\text{ H m}^{-1}$
+| Permittivity of free space | $\varepsilon_0$ | $8.85 \times 10^{-12}\text{ F m}^{-1}$
+| Size of the electron's charge | $e$ | $1.60 \times 10^{-19}\text{ C}$
+| Planck constant | $h$ | $6.63 \times 10^{-34}\text{ J s}$
+| Gravitational constant | $G$ | $6.67 \times 10^{-11}\text{ N m}^2\text{ kg}^{-2}$
+| Avogadro constant | $N_A$ | $6.02 \times 10^{23}\text{ mol}^{-1}$
+| Molar gas constant | $R$ | $8.31\text{ J K}^{-1}\text{ mol}^{-1}$
+| Boltzmann constant | $k$ | $1.38 \times 10^{-23}\text{ J K}^{-1}$
+| Stefan constant | $\sigma$ | $5.67 \times 10^{-8}\text{ W m}^{-2}\text{ K}^{-4}$
+| Wien constant | $\alpha$ | $2.90 \times 10^{-3}\text{ m K}$
+| Electron rest mass ($5.5 \times 10^{-4}$ u) | $m_e$ | $9.11 \times 10^{-31}\text{ kg}$
+| Electron charge to mass ratio | $\frac{e}{m_e}$ | $1.76 \times 10^{11}\text{ C kg}^{-1}$
+| Proton rest mass (1.00728 u) | $m_p$ | $1.67(3) \times 10^{-27}\text{ kg}$
+| Proton charge to mass ratio | $\frac{e}{m_p}$ | $9.58 \times 10^{7}\text{ C kg}^{-1}$
+| Neutron rest mass (1.00867 u) | $m_n$ | $1.67(5) \times 10^{-27}\text{ kg}$
+| Gravitational field strength | $g$ | $9.81\text{ N kg}^{-1}$
+| Acceleration due to gravity | $g$ | $9.81\text{ m s}^{-2}$
+| Atomic mass unit (931.5 MeV) | u | $1.661 \times 10^{-27}\text{ kg}$
+| Body | Mass / kg | Mean radius / m
+| Sun | $1.99 \times 10^{30}$ | $6.96 \times 10^{8}$
+| Earth | $5.97 \times 10^{24}$ | $6.37 \times 10^{6}$
+Quadratic equation :: x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+Arc, circumference and area of a circle :: r\theta \qquad 2\pi r \qquad \pi r^2
+Curved surface of a cylinder :: 2\pi rh
+Sphere: surface and volume :: 4\pi r^2 \qquad \frac{4}{3}\pi r^3
+# p | Particles and quantum | p.part p.quant
+| Class | Particle | Rest energy / MeV
+| Photon | photon $\gamma$ | 0
+| Lepton | neutrinos $\nu_e$, $\nu_{\mu}$ | 0
+| Lepton | electron $e^{\pm}$ | 0.510999
+| Lepton | muon $\mu^{\pm}$ | 105.659
+| Meson | pion $\pi^{\pm}$ | 139.576
+| Meson | pion $\pi^0$ | 134.972
+| Meson | kaon $K^{\pm}$ | 493.821
+| Meson | kaon $K^0$ | 497.762
+| Baryon | proton $p$ | 938.257
+| Baryon | neutron $n$ | 939.551
+> Antiquarks have the opposite signs to these.
+| Quark | Charge | Baryon number | Strangeness
+| u | $+\frac{2}{3}e$ | $+\frac{1}{3}$ | 0
+| d | $-\frac{1}{3}e$ | $+\frac{1}{3}$ | 0
+| s | $-\frac{1}{3}e$ | $+\frac{1}{3}$ | $-1$
+| Leptons | Lepton number
+| Particles: $e^-$, $\nu_e$, $\mu^-$, $\nu_{\mu}$ | $+1$
+| Antiparticles: $e^+$, $\bar{\nu}_e$, $\mu^+$, $\bar{\nu}_{\mu}$ | $-1$
+Photon energy :: E = hf = \frac{hc}{\lambda}
+Photoelectric effect :: hf = \phi + E_{k(max)}
+Energy levels :: hf = E_1 - E_2
+De Broglie wavelength :: \lambda = \frac{h}{p} = \frac{h}{mv}
+# p | Waves | p.wave
+Wave speed and period :: c = f\lambda \qquad f = \frac{1}{T}
+First harmonic :: f = \frac{1}{2l}\sqrt{\frac{T}{\mu}}
+Fringe spacing :: w = \frac{\lambda D}{s}
+Diffraction grating :: d\sin\theta = n\lambda
+Refractive index of a substance :: n = \frac{c}{c_s}
+Law of refraction :: n_1\sin\theta_1 = n_2\sin\theta_2
+Critical angle, $n_1 > n_2$ :: \sin\theta_c = \frac{n_2}{n_1}
+# p | Mechanics and materials | p.mech p.mat
+Moment :: \text{moment} = Fd
+Velocity and acceleration :: v = \frac{\Delta s}{\Delta t} \qquad a = \frac{\Delta v}{\Delta t}
+Equations of motion :: v = u + at \qquad s = \frac{u + v}{2}t
+ :: v^2 = u^2 + 2as \qquad s = ut + \frac{1}{2}at^2
+Force and impulse :: F = ma \qquad F = \frac{\Delta(mv)}{\Delta t} \qquad F\Delta t = \Delta(mv)
+Work and energy :: W = Fs\cos\theta \qquad E_k = \frac{1}{2}mv^2 \qquad \Delta E_p = mg\Delta h
+Power :: P = \frac{\Delta W}{\Delta t} \qquad P = Fv
+Efficiency :: \text{efficiency} = \frac{\text{useful output power}}{\text{input power}}
+Density :: \rho = \frac{m}{V}
+Hooke's law :: F = k\Delta L
+Young modulus :: \text{Young modulus} = \frac{\text{tensile stress}}{\text{tensile strain}}
+Stress and strain :: \text{tensile stress} = \frac{F}{A} \qquad \text{tensile strain} = \frac{\Delta L}{L}
+Energy stored in stretching :: E = \frac{1}{2}F\Delta L
+# p | Electricity | p.elec
+Current and pd :: I = \frac{\Delta Q}{\Delta t} \qquad V = \frac{W}{Q} \qquad R = \frac{V}{I}
+Resistivity :: \rho = \frac{RA}{L}
+Resistors in series :: R_T = R_1 + R_2 + R_3 + \cdots
+Resistors in parallel :: \frac{1}{R_T} = \frac{1}{R_1} + \frac{1}{R_2} + \frac{1}{R_3} + \cdots
+Power :: P = VI = I^2R = \frac{V^2}{R}
+Emf :: \varepsilon = \frac{E}{Q} \qquad \varepsilon = I(R + r)
+# p | Circular motion, SHM and thermal | p.circ p.therm
+Angular speed :: \omega = \frac{v}{r} \qquad \omega = 2\pi f
+Centripetal acceleration and force :: a = \frac{v^2}{r} = \omega^2r \qquad F = \frac{mv^2}{r} = m\omega^2r
+Simple harmonic motion :: a = -\omega^2x \qquad x = A\cos(\omega t) \qquad v = \pm\omega\sqrt{A^2 - x^2}
+Largest speed and acceleration :: v_{max} = \omega A \qquad a_{max} = \omega^2A
+Mass on a spring and simple pendulum :: T = 2\pi\sqrt{\frac{m}{k}} \qquad T = 2\pi\sqrt{\frac{l}{g}}
+Changing temperature and state :: Q = mc\Delta\theta \qquad Q = ml
+Gas law :: pV = nRT \qquad pV = NkT
+Kinetic theory :: pV = \frac{1}{3}Nm(c_{rms})^2
+Kinetic energy of a gas molecule :: \frac{1}{2}m(c_{rms})^2 = \frac{3}{2}kT = \frac{3RT}{2N_A}
+# p | Gravitational and electric fields | p.grav p.efield p.cap
+Force between two masses :: F = \frac{Gm_1m_2}{r^2}
+Gravitational field strength :: g = \frac{F}{m} \qquad g = \frac{GM}{r^2}
+Gravitational work and potential :: \Delta W = m\Delta V \qquad V = -\frac{GM}{r} \qquad g = -\frac{\Delta V}{\Delta r}
+Force between two charges :: F = \frac{1}{4\pi\varepsilon_0}\frac{Q_1Q_2}{r^2}
+Force on a charge :: F = EQ
+Electric field strength :: E = \frac{V}{d} \qquad E = \frac{1}{4\pi\varepsilon_0}\frac{Q}{r^2} \qquad E = \frac{\Delta V}{\Delta r}
+Electric work and potential :: \Delta W = Q\Delta V \qquad V = \frac{1}{4\pi\varepsilon_0}\frac{Q}{r}
+Capacitance :: C = \frac{Q}{V} \qquad C = \frac{A\varepsilon_0\varepsilon_r}{d}
+Capacitor energy :: E = \frac{1}{2}QV = \frac{1}{2}CV^2 = \frac{1}{2}\frac{Q^2}{C}
+Charging :: Q = Q_0\left(1 - e^{-t/RC}\right)
+Discharging, and the time constant :: Q = Q_0e^{-t/RC} \qquad RC
+# p | Magnetic fields | p.mag
+Force on a current and on a moving charge :: F = BIl \qquad F = BQv
+Flux and flux linkage :: \Phi = BA \qquad N\Phi = BAN\cos\theta
+Induced emf :: \varepsilon = N\frac{\Delta\Phi}{\Delta t}
+Rotating coil :: N\Phi = BAN\cos\omega t \qquad \varepsilon = BAN\omega\sin\omega t
+Alternating current :: I_{rms} = \frac{I_0}{\sqrt{2}} \qquad V_{rms} = \frac{V_0}{\sqrt{2}}
+Transformers :: \frac{N_s}{N_p} = \frac{V_s}{V_p} \qquad \text{efficiency} = \frac{I_sV_s}{I_pV_p}
+# p | Nuclear | p.nuc
+Inverse square law for gamma :: I = \frac{k}{x^2}
+Radioactive decay :: \frac{\Delta N}{\Delta t} = -\lambda N \qquad N = N_0e^{-\lambda t}
+Activity and half-life :: A = \lambda N \qquad T_{1/2} = \frac{\ln 2}{\lambda}
+Nuclear radius :: R = R_0A^{1/3}
+Mass and energy :: E = mc^2
+# p | Astrophysics | a.tel a.star a.cos
+| Unit | Size
+| 1 astronomical unit | $1.50 \times 10^{11}\text{ m}$
+| 1 light year | $9.46 \times 10^{15}\text{ m}$
+| 1 parsec | $2.06 \times 10^{5}\text{ AU} = 3.08 \times 10^{16}\text{ m} = 3.26\text{ ly}$
+| Hubble constant $H$ | $65\text{ km s}^{-1}\text{ Mpc}^{-1}$
+Magnification :: M = \frac{\text{angle subtended by image at eye}}{\text{angle subtended by object at unaided eye}}
+Telescope in normal adjustment :: M = \frac{f_o}{f_e}
+Rayleigh criterion :: \theta \approx \frac{\lambda}{D}
+Magnitudes, $d$ in parsecs :: m - M = 5\log\frac{d}{10}
+Wien's law :: \lambda_{max}T = 2.9 \times 10^{-3}\text{ m K}
+Stefan's law :: P = \sigma AT^4
+Schwarzschild radius :: R_s \approx \frac{2GM}{c^2}
+Doppler shift, $v$ much less than $c$ :: \frac{\Delta f}{f} = -\frac{\Delta\lambda}{\lambda} = \frac{v}{c}
+Red shift :: z = -\frac{v}{c}
+Hubble's law :: v = Hd

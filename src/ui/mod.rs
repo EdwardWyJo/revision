@@ -121,7 +121,7 @@ impl App {
             test_paper: "ma1",
             test_minutes: 30,
             score: Score { paper: "ma1".into(), series: String::new(), day: today(), marks: 0, out_of: 100, lost_on: String::new() },
-            booklet: booklet::Booklet::new(crate::store::booklets_dir()),
+            booklet: booklet::Booklet::new(),
         };
         app.apply_settings(ctx);
         app
@@ -295,9 +295,3 @@ impl eframe::App for App {
     }
 }
 
-/// Address, file name, number of pages and hidden edges of each booklet.
-#[cfg(test)]
-pub fn booklet_sources() -> [(&'static str, &'static str, usize, [f32; 4]); 2] {
-    use booklet::Book::*;
-    [(Maths, 48), (Physics, 8)].map(|(b, n)| (b.source().unwrap().1, b.file().unwrap(), n, b.trim()))
-}

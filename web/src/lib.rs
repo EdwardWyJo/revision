@@ -3,8 +3,6 @@
 
 #![allow(dead_code)]
 
-#[path = "../../src/books.rs"]
-mod books;
 #[path = "../../src/calc/mod.rs"]
 mod calc;
 #[path = "../../src/content.rs"]
@@ -22,6 +20,8 @@ mod model;
 mod papers;
 #[path = "../../src/questions/mod.rs"]
 mod questions;
+#[path = "../../src/reference.rs"]
+mod reference;
 #[path = "../../src/rng.rs"]
 mod rng;
 #[path = "../../src/session.rs"]
@@ -230,10 +230,29 @@ impl App {
                 self.question()
             }
             "cards" => {
-                self.cards = Some(CardRun::new(self.st.card_queue(subject(r), self.today)));
+                let s = subject(r);
+                let set = match r["topic"].as_str() {
+                    Some(t) => self.st.deck(Some(t), None, self.today),
+                    None if r["all"] == true => self.st.deck(None, s, self.today),
+                    None => self.st.queue(s, self.today, r["more"].as_u64().unwrap_or(0) as usize),
+                };
+                self.cards = Some(CardRun::new(set));
                 self.card()
             }
             "card" => self.card(),
+            "deck" => {
+                let all = self.st.all_cards();
+                let mut n: BTreeMap<&str, (usize, usize)> = BTreeMap::new();
+                for c in &all {
+                    let e = n.entry(c.topic.id).or_default();
+                    e.0 += 1;
+                    e.1 += self.st.items.contains_key(&state::card_key(&c.id)) as usize;
+                }
+                json!({
+                    "today": self.st.card_queue(None, self.today).len(), "total": all.len(),
+                    "topics": TOPICS.iter().filter_map(|t| n.get(t.id).map(|(a, b)| json!({"id": t.id, "name": t.name, "subject": t.subject as usize, "n": a, "seen": b}))).collect::<Vec<_>>(),
+                })
+            }
             "flip" => {
                 if let Some(c) = &mut self.cards {
                     c.shown = true;
@@ -583,7 +602,7 @@ fn paper(id: &str) -> Value {
         // none of the boards let a web app fetch its files, so they are saved by hand
         "fetches": false,
         "q": p.question, "m": p.scheme,
-        "parts": p.parts.iter().map(|q| json!({"label": q.label, "marks": q.marks, "page": q.page, "choice": q.choice})).collect::<Vec<_>>(),
+        "parts": p.parts.iter().enumerate().map(|(i, q)| json!({"to": p.span(i, 999).1, "label": q.label, "marks": q.marks, "page": q.page, "last": q.last, "book": q.book, "choice": q.choice})).collect::<Vec<_>>(),
     })
 }
 
@@ -599,27 +618,18 @@ fn book_file(name: &str) -> Option<String> {
 }
 
 fn book(subject: usize) -> Value {
-    let formulae = |s: Subject| {
-        let mut out = String::new();
-        let mut last = "";
-        for f in content::formulae().iter().filter(|f| f.topic.subject == s) {
-            if f.topic.name != last {
-                last = f.topic.name;
-                out += &format!("<h2>{}</h2>", html::esc(last));
-            }
-            out += &format!("<div class=\"card\"><b>{}</b><div class=\"display\">{}</div>{}</div>", inline(f.name), math(&f.maths, true), if f.note.is_empty() { String::new() } else { format!("<small>{}</small>", inline(f.note)) });
+    let block = |b: &reference::Block| match b {
+        reference::Block::Formula(n, m) => format!("<div class=\"fm\">{}<div class=\"display\">{}</div></div>", if n.is_empty() { String::new() } else { format!("<b>{}</b>", inline(n)) }, content::split_wide(m).lines().map(|l| math(l.trim_matches('$'), true)).collect::<Vec<_>>().join("<br>")),
+        reference::Block::Note(n) => format!("<p class=\"muted\">{}</p>", inline(n)),
+        reference::Block::Table(t, head, rows) => {
+            let row = |r: &[String], c: &str| format!("<tr>{}</tr>", r.iter().map(|x| format!("<{c}>{}</{c}>", inline(x))).collect::<String>());
+            let title = if t.is_empty() { String::new() } else { format!("<b>{}</b>", inline(t)) };
+            format!("<div class=\"fm\">{title}<div class=\"scroll\"><table>{}{}</table></div></div>", row(head, "th"), rows.iter().map(|r| row(r, "td")).collect::<String>())
         }
-        out
     };
-    let (b, sections) = match subject {
-        0 | 1 => (BOOKS[0], books::MATHS),
-        2 => (BOOKS[1], books::PHYSICS),
-        _ => return json!({"formulae": formulae(Subject::Computing)}),
-    };
-    json!({
-        "key": b.0, "board": b.1, "url": b.2, "fetches": false,
-        "sections": sections.iter().map(|s| json!({"name": s.0, "page": s.1, "topics": s.2})).collect::<Vec<_>>(),
-    })
+    // Computer Science has none: its formulae have to be learned
+    let pages: Vec<Value> = reference::booklet(subject).iter().map(|p| json!({"name": p.name, "topics": p.topics, "blocks": p.blocks.iter().map(block).collect::<Vec<_>>()})).collect();
+    json!({"pages": pages})
 }
 
 #[cfg(test)]

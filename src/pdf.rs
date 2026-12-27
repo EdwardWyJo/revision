@@ -123,48 +123,6 @@ fn render(d: &Pdf, page: usize, width: u32) -> Option<ColorImage> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use std::time::Duration;
-    /// Pages of the maths booklet that are meant to be empty.
-    const BLANK: [usize; 4] = [44, 45, 46, 47];
-
-    /// Goes online: run with `cargo test fetches -- --ignored`.
-    #[test]
-    #[ignore]
-    fn fetches_and_draws_every_page() {
-        let dir = std::env::temp_dir().join(format!("revision-pdf-{}", std::process::id()));
-        let r = Reader::new(Context::default());
-        let next = || r.replies.recv_timeout(Duration::from_secs(40)).unwrap();
-        let mut cut = vec![];
-        for (url, name, pages, trim) in crate::ui::booklet_sources() {
-            let path = dir.join(name);
-            r.fetch(url, &path);
-            assert!(matches!(next(), Reply::Fetched(_, Ok(()))), "{name}");
-            r.open(&path);
-            let Reply::Opened(_, Ok(s)) = next() else { panic!("{name} didn’t open") };
-            assert_eq!(s.len(), pages, "{name} has changed: check the contents list");
-            for n in 0..s.len() {
-                r.page(&path, n, 500);
-                let Reply::Page { image: Some(i), .. } = next() else { panic!("{name} page {n}") };
-                assert!(i.resolution()[0].abs_diff(500) < 2);
-                // only blue chapter tabs may be hidden at the sides, never text
-                let [w, h] = i.resolution();
-                for (k, c) in i.pixels().iter().enumerate() {
-                    let (x, y) = ((k % w) as f32 / w as f32, (k / w) as f32 / h as f32);
-                    if n > 0 && c.b() < 128 && (0.1..0.9).contains(&y) && (x < trim[0] || x > 1.0 - trim[2]) {
-                        cut.push(format!("{name} page {} at {x:.3}, {y:.3}", n + 1));
-                    }
-                }
-                assert!(i.as_raw().iter().any(|b| *b < 90) || BLANK.contains(&n), "{name} page {n} is empty");
-            }
-        }
-        let _ = std::fs::remove_dir_all(dir);
-        assert!(cut.is_empty(), "{} points hidden: {:?}", cut.len(), cut.iter().step_by(cut.len() / 12 + 1).collect::<Vec<_>>());
-    }
-}
-
-#[cfg(test)]
 mod sheet {
     use super::*;
     /// Draws every page of a file side by side, for looking at by eye.
@@ -194,5 +152,45 @@ mod sheet {
         let mut e = png::Encoder::new(std::fs::File::create(dst).unwrap(), w as u32, (h * rows) as u32);
         e.set_color(png::ColorType::Rgb);
         e.write_header().unwrap().write_image_data(&out).unwrap();
+    }
+
+    /// Cuts every question out of every paper on this computer, and draws some to look at.
+    #[test]
+    #[ignore]
+    fn all_questions() {
+        let want: Vec<String> = std::env::var("CROP_IDS").unwrap_or_default().split(',').map(String::from).collect();
+        let dir = std::env::var("CROP_OUT").unwrap_or_default();
+        let set = InterpreterSettings::default();
+        for p in crate::papers::all().iter().filter(|p| want.iter().any(|w| p.id().starts_with(w.split(':').next().unwrap()))) {
+            let Ok(bytes) = std::fs::read(format!("papers/{}-q.pdf", p.id())) else { continue };
+            let pdf = Pdf::new(bytes).unwrap();
+            let cache = RenderCache::new();
+            let page = |n: usize| {
+                let g = &pdf.pages()[n - 1];
+                let k = 700.0 / g.render_dimensions().0;
+                let m = hayro::render(g, &cache, &set, &RenderSettings::default(), &PixmapSettings { x_scale: k, y_scale: k, bg_color: WHITE });
+                crate::crop::Image { w: m.width() as usize, h: m.height() as usize, px: m.data_as_u8_slice().to_vec() }
+            };
+            let mut line = format!("{}:", p.id());
+            let mut dropped = vec![];
+            for (i, part) in p.parts.iter().enumerate() {
+                if i > 0 && p.parts[i - 1].page == part.page {
+                    continue;
+                }
+                let end = p.span(i, pdf.pages().len()).1;
+                let bits: Vec<_> = (part.page..end).filter_map(|n| crate::crop::question(&page(n), n == part.page || n == part.last).or_else(|| { dropped.push(n); None })).collect();
+                let used = bits.len();
+                let q = crate::crop::stack(bits);
+                line += &format!(" {}={}x{}/{}of{}", part.label, q.w, q.h, used, end - part.page);
+                if want.contains(&format!("{}:{}", p.id(), part.label)) {
+                    let f = std::fs::File::create(format!("{dir}/{}-{}.png", p.id(), part.label)).unwrap();
+                    let mut e = png::Encoder::new(f, q.w as u32, q.h as u32);
+                    e.set_color(png::ColorType::Rgba);
+                    e.write_header().unwrap().write_image_data(&q.px).unwrap();
+                }
+            }
+            println!("{line}");
+            println!("DROPPED {} {dropped:?}", p.id());
+        }
     }
 }

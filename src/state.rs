@@ -79,7 +79,7 @@ pub struct Settings {
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { dark: false, zoom: 1.0, minutes: 45, new_cards: 12, target: 0.9 }
+        Settings { dark: false, zoom: 1.0, minutes: 45, new_cards: 20, target: 0.9 }
     }
 }
 
@@ -161,6 +161,11 @@ impl State {
     /// Cards to review now: those due, then new ones up to the daily limit,
     /// taking new cards from each subject in turn.
     pub fn card_queue(&self, subject: Option<Subject>, now: NaiveDate) -> Vec<Card> {
+        self.queue(subject, now, 0)
+    }
+
+    /// The same, with this many new ones on top of the daily limit.
+    pub fn queue(&self, subject: Option<Subject>, now: NaiveDate, extra: usize) -> Vec<Card> {
         let cards: Vec<Card> = self
             .all_cards()
             .into_iter()
@@ -170,7 +175,7 @@ impl State {
         due.sort_by_key(|c| self.items[&card_key(&c.id)].due);
         let first_seen_today =
             self.items.iter().filter(|(k, i)| k.starts_with("c:") && i.reps == 1 && i.last == now).count();
-        let room = (self.settings.new_cards as usize).saturating_sub(first_seen_today);
+        let room = (self.settings.new_cards as usize).saturating_sub(first_seen_today) + extra;
         let mut by_subject: Vec<Vec<Card>> = Subject::ALL
             .iter()
             .map(|s| cards.iter().filter(|c| c.topic.subject == *s && !self.items.contains_key(&card_key(&c.id))).cloned().collect())
@@ -199,6 +204,22 @@ impl State {
         }
         due.extend(new);
         due
+    }
+
+    /// Every card on a topic, or in a subject: due ones first, then unseen, then the rest.
+    pub fn deck(&self, topic: Option<&str>, subject: Option<Subject>, now: NaiveDate) -> Vec<Card> {
+        let mut v: Vec<Card> = self
+            .all_cards()
+            .into_iter()
+            .filter(|c| topic.is_none_or(|t| t == c.topic.id) && subject.is_none_or(|s| s == c.topic.subject))
+            .collect();
+        Rng::new(now.to_epoch_days() as u64).shuffle(&mut v);
+        v.sort_by_key(|c| match self.items.get(&card_key(&c.id)) {
+            Some(i) if i.due <= now => (0, i.due),
+            None => (1, now),
+            Some(i) => (2, i.due),
+        });
+        v
     }
 
     /// How much practising this skill would help today. Zero or less: not needed.
@@ -325,9 +346,9 @@ mod tests {
         let now = day("2027-01-10");
         let mut s = State::default();
         let q = s.card_queue(None, now);
-        assert_eq!(q.len(), 12);
+        assert_eq!(q.len(), 20);
         for sub in Subject::ALL {
-            assert_eq!(q.iter().filter(|c| c.topic.subject == sub).count(), 3);
+            assert_eq!(q.iter().filter(|c| c.topic.subject == sub).count(), 5);
         }
         let set = s.practice_set(12, None, now);
         assert_eq!(set.len(), 12);
@@ -356,6 +377,6 @@ mod tests {
         }
         assert!(s.card_queue(None, now).is_empty());
         let later = now + chrono::Days::new(3);
-        assert_eq!(s.card_queue(None, later).len(), 24);
+        assert_eq!(s.card_queue(None, later).len(), 40);
     }
 }

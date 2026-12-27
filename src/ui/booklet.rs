@@ -1,161 +1,63 @@
-//! The exam formula booklet, open beside whatever you are working on.
+//! The formula booklet, open beside whatever you are working on.
 
 use super::widgets::*;
 use super::{App, Page};
-use crate::books::{MATHS, PHYSICS, Section};
 use crate::content;
-use crate::pdf::{Reader, Reply};
+use crate::reference::{self, Block};
 use crate::rich::Rich;
 use crate::syllabus::{Subject, Topic};
-use eframe::egui::{self, ComboBox, Key, Rect, ScrollArea, Stroke, TextureHandle, TextureOptions, Ui, Vec2, pos2, vec2};
-use std::collections::{HashMap, HashSet};
-use std::path::PathBuf;
+use eframe::egui::{self, ComboBox, Key, ScrollArea, TextEdit, Ui, vec2};
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
-pub enum Book {
-    Maths,
-    Physics,
-    Computing,
-}
+const MATHS: usize = 1;
+const PHYSICS: usize = 2;
 
-
-impl Book {
-    fn of(s: Subject) -> Book {
-        match s {
-            Subject::Maths | Subject::Further => Book::Maths,
-            Subject::Physics => Book::Physics,
-            Subject::Computing => Book::Computing,
-        }
+/// Computer Science has none: its formulae have to be learned.
+fn book_of(s: Subject) -> Option<usize> {
+    match s {
+        Subject::Maths | Subject::Further => Some(MATHS),
+        Subject::Physics => Some(PHYSICS),
+        Subject::Computing => None,
     }
-    pub fn file(self) -> Option<&'static str> {
-        match self {
-            Book::Maths => Some("maths.pdf"),
-            Book::Physics => Some("physics.pdf"),
-            Book::Computing => None,
-        }
-    }
-    /// How much blank edge to hide: left, top, right and bottom, as fractions of the page.
-    pub fn trim(self) -> [f32; 4] {
-        match self {
-            Book::Maths => [0.1, 0.06, 0.095, 0.04],
-            _ => [0.05, 0.0, 0.05, 0.02],
-        }
-    }
-    /// Whose site it comes from, the file, and a page to look on if that has moved.
-    pub fn source(self) -> Option<(&'static str, &'static str, &'static str)> {
-        match self {
-            Book::Maths => Some((
-                "Pearson",
-                "https://qualifications.pearson.com/content/dam/pdf/A%20Level/Mathematics/2017/specification-and-sample-assesment/pearson-edexcel-a-level-gce-in-mathematics-formulae-book.pdf",
-                "https://qualifications.pearson.com/en/qualifications/edexcel-a-levels/mathematics-2017.html",
-            )),
-            Book::Physics => Some((
-                "AQA",
-                "https://www.aqa.org.uk/files/fHDU1dLPgDwvQhfFoKkMzz/ed28d77381e7a4fb02c252226c5fd628639400d8.pdf",
-                "https://www.aqa.org.uk/subjects/physics/a-level/physics-7408/assessment-resources",
-            )),
-            Book::Computing => None,
-        }
-    }
-    fn sections(self) -> &'static [Section] {
-        match self {
-            Book::Maths => MATHS,
-            Book::Physics => PHYSICS,
-            Book::Computing => &[],
-        }
-    }
-}
-
-
-const GAP: f32 = 10.0;
-
-enum Doc {
-    Fetching,
-    Opening,
-    Ready(Vec<Vec2>),
-    Failed(String),
-    NoFetch(String),
 }
 
 pub struct Booklet {
     pub open: bool,
-    book: Book,
-    /// The subject last being worked on, so a change of subject changes booklet.
-    seen: Option<Subject>,
-    zoom: f32,
-    page: HashMap<Book, usize>,
-    jump: Option<usize>,
-    dir: PathBuf,
-    reader: Option<Reader>,
-    docs: HashMap<PathBuf, Doc>,
-    pics: HashMap<(PathBuf, usize), (u32, TextureHandle)>,
-    asked: HashSet<(PathBuf, usize)>,
+    book: usize,
+    books: [Vec<reference::Page>; 2],
+    /// The page each one is open at.
+    at: [usize; 2],
+    find: String,
+    /// What was last being worked on, so a change of subject or topic turns the page.
+    seen: Option<&'static str>,
+    top: bool,
 }
 
 impl Booklet {
-    pub fn new(dir: PathBuf) -> Booklet {
-        Booklet {
-            open: false,
-            book: Book::Maths,
-            seen: None,
-            zoom: 1.0,
-            page: HashMap::new(),
-            jump: None,
-            dir,
-            reader: None,
-            docs: HashMap::new(),
-            pics: HashMap::new(),
-            asked: HashSet::new(),
-        }
-    }
-
-    fn show_book(&mut self, b: Book) {
-        self.book = b;
-        self.jump = Some(self.page.get(&b).copied().unwrap_or(0));
+    pub fn new() -> Booklet {
+        Booklet { open: false, book: MATHS, books: [reference::booklet(MATHS), reference::booklet(PHYSICS)], at: [0, 0], find: String::new(), seen: None, top: false }
     }
 
     pub fn toggle(&mut self) {
         self.open = !self.open;
-        // the scroll position is not kept while closed
-        self.show_book(self.book);
     }
 
-    fn collect(&mut self, ctx: &egui::Context) {
-        let Some(r) = &self.reader else { return };
-        for m in r.replies.try_iter() {
-            match m {
-                // forgotten, so the next frame opens it
-                Reply::Fetched(p, Ok(())) => {
-                    self.docs.remove(&p);
-                }
-                Reply::Fetched(p, Err(e)) => {
-                    self.docs.insert(p, Doc::NoFetch(e));
-                }
-                Reply::Opened(p, Ok(s)) => {
-                    self.docs.insert(p, Doc::Ready(s));
-                }
-                Reply::Opened(p, Err(e)) => {
-                    self.docs.insert(p, Doc::Failed(e));
-                }
-                Reply::Page { path, page, width, image } => {
-                    self.asked.remove(&(path.clone(), page));
-                    if let Some(i) = image {
-                        let t = ctx.load_texture(format!("booklet-{page}"), i, TextureOptions::LINEAR);
-                        self.pics.insert((path, page), (width, t));
-                    }
-                }
-            }
+    /// Turns to a page by name.
+    fn turn_to(&mut self, topic: &Topic) {
+        let Some(b) = book_of(topic.subject) else { return };
+        self.book = b;
+        if let Some(i) = self.page_for(topic) {
+            self.go(i);
         }
     }
 
-    #[cfg(debug_assertions)]
-    pub fn settled(&self) -> bool {
-        !self.open || self.book.file().is_none() || (self.asked.is_empty() && !self.docs.values().any(|d| matches!(d, Doc::Opening | Doc::Fetching)))
+    fn page_for(&self, topic: &Topic) -> Option<usize> {
+        self.books[self.book - 1].iter().position(|p| p.topics.contains(&topic.id))
     }
 
-    #[cfg(debug_assertions)]
     pub fn go(&mut self, page: usize) {
-        self.jump = Some(page);
+        self.at[self.book - 1] = page.min(self.books[self.book - 1].len() - 1);
+        self.find.clear();
+        self.top = true;
     }
 }
 
@@ -172,19 +74,20 @@ impl App {
 
     pub fn booklet_panel(&mut self, ui: &mut Ui) {
         let topic = self.current_topic();
-        let subject = topic.map(|t| t.subject).or(self.subject);
-        if subject.is_some() && subject != self.booklet.seen {
-            self.booklet.seen = subject;
-            let b = Book::of(subject.unwrap());
-            if b != self.booklet.book {
-                self.booklet.show_book(b);
-            }
-        }
         // naming the topic during a test would give a clue the exam doesn't
         let testing = self.practice.as_ref().is_some_and(|s| s.test.as_ref().is_some_and(|t| !t.finished));
-        let topic = topic.filter(|_| !testing);
-
+        let subject = topic.map(|t| t.subject);
         let b = &mut self.booklet;
+        if let Some(t) = topic
+            && b.seen != Some(t.id)
+        {
+            b.seen = Some(t.id);
+            if testing {
+                b.book = book_of(t.subject).unwrap_or(b.book);
+            } else {
+                b.turn_to(t);
+            }
+        }
         split(ui, 60.0, |ui| {
             ui.label(egui::RichText::new("Formula booklet").font(egui::FontId::new(18.0, crate::rich::semibold())));
         }, |ui| {
@@ -192,189 +95,131 @@ impl App {
                 b.open = false;
             }
         });
-        let mut book = b.book;
-        if chips(ui, &mut book, &[(Book::Maths, "Maths"), (Book::Physics, "Physics"), (Book::Computing, "Computing")]) {
-            b.show_book(book);
+        if subject == Some(Subject::Computing) {
+            ui.label("You don’t get a formula booklet in Computer Science, so there isn’t one here. Use a hint if you’re stuck.");
+            return;
         }
+        chips(ui, &mut b.book, &[(MATHS, "Maths"), (PHYSICS, "Physics")]);
         ui.add_space(4.0);
-        let (Some(file), Some((board, url, site))) = (b.book.file(), b.book.source()) else { return no_booklet(ui) };
-        let path = b.dir.join(file);
-        b.collect(ui.ctx());
-        if !b.docs.contains_key(&path) {
-            if !path.is_file() {
-                ui.label(format!("This is {board}’s own booklet, so it comes from their website. You only need to do this once."));
-                if primary(ui, &format!("Get it from {board}")).clicked() {
-                    b.reader.get_or_insert_with(|| Reader::new(ui.ctx().clone())).fetch(url, &path);
-                    b.docs.insert(path, Doc::Fetching);
-                }
-                return;
-            }
-            b.reader.get_or_insert_with(|| Reader::new(ui.ctx().clone())).open(&path);
-            b.docs.insert(path.clone(), Doc::Opening);
-        }
-        let sizes = match &b.docs[&path] {
-            Doc::Ready(s) => s.clone(),
-            Doc::Fetching => {
-                ui.label(format!("Getting it from {board}…"));
-                return;
-            }
-            Doc::NoFetch(e) => {
-                ui.label(format!("That didn’t work: {e}. Check you’re online, or save the booklet yourself as {file} in this folder:"));
-                muted(ui, &b.dir.display().to_string());
-                ui.hyperlink_to(format!("Open {board}’s website"), site);
-                if small(ui, "Try again").clicked() {
-                    b.docs.remove(&path);
-                }
-                return;
-            }
-            Doc::Opening => {
-                ui.label("Opening…");
-                return;
-            }
-            Doc::Failed(e) => {
-                ui.label(format!("{file} couldn’t be opened: {e}"));
-                if small(ui, "Try again").clicked() {
-                    b.docs.remove(&path);
-                }
-                return;
-            }
-        };
-        if !b.page.contains_key(&b.book)
-            && b.jump.is_none_or(|j| j == 0)
-            && let Some(s) = topic.and_then(|t| b.book.sections().iter().find(|s| s.2.contains(&t.id)))
-        {
-            b.jump = Some(s.1 - 1);
-        }
-        b.controls(ui, sizes.len(), topic);
+        ui.add(TextEdit::singleline(&mut b.find).hint_text("Search the booklet").desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)));
         ui.add_space(4.0);
-        b.pages(ui, &path, &sizes);
+        b.controls(ui, topic.filter(|_| !testing));
+        b.pages(ui);
     }
 }
 
 impl Booklet {
-    fn controls(&mut self, ui: &mut Ui, n: usize, topic: Option<&Topic>) {
-        let at = self.page.get(&self.book).copied().unwrap_or(0);
+    fn controls(&mut self, ui: &mut Ui, topic: Option<&Topic>) {
+        let (at, n) = (self.at[self.book - 1], self.books[self.book - 1].len());
+        let mut go = None;
         ui.horizontal_wrapped(|ui| {
             let (up, down) = ui.input(|i| (i.key_pressed(Key::PageUp), i.key_pressed(Key::PageDown)));
             if small(ui, "‹").on_hover_text("Previous page (Page Up)").clicked() || up {
-                self.jump = Some(at.saturating_sub(1));
+                go = Some(at.saturating_sub(1));
             }
-            ui.label(format!("{} of {n}", at + 1));
-            if small(ui, "›").on_hover_text("Next page (Page Down)").clicked() || down {
-                self.jump = Some((at + 1).min(n - 1));
-            }
-            ui.add_space(6.0);
-            if small(ui, "−").on_hover_text("Smaller").clicked() {
-                self.zoom = (self.zoom / 1.2).max(1.0);
-                self.jump = Some(at);
-            }
-            if small(ui, "+").on_hover_text("Larger").clicked() {
-                self.zoom = (self.zoom * 1.2).min(3.0);
-                self.jump = Some(at);
-            }
-        });
-        let sections = self.book.sections();
-        if sections.is_empty() {
-            return;
-        }
-        ui.horizontal_wrapped(|ui| {
-            let here = sections.iter().rev().find(|s| s.1 <= at + 1).map_or("Contents", |s| s.0);
-            ComboBox::from_id_salt("booklet-contents").selected_text(here).width(230.0_f32.min(ui.available_width())).height(420.0).show_ui(ui, |ui| {
-                for s in sections {
-                    if ui.selectable_label(s.0 == here, format!("{}  ({})", s.0, s.1)).clicked() {
-                        self.jump = Some(s.1 - 1);
+            let pages = &self.books[self.book - 1];
+            ComboBox::from_id_salt("booklet-contents").selected_text(pages[at].name).width(250.0_f32.min(ui.available_width() - 50.0)).height(480.0).show_ui(ui, |ui| {
+                for (i, p) in pages.iter().enumerate() {
+                    if ui.selectable_label(i == at, p.name).clicked() {
+                        go = Some(i);
                     }
                 }
             });
-            if let Some(s) = topic.and_then(|t| sections.iter().find(|s| s.2.contains(&t.id)))
-                && small(ui, "This topic").on_hover_text(s.0).clicked()
+            if small(ui, "›").on_hover_text("Next page (Page Down)").clicked() || down {
+                go = Some((at + 1).min(n - 1));
+            }
+            if let Some(i) = topic.and_then(|t| self.page_for(t))
+                && i != at
+                && small(ui, "This topic").clicked()
             {
-                self.jump = Some(s.1 - 1);
+                go = Some(i);
+            }
+        });
+        if let Some(i) = go {
+            self.go(i);
+        }
+    }
+
+    fn pages(&mut self, ui: &mut Ui) {
+        let find = self.find.to_lowercase();
+        let words: Vec<&str> = find.split_whitespace().collect();
+        let pages = &self.books[self.book - 1];
+        let mut area = ScrollArea::vertical().id_salt(("booklet", self.book)).auto_shrink([false, false]);
+        if std::mem::take(&mut self.top) {
+            area = area.vertical_scroll_offset(0.0);
+        }
+        area.show(ui, |ui| {
+            if words.is_empty() {
+                for (i, b) in pages[self.at[self.book - 1]].blocks.iter().enumerate() {
+                    block(ui, b, i);
+                }
+                return;
+            }
+            let mut n = 0;
+            for p in pages {
+                let hits: Vec<_> = p.blocks.iter().filter(|b| words.iter().all(|w| p.name.to_lowercase().contains(w) || label(b).contains(w))).take(6).collect();
+                if !hits.is_empty() {
+                    ui.add_space(8.0);
+                    strong(ui, p.name);
+                }
+                for b in hits {
+                    n += 1;
+                    block(ui, b, 1000 + n);
+                }
+            }
+            if n == 0 {
+                ui.label("Nothing matches that.");
             }
         });
     }
+}
 
-    fn pages(&mut self, ui: &mut Ui, path: &PathBuf, sizes: &[Vec2]) {
-        let w = ((ui.available_width() - 14.0) * self.zoom).max(80.0);
-        let [l, t, r, b] = self.book.trim();
-        let (across, down) = (1.0 - l - r, 1.0 - t - b);
-        let mut tops = vec![0.0];
-        for s in sizes {
-            tops.push(tops.last().unwrap() + w * (s.y * down) / (s.x * across) + GAP);
-        }
-        let mut area = ScrollArea::both().id_salt(("booklet", self.book)).auto_shrink([false, false]);
-        if let Some(j) = self.jump.take() {
-            area = area.vertical_scroll_offset(tops[j.min(sizes.len() - 1)]);
-        }
-        let part = Rect::from_min_max(pos2(l, t), pos2(1.0 - r, 1.0 - b));
-        let line = pal(ui).line;
-        let px = ((w / across * ui.ctx().pixels_per_point()).round() as u32).min(3000);
-        let dragging = ui.input(|i| i.pointer.any_down());
-        let out = area.show_viewport(ui, |ui, view| {
-            let (all, _) = ui.allocate_exact_size(vec2(w, *tops.last().unwrap()), egui::Sense::hover());
-            for i in 0..sizes.len() {
-                let near = tops[i + 1] > view.top() - view.height() && tops[i] < view.bottom() + view.height();
-                let key = (path.clone(), i);
-                if !near {
-                    self.pics.remove(&key);
-                    continue;
-                }
-                let page = Rect::from_min_max(pos2(all.left(), all.top() + tops[i]), pos2(all.left() + w, all.top() + tops[i + 1] - GAP));
-                ui.painter().rect_filled(page, 2.0, egui::Color32::WHITE);
-                let pic = self.pics.get(&key);
-                if let Some((_, t)) = pic {
-                    ui.painter().image(t.id(), page, part, egui::Color32::WHITE);
-                }
-                ui.painter().rect_stroke(page, 2.0, Stroke::new(1.0, line), egui::StrokeKind::Inside);
-                let stale = match pic {
-                    None => true,
-                    // wait for the end of a resize before drawing again
-                    Some((had, _)) => *had != px && !dragging,
-                };
-                if stale
-                    && !self.asked.contains(&key)
-                    && let Some(reader) = &self.reader
-                {
-                    reader.page(path, i, px);
-                    self.asked.insert(key);
-                }
-            }
-        });
-        // the page that fills the middle of the view
-        let mid = out.state.clamped_offset().y + out.inner_rect.height() * 0.4;
-        let at = tops.iter().skip(1).position(|t| *t > mid).unwrap_or(sizes.len() - 1);
-        self.page.insert(self.book, at);
+/// The words a block can be found by.
+fn label(b: &Block) -> String {
+    match b {
+        Block::Formula(n, _) | Block::Note(n) => n.to_lowercase(),
+        Block::Table(t, head, rows) => std::iter::once(t).chain(head).chain(rows.iter().filter_map(|r| r.first())).cloned().collect::<Vec<_>>().join(" ").to_lowercase(),
     }
 }
 
-fn no_booklet(ui: &mut Ui) {
-    ui.label("OCR doesn’t give you a formula booklet for Computer Science. These are the ones to learn.");
-    ui.add_space(4.0);
-    ScrollArea::vertical().id_salt("booklet-cs").auto_shrink([false, false]).show(ui, |ui| {
-        for f in content::formulae().iter().filter(|f| f.topic.subject == Subject::Computing) {
-            rule(ui);
-            Rich::new(f.name).size(15.0).show(ui);
-            let wide = Rich::new(&f.maths).measure(ui.ctx(), 4000.0).x > ui.available_width();
-            Rich::new(&if wide { content::split_wide(&f.maths) } else { f.maths.clone() }).show(ui);
-            if !f.note.is_empty() {
-                let col = pal(ui).muted;
-                Rich::new(f.note).size(14.0).color(col).show(ui);
+fn block(ui: &mut Ui, b: &Block, id: usize) {
+    match b {
+        Block::Formula(name, m) => {
+            if !name.is_empty() {
+                rule(ui);
+                Rich::new(name).size(15.0).show(ui);
             }
+            let all = format!("$${m}$$");
+            let wide = Rich::new(&all).measure(ui.ctx(), 4000.0).x > ui.available_width();
+            Rich::new(&if wide { content::split_wide(&all) } else { all }).show(ui);
         }
-    });
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn contents_point_at_real_topics_in_page_order() {
-        for b in [Book::Maths, Book::Physics] {
-            let s = b.sections();
-            assert!(s.windows(2).all(|w| w[0].1 < w[1].1));
-            for t in s.iter().flat_map(|s| s.2) {
-                assert!(crate::syllabus::topic(t).is_some_and(|t| Book::of(t.subject) == b), "{t}");
+        Block::Note(n) => {
+            let col = pal(ui).muted;
+            Rich::new(n).size(14.5).color(col).show(ui);
+        }
+        Block::Table(title, head, rows) => {
+            ui.add_space(6.0);
+            if !title.is_empty() {
+                Rich::new(title).size(15.0).show(ui);
             }
+            ScrollArea::horizontal().id_salt(("booklet-table", id)).show(ui, |ui| {
+                egui::Grid::new(("booklet-grid", id)).striped(true).spacing(vec2(16.0, 6.0)).show(ui, |ui| {
+                    for (i, r) in std::iter::once(head).chain(rows).enumerate() {
+                        for c in r {
+                            if c.contains('$') {
+                                let w = Rich::new(c).size(15.0).measure(ui.ctx(), 4000.0);
+                                let (at, _) = ui.allocate_exact_size(w, egui::Sense::hover());
+                                Rich::new(c).size(15.0).paint(ui, at.min, 4000.0);
+                            } else if i == 0 {
+                                strong(ui, c);
+                            } else {
+                                ui.label(c);
+                            }
+                        }
+                        ui.end_row();
+                    }
+                });
+            });
         }
     }
 }

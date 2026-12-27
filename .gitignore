@@ -1,11 +1,11 @@
 /target
 # your own progress
 /data
-# the exam boards' booklets are their copyright; the program fetches them
+# the exam boards' booklets are their copyright
 /booklets
 /Revision.exe
 /dist
-# past papers belong to the exam boards; the program fetches them
+# past papers belong to the exam boards
 /papers
 /web/target
 /web/pdf/target

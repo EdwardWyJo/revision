@@ -10,6 +10,10 @@ pub struct Part {
     pub marks: u32,
     /// Counted from 1.
     pub page: usize,
+    /// The question itself, if its introduction has a page to itself.
+    pub last: usize,
+    /// Where the answer book has diagrams and grids for it, or 0.
+    pub book: usize,
     /// Answered by choosing A, B, C or D.
     pub choice: bool,
 }
@@ -70,7 +74,9 @@ pub fn all() -> &'static [Past] {
                     .filter_map(|p| {
                         let (label, rest) = p.split_once(':')?;
                         let (marks, page) = rest.split_once('@')?;
-                        Some(Part { label, marks: marks.parse().ok()?, page: page.parse().ok()?, choice: false })
+                        let (page, book) = page.split_once('+').unwrap_or((page, "0"));
+                        let (page, last) = page.split_once('-').unwrap_or((page, page));
+                        Some(Part { label, marks: marks.parse().ok()?, page: page.parse().ok()?, last: last.parse().ok()?, book: book.parse().ok()?, choice: false })
                     })
                     .collect();
                 if paper == "ph1" || paper == "ph2" {
@@ -99,6 +105,16 @@ impl Past {
     }
     pub fn name(&self) -> &'static str {
         self.booklet().2
+    }
+    /// The page after the last question: the answer book's cover, or the end.
+    pub fn end(&self, pages: usize) -> usize {
+        self.parts.iter().map(|p| p.book).find(|b| *b > 0).map_or(pages + 1, |b| b - 1)
+    }
+    /// The pages question `i` is on: the first, and the one after the last.
+    pub fn span(&self, i: usize, pages: usize) -> (usize, usize) {
+        let p = &self.parts[i];
+        let next = self.parts[i + 1..].iter().map(|q| q.page).find(|n| *n > p.page).unwrap_or(self.end(pages));
+        (p.page, next.min(p.page + 5).max(p.last + 1))
     }
     pub fn marks(&self) -> u32 {
         self.booklet().3

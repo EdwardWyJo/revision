@@ -13,13 +13,23 @@ A revision program for Windows and iPhone, written in Rust. It is an early alpha
 2. Tap Share, then **Add to Home Screen**.
 3. Open it from the new icon. After the first time it works offline.
 
-It has the questions, flashcards, written questions, timed tests, space for working, a calculator and past papers. The exam boards do not let other sites fetch their papers, so save them from the boards' websites (the app links to each one), then add them on the **Papers** page, as many at once as you like. There is no calculator for Computer Science, because OCR does not allow one.
+It has the questions, flashcards, written questions, timed tests, space for working, a calculator, the formula booklet and past papers. There is no calculator or formula booklet for Computer Science, because OCR does not allow one or give the other.
 
-Progress stays on the phone. Use **More**, then **Save a copy**, to back it up or move it.
+Progress stays on the device. Use **More**, then **Save a copy**, to back it up or move it.
 
-## On Windows
+## In a browser on Windows
 
-1. Download `Revision.zip` from [v0.2.0](https://github.com/EdwardWyJo/revision/releases/tag/v0.2.0).
+Open the same address in Edge or Chrome. It has everything the iPhone version has, laid out for a large screen, and you can type maths on your keyboard. In Edge, **Apps**, then **Install this site as an app**, gives it its own window and icon.
+
+## Past papers
+
+The exam boards own their papers, so they are not included here and cannot be put on the public site. Add your own copies once on the **Papers** page, as PDFs or as one zip, and they stay there. Each question is then shown on its own, without the answer lines, with blank space for working beside it.
+
+## The Windows program
+
+This has the same questions, flashcards and booklet. Doing past papers in full, the calculator and space for working are only in the browser version for now.
+
+1. Download `Revision.zip` from [v0.4.0a](https://github.com/EdwardWyJo/revision/releases/tag/v0.4.0a).
 2. Right-click it, choose **Extract All**, and put the `Revision` folder somewhere you will keep it, such as Documents.
 3. Open `Revision.exe`.
 
@@ -35,11 +45,11 @@ It needs 64-bit Windows 10 or 11. It is not signed, so Windows may warn you the 
 | Page | What it does |
 | --- | --- |
 | Practice | 217 question types with new numbers each time, marked at once, with worked solutions |
-| Flashcards | Facts, definitions and formulae, brought back just before you would forget them. You can add your own |
+| Flashcards | 1,049 facts, definitions and formulae, brought back just before you would forget them. You can add your own |
 | Written questions | Proofs and explanations that you mark against a mark scheme |
 | Timed test | A test on one paper's topics, at that paper's pace |
-| Formula booklet | The exam board's own booklet beside your work, for the subject you are on. Press F1 to open or close it, and Page Up or Page Down to turn the page |
-| Formulae | What is in the exam booklet and what you must learn |
+| Formula booklet | The formulae and statistical tables you are given in the exam, built in and open beside your work. Press F1 to open or close it, and Page Up or Page Down to turn the page |
+| Formulae | Which Maths and Physics formulae are in the booklet and which you must learn |
 
 ## Typing answers
 
@@ -60,7 +70,7 @@ Everything is saved in the `data` folder next to the program, on this computer o
 
 - The questions, cards and mark schemes were written for this program. They are not official exam board material, so use real past papers as well.
 - The Pearson exam dates come from its final summer 2027 timetable. The AQA and OCR dates come from school timetables. Check all of them against your own timetable. You can change them in Settings.
-- The formula booklets belong to Pearson and AQA, so they are not included here. The program downloads each one from the exam board's website the first time you ask, and works offline after that. OCR does not give one for Computer Science.
+- The formula booklet was typed out for this program from the Pearson and AQA booklets. Check it against your school’s copy before you rely on it. OCR does not give one for Computer Science, so those formulae only appear in hints, solutions and flashcards.
 
 ## Changing it
 

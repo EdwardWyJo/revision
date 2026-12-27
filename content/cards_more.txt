@@ -1,0 +1,679 @@
+# m.proof
+What are the four main types of proof at A-Level? :: Deduction, exhaustion, contradiction and disproof by counter-example.
+What does $\Rightarrow$ mean, and how is $\Leftrightarrow$ different? :: $A \Rightarrow B$: if $A$ is true then $B$ is true. // $A \Leftrightarrow B$: each one implies the other.
+Prove that the sum of two consecutive odd numbers is a multiple of 4. :: $(2n - 1) + (2n + 1) = 4n$, with $n$ an integer.
+Prove that the square of an odd number is odd. :: $(2n + 1)^2 = 4n^2 + 4n + 1 = 2(2n^2 + 2n) + 1$, which is odd.
+How do you prove that if $n^2$ is even then $n$ is even? :: By contradiction. Assume $n^2$ is even but $n$ is odd, so $n = 2k + 1$. Then $n^2 = 2(2k^2 + 2k) + 1$ is odd, a contradiction.
+What counter-example shows $n^2 + n + 41$ is not always prime? :: $n = 41$, as every term is then a multiple of 41. ($n = 40$ also works: it gives $41^2$.)
+What is the contradiction when you assume there is a smallest positive rational number? :: If $q$ is the smallest, then $\frac{q}{2}$ is positive, rational and smaller.
+
+# m.alg
+What is $a^{-n}$? What is $a^{m/n}$? :: $a^{-n} = \frac{1}{a^n}$ // $a^{m/n} = \sqrt[n]{a^m} = \left(\sqrt[n]{a}\right)^m$
+How do you rationalise $\frac{1}{a + \sqrt{b}}$? :: Multiply top and bottom by $a - \sqrt{b}$, giving $\frac{a - \sqrt{b}}{a^2 - b}$.
+Complete the square for $x^2 + bx + c$. :: $\left(x + \frac{b}{2}\right)^2 - \frac{b^2}{4} + c$
+What is the minimum point of $y = a(x - p)^2 + q$ with $a > 0$? :: $(p, q)$
+What is the condition for $ax^2 + bx + c > 0$ for all real $x$? :: $a > 0$ and $b^2 - 4ac < 0$.
+How does a repeated root look on a polynomial graph? :: A double root touches the axis and turns. A triple root crosses it with a point of inflection there.
+What is the remainder when $f(x)$ is divided by $(x - a)$? :: $f(a)$
+Difference of two squares: factorise $a^2 - b^2$. :: $(a - b)(a + b)$
+What does $y = f(x + a)$ do to $y = f(x)$? And $y = f(x) + a$? :: $f(x + a)$: moves it $a$ to the **left**. // $f(x) + a$: moves it $a$ **up**.
+What does $y = f(ax)$ do to $y = f(x)$? And $y = af(x)$? :: $f(ax)$: stretch parallel to the $x$-axis, scale factor $\frac{1}{a}$. // $af(x)$: stretch parallel to the $y$-axis, scale factor $a$.
+What do $y = -f(x)$ and $y = f(-x)$ do? :: $-f(x)$: reflect in the $x$-axis. // $f(-x)$: reflect in the $y$-axis.
+How are the graphs of $f$ and $f^{-1}$ related? :: Reflections of each other in $y = x$.
+What are the asymptotes of $y = \frac{a}{x - b} + c$? :: $x = b$ and $y = c$
+What is the difference between a one-one and a many-one function? :: One-one: each output comes from just one input. // Many-one: some output comes from two or more inputs.
+How do you solve $|ax + b| = cx + d$? :: Solve $ax + b = cx + d$ and $-(ax + b) = cx + d$, then check each answer in the original (or on a sketch).
+How do you use set notation for $x < 1$ or $x > 4$? :: $\{x : x < 1\} \cup \{x : x > 4\}$
+
+# m.coord
+What is the midpoint of $(x_1, y_1)$ and $(x_2, y_2)$? :: $\left(\frac{x_1 + x_2}{2}, \frac{y_1 + y_2}{2}\right)$
+What is the distance between $(x_1, y_1)$ and $(x_2, y_2)$? :: $\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$
+What are the centre and radius of $x^2 + y^2 + 2fx + 2gy + c = 0$? :: Centre $(-f, -g)$, radius $\sqrt{f^2 + g^2 - c}$.
+How do you find the equation of a tangent to a circle at a point? :: Find the gradient of the radius to that point, take the negative reciprocal, then use $y - y_1 = m(x - x_1)$.
+How do you find a perpendicular bisector? :: Use the midpoint, and the negative reciprocal of the gradient.
+How can you tell whether two circles touch? :: The distance between centres equals $r_1 + r_2$ (outside) or $|r_1 - r_2|$ (inside).
+What curve does $x = a\cos t$, $y = a\sin t$ give? :: The circle $x^2 + y^2 = a^2$.
+How do you eliminate the parameter when $x$ and $y$ involve $\sin t$ and $\cos t$? :: Make $\sin t$ and $\cos t$ the subjects and use $\sin^2 t + \cos^2 t = 1$.
+
+# m.seq
+How do you show a sequence is arithmetic? And geometric? :: Arithmetic: $u_{n+1} - u_n$ is constant. // Geometric: $\frac{u_{n+1}}{u_n}$ is constant.
+How do you find $u_n$ from $S_n$? :: $u_n = S_n - S_{n-1}$, and $u_1 = S_1$.
+What is $\sum_{r=1}^{n} r$? And $\sum_{r=1}^{n} c$? :: $\frac{1}{2}n(n + 1)$ and $cn$
+How do you find $\sum_{r=k}^{n} u_r$ from formulae starting at 1? :: $\sum_{r=1}^{n} u_r - \sum_{r=1}^{k-1} u_r$
+Three terms $a$, $b$, $c$ are in geometric sequence. What equation links them? :: $\frac{b}{a} = \frac{c}{b}$, so $b^2 = ac$.
+Prove the formula for the sum of a geometric series. :: Write $S = a + ar + \cdots + ar^{n-1}$ and $rS = ar + \cdots + ar^n$. Subtract: $S(1 - r) = a(1 - r^n)$.
+What is the $x^r$ term in $(a + bx)^n$ for a positive integer $n$? :: $\binom{n}{r}a^{n-r}(bx)^r$
+How does partial fractions help with a binomial expansion? :: Split the fraction, expand each part as $(1 + kx)^{-1}$ or $(1 + kx)^{-2}$, then add. The valid range is the **smaller** one.
+What is a sequence defined by a recurrence relation? :: Each term comes from the one before, such as $u_{n+1} = 2u_n + 1$, with $u_1$ given.
+
+# m.trig
+Convert between degrees and radians. :: $180° = \pi$ radians. Multiply degrees by $\frac{\pi}{180}$; multiply radians by $\frac{180}{\pi}$.
+What are the arc length and sector area in radians? :: $s = r\theta$ and $A = \frac{1}{2}r^2\theta$
+What is the area of a segment? :: $\frac{1}{2}r^2(\theta - \sin\theta)$, with $\theta$ in radians.
+When is there an ambiguous case for the sine rule? :: When you know two sides and an angle **not** between them. The other angle can be $\theta$ or $180° - \theta$.
+Which rule: two sides and the angle between them? :: The cosine rule.
+What is $\sin 2A$? What is $\tan 2A$? :: $2\sin A\cos A$ and $\frac{2\tan A}{1 - \tan^2 A}$
+What are $R$ and $\alpha$ if $a\cos\theta + b\sin\theta = R\cos(\theta - \alpha)$? :: $R = \sqrt{a^2 + b^2}$ and $\tan\alpha = \frac{b}{a}$
+What are $\sin$, $\cos$ and $\tan$ of 30° and 45°? :: 30°: $\frac{1}{2}$, $\frac{\sqrt{3}}{2}$, $\frac{1}{\sqrt{3}}$ // 45°: $\frac{1}{\sqrt{2}}$, $\frac{1}{\sqrt{2}}$, 1
+What are the periods of $\sin x$, $\cos x$ and $\tan x$? :: $2\pi$, $2\pi$ and $\pi$
+Where are the asymptotes of $\sec x$ and of $\cosec x$? :: $\sec x$: where $\cos x = 0$, so $x = \pm\frac{\pi}{2}, \pm\frac{3\pi}{2}, \ldots$ // $\cosec x$: where $\sin x = 0$, so $x = 0, \pm\pi, \ldots$
+Write $\cos(90° - x)$, $\sin(180° - x)$ and $\cos(180° - x)$ more simply. :: $\sin x$, $\sin x$ and $-\cos x$
+How do you set out a "prove this identity" answer? :: Start from one side, usually the more complicated, and work to the other. Don't move terms across.
+What are the domain and range of $\arctan x$? :: Domain: all real $x$. Range: $-\frac{\pi}{2} < y < \frac{\pi}{2}$.
+
+# m.exp
+What are $\ln 1$, $\ln e$, $e^{\ln x}$ and $\ln(e^x)$? :: 0, 1, $x$ and $x$
+What does $\log_a b = c$ mean as a power? :: $a^c = b$
+Where does $y = a^x$ cross the axes, and what is its asymptote? :: It crosses at $(0, 1)$ only. The asymptote is $y = 0$.
+Where does $y = \ln x$ cross the axes, and what is its asymptote? :: It crosses at $(1, 0)$ only. The asymptote is $x = 0$.
+How do you solve $a^x = b$? :: $x = \frac{\ln b}{\ln a}$
+How do you solve $e^{2x} - 5e^x + 6 = 0$? :: Let $y = e^x$: $(y - 2)(y - 3) = 0$, so $x = \ln 2$ or $x = \ln 3$.
+In $N = Ae^{kt}$, what do $A$ and the sign of $k$ tell you? :: $A$ is the value at $t = 0$. $k > 0$ is growth and $k < 0$ is decay.
+What is the long-term value of $T = 20 + 60e^{-0.1t}$? :: 20, since $e^{-0.1t} \to 0$.
+What are $\log_a\frac{1}{x}$ and $\log_a\sqrt{x}$? :: $-\log_a x$ and $\frac{1}{2}\log_a x$
+
+# m.diff
+Differentiate $\sin kx$, $\cos kx$ and $\tan kx$. :: $k\cos kx$, $-k\sin kx$ and $k\sec^2 kx$
+Differentiate $e^{f(x)}$ and $\ln f(x)$. :: $f'(x)e^{f(x)}$ and $\frac{f'(x)}{f(x)}$
+State the product rule. :: If $y = uv$ then $\frac{dy}{dx} = u\frac{dv}{dx} + v\frac{du}{dx}$.
+State the chain rule. :: $\frac{dy}{dx} = \frac{dy}{du} \times \frac{du}{dx}$
+Differentiate $(f(x))^n$. :: $nf'(x)(f(x))^{n-1}$
+What is the gradient of the normal if $\frac{dy}{dx} = m$? :: $-\frac{1}{m}$
+What do increasing and decreasing functions mean in terms of $f'(x)$? :: Increasing: $f'(x) \ge 0$ on the interval. // Decreasing: $f'(x) \le 0$ on the interval.
+How are $\frac{dy}{dx}$ and $\frac{dx}{dy}$ related? :: $\frac{dy}{dx} = 1 \div \frac{dx}{dy}$
+Prove from first principles that $x^2$ differentiates to $2x$. :: $\frac{(x + h)^2 - x^2}{h} = \frac{2xh + h^2}{h} = 2x + h$, which tends to $2x$ as $h \to 0$.
+Which two limits are used to differentiate $\sin x$ from first principles? :: $\frac{\sin h}{h} \to 1$ and $\frac{\cos h - 1}{h} \to 0$ as $h \to 0$.
+In an optimisation question, what are the steps? :: Write the quantity in one variable using the constraint, differentiate, set to 0, solve, then use the second derivative to confirm a max or min.
+
+# m.int
+Integrate $x^n$ for $n \ne -1$, and $\frac{1}{x}$. :: $\frac{x^{n+1}}{n + 1} + c$ and $\ln|x| + c$
+Integrate $e^{kx}$, $\sin kx$ and $\cos kx$. :: $\frac{1}{k}e^{kx}$, $-\frac{1}{k}\cos kx$ and $\frac{1}{k}\sin kx$, each $+ c$
+Integrate $(ax + b)^n$ for $n \ne -1$. :: $\frac{(ax + b)^{n+1}}{a(n + 1)} + c$
+Integrate $\frac{1}{ax + b}$. :: $\frac{1}{a}\ln|ax + b| + c$
+Integrate $\tan^2 x$. :: Use $\tan^2 x = \sec^2 x - 1$, giving $\tan x - x + c$.
+Integrate $f'(x)(f(x))^n$. :: $\frac{(f(x))^{n+1}}{n + 1} + c$
+What happens to a definite integral where the curve is below the $x$-axis? :: It is negative. Split at the roots and add the sizes to find total area.
+How do you integrate $\frac{1}{(x + 1)(x + 2)}$? :: Partial fractions: $\frac{1}{x + 1} - \frac{1}{x + 2}$, giving $\ln\left|\frac{x + 1}{x + 2}\right| + c$.
+How do you find the constant in a differential equation? :: Put in the given values straight after integrating, before rearranging.
+Write "the rate of decrease of $V$ is proportional to $\sqrt{V}$" as an equation. :: $\frac{dV}{dt} = -k\sqrt{V}$, with $k > 0$
+Integrate $\sin x\cos x$. :: Use $\sin x\cos x = \frac{1}{2}\sin 2x$, giving $-\frac{1}{4}\cos 2x + c$.
+
+# m.num
+How do you show a root is $\alpha = 1.24$ to 2 decimal places? :: Show a change of sign between $f(1.235)$ and $f(1.245)$, and say $f$ is continuous.
+What do staircase and cobweb diagrams show? :: Staircase: iterations move steadily one way ($g'$ positive). // Cobweb: they jump from side to side ($g'$ negative).
+How can you improve a trapezium rule estimate? :: Use more, narrower strips.
+When does the trapezium rule underestimate? :: When the curve is concave, so the chords lie below it.
+How many ordinates do $n$ strips have? :: $n + 1$
+
+# m.vec
+What is the magnitude of $a\mathbf{i} + b\mathbf{j} + c\mathbf{k}$? :: $\sqrt{a^2 + b^2 + c^2}$
+What is $\vec{AB}$ in terms of position vectors? :: $\mathbf{b} - \mathbf{a}$
+When are two vectors parallel? :: When one is a scalar multiple of the other.
+What is the position vector of the point dividing $AB$ in the ratio $m:n$? :: $\frac{n\mathbf{a} + m\mathbf{b}}{m + n}$
+What angle does $\mathbf{a} = x\mathbf{i} + y\mathbf{j} + z\mathbf{k}$ make with the $x$-axis? :: $\cos\theta = \frac{x}{|\mathbf{a}|}$
+
+# s.data
+What are the population, a sample, a census and a sampling frame? :: - Population: everything of interest // - Sample: part of it // - Census: data from all of it // - Sampling frame: a list of everything that could be picked
+Give an advantage and a disadvantage of a census. :: Completely accurate, but slow and expensive, and useless if testing destroys the item.
+How do you work out each stratum's share in a stratified sample? :: $\frac{\text{size of stratum}}{\text{size of population}} \times \text{sample size}$
+If $y = \frac{x - a}{b}$, how do you get $\bar{x}$ and $\sigma_x$? :: $\bar{x} = b\bar{y} + a$ and $\sigma_x = b\sigma_y$
+Which averages and spreads suit skewed data or outliers? :: The median and the interquartile range, as extreme values hardly affect them.
+How do you find the median from grouped data? :: Find the class holding the $\frac{n}{2}$th value, then use linear interpolation.
+What do positive and negative skew look like on a box plot? :: Positive: the median is nearer $Q_1$. // Negative: the median is nearer $Q_3$.
+What is the difference between discrete and continuous data? :: Discrete: only certain values, such as counts. // Continuous: any value in a range, such as heights.
+What does cleaning data mean? :: Removing or dealing with errors, gaps and values that can't be used.
+What do the explanatory and response variables mean? :: Explanatory (independent): set or chosen, on the $x$-axis. // Response (dependent): measured, on the $y$-axis.
+Does correlation mean one variable causes the other? :: No. Both may depend on something else, or it may be chance.
+
+# s.prob
+What do $A \cap B$, $A \cup B$ and $A'$ mean? :: Both $A$ and $B$; $A$ or $B$ or both; not $A$.
+What is $P(A \mid B)$ as a formula? :: $\frac{P(A \cap B)}{P(B)}$
+On a tree diagram, when do you multiply and when do you add? :: Multiply along branches. Add between separate routes.
+How do you find the probability of "at least one"? :: $1 - P(\text{none})$
+
+# s.dist
+What must the probabilities in a distribution add up to? :: 1
+How do you standardise $X \sim N(\mu, \sigma^2)$? :: $Z = \frac{X - \mu}{\sigma}$, which is $N(0, 1)$.
+What is $P(X = 5)$ if $X$ is normal? :: 0, since $X$ is continuous. So $<$ and $\le$ give the same answer.
+How do you find an unknown $\mu$ and $\sigma$? :: Turn each probability into a $z$-value, write $x = \mu + z\sigma$ twice, and solve the two equations.
+For $X \sim B(n, p)$, write $P(X > 6)$ using "at most" probabilities. :: $1 - P(X \le 6)$
+What is a discrete uniform distribution? :: Every value is equally likely, such as a fair die.
+What shape is a normal curve, and what area lies under it? :: A symmetrical bell with mean, median and mode equal. The area is 1.
+
+# s.hyp
+What are $H_0$ and $H_1$? :: $H_0$: the null hypothesis, that nothing has changed. // $H_1$: the alternative hypothesis, what you suspect instead.
+What are the critical region and critical value? :: Critical region: results that make you reject $H_0$. // Critical value: the first value inside it.
+What is a $p$-value? :: The probability of a result at least as extreme as the one seen, if $H_0$ is true.
+How is a two-tailed test at 5% split? :: 2.5% at each end.
+What symbol is used for a population correlation coefficient, and for a sample? :: $\rho$ for the population, $r$ for the sample.
+
+# k.kin
+State the five suvat letters. :: $s$ displacement, $u$ initial velocity, $v$ final velocity, $a$ acceleration, $t$ time.
+How do you go from displacement to velocity to acceleration, and back? :: Differentiate with respect to $t$ to go forward. Integrate to go back, remembering $+ c$.
+What is the difference between speed and velocity? :: Velocity has a direction. Speed is its size.
+How do you find the greatest velocity when $a$ varies? :: Set $a = \frac{dv}{dt} = 0$, and check the ends of the time interval too.
+Two particles meet. What is true? :: Their displacements from the same point are equal at the same time.
+What is the acceleration of something thrown upwards, at its highest point? :: $g$ downwards, $9.8 \text{ m s}^{-2}$. Only the velocity is zero.
+
+# k.proj
+A projectile leaves at speed $U$ and angle $\alpha$. What are its velocity components? :: Horizontal $U\cos\alpha$, constant. Vertical $U\sin\alpha$, changing by $g$ each second.
+How do you find the range of a projectile on level ground? :: Set the vertical displacement to 0 to get the time, then multiply by $U\cos\alpha$.
+How do you find the speed of a projectile at a time? :: $\sqrt{v_x^2 + v_y^2}$
+Which angle gives the greatest range on level ground? :: 45°
+
+# k.force
+State Newton's second law as an equation. :: Resultant force $= ma$, in the direction of motion.
+What are the components of weight on a slope at angle $\alpha$? :: $mg\sin\alpha$ down the slope and $mg\cos\alpha$ into it.
+What does equilibrium mean? :: The resultant force is zero, so it stays at rest or at constant velocity.
+A lift accelerates upwards at $a$. What is the reaction on a passenger? :: $R - mg = ma$, so $R = m(g + a)$.
+What is the resultant of forces $X$ and $Y$ at right angles? :: Size $\sqrt{X^2 + Y^2}$, at angle $\arctan\frac{Y}{X}$ to $X$.
+When does a rough slope hold a particle at rest? :: When $\tan\alpha \le \mu$, if only weight, reaction and friction act.
+In a towing problem, when do you treat the vehicles as one? :: To find the acceleration, as the tow-bar tension cancels. Treat one alone to find the tension.
+What does modelling something as a particle ignore? :: Its size, so turning effects and air resistance.
+
+# k.mom
+What is the moment of a force about a point? :: Force $\times$ perpendicular distance. The unit is N m.
+A force $F$ acts at angle $\theta$ to a rod, distance $d$ from the pivot. What is its moment? :: $Fd\sin\theta$
+Where does the weight of a uniform rod act? And a non-uniform one? :: At the middle. For a non-uniform rod, at its centre of mass, usually unknown.
+A ladder rests on rough ground against a smooth wall. Which forces act? :: Weight, a normal reaction and friction at the ground, and a normal reaction at the wall.
+
+# f.proof
+How does an induction for a sum use the assumption? :: $\sum_{r=1}^{k+1} u_r = \sum_{r=1}^{k} u_r + u_{k+1}$. Put in the formula for $k$, then factorise.
+How does an induction for a recurrence relation work? :: Put the assumed formula for $u_k$ into the relation for $u_{k+1}$ and simplify. Check enough starting terms.
+Why should you factorise early in an induction for a sum? :: The final formula is factorised, so taking out common factors saves expanding.
+How do you make $5^{k+1}$ useful in a divisibility proof? :: Write it as $5 \times 5^k$ and replace $5^k$ using the assumption.
+
+# f.complex
+What are $i^2$, $i^3$ and $i^4$? :: $-1$, $-i$ and 1
+What are $z + z^*$ and $zz^*$ for $z = a + bi$? :: $2a$ and $a^2 + b^2$
+How do you divide by $a + bi$? :: Multiply top and bottom by the conjugate, $a - bi$.
+What is the modulus-argument form? :: $z = r(\cos\theta + i\sin\theta)$, with $r = |z|$ and $-\pi < \theta \le \pi$
+How do you find the argument of a number in the second quadrant? :: $\pi - \arctan\left|\frac{b}{a}\right|$. Always sketch it first.
+How do you find $\cos 5\theta$ in powers of $\cos\theta$? :: Expand $(\cos\theta + i\sin\theta)^5$, take the real part, and use $\sin^2\theta = 1 - \cos^2\theta$.
+How do you write $\cos^4\theta$ in terms of multiple angles? :: Expand $\left(z + z^{-1}\right)^4 = (2\cos\theta)^4$ and pair the terms.
+What is the sum of the $n$th roots of 1, for $n \ge 2$? :: 0
+A cubic with real coefficients has one non-real root. What are the others? :: Its conjugate, and one real root.
+How do you find the square roots of $a + bi$? :: Let $(x + yi)^2 = a + bi$ and compare: $x^2 - y^2 = a$ and $2xy = b$.
+What region is $|z - a| \le r$? :: The inside of the circle with centre $a$ and radius $r$, including the edge.
+
+# f.matrix
+What sizes of matrix can be multiplied? :: $(m \times n)$ times $(n \times p)$ gives $(m \times p)$. The inner numbers must match.
+What is the inverse of $\begin{pmatrix} a & b \\ c & d \end{pmatrix}$? :: $\frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$
+What is a singular matrix? :: One with determinant 0, so it has no inverse.
+What is $\det(\mathbf{AB})$? :: $\det\mathbf{A} \times \det\mathbf{B}$
+What do the columns of a 2×2 transformation matrix tell you? :: Where $(1, 0)$ and $(0, 1)$ go.
+What does a negative determinant mean for a transformation? :: The shape is reflected as well, so its orientation reverses.
+What does the determinant of a 3×3 matrix tell you? :: The volume scale factor.
+How do you solve $\mathbf{Mx} = \mathbf{b}$ with matrices? :: $\mathbf{x} = \mathbf{M}^{-1}\mathbf{b}$, if $\det\mathbf{M} \ne 0$.
+What is the matrix for a reflection in the plane $z = 0$? :: $\begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & -1 \end{pmatrix}$
+How do you find the invariant lines of $\mathbf{M}$? :: Apply $\mathbf{M}$ to $(x, mx + c)$ and require the image to satisfy $y' = mx' + c$ for all $x$. Compare coefficients.
+
+# f.alg
+For $ax^2 + bx + c = 0$, what are $\alpha + \beta$ and $\alpha\beta$? :: $-\frac{b}{a}$ and $\frac{c}{a}$
+For a quartic $ax^4 + bx^3 + cx^2 + dx + e = 0$, what are the sum and product of the roots? :: $-\frac{b}{a}$ and $\frac{e}{a}$
+What is $\frac{1}{\alpha} + \frac{1}{\beta} + \frac{1}{\gamma}$? :: $\frac{\alpha\beta + \beta\gamma + \gamma\alpha}{\alpha\beta\gamma}$
+What is $\sum_{r=1}^{n}(ar^2 + br + c)$ split up? :: $a\sum r^2 + b\sum r + cn$. Remember $\sum c = cn$.
+Which partial fractions are used to sum $\frac{1}{r(r + 1)}$, and what is the sum to $n$? :: $\frac{1}{r} - \frac{1}{r + 1}$, giving $1 - \frac{1}{n + 1}$.
+How do you find a Maclaurin series for a product such as $e^x\cos x$? :: Multiply the two standard series, keeping terms up to the power needed.
+
+# f.calc
+What is the volume when $y = f(x)$ is rotated about the $x$-axis? :: $\pi\int_a^b y^2\,dx$
+What is the volume of revolution for a parametric curve about the $x$-axis? :: $\pi\int y^2\frac{dx}{dt}\,dt$, with limits in $t$
+Differentiate $\arcsin x$ and $\arctan x$. :: $\frac{1}{\sqrt{1 - x^2}}$ and $\frac{1}{1 + x^2}$
+How do you prove the derivative of $\arcsin x$? :: $\sin y = x$, so $\cos y\frac{dy}{dx} = 1$ and $\frac{dy}{dx} = \frac{1}{\sqrt{1 - \sin^2 y}} = \frac{1}{\sqrt{1 - x^2}}$.
+What must you do before integrating $\frac{1}{x^2 + 4x + 13}$? :: Complete the square: $(x + 2)^2 + 9$, giving $\frac{1}{3}\arctan\frac{x + 2}{3} + c$.
+When does $\int_1^{\infty} x^{-p}\,dx$ converge? :: When $p > 1$.
+
+# f.vec
+Write the vector equation of a line through $\mathbf{a}$ in direction $\mathbf{b}$. :: $\mathbf{r} = \mathbf{a} + \lambda\mathbf{b}$
+What is $\mathbf{a} \cdot \mathbf{b}$ in two forms? :: $a_1b_1 + a_2b_2 + a_3b_3 = |\mathbf{a}||\mathbf{b}|\cos\theta$
+When are two vectors perpendicular? :: When $\mathbf{a} \cdot \mathbf{b} = 0$.
+How do you find the angle between two planes? :: Find the angle between their normals with the scalar product, and take the acute one.
+How do you find where a line meets a plane? :: Put the line's $x$, $y$ and $z$ in terms of $\lambda$ into the plane's equation and solve.
+How do you find a vector perpendicular to two others? :: Set its scalar product with each to 0 and solve, or use the vector product.
+When is a line parallel to a plane? :: When its direction is perpendicular to the normal: $\mathbf{b} \cdot \mathbf{n} = 0$.
+How do you find the shortest distance between two parallel planes? :: Take any point on one and use the point-to-plane formula with the other.
+
+# f.polar
+What is the area enclosed by a polar curve between two angles? :: $\frac{1}{2}\int_{\alpha}^{\beta} r^2\,d\theta$
+How do you find the area between two polar curves? :: Find where they meet, sketch them, then add or subtract sectors with the right limits for each.
+What does $\theta = \frac{\pi}{4}$ look like in polar form? :: A half-line from the pole.
+What are the pole and the initial line? :: The origin, and the positive $x$-axis direction.
+Convert $r = 2a\cos\theta$ to Cartesian form. :: Multiply by $r$: $x^2 + y^2 = 2ax$, a circle with centre $(a, 0)$ and radius $a$.
+
+# f.hyp
+What are the graphs of $\sinh x$, $\cosh x$ and $\tanh x$ like? :: - $\sinh$: through the origin, always rising // - $\cosh$: a U with minimum $(0, 1)$ // - $\tanh$: an S through the origin, between $y = \pm 1$
+Which hyperbolic functions are odd and which are even? :: $\sinh$ and $\tanh$ are odd. $\cosh$ is even.
+Why does $\text{arcosh}$ need a restricted domain? :: $\cosh$ is many-one, so $\text{arcosh}$ uses only $x \ge 0$ and gives the positive value.
+How do you solve $a\cosh x + b\sinh x = c$? :: Write both in exponentials, multiply by $e^x$, and solve a quadratic in $e^x$.
+What is $1 - \tanh^2 x$? :: $\text{sech}^2\,x$
+
+# f.de
+How do you solve $a\frac{d^2y}{dx^2} + b\frac{dy}{dx} + cy = f(x)$? :: General solution = complementary function (from $am^2 + bm + c = 0$) + particular integral. Then use the conditions.
+What particular integral do you try for a polynomial, $e^{kx}$ and $\sin kx$? :: - Polynomial: a full polynomial of the same degree // - $e^{kx}$: $pe^{kx}$ // - $\sin kx$ or $\cos kx$: $p\cos kx + q\sin kx$
+When do you put in the initial conditions? :: After adding the complementary function and particular integral, never before.
+What must you do before finding an integrating factor? :: Divide so that $\frac{dy}{dx}$ has coefficient 1.
+In a tank problem, how do you write $\frac{dx}{dt}$ for a dissolved substance? :: Rate in − rate out, where rate out = $\frac{x}{\text{volume}} \times$ flow out.
+
+# fs.disc
+What is the alternative formula for variance? :: $E(X^2) - [E(X)]^2$, "the mean of the squares minus the square of the mean".
+How do you find two unknown probabilities in a table? :: Use total probability = 1 with the given $E(X)$ or $\text{Var}(X)$.
+What are $E(X + Y)$ and $\text{Var}(X + Y)$ for independent $X$ and $Y$? :: $E(X) + E(Y)$ and $\text{Var}(X) + \text{Var}(Y)$
+
+# fs.pois
+What are the mean and variance of $Po(\lambda)$? :: Both are $\lambda$.
+Calls arrive at 3 an hour. What is the distribution for 20 minutes? :: $Po(1)$. Scale the mean with the time.
+How do you find $P(X \ge 4)$ for a Poisson? :: $1 - P(X \le 3)$
+What is $P(X = 0)$ for $Po(\lambda)$? :: $e^{-\lambda}$
+
+# fs.geo
+What are the mean and variance of $\text{Geo}(p)$? :: $\frac{1}{p}$ and $\frac{1 - p}{p^2}$
+What are the mean and variance of a negative binomial? :: $\frac{r}{p}$ and $\frac{r(1 - p)}{p^2}$
+What is the "lack of memory" of a geometric distribution? :: However many failures there have been, the chance of the next success is unchanged.
+What must hold for a geometric model? :: Independent trials, each a success or failure, with constant $p$, counted until the first success.
+
+# fs.hyp
+Write the hypotheses for testing if a Poisson rate has increased from 4. :: $H_0: \lambda = 4$ and $H_1: \lambda > 4$
+How do you find a critical region for a geometric test of $H_1: p < p_0$? :: Find the smallest $c$ with $P(X \ge c) = (1 - p_0)^{c-1} \le$ the significance level.
+What is the actual significance level of a discrete test? :: The probability of landing in the critical region if $H_0$ is true.
+
+# fs.clt
+What is the approximate distribution of $\bar{X}$ for a large sample from any distribution? :: $N\left(\mu, \frac{\sigma^2}{n}\right)$
+What is the standard error of the mean? :: $\frac{\sigma}{\sqrt{n}}$
+What happens to the spread of $\bar{X}$ if $n$ is four times bigger? :: The standard deviation halves.
+$X \sim Po(5)$ and a sample of 80 is taken. What is the distribution of $\bar{X}$? :: Approximately $N\left(5, \frac{5}{80}\right)$
+
+# fs.chi
+How do you find an expected frequency in a contingency table? :: $\frac{\text{row total} \times \text{column total}}{\text{grand total}}$
+How many degrees of freedom are there in a goodness of fit test? :: Number of cells after combining − 1 − number of parameters estimated from the data.
+What are the degrees of freedom when testing a binomial fit with $p$ estimated? :: Cells − 2
+How do you estimate $p$ for a binomial fit? :: $\frac{\text{mean of the data}}{n}$
+Is the chi-squared test one-tailed or two-tailed? :: One-tailed. Only a large $X^2$ shows a poor fit.
+
+# fs.pgf
+What is $G_X(1)$? :: 1, since the probabilities add up to 1. Use it to find an unknown constant.
+How do you get $P(X = 3)$ from a PGF? :: It is the coefficient of $t^3$.
+What are the PGFs of $B(n, p)$ and $Po(\lambda)$? :: $(1 - p + pt)^n$ and $e^{\lambda(t - 1)}$
+Use PGFs to show $Po(\lambda) + Po(\mu)$ is Poisson. :: $e^{\lambda(t-1)} \times e^{\mu(t-1)} = e^{(\lambda + \mu)(t - 1)}$, the PGF of $Po(\lambda + \mu)$.
+
+# fs.qual
+How do you calculate the probability of a Type II error? :: Find the acceptance region using $H_0$, then its probability using the **true** parameter.
+How are power and Type II error linked? :: Power = $1 - P(\text{Type II error})$
+What is the probability of a Type I error in a normal test at 5%? :: Exactly 5%, as the distribution is continuous. For a discrete test it is the actual significance level.
+What is a power function? :: The power of the test written as a function of the true parameter.
+
+# d.algo
+What does an algorithm need to be? :: A finite list of clear, precise instructions, done in order.
+How does first-fit bin packing work? What about full-bin? :: First-fit: take items in the order given and put each in the first bin with room. // Full-bin: look for groups that fill bins exactly, then first-fit the rest.
+Compare first-fit, first-fit decreasing and full-bin. :: - First-fit: quick, often not the best // - First-fit decreasing: usually good, still easy // - Full-bin: good, but hard with many items
+What is a trace table? :: A record of each variable's value after each step of an algorithm.
+What happens in one pass of a bubble sort into ascending order? :: Compare each pair in turn, swapping if out of order. The largest unsorted item ends up in place.
+What does the order of an algorithm describe? :: How its number of steps grows with the size of the problem.
+
+# d.graph
+What are the degree of a vertex and a subgraph? :: Degree: the number of edge ends at it. // Subgraph: some of the vertices and edges of the graph.
+How many edges does a tree with $n$ vertices have? :: $n - 1$
+What makes a graph simple, connected and complete? :: - Simple: no loops or repeated edges // - Connected: a path between every pair // - Complete: an edge joining every pair
+What does it mean for two graphs to be isomorphic? :: They have the same connections, just drawn or labelled differently.
+Can a graph have an odd number of odd vertices? :: No. The degrees add up to twice the number of edges, which is even.
+What does an adjacency matrix show? And a distance matrix? :: Adjacency: the number of edges between each pair. // Distance: the weight of the edge between each pair.
+What is a planar graph? :: One that can be drawn with no edges crossing.
+
+# d.net
+What are the steps of Kruskal's algorithm? :: Sort the edges by weight. Add the smallest that makes no cycle. Stop when every vertex is joined.
+What are the steps of Prim's algorithm? :: Start anywhere. Keep adding the smallest edge joining a new vertex to the tree.
+How does Prim's algorithm work on a matrix? :: Cross out the new vertex's row, number its column, and circle the smallest entry left in the numbered columns.
+How do you show your working in Kruskal's algorithm? :: List the edges in order, saying which you use and which you reject.
+What must you do on each iteration of Floyd's algorithm? :: Highlight row and column $k$. Replace $d_{ij}$ if $d_{ik} + d_{kj}$ is smaller, and update the route table.
+What are the orders of Dijkstra's and Floyd's algorithms? :: $n^2$ and $n^3$
+
+# d.route
+When is no edge repeated in route inspection? :: When every vertex has even degree, so the graph is Eulerian.
+How long is the shortest inspection route? :: Total weight of the network + the least total weight of paths pairing the odd vertices.
+You can start and finish anywhere in a network with 4 odd vertices. What do you repeat? :: Only the shortest path between any two of them. Start and finish at the other two.
+
+# d.tsp
+What are the best upper and lower bounds? :: The **smallest** upper bound and the **largest** lower bound.
+What does the nearest neighbour algorithm do? :: From a start, go to the nearest unvisited vertex until all are visited, then return. It gives an upper bound.
+What is the table of least distances? :: The shortest route between each pair, so that the triangle inequality holds and the practical problem becomes classical.
+When do you know the optimal tour has been found? :: When a tour's length equals a lower bound.
+What does an upper bound from a minimum spanning tree start as? :: Twice its weight, improved with shortcuts.
+
+# d.cpa
+What do the early and late event times mean? :: Early: the soonest you can arrive, having finished everything before. // Late: the latest you can leave without delaying the project.
+What is a Gantt chart for? :: Showing when each activity can happen, with its float.
+What is a resource histogram, and what is levelling? :: The number of workers needed at each time. Levelling moves non-critical activities within their float to cut the peak.
+How do you find a lower bound for the number of workers? :: Total of all activity times ÷ critical path length, rounded **up**.
+What is a scheduling diagram? :: It shows which worker does each activity and when, using the fewest workers.
+A critical activity is delayed by 2 days. What happens? :: The project finishes 2 days late, unless time is saved later.
+
+# d.lp
+What are the four parts of a formulation? :: Define the variables, state the objective (maximise or minimise), list the constraints, and include non-negativity.
+How does the objective line method work? :: Draw a line for one value of the objective, then slide it parallel. The last vertex it touches in the region is optimal.
+How does the vertex method work? :: Work out the objective at each corner of the feasible region and pick the best.
+How do you do the ratio test in simplex? :: Divide each value by the **positive** entry in the pivot column. The smallest result gives the pivot row.
+How do you make a minimising problem suit simplex? :: Maximise the negative: let $Q = -P$.
+What is the big-M method? :: Give each artificial variable a huge penalty $M$ in the objective, so it is driven to 0.
+Write $2x + 3y \le 12$ with a slack variable. :: $2x + 3y + s = 12$, with $s \ge 0$
+
+# p.meas
+What does the resolution of an instrument mean? :: The smallest change it can show.
+What is the uncertainty in one reading, and in a measurement with two ends? :: Reading: ± half the smallest division. // Measurement such as a ruler length: ± one whole smallest division.
+How do you find a percentage uncertainty? :: $\frac{\text{uncertainty}}{\text{value}} \times 100\%$
+What is the difference between a scalar and a vector? Give examples. :: Scalar: size only, such as mass, speed and energy. // Vector: size and direction, such as force, velocity and momentum.
+Write the newton, joule and watt in base units. :: N = kg m s⁻² // J = kg m² s⁻² // W = kg m² s⁻³
+How many joules are in 1 eV, and in 1 kW h? :: $1.60 \times 10^{-19}$ J and $3.6 \times 10^{6}$ J
+How many significant figures should an answer have? :: The same as the least precise data used.
+What does an order of magnitude estimate mean? :: An answer to the nearest power of ten.
+
+# p.part
+What are the proton number, nucleon number and isotopes? :: Proton number $Z$: protons. // Nucleon number $A$: protons + neutrons. // Isotopes: same $Z$, different $A$.
+What is specific charge? :: Charge ÷ mass, in C kg⁻¹.
+What happens in alpha decay? :: $A$ falls by 4 and $Z$ by 2, as a helium nucleus is given out.
+What happens in $\beta^+$ decay, in quarks? :: An up quark becomes a down quark, giving out a positron and an electron neutrino, by a $W^+$.
+What happens in electron capture? :: A proton in the nucleus takes in an inner electron: $p + e^- \to n + \nu_e$. The exchange particle is a $W^+$ from proton to electron.
+How do a particle and its antiparticle compare? :: Same mass and rest energy. Opposite charge, baryon number, lepton number and strangeness.
+What is the minimum photon energy for pair production? :: Twice the rest energy of one of the particles.
+What is the strangeness of a $K^+$ and a $K^-$? :: $+1$ and $-1$
+What does a muon decay into? :: An electron, a muon neutrino and an electron antineutrino, for a $\mu^-$.
+How are strange particles made, and how do they decay? :: Made in pairs by the strong interaction. Decay by the weak interaction.
+Which particles feel the strong interaction? :: Hadrons (baryons and mesons), not leptons.
+
+# p.quant
+What is a photon? :: A packet of electromagnetic energy, $E = hf$.
+What are excitation and ionisation? :: Excitation: an electron moves up a level. // Ionisation: it leaves the atom completely.
+What is the ground state? :: The lowest energy level of an atom.
+Why do electrons leave a metal with a range of kinetic energies? :: Deeper electrons use more energy to reach the surface, so only surface electrons have the maximum.
+What do the gradient and intercept give on a graph of $E_{k(max)}$ against $f$? :: The gradient is $h$. The $x$-intercept is the threshold frequency. The $y$-intercept is $-\phi$.
+How is stopping potential linked to maximum kinetic energy? :: $E_{k(max)} = eV_s$
+What is one electron volt? :: The energy gained by an electron moved through 1 V: $1.60 \times 10^{-19}$ J.
+Why must an electron's collision energy match or exceed a level gap, but a photon's match exactly? :: An electron can keep the leftover as kinetic energy. A photon gives all its energy or none.
+
+# p.wave
+Define amplitude, wavelength, frequency and period. :: - Amplitude: greatest displacement // - Wavelength: distance between points in phase // - Frequency: waves per second // - Period: time for one wave
+How do transverse and longitudinal waves differ? :: Transverse: vibrate at right angles to the energy transfer, and can be polarised. // Longitudinal: vibrate along it, such as sound.
+What is a phase difference of one wavelength in radians? :: $2\pi$
+What are nodes and antinodes? :: Nodes: no vibration. // Antinodes: greatest vibration. Neighbouring nodes are $\frac{\lambda}{2}$ apart.
+State the path differences for constructive and destructive interference. :: Constructive: $n\lambda$. // Destructive: $\left(n + \frac{1}{2}\right)\lambda$.
+What does superposition mean? :: When waves meet, the total displacement is the sum of each wave's displacement.
+What happens to the central maximum if a single slit is made narrower? :: It gets wider and less bright.
+How do you find the highest order from a diffraction grating? :: $\frac{d}{\lambda}$, rounded **down**, since $\sin\theta \le 1$.
+How do you get the slit spacing from 500 lines per mm? :: $d = \frac{1}{500 \times 10^3} = 2.0 \times 10^{-6}$ m
+What changes when light enters glass: speed, wavelength or frequency? :: Speed and wavelength fall. Frequency stays the same.
+Give two uses of polarisation. :: Polaroid sunglasses cut glare from reflections. Aerials line up with the transmitter's signal.
+
+# p.mech
+What do the gradient and area give on displacement-time and velocity-time graphs? :: Displacement-time: gradient is velocity. // Velocity-time: gradient is acceleration, area is displacement.
+What are the conditions for equilibrium? :: No resultant force, and no resultant moment about any point.
+What is the centre of mass? :: The point where all the weight seems to act.
+What is the area under a force-displacement graph? :: Work done.
+State the conservation of energy. :: Energy can't be created or destroyed, only transferred.
+Define momentum and impulse. :: Momentum $= mv$. // Impulse $= F\Delta t$ = change in momentum.
+What makes something more stable? :: A low centre of mass and a wide base.
+What does drag depend on? :: Speed, shape and size, and the fluid's viscosity. It grows with speed.
+A projectile is in the air with no drag. What are its accelerations? :: Horizontally 0. Vertically $g$ downwards.
+Define power, and link it to speed. :: The rate of doing work: $P = \frac{\Delta W}{\Delta t} = Fv$
+
+# p.mat
+State Hooke's law. :: Force is proportional to extension, up to the limit of proportionality.
+How do springs combine in series and in parallel? :: Series: $\frac{1}{k} = \frac{1}{k_1} + \frac{1}{k_2}$ // Parallel: $k = k_1 + k_2$
+What is the unit of the Young modulus? :: Pa (or N m⁻²)
+What is the difference between the limit of proportionality and the elastic limit? :: Past the first, extension is no longer proportional to force. Past the second, it doesn't go back to its first length.
+What is breaking stress? :: The greatest stress a material can take before it breaks.
+How is elastic strain energy per unit volume found? :: $\frac{1}{2} \times \text{stress} \times \text{strain}$, in the straight part.
+
+# p.elec
+What is the charge carried by one electron, and the current for $n$ electrons in time $t$? :: $1.60 \times 10^{-19}$ C, so $I = \frac{ne}{t}$.
+What are the resistances of an ideal ammeter and an ideal voltmeter? :: Zero, and infinite.
+Sketch in words the $I$-$V$ graph of a semiconductor diode. :: Almost no current until about 0.6 V forwards, then it rises steeply. Almost none backwards.
+How are current and pd shared in series and in parallel? :: Series: same current, pd shared. // Parallel: same pd, current shared.
+What is a potential divider for? :: Giving a chosen part of a supply's pd: $V_{out} = \frac{R_2}{R_1 + R_2}V_{in}$
+What happens to $V$ across a thermistor in a potential divider as it warms? :: Its resistance falls, so its share of the pd falls.
+What do you plot to find resistivity from wires of different lengths? :: $R$ against $L$. The gradient is $\frac{\rho}{A}$.
+What are lost volts? :: $Ir$, the pd across the internal resistance.
+What do identical cells in parallel do? :: The emf stays that of one cell, but the internal resistance falls.
+What is the critical temperature of a superconductor? :: The temperature at or below which its resistivity is zero.
+
+# p.circ
+Convert revolutions per minute to rad s⁻¹. :: Multiply by $\frac{2\pi}{60}$.
+What gives the centripetal force for a car on a flat bend, a satellite and a ball on a string? :: Friction, gravity and tension.
+What is the reaction at the top and bottom of a vertical circle, inside a loop? :: Top: $R = \frac{mv^2}{r} - mg$ // Bottom: $R = \frac{mv^2}{r} + mg$
+In simple harmonic motion, what are the greatest speed and acceleration? :: $\omega A$ at the middle, and $\omega^2A$ at the ends.
+What does the gradient of an acceleration-displacement graph give in simple harmonic motion? :: $-\omega^2$
+What happens to the period of a pendulum if the mass doubles? And the length is four times bigger? :: No change. The period doubles.
+What are free and forced vibrations? :: Free: it vibrates at its own natural frequency, with no driving force. // Forced: something drives it at another frequency.
+
+# p.therm
+State the first law of thermodynamics in words. :: Internal energy rises by the heat put in plus the work done on it.
+State the three gas laws. :: - Boyle: $pV$ constant at fixed $T$ // - Charles: $\frac{V}{T}$ constant at fixed $p$ // - Pressure law: $\frac{p}{T}$ constant at fixed $V$
+How do you convert °C to K? :: Add 273.
+What is a mole? And the link between $N$, $n$ and $N_A$? :: $6.02 \times 10^{23}$ particles, with $N = nN_A$.
+How does the mean kinetic energy of gas molecules depend on temperature? :: It is proportional to the absolute temperature: $\frac{3}{2}kT$.
+What is the work done by a gas at constant pressure? :: $W = p\Delta V$
+What does the root mean square speed mean? :: Square the speeds, take the mean, then the square root.
+What does evidence for gas laws being empirical mean? :: They come from experiment, while the kinetic theory comes from a model.
+
+# p.grav
+State Newton's law of gravitation in words. :: Two point masses attract with a force proportional to the product of the masses and inversely proportional to the square of their separation.
+How does $g$ vary with distance outside a planet? :: $g \propto \frac{1}{r^2}$
+What is the escape velocity from radius $r$? :: $v = \sqrt{\frac{2GM}{r}}$
+What is the speed of a satellite in a circular orbit? :: $v = \sqrt{\frac{GM}{r}}$
+What work is done moving a mass along an equipotential? :: None.
+What is the total energy of a satellite? :: $-\frac{GMm}{2r}$
+How are low polar orbits useful? :: They pass over the whole Earth in close detail: weather, mapping and spying.
+
+# p.efield
+State Coulomb's law in words. :: The force between two point charges is proportional to the product of the charges and inversely proportional to the square of their separation.
+What are two units for electric field strength? :: N C⁻¹ and V m⁻¹
+Which way does an electric field point? :: The way a **positive** charge would be pushed.
+What work is needed to move charge $Q$ through a pd $\Delta V$? :: $\Delta W = Q\Delta V$
+How does the electric force between a proton and electron compare with gravity? :: About $10^{39}$ times bigger.
+How does field strength inside a hollow charged conductor compare with outside? :: Zero inside. Outside, it is as if all the charge were at the centre.
+
+# p.cap
+What is the unit of capacitance? :: The farad, F: one coulomb per volt.
+How much charge is left on a discharging capacitor after one time constant? :: 37% of the start.
+What is the time to halve the charge on a discharging capacitor? :: $0.69RC$
+How do $V$ and $I$ change as a capacitor charges through a resistor? :: $V$ rises towards the supply pd. $I$ falls exponentially to zero.
+What does the gradient of a $Q$-$t$ graph give? And the area under an $I$-$t$ graph? :: Current, and charge.
+What is relative permittivity? :: How many times bigger the capacitance is with the dielectric than with a vacuum.
+
+# p.mag
+State Fleming's left hand rule. :: First finger: field. Second finger: current. Thumb: force (motion).
+What are the units of flux and of flux linkage? :: Weber (Wb), and weber turns (Wb turns).
+What is the radius of a charge's path in a magnetic field? :: $r = \frac{mv}{BQ}$
+When is there no force on a moving charge in a magnetic field? :: When it moves parallel to the field, or is at rest.
+What is the emf across a wire of length $l$ moving at $v$ across a field $B$? :: $\varepsilon = Blv$
+Why does a magnet fall slowly through a copper tube? :: The changing flux induces currents whose field opposes its motion (Lenz's law).
+What is the peak-to-peak value of 230 V rms mains? :: $2 \times 230\sqrt{2} \approx 650$ V
+What does a step-up transformer do to the current? :: Lowers it, as the power is roughly unchanged.
+
+# p.nuc
+Define activity and the becquerel. :: The number of nuclei decaying each second. 1 Bq is one decay per second.
+Define half-life. :: The mean time for half the nuclei in a sample to decay.
+Give four sources of background radiation. :: Radon gas, rocks, cosmic rays and medical sources.
+What do you plot to find a decay constant? :: $\ln N$ (or $\ln A$) against $t$. The gradient is $-\lambda$.
+How do $\alpha$, $\beta$ and $\gamma$ decay alter a nucleus on an $N$-$Z$ graph? :: - $\alpha$: both down by 2 // - $\beta^-$: $N$ down 1, $Z$ up 1 // - $\gamma$: no change
+Which nuclides have the greatest binding energy per nucleon? :: Those around iron-56.
+What is 1 u in MeV? :: 931.5 MeV
+Why does fusion need a very high temperature? :: Nuclei need enough kinetic energy to get past their electric repulsion and reach the range of the strong force.
+How is the closest approach of an alpha particle found? :: Set its kinetic energy equal to $\frac{1}{4\pi\varepsilon_0}\frac{Q_1Q_2}{r}$.
+Why is technetium-99m used in medicine? :: It gives out only gamma, has a half-life of about 6 hours, and is made easily on site.
+
+# p.prac
+What do you plot to find the wavelength of sound or a string's frequency from a stationary wave? :: $f$ against $\frac{1}{l}$. For a string the gradient is $\frac{1}{2}\sqrt{\frac{T}{\mu}}$.
+Why use a fiducial mark? :: To time each swing from the same place, at the middle where it moves fastest.
+How do you make thin wire diameter readings reliable? :: Use a micrometer, check for zero error, measure at several places and directions, and take a mean.
+How do you test Boyle's law in the laboratory? :: Change the pressure on trapped gas slowly, keeping $T$ fixed. Plot $p$ against $\frac{1}{V}$ for a straight line through the origin.
+How do you measure the force on a current-carrying wire? :: Put the magnets on a top-pan balance with the wire fixed between them. $F = \Delta m \times g$.
+How do you use a search coil to test $N\Phi = BAN\cos\theta$? :: Put it in an alternating field, turn it, and plot the peak emf on an oscilloscope against $\cos\theta$.
+
+# a.tel
+How long is a refracting telescope in normal adjustment? :: $f_o + f_e$
+What does a ray diagram for normal adjustment show? :: Parallel rays meet at the shared focal plane and leave the eyepiece parallel, with no arrows meeting on the axis.
+What is the resolving power's best unit, and what is the formula? :: Radians: $\theta \approx \frac{\lambda}{D}$
+How is spherical aberration removed? :: With a parabolic mirror.
+How is chromatic aberration reduced in a refractor? :: With an achromatic doublet: a convex crown lens and a concave flint lens.
+What is quantum efficiency? :: The percentage of incoming photons that are detected. A CCD is about 80%, the eye about 1%.
+How does a telescope twice as wide compare? :: It collects 4 times the power and resolves detail half the angular size.
+
+# a.star
+What is a black body? :: Something that absorbs all radiation hitting it and gives out every wavelength.
+What does Wien's law tell you about hotter stars? :: Their peak wavelength is shorter, so they look bluer.
+Stars A and B are equally hot, and A has twice the radius. How do their powers compare? :: A gives out 4 times as much, as $P \propto r^2$.
+On the magnitude scale, which is brighter: 1 or 6, and by how much? :: Magnitude 1, by 100 times.
+What does the inverse square law assume about a star? :: It gives out light equally in all directions, and none is absorbed on the way.
+State the temperature ranges of classes O and M. :: O: 25 000 to 50 000 K. // M: below 3 500 K.
+What is the prominent absorption in class M stars? :: Neutral atoms and titanium oxide (TiO).
+Where are the Sun, giants and white dwarfs on a Hertzsprung-Russell diagram? :: Sun: main sequence, class G, magnitude about +5. // Giants: top right. // White dwarfs: bottom left.
+What is the event horizon? :: The boundary where the escape velocity equals $c$. Its distance is the Schwarzschild radius.
+What is at the centre of most galaxies? :: A supermassive black hole.
+
+# a.cos
+What is one light year? :: The distance light travels in a vacuum in a year, $9.46 \times 10^{15}$ m.
+What does a negative $z$ mean? :: In the AQA formula $z = -\frac{v}{c}$, with $v$ positive for approach: a blue shift, so the source is coming towards us.
+What is the cosmic microwave background? :: Radiation from the early universe, now stretched to microwaves. It matches a black body at about 2.7 K.
+How does the amount of helium support the Big Bang? :: The roughly 3 to 1 ratio of hydrogen to helium by mass fits fusion in a hot early universe that soon cooled.
+How do you use the Hubble constant to estimate the universe's age? :: $t = \frac{1}{H}$, with $H$ changed to s⁻¹.
+What is an eclipsing binary's light curve like? :: Two dips each orbit. The deeper one is when the hotter star is hidden.
+How are quasars powered? :: By matter falling into a supermassive black hole in an active galaxy.
+
+# c.cpu
+What does the ALU do? What does the control unit do? :: ALU: arithmetic and logic. // Control unit: decodes instructions and sends control signals to the other parts.
+Describe the decode and execute stages. :: The control unit splits the CIR into opcode and operand. The operand is used directly or as an address, then the instruction is done, perhaps with the ALU and ACC.
+What is a register? :: A tiny, very fast store inside the CPU for one purpose.
+What do opcode and operand mean? :: Opcode: what to do. // Operand: the data, or where to find it.
+What happens to the PC on a branch? :: The operand's address is copied into it, so the next fetch is from there.
+What are the levels of cache? :: L1: smallest and fastest. L2: bigger and slower. L3: largest and slowest, usually shared by the cores.
+What is a multicore system, and what is a parallel system? :: Multicore: several cores on one chip. // Parallel: several processors working on one task at once.
+What is virtual storage? :: Storage that looks local but is somewhere else, such as cloud storage.
+Give an advantage and a disadvantage of cloud storage. :: Reach it from anywhere, with backups done for you. But you need a connection and must trust the provider.
+Name input, output and storage devices for a supermarket till. :: Barcode scanner; receipt printer and screen; a server's hard drive or SSD.
+
+# c.os
+How does round robin work, and what is its weakness? :: Each job gets a time slice in turn. Long jobs take many turns, and priority is ignored.
+What is a multi-level feedback queue? :: Several queues with different priorities, with jobs moved between them depending on how they behave.
+Compare first come first served and shortest remaining time. :: First come first served: simple, but a long job holds up the rest. // Shortest remaining time: short jobs finish quickly, but long ones can starve.
+What is an interrupt service routine? :: The code run to deal with a particular interrupt.
+Why are registers saved to a stack during an interrupt? :: So interrupts can interrupt each other, and each job goes back in the right order.
+What does memory management need to do? :: Share memory between programs, keep them apart, and make good use of the space.
+What is a distributed operating system? :: One that runs across several computers but looks like a single system to the user.
+What is an embedded operating system? :: One built for a single device, such as a washing machine: small, efficient and in ROM.
+What is intermediate code, and why use it? :: Code between source and machine code, run by a virtual machine. The same code runs on any computer with that machine.
+
+# c.dev
+What happens in code generation and optimisation? :: Generation: makes the machine code. // Optimisation: makes it faster or smaller by removing waste.
+What is an assembler? :: It turns assembly language into machine code, roughly one instruction for one.
+Compare static and dynamic linking. :: Static: library code goes into the program, so it is bigger but complete. // Dynamic: it is loaded at run time, so it is smaller but needs the library there.
+Name five kinds of utility software. :: Compression, defragmentation, backup, antivirus and encryption.
+What is a feasibility study? :: Checking a project is possible technically, economically, legally, in how it will run, and in time.
+When does the waterfall model suit a project? When does agile? :: Waterfall: clear requirements that won't change. // Agile: requirements that may change, with a user who can keep giving feedback.
+What is pair programming? :: Two programmers at one computer: one writes, the other checks, and they swap.
+What is special about the spiral model? :: It is built around risk. Each loop looks for risks and deals with the biggest.
+Compare alpha and beta testing. :: Alpha: done inside the company. // Beta: done by some real users before release.
+
+# c.lang
+Define class, object, attribute and method. :: - Class: a template // - Object: an instance of a class // - Attribute: a variable in it // - Method: a subroutine in it
+What is encapsulation, and why use it? :: Keeping attributes private and using methods to reach them, so they can't be changed in unexpected ways.
+What is polymorphism? :: Objects of different classes responding to the same method in their own ways.
+What do LDA, STA, ADD, SUB, INP, OUT, HLT and DAT do in LMC? :: Load, store, add, subtract, input, output, stop, and name a place for data.
+What is the difference between immediate and direct addressing? :: Immediate: the operand **is** the data. // Direct: the operand is the address of the data.
+What are indirect and indexed addressing for? :: Indirect: reach more memory, as the address holds another address. // Indexed: step through an array, by adding the index register.
+What makes a language procedural? :: Instructions are followed in order, with sequence, selection, iteration and subroutines.
+
+# c.comp
+How does run length encoding work, and when is it poor? :: Stores a value and how many times it repeats. With few repeats, the file can get bigger.
+When would you choose lossless compression? :: For text, programs or anything that must come back exactly.
+Who holds which key in asymmetric encryption? :: Anyone can have the public key to encrypt. Only the receiver has the private key to decrypt.
+What is hashing, and how does it differ from encryption? :: It turns data into a fixed-length value that can't be reversed. Encryption can be undone with the key.
+Why is symmetric encryption still used online? :: It is faster. Asymmetric encryption is used first to share the symmetric key safely.
+
+# c.db
+What is a flat file, and what goes wrong with one? :: One table for everything. It repeats data, so it wastes space and can become inconsistent.
+What are entities, attributes and records? :: Entity: a thing data is stored about. // Attribute: a field. // Record: a row.
+Write SQL to get the names of students over 17, in alphabetical order. :: SELECT name FROM Student WHERE age > 17 ORDER BY name
+Write SQL to add, change and remove a record. :: - INSERT INTO Student (id, name) VALUES (4, "Sam") // - UPDATE Student SET name = "Alex" WHERE id = 4 // - DELETE FROM Student WHERE id = 4
+What does DROP TABLE do? :: Deletes the whole table, not just its records.
+What is a transaction? :: One or more operations treated as a single unit: all happen, or none do.
+What is redundancy, and when is it useful? :: Storing data more than once. It wastes space, but spare copies help if hardware fails.
+What is indexing, and what is the cost? :: Keeping a sorted lookup of a field for faster searching. It uses space and slows down changes.
+How is data captured and exchanged? :: Captured with forms, OCR, OMR, barcodes or sensors. Exchanged as CSV, XML or JSON, or through an API.
+
+# c.net
+What are LANs and WANs? :: LAN: one site, usually with its own cables. // WAN: a large area, joined by shared or rented links.
+Compare IP and MAC addresses. :: IP: given by the network and can change, used to route between networks. // MAC: fixed to the network card, used inside a LAN.
+What is a protocol? :: An agreed set of rules for communicating.
+Why use layers in a protocol stack? :: Each does one job, so one can be changed without altering the others.
+What happens when a packet is lost? :: TCP notices a missing acknowledgement and sends it again.
+What is HTML, CSS and JavaScript each for? :: HTML: content and structure. CSS: appearance. JavaScript: behaviour.
+What do the HTML tags a, img, ul, ol, li and div do? :: Link, image, bulleted list, numbered list, list item, and a block for grouping.
+Compare external and inline CSS. :: External: one file styles every page, so changes are easy. // Inline: styles a single element and overrides the rest.
+What is packet sniffing, and what stops it? :: Reading packets as they pass. Encryption makes them useless.
+What do SQL injection and denial of service attacks do? :: SQL injection: enters SQL through a form to reach the database. // Denial of service: floods a server so real users can't get in.
+
+# c.data
+Convert 0xB7 to denary. :: $11 \times 16 + 7 = 183$
+How do you convert binary to hexadecimal quickly? :: Split it into groups of 4 from the right and convert each.
+How is a negative number stored in sign and magnitude? :: The first bit is the sign (1 for negative) and the rest are the size.
+What is overflow? And underflow? :: Overflow: a result too big for the bits. // Underflow: a result too close to zero to store.
+Convert 0.101 0010 (mantissa 0.101, exponent 0010) to denary. :: The exponent is 2, so $0.101$ becomes $10.1$, which is 2.5.
+Why are floating point numbers normalised? :: For the most precision in the bits available, and only one way to write each number.
+How many values can $n$ bits hold? What is the largest unsigned one? :: $2^n$ values, up to $2^n - 1$.
+How do you subtract in binary? :: Turn the number being taken away into two's complement and add. Ignore the final carry.
+
+# c.struct
+What are push, pop and peek? :: Push: add to the top. // Pop: remove the top item. // Peek: look at the top item without removing it.
+What are stacks used for? :: Subroutine calls, undo, back buttons, reversing and evaluating expressions.
+What are queues used for? :: Print jobs, keyboard buffers, scheduling and breadth-first traversal.
+What are static and dynamic data structures? :: Static: fixed size, set at the start. // Dynamic: grows and shrinks while running.
+How do you add to a binary search tree? :: Start at the root. Go left if smaller and right if bigger, until there is an empty place.
+How do you insert into a linked list? :: Put the item in a free space, point it at the next node, then point the previous node at it.
+What is a directed graph? What is a weighted one? :: Directed: edges go one way. // Weighted: edges have a cost.
+How does a tree differ from a graph? :: A tree is connected, with no cycles, and usually has a root.
+How do you find an item in a hash table? :: Hash the key to get its position. If something else is there, follow the collision rule.
+
+# c.bool
+Draw the truth table for XOR in words. :: True when exactly one input is true.
+Simplify $A \land \neg A$, $A \lor \neg A$, $A \lor 0$ and $A \land 1$. :: 0, 1, $A$ and $A$
+State the distributive laws. :: $A \land (B \lor C) = (A \land B) \lor (A \land C)$ // $A \lor (B \land C) = (A \lor B) \land (A \lor C)$
+Simplify $A \lor (\neg A \land B)$. :: $A \lor B$
+What are NAND and NOR? :: NOT AND, and NOT OR. Any circuit can be made from just one of them.
+In what order do the columns of a Karnaugh map go? :: 00, 01, 11, 10, so only one bit changes each time.
+
+# c.law
+What does the Regulation of Investigatory Powers Act allow? :: Certain bodies can monitor communications, and demand keys or records, to fight crime.
+State four principles of data protection. :: Used fairly and lawfully; for stated purposes; accurate and no more than needed; kept secure and no longer than needed.
+What rights does copyright protect? :: The creator's right to control copying, sharing, adapting and selling the work.
+Give an argument for and against computers making automatic decisions. :: For: fast, consistent and works all day. Against: may be biased by its data, hard to explain, and it is unclear who is responsible.
+How does computing harm the environment? :: Energy use, rare materials and e-waste, often dealt with unsafely.
+
+# c.think
+What is procedural thinking? :: Breaking a problem into steps and subroutines, and putting them in the right order.
+What is logical thinking about? :: Spotting where decisions are made, what conditions decide them, and what happens next.
+What are preconditions, and why state them? :: What must be true before a routine runs, such as a sorted list. It saves checking, and makes it safer to reuse.
+What are the benefits of reusable components? :: Already tested, saves time and money, and gives consistency.
+What is the drawback of abstraction? :: Leaving out too much can make the result inaccurate or unrealistic.
+
+# c.prog
+What are the three programming constructs? :: Sequence, selection (branching) and iteration.
+Compare count-controlled and condition-controlled loops. :: Count-controlled: a set number of times (for). // Condition-controlled: until something changes (while, do until).
+How do a function and a procedure differ? :: A function returns a value. A procedure doesn't.
+What is the difference between a while loop and a do until loop? :: While checks first, so it may not run at all. Do until checks at the end, so it always runs at least once.
+What is a stack overflow in recursion? :: Too many calls without reaching the base case use up the stack's memory.
+What is divide and conquer? :: Splitting a problem into smaller ones of the same kind again and again, as in binary search and merge sort.
+What do MOD and DIV do? Give 17 MOD 5 and 17 DIV 5. :: Remainder and whole-number division: 2 and 3.
+What are normal, boundary and erroneous test data? :: Normal: sensible values. // Boundary: at the edges of what is allowed. // Erroneous: should be rejected.
+What are visualisation and pipelining in problem solving? :: Visualisation: showing data so patterns are clear. // Pipelining: splitting a task so one part's output feeds the next.
+
+# c.algo
+How does a merge sort work? :: Split the list until each part has one item, then merge pairs in order until one list is left.
+How does an insertion sort work? :: Take each item in turn and slide it back into place in the sorted part.
+How does a quick sort work? :: Pick a pivot, put smaller items on one side and larger on the other, then do the same to each side.
+How does a binary search work? :: Check the middle. Drop the half that can't hold the item. Repeat until found or nothing is left.
+How many checks at most does a binary search of 1000 items need? :: 10, since $2^{10} = 1024$.
+What does $O(1)$ mean? :: The time doesn't depend on the size of the input.
+What are the Big O rules for simplifying $3n^2 + 5n + 2$? :: Keep the fastest growing term and drop its constant: $O(n^2)$.
+How do you spot the complexity of nested loops? :: Multiply them. Two loops over $n$ items give $O(n^2)$.
+What is a post-order traversal used for? :: Making reverse Polish notation from an expression tree.
+What are the traversals of a tree with root A, left child B and right child C? :: Pre-order: A B C. // In-order: B A C. // Post-order: B C A.
+When is insertion sort a good choice? :: Small or nearly sorted lists, where it is close to $O(n)$, and it needs no extra space.
