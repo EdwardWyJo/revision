@@ -16,7 +16,7 @@ const day = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.
 const native = location.hostname === 'revision.localhost';
 let sent = Promise.resolve();
 const save = () => {
-  const s = ask('state'); if (!native) return localStorage.setItem('progress', s);
+  const s = ask('state'); if (!native) { try { localStorage.setItem('progress', s); } catch { toast('This device is out of space, so your progress wasn’t saved'); } return; }
   sent = sent.then(() => fetch('/local/progress', { method: 'POST', body: s })).then(r => { if (!r.ok) throw 0; }).catch(() => toast('Your progress couldn’t be saved. Check the Revision folder isn’t read-only'));
 };
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -38,6 +38,7 @@ function bar() {
     `<button data-tab="${k}" class="${tab === k ? 'on' : ''}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${n}</button>`).join('');
 }
 function show(name) {
+  if (q) closeOver(); // the calculator and booklet belong to the question
   tab = name; q = null; focus = null; pad.hidden = true; tabs.hidden = false; bar(); page.scrollTop = 0;
   ({ today, practice, books, cards: cardHome, papers, more })[name]();
 }
@@ -71,9 +72,12 @@ function practice() {
 // ---- Questions
 const work = { mode: 'type', open: false, lines: [], ink: [], n: 0 };
 let ink = null;
+// unfinished written answers, one for each question
+const drafts = () => { const w = get('writing') ?? {}; return typeof w.id === 'string' ? { [w.id]: w.text } : w; };
+const draft = (id, text) => { const d = drafts(); if (text) d[id] = text; else delete d[id]; put('writing', d); };
 function keep() {
   if (!q) return;
-  if (q.paper) keepPaper(); else if (q.written) put("writing", { id: q.wid, text: q.answer }); else put("run", { run: q.kept, at: q.at, title: q.title });
+  if (q.paper) keepPaper(); else if (q.written) draft(q.wid, q.answer); else put("run", { run: q.kept, at: q.at, title: q.title });
   if (work.lines.length || work.ink.length || q.paper && Object.keys(q.answers ?? {}).length) db.put("working", q.id, { lines: ask("entries"), order: work.lines.map(l => l.id), ink: work.ink, iw: work.iw, ih: work.ih });
   else db.del("working", q.id);
 }
@@ -81,6 +85,7 @@ async function begin(view) {
   if (view.none) return show("practice");
   if (view.error) return toast(view.error);
   const w = await db.get("working", view.id);
+  if (over.className === 'calc' ? !view.calculator : view.subject === 3 && over.querySelector('[data-kind]')) closeOver();
   q = view; focus = null; started = Date.now() - (q.secs || 0) * 1000;
   const m = Object.fromEntries(ask('working', { lines: w?.lines ?? {} }).map(x => [x.id, x.math]));
   q.answers = Object.fromEntries(Object.entries(m).filter(x => x[0].startsWith('wa')));
@@ -252,7 +257,7 @@ const ACT = {
   leave: () => { keep(); const p = q.paper; stopClock(); show(p ? "papers" : "practice"); },
   check: () => mark('check'), solution: () => mark('show'), hint: () => mark('hint'),
   next: () => begin(ask('go', { at: q.at + 1 })),
-  finish: () => { const t = q.total; ask("end"); localStorage.removeItem("run"); localStorage.removeItem("test"); q = null; focus = null; pad.hidden = true; tabs.hidden = false; top_.innerHTML = '<h1>Finished</h1>'; page.innerHTML = `<div class="card"><span class="big">${+t.got.toFixed(1)} of ${t.outOf} marks</span></div><button class="btn" data-tab="today">Back to Today</button>`; },
+  finish: () => { const t = q.total; ask("end"); localStorage.removeItem("run"); localStorage.removeItem("test"); closeOver(); stopClock(); q = null; focus = null; pad.hidden = true; tabs.hidden = false; tab = 'practice'; bar(); top_.innerHTML = '<h1>Finished</h1>'; page.innerHTML = `<div class="card"><span class="big">${+t.got.toFixed(1)} of ${t.outOf} marks</span></div><button class="btn" data-tab="practice">Back to Practice</button>`; },
   work: () => { work.open = !work.open; if (!work.open && inLine()) focus = null; question(); if (work.open && !work.lines.length && work.mode === 'type') newLine(false); },
   line: () => newLine(false), copyline: () => newLine(true),
   dropline: () => { const id = inLine() ? focus : work.lines.at(-1).id; ask('drop', { entry: id }); work.lines = work.lines.filter(l => l.id !== id); focus = null; workBody(); keys(); keep(); },
@@ -276,7 +281,14 @@ document.addEventListener('click', e => {
 pad.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b) return; e.preventDefault(); if (b.dataset.pp) { padPage = b.dataset.pp; keys(); } else press(b.dataset.key); });
 document.addEventListener('input', e => { const i = e.target.dataset?.i; if (i != null) { ask('type', { field: +i, text: e.target.value }); q.fields[+i].typed = e.target.value; stash(); } });
 document.addEventListener('focusin', e => { if (e.target.matches('input') && focus) { focus = null; refresh(); keys(); } });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (q) keep(); } else ask('day', { today: day() }); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (q) keep(); } else newDay(); });
+// the countdown and the daily cards move on at midnight, even if the app is left open
+let dated = day();
+function newDay() {
+  if (dated === day()) return; dated = day(); ask('day', { today: dated });
+  if (!q && (tab === 'today' && page.querySelector('[data-act=dates]') || tab === 'cards' && page.querySelector('[data-cardsub]'))) show(tab);
+}
+setInterval(newDay, 30000);
 
 // ---- storage on the phone, for papers, booklets and working
 const db = {
@@ -526,18 +538,49 @@ function plot(g, H = 216) {
   ${g.curves.length && !(g.y[0] < 0 && g.y[0] > -g.y[1] * .2) ? `<text class="axn" x="${W - 5}" y="${Math.max(12, ay - 5)}" text-anchor="end">x</text><text class="axn" x="${ax > 20 ? ax - 5 : ax + 5}" y="12" text-anchor="${ax > 20 ? 'end' : 'start'}">y</text>` : ''}${g.at ? `<path class="ptr" d="M${X(g.at[0]) - 9} ${Y(g.at[1])}h18M${X(g.at[0])} ${Y(g.at[1]) - 9}v18"/>` : ''}</g></svg>`;
 }
 const kinds = official => `<div class="turn"><div class="seg wideseg"><button data-kind="typed" class="${official ? '' : 'on'}">Typed</button><button data-kind="official" class="${official ? 'on' : ''}">Official</button></div></div>`;
+// every page of a booklet in one long scroll, drawing only the ones near the screen
+async function leaves(host, key, pages, onpage) {
+  const doc = await openDoc(key); if (!host.isConnected) return;
+  if (!doc || !doc.n) { host.innerHTML = '<div class="pad16">This file couldn’t be opened.</div>'; return; }
+  const list = pages.filter(p => p <= doc.n), t = key === 'maths-book' ? .098 : TRIM(key); let i = -1, zoom = 1, busy = false, width = 0;
+  host.innerHTML = list.map(p => `<div class="paper" data-leaf="${p}"><canvas></canvas></div>`).join('');
+  const kids = [...host.children], full = () => host.clientWidth * zoom / (1 - 2 * t);
+  const layout = () => { width = host.clientWidth; const w = full(); kids.forEach((d, k) => { const h = w * doc.shape(list[k] - 1); d.style.cssText = `width:${width * zoom}px;height:${h * (1 - 1.1 * t)}px`; d.firstChild.style.cssText = `width:${w}px;height:${h}px;left:${-w * t}px;top:${-h * t * .55}px`; }); };
+  const fill = () => {
+    if (busy || !host.isConnected) return;
+    kids.forEach((d, k) => { if (Math.abs(k - i) > 3 && d.firstChild.width > 1 && d.dataset.px) { d.firstChild.width = d.firstChild.height = 1; delete d.dataset.px; } });
+    const px = Math.round(Math.min(2400, full() * Math.min(3, devicePixelRatio || 1)));
+    const k = [i, i + 1, i - 1, i + 2].find(k => kids[k] && +kids[k].dataset.px !== px); if (k == null) return;
+    busy = true; setTimeout(() => { busy = false; if (!host.isConnected) return; const m = doc.draw(list[k] - 1, px), c = kids[k].firstChild; kids[k].dataset.px = px; if (m) { c.width = m.width; c.height = m.height; c.getContext('2d').putImageData(m, 0, 0); } fill(); }, 0);
+  };
+  const look = () => { const y = host.scrollTop + host.clientHeight * .4; let n = kids.findIndex(d => d.offsetTop + d.offsetHeight > y); if (n < 0) n = kids.length - 1; if (n !== i) { i = n; onpage(list[i], i, list.length); } fill(); };
+  const jump = k => { host.scrollTop = kids[k].offsetTop; look(); };
+  host.onscroll = look;
+  host.goto = p => { let k = list.findIndex(x => x >= p); jump(k < 0 ? list.length - 1 : k); };
+  host.step = d => jump(Math.max(0, Math.min(list.length - 1, i + d)));
+  host.zoom = () => { const d = kids[i], at = (host.scrollTop - d.offsetTop) / d.offsetHeight; zoom = zoom > 1 ? 1 : 1.7; layout(); host.scrollTop = d.offsetTop + at * d.offsetHeight; look(); return zoom > 1; };
+  new ResizeObserver((_, o) => { if (!host.isConnected) return o.disconnect(); if (host.clientWidth === width || !host.clientWidth) return; const d = kids[Math.max(0, i)], at = (host.scrollTop - d.offsetTop) / d.offsetHeight; layout(); host.scrollTop = d.offsetTop + at * d.offsetHeight; look(); }).observe(host);
+  layout();
+}
+// the arrow keys turn the pages when nothing is being typed
+document.addEventListener('keydown', e => {
+  const h = over.hidden ? null : over.querySelector('.leaves'); if (!h?.step || focus || e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const d = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key]; if (d) { e.preventDefault(); h.step(d); }
+});
 async function officialBook(subject) {
-  const { key, sections } = ask('official', { subject }), topic = q?.topicId, here = sections.find(s => topic && s.topics.includes(topic));
+  const { key, sections, pages } = ask('official', { subject }), topic = q?.topicId, here = sections.find(s => topic && s.topics.includes(topic));
   over.hidden = false; over.className = 'book';
-  over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close booklet">✕</button><b>Formula booklet</b></div>${kinds(true)}
-  <div class="turn"><select class="entry" aria-label="Section">${sections.map(s => `<option value="${s.page}">${s.name}</option>`).join('')}</select></div><div class="obody"><div class="vhost"><p class="muted pad16">Opening…</p></div></div>`;
+  over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close booklet">✕</button><b>Formula booklet</b><small class="count muted"></small><button class="zoom" hidden>Zoom</button></div>${kinds(true)}
+  <div class="turn"><button class="icon" data-step="-1" aria-label="Previous page">‹</button><select class="entry" aria-label="Section">${sections.map(s => `<option value="${s.page}">${s.name}</option>`).join('')}</select><button class="icon" data-step="1" aria-label="Next page">›</button></div><div class="obody leaves"><p class="muted pad16">Opening…</p></div>`;
   over.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { put('bookkind', b.dataset.kind); booklet(subject); });
-  const host = over.querySelector('.vhost'), sel = over.querySelector('select');
+  const host = over.querySelector('.leaves'), sel = over.querySelector('select'), z = over.querySelector('.zoom'), steps = over.querySelectorAll('[data-step]');
   if (!native && !get('storekey') && !(await db.keys('files')).includes(key)) { host.innerHTML = '<div class="pad16"><p>To use the official booklet, connect your papers first: open <b>Papers</b> and follow the steps there. The typed one works without it.</p></div>'; return; }
-  const mark = n => { put('officialat' + subject, n); const s = sections.filter(s => s.page <= n).pop(); if (s) sel.value = s.page; };
+  const mark = (n, i, of) => { put('officialat' + subject, n); const s = sections.filter(s => s.page <= n).pop(); if (s) sel.value = s.page; over.querySelector('.count').textContent = `${i + 1} of ${of}`; steps[0].disabled = i === 0; steps[1].disabled = i === of - 1; };
   const from = here?.page ?? get('officialat' + subject) ?? 1;
-  await viewer(host, key, from, { onpage: mark }); mark(from);
-  sel.onchange = () => host.goto?.(+sel.value);
+  await leaves(host, key, pages, mark); if (!host.goto) return;
+  host.goto(from); z.hidden = false; z.onclick = () => z.classList.toggle('on', host.zoom());
+  steps.forEach(b => b.onclick = () => host.step(+b.dataset.step));
+  sel.onchange = () => { host.goto(+sel.value); sel.blur(); };
 }
 function booklet(subject) {
   const { pages } = ask('book', { subject }); if (!pages.length) return;
@@ -585,13 +628,14 @@ function books() {
 }
 // one chapter, in the page or beside a question
 function chapterIn(host, id, at, keepPlace) {
-  const c = ask('chapter', { id }); if (!c) return;
+  const c = ask('chapter', { id }); if (!c) return; host.chapter = id;
   host.innerHTML = `<div class="read"><details class="card toc"><summary>In this chapter</summary>${c.sections.map((s, i) => `<button class="item" data-sec="${i}"><span></span><span>${s.name}</span></button>`).join('')}</details>${c.sections.map((s, i) => `<section data-s="${i}"><h2>${s.name}</h2>${s.html}</section>`).join('')}</div>`;
   const go = i => { const s = host.querySelector(`[data-s="${i}"]`); if (s) host.scrollTop += s.getBoundingClientRect().top - host.getBoundingClientRect().top - 4; };
   host.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { host.querySelector('.toc').open = false; go(b.dataset.sec); });
   host.scrollTop = 0; if (at) go(at);
   let wait; host.onscroll = !keepPlace ? null : () => { clearTimeout(wait); wait = setTimeout(() => {
     if (!host.querySelector('.read')) return host.onscroll = null;
+    if (host.chapter !== id) return;
     const top = host.getBoundingClientRect().top + 80; let n = 0; host.querySelectorAll('[data-s]').forEach((s, i) => { if (s.getBoundingClientRect().top <= top) n = i; }); put('reading', { id, at: n }); }, 200); };
   return c;
 }
@@ -633,7 +677,7 @@ async function openPaper(id) {
   top_.innerHTML = `<button class="icon" data-tab="papers" aria-label="Back">‹</button><div class="mid"><b>${p.name}</b><small>${p.when}</small></div>`;
   const hasQ = have.has(id + '-q') || fetchable(p.q), hasM = have.has(id + '-m') || fetchable(p.m);
   page.innerHTML = `<div class="card"><span class="big">${p.marks} marks, ${p.minutes} minutes</span><p class="muted">${p.calculator ? 'You can use a calculator and the formula booklet.' : 'No calculator is allowed in this paper, so there isn’t one here.'}</p></div>
-  ${hasQ ? `<button class="btn" data-start="${id}">${rec && !rec.finished ? (rec.marking ? 'Carry on marking' : 'Carry on') : 'Start'}</button>${rec ? `<button class="btn quiet" data-restart="${id}" style="margin-top:10px">Start again</button>` : ''}` : ''}
+  ${hasQ ? `<button class="btn" data-start="${id}">${!rec ? 'Start' : rec.finished ? 'See your answers and marks' : rec.marking ? 'Carry on marking' : 'Carry on'}</button>${rec ? `<button class="btn quiet" data-restart="${id}" style="margin-top:10px">Start again</button>` : ''}` : ''}
   ${hasQ ? '' : `<h2>Question paper</h2>${getFile(id + '-q', p.q, p.board, p.fetches && p.q)}`}
   ${hasM ? '' : `<h2>Mark scheme</h2>${p.m || !p.fetches ? getFile(id + '-m', p.m, p.board, p.fetches && p.m) : '<p class="muted">Pearson’s list doesn’t have one for this paper.</p>'}`}`;
   page.again = () => openPaper(id);
@@ -644,10 +688,10 @@ async function startPaper(id, fresh) {
   if (fresh) for (const k of await db.keys('working')) if (String(k).startsWith(`p:${id}:`)) await db.del('working', k);
   if (!p.parts.length) p.parts = Array.from({ length: r?.count ?? 10 }, (_, i) => ({ label: String(i + 1), marks: null, page: 2 }));
   r ??= { left: p.minutes * 60, at: 0, text: {}, choice: {}, got: {}, inks: {}, pages: {}, mpage: 1 };
-  if (r.finished) r = { ...r, finished: false, marking: true };
+  if (r.finished) r.marking = true;
   P = { p, r, side: r.marking ? 'm' : 'q' };
   P.hasM = fetchable(p.m) || (await haveFiles()).includes(id + '-m');
-  put('papersdone', { ...get('papersdone'), [id]: 'open' });
+  if (!r.finished) put('papersdone', { ...get('papersdone'), [id]: 'open' });
   gotoPart(r.at); stopClock();
   if (!r.marking) clock = setInterval(() => { if (document.hidden) return; r.left--; const t = $('#clock'); if (t) { t.textContent = time(r.left); t.classList.toggle('late', r.left < 300); } if (r.left === 300) toast('5 minutes left'); if (r.left === 0) toast('Time’s up. You can carry on, but the clock will show how far over you are'); if (r.left % 15 === 0) keepPaper(); }, 1000);
 }
@@ -675,7 +719,7 @@ function giveMark(part, g, n) {
 const time = s => `${s < 0 ? '+' : ''}${Math.floor(Math.abs(s) / 60)}:${String(Math.abs(s) % 60).padStart(2, '0')}`;
 const keepPaper = () => P && db.put('papers', P.p.id, P.r);
 function gotoPart(i) {
-  const { p, r } = P; clearTimeout(timer); r.at = Math.max(0, Math.min(p.parts.length - 1, i));
+  const { p, r } = P; clearTimeout(timer); if (q) keep(); r.at = Math.max(0, Math.min(p.parts.length - 1, i));
   const part = p.parts[r.at];
   begin({ paper: true, id: `p:${p.id}:${part.label}`, fields: [], subject: p.subject, calculator: p.calculator, secs: 0 }); keepPaper();
 }
@@ -705,7 +749,7 @@ function finishPaper() {
   if (p.parts[0].marks && left.length) return toast(`Still to mark: ${left.slice(0, 6).map(x => x.label).join(', ')}${left.length > 6 ? '…' : ''}`);
   const got = Object.values(r.got).reduce((a, b) => a + b, 0), lost = p.parts.filter(x => x.marks && r.got[x.label] < x.marks).map(x => `Q${x.label} (−${x.marks - r.got[x.label]})`);
   if (got > p.marks) return toast(`That’s more than ${p.marks} marks. Check what you’ve entered`);
-  ask('score', { id: p.id, marks: got, outOf: p.marks, lost: lost.length ? 'Lost marks on ' + lost.slice(0, 8).join(', ') : '' }); save();
+  ask('score', { id: p.id, again: !!r.finished, marks: got, outOf: p.marks, lost: lost.length ? 'Lost marks on ' + lost.slice(0, 8).join(', ') : '' }); save();
   r.finished = true; keepPaper(); put('papersdone', { ...get('papersdone'), [p.id]: `${got} of ${p.marks}` });
   q = null; focus = null; P = null; closeOver(); pad.hidden = true; tabs.hidden = false;
   const mc = p.parts.filter(x => x.answer), mcr = mc.filter(x => r.choice[x.label] === x.answer).length;
@@ -722,7 +766,7 @@ async function more() {
   ${["Maths and Further Maths booklet", "Physics booklet"].map((t, i) => `<button class="item" data-bookof="${i + 1}"><span></span><span>${t}</span><b class="muted">›</b></button>`).join('')}</div>
   <h2>Exams and cards</h2><div class="card"><button class="item" data-act="dates"><span></span><span>Exam dates</span><b class="muted">›</b></button><label class="item"><span></span><span>New cards a day<small>In each subject</small></span><input class="entry num" type="number" inputmode="numeric" data-set="newCards" value="${s.newCards}"></label></div>
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it. Use a copy to move it to or from your phone." : "Progress is only kept on this device. Save a copy now and then, or use one to move between your phone and computer."}</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
-  ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}<p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.8.0a</p>`;
+  ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}<p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.8.1a</p>`;
 }
 Object.assign(ACT, {
   connect: async b => {
@@ -784,7 +828,7 @@ document.addEventListener('change', async e => {
     const old = ask('state'), text = await files[0].text();
     const r = ask('start', { today: day(), seed: Date.now(), state: text });
     if (r.error) { ask('start', { today: day(), seed: Date.now(), state: old }); return toast('That isn’t a Revision progress file, so nothing changed'); }
-    if (old) put('progress-before', old); localStorage.removeItem('run'); save(); toast('Progress loaded'); return more();
+    if (old) put('progress-before', old); localStorage.removeItem('run'); localStorage.removeItem('test'); save(); toast('Progress loaded'); return more();
   }
   if (d.put) { try { await store(d.put, await files[0].arrayBuffer()); again(); } catch (x) { toast(x.message); } return; }
   if ('many' in d) {
@@ -804,8 +848,7 @@ document.addEventListener('input', e => {
 function written(sub, id) {
   const w = ask("written", id ? { id } : sub == null ? {} : { subject: +sub });
   if (w.none) return toast("No written questions are due. Try another subject");
-  const kept = get("writing");
-  begin({ written: true, wid: w.id, w, id: "wr:" + w.id, fields: [], subject: w.subject, topicId: w.topicId, calculator: w.calculator, answer: kept?.id === w.id ? kept.text ?? "" : "", ticks: [], secs: 0 });
+  begin({ written: true, wid: w.id, w, id: "wr:" + w.id, fields: [], subject: w.subject, topicId: w.topicId, calculator: w.calculator, answer: drafts()[w.id] ?? "", ticks: [], secs: 0 });
 }
 const SYMBOLS = ["²", "³", "√", "π", "×", "÷", "±", "≤", "≥", "≠", "≈", "∝", "⇒", "∴", "→", "∫", "Σ", "Δ", "θ", "λ", "μ", "σ", "ω", "ρ", "Ω", "°"];
 function writtenScreen() {
@@ -835,14 +878,14 @@ function dates() {
   page.innerHTML = `<p class="muted">Check these against your own timetable.</p><div class="card">${ask("exams").map(p => `<label class="item">${dot(p.subject)}<span>${p.name}</span><input class="entry date" type="date" data-exam="${p.id}" value="${p.date}"></label>`).join("")}</div>`;
 }
 function newCard() {
-  top_.innerHTML = `<button class="icon" data-tab="cards" aria-label="Back">‹</button><h1>New card</h1>`; page.scrollTop = 0;
+  top_.innerHTML = `<button class="icon" ${cardSub == null ? 'data-tab="cards"' : `data-cardsub="${cardSub}"`} aria-label="Back">‹</button><h1>New card</h1>`; page.scrollTop = 0;
   const s = ask("topics");
   page.innerHTML = `<label class="field"><span>Topic</span><select class="entry" id="ct">${s.map((x, i) => cardSub != null && cardSub !== i ? "" : `<optgroup label="${SUBJECTS[i]}">${x.topics.map(t => `<option value="${t.id}">${t.name}</option>`).join("")}</optgroup>`).join("")}</select></label><label class="field"><span>Front</span><textarea class="entry" rows="3" id="cf"></textarea></label><label class="field"><span>Back</span><textarea class="entry" rows="4" id="cb"></textarea></label><button class="btn" data-act="addcard">Add card</button>`;
 }
 Object.assign(ACT, {
   written: b => written(b.dataset.sub), tests, mistakes, dates, newcard: newCard,
   wmark: () => { q.marking = true; focus = null; question(); page.querySelector("h2").scrollIntoView({ block: "start" }); },
-  wdone: () => { ask("logWritten", { id: q.wid, got: q.ticks.filter(Boolean).length, secs: Math.round(secs()) }); save(); db.del("working", q.id); localStorage.removeItem("writing"); toast("Saved"); show("practice"); },
+  wdone: () => { ask("logWritten", { id: q.wid, got: q.ticks.filter(Boolean).length, secs: Math.round(secs()) }); save(); db.del("working", q.id); draft(q.wid, ""); toast("Saved"); show("practice"); },
   handin: () => { if (!confirm("Hand in your test?")) return; keep(); const t = get("test"); stopClock(); localStorage.removeItem("test"); const v = ask("handin", { secs: t?.used ?? 0 }); save(); begin(v).then(() => toast(`${+v.total.got.toFixed(1)} of ${v.total.outOf} marks. Go through them to see where you lost marks`)); },
   addcard: () => { const r = ask("addCard", { topic: $("#ct").value, front: $("#cf").value, back: $("#cb").value }); if (r.error) return toast(r.error); save(); toast("Card added"); newCard(); },
 });
