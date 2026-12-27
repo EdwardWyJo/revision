@@ -50,7 +50,7 @@ input.entry{font-size:18px;color:inherit;outline:0}.entry .ph{color:var(--muted)
 .opt{display:flex;gap:12px;align-items:center;width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 13px;margin-bottom:8px}.opt.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .work{border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:0 0 16px;overflow:hidden}
 .work .head{display:flex;align-items:center;padding:4px 6px 4px 14px;gap:4px;min-height:48px}.work .head b{flex:1}
-.seg{display:flex;background:var(--side);border-radius:10px;padding:3px}.seg button{padding:7px 16px;border-radius:8px;min-height:38px}.seg .on{background:var(--surface);font-weight:600;box-shadow:0 1px 2px #0003}
+.wideseg{flex:1}.wideseg button{flex:1}.seg{display:flex;background:var(--side);border-radius:10px;padding:3px}.seg button{padding:7px 16px;border-radius:8px;min-height:38px}.seg .on{background:var(--surface);font-weight:600;box-shadow:0 1px 2px #0003}
 .lines{border-top:1px solid var(--line)}
 .ln{display:flex;align-items:center;min-height:46px;width:100%;padding:6px 14px;border-bottom:1px solid var(--line);overflow-x:auto;font-size:18px;scrollbar-width:none}.ln.on{background:color-mix(in srgb,var(--accent) 9%,transparent)}
 .tools{display:flex;gap:4px;padding:4px 6px;align-items:center;overflow-x:auto}.tools button{min-height:42px;padding:6px 9px;border-radius:10px;color:var(--accent);white-space:nowrap}.tools .on{background:var(--side);font-weight:600}

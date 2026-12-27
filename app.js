@@ -12,7 +12,13 @@ function ask(op, more = {}) {
 const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 const day = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const save = () => localStorage.setItem('progress', ask('state'));
+// inside the Windows program, progress and papers are files in its own folder
+const native = location.hostname === 'revision.localhost';
+let sent = Promise.resolve();
+const save = () => {
+  const s = ask('state'); if (!native) return localStorage.setItem('progress', s);
+  sent = sent.then(() => fetch('/local/progress', { method: 'POST', body: s })).then(r => { if (!r.ok) throw 0; }).catch(() => toast('Your progress couldn’t be saved. Check the Revision folder isn’t read-only'));
+};
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const SUBJECTS = ['Maths', 'Further Maths', 'Physics', 'Computer Science'];
 const dot = s => `<i class="dot" style="--c:var(--s${s})"></i>`;
@@ -277,10 +283,35 @@ const db = {
 function toast(t) { document.querySelector('.toast')?.remove(); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 4500); }
 
 // ---- PDFs
+// the Windows program fetches a paper itself when it isn't in the folder yet
+const fetchable = u => native && u && !u.includes('ocr.org.uk');
+// on the web, papers come from the owner's private store, opened with a key kept only on this device
+const STORE = `https://api.github.com/repos/${location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : 'edwardwyjo'}/revision-papers/contents/`;
+async function cloud(path, kind, key = get('storekey')) {
+  const r = await fetch(STORE + path, { headers: { Authorization: 'Bearer ' + key, Accept: `application/vnd.github.${kind}+json` }, cache: 'no-store' });
+  if (!r.ok) throw Error(r.status === 401 ? 'GitHub didn’t accept that key. It may have run out' : r.status === 404 ? 'That key can’t open revision-papers. Check you chose that repository' : r.status === 403 ? 'That key isn’t allowed to read files. Check Contents is set to read-only' : 'GitHub didn’t answer. Try again soon');
+  return r;
+}
+async function cloudList(key) {
+  const l = (await (await cloud('', 'object', key)).json()).entries.map(f => f.name).filter(f => /\.pdf$/.test(f)).map(f => f.slice(0, -4));
+  put('storelist', l); return l;
+}
+async function haveFiles() {
+  const k = await db.keys('files');
+  return native ? [...k, ...await (await fetch('/local/papers')).json()] : get('storekey') ? [...k, ...get('storelist') ?? []] : k;
+}
+async function paperBytes(key) {
+  if (native) { const r = await fetch('/local/paper/' + key).catch(() => null); if (r?.ok) return r.arrayBuffer(); }
+  const kept = await db.get('files', key); if (kept || native || !get('storekey')) return kept;
+  try { const b = await (await cloud(key + '.pdf', 'raw')).arrayBuffer(); await store(key, b); return b; }
+  catch (e) { toast(e instanceof TypeError ? 'You’re offline, and this one isn’t on this device yet' : e.message); return null; }
+}
+const KEYPAGE = 'https://github.com/settings/personal-access-tokens/new?name=Revision+papers&description=Lets+the+Revision+app+read+my+papers&expires_in=366&contents=read';
+const connect = () => `<h2>Get your papers</h2><div class="card"><p>Do this once on this device. After that, every paper opens with nothing to import.</p><ol class="steps"><li><a href="${KEYPAGE}" target="_blank" rel="noopener">Make a key on GitHub</a>, signed in as yourself</li><li>Under Repository access, choose <b>Only select repositories</b>, then <b>revision-papers</b></li><li>Check Contents says <b>Read-only</b>, generate the key and copy it</li><li>Paste it here:</li></ol><input class="entry" type="password" data-key placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Key"><button class="btn" data-act="connect" style="margin-top:10px">Connect</button><p class="muted" style="margin-top:10px">The key stays on this device and can only read that one private repository.</p></div>`;
 let pdfCode; const docs = new Map();
 async function openDoc(key) {
   if (docs.has(key)) return docs.get(key);
-  const bytes = await db.get('files', key); if (!bytes) return null;
+  const bytes = await paperBytes(key); if (!bytes) return null;
   pdfCode ??= WebAssembly.compileStreaming(fetch('pdf.wasm'));
   const e = (await WebAssembly.instantiate(await pdfCode)).exports, b = new Uint8Array(bytes), p = e.alloc(b.length);
   new Uint8Array(e.memory.buffer, p, b.length).set(b);
@@ -428,17 +459,33 @@ function plot(g) {
   <path class="ax" d="M0 ${ay}H${W}M${ax} 0V${H}"/><g clip-path="url(#gc)">${g.curves.map((c, i) => `<path class="cv c${i}" d="${c.map(p => 'M' + p.map(([x, y]) => `${X(x).toFixed(1)} ${Math.max(-900, Math.min(1200, Y(y))).toFixed(1)}`).join('L')).join('')}"/>`).join('')}
   ${g.points.map(([x, y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="3.5"/>`).join('')}</g></svg>`;
 }
+const kinds = official => `<div class="turn"><div class="seg wideseg"><button data-kind="typed" class="${official ? '' : 'on'}">Typed</button><button data-kind="official" class="${official ? 'on' : ''}">Official</button></div></div>`;
+async function officialBook(subject) {
+  const { key, sections } = ask('official', { subject }), topic = q?.topicId, here = sections.find(s => topic && s.topics.includes(topic));
+  over.hidden = false; over.className = 'book';
+  over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close booklet">✕</button><b>Formula booklet</b></div>${kinds(true)}
+  <div class="turn"><select class="entry" aria-label="Section">${sections.map(s => `<option value="${s.page}">${s.name}</option>`).join('')}</select></div><div class="obody"><div class="vhost"><p class="muted pad16">Opening…</p></div></div>`;
+  over.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { put('bookkind', b.dataset.kind); booklet(subject); });
+  const host = over.querySelector('.vhost'), sel = over.querySelector('select');
+  if (!native && !get('storekey') && !(await db.keys('files')).includes(key)) { host.innerHTML = '<div class="pad16"><p>To use the official booklet, connect your papers first: open <b>Papers</b> and follow the steps there. The typed one works without it.</p></div>'; return; }
+  const mark = n => { put('officialat' + subject, n); const s = sections.filter(s => s.page <= n).pop(); if (s) sel.value = s.page; };
+  const from = here?.page ?? get('officialat' + subject) ?? 1;
+  await viewer(host, key, from, { onpage: mark }); mark(from);
+  sel.onchange = () => host.goto?.(+sel.value);
+}
 function booklet(subject) {
   const { pages } = ask('book', { subject }); if (!pages.length) return;
+  if (get('bookkind') === 'official') return officialBook(subject);
   over.hidden = false; over.className = 'book';
   const topic = q?.topicId, here = pages.findIndex(p => topic && p.topics.includes(topic));
   let i = here >= 0 ? here : Math.max(0, pages.findIndex(p => p.name === get('bookat' + subject)));
-  over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close booklet">✕</button><b>Formula booklet</b></div>
+  over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close booklet">✕</button><b>Formula booklet</b></div>${kinds(false)}
   <div class="turn"><button class="icon" data-turn="-1" aria-label="Previous page">‹</button><select class="entry" aria-label="Page">${pages.map((p, n) => `<option value="${n}">${p.name}</option>`).join('')}</select><button class="icon" data-turn="1" aria-label="Next page">›</button></div>
   <div class="turn"><input class="entry" type="search" placeholder="Search the booklet" aria-label="Search the booklet"></div><div class="obody pad16"></div>`;
   const body = over.querySelector('.obody'), sel = over.querySelector('select'), find = over.querySelector('input');
   const plain = document.createElement('div'), words = pages.map(p => p.blocks.map(b => { plain.innerHTML = b; return (p.name + ' ' + plain.textContent).toLowerCase(); }));
   const go = n => { i = Math.max(0, Math.min(pages.length - 1, n)); find.value = ''; sel.value = i; body.innerHTML = `<h2>${pages[i].name}</h2>` + pages[i].blocks.join(''); body.scrollTop = 0; put('bookat' + subject, pages[i].name); over.querySelectorAll('[data-turn]').forEach(b => b.disabled = +b.dataset.turn < 0 ? i === 0 : i === pages.length - 1); };
+  over.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { put('bookkind', b.dataset.kind); booklet(subject); });
   sel.onchange = () => go(+sel.value);
   over.querySelectorAll('[data-turn]').forEach(b => b.onclick = () => go(i + +b.dataset.turn));
   find.oninput = () => {
@@ -454,30 +501,32 @@ function booklet(subject) {
 }
 const getFile = (key, url, board, fetches) => fetches
   ? `<button class="btn" data-fetch="${key}" data-url="${url}">Download from ${board}</button>`
+  : native && url ? `<p class="muted">OCR only gives papers to a person using a browser. This opens it there. Save it to Downloads, and it appears here by itself.</p><button class="btn" data-byhand="${key}">Get it from ${board}</button>`
   : `<ol class="steps"><li>${url ? `<a href="${url}" target="_blank" rel="noopener">Open it on ${board}’s site</a>` : `Find it on <a href="https://www.ocr.org.uk/qualifications/as-and-a-level/computer-science-h046-h446-from-2015/assessment/" target="_blank" rel="noopener">${board}’s past paper page</a>`}</li><li>Tap Share, then Save to Files</li><li><label class="btn quiet">Choose the file<input type="file" accept="application/pdf,.pdf" data-put="${key}" hidden></label></li></ol>`;
 
 // ---- Papers
 let psub = get('psub') ?? 0, clock;
 const stopClock = () => { clearInterval(clock); clock = null; };
 async function papers() {
-  const list = ask('papers', { subject: psub }), have = new Set(await db.keys('files')), done = get('papersdone') ?? {};
+  const list = ask('papers', { subject: psub }), have = new Set(await haveFiles()), done = get('papersdone') ?? {};
   if (tab !== 'papers' || q) return;
   top_.innerHTML = '<h1>Papers</h1>';
   const scores = ask('scores');
-  const got = [...have].filter(k => /-q$/.test(k)).length, setup = got < 40;
-  const addBox = `<h2>${setup ? "Set up past papers once" : "Add more papers"}</h2><div class="card">${setup ? `<p>Choose <b>All papers.zip</b> and every paper in it is added here for good, with nothing else to import.</p><p class="muted">On your computer it’s in the Revision folder, inside papers. To use it on your phone, send it there first, for example with iCloud Drive or a cable. The exam boards own these papers, so they can’t be put on this public site.</p>` : `<p class="muted">Choose PDFs or a zip. They’re recognised by name, so don’t rename them.</p>`}<label class="btn ${setup ? "" : "quiet"}"><span data-saying>${setup ? "Choose All papers.zip" : "Choose files"}</span><input type="file" accept=".zip,application/zip,application/pdf,.pdf" multiple data-many hidden></label></div>`;
+  const missing = list.some(b => b.papers.some(p => !p.fetched && !have.has(p.id + '-q')));
+  const got = [...have].filter(k => /-q$/.test(k)).length, setup = !native && !get('storekey') && got < 40;
+  const addBox = `<h2>${setup ? "Or add files yourself" : "Add more papers"}</h2><div class="card"><p class="muted">Choose PDFs or a zip. They’re recognised by name, so don’t rename them.</p><label class="btn quiet"><span data-saying>Choose files</span><input type="file" accept=".zip,application/zip,application/pdf,.pdf" multiple data-many hidden></label></div>`;
   page.innerHTML = `<div class="chips">${SUBJECTS.map((s, i) => `<button data-psub="${i}" class="${i === psub ? 'on' : ''}">${s}</button>`).join('')}</div>
-  ${setup ? addBox : ""}
-  ${list.map(b => `<h2>${b.name} <small>${b.marks} marks, ${b.minutes} min</small></h2><div class="card">${b.papers.map(p => `<button class="item" data-paper="${p.id}"><span></span><span>${p.when}<small>${done[p.id] === 'open' ? 'Started' : done[p.id] ? done[p.id] : have.has(p.id + '-q') ? 'Ready' : p.hasQuestions ? 'Not added yet' : 'You’ll need to find the question paper'}</small></span><b class="muted">›</b></button>`).join('')}</div>`).join('')}
-  ${setup ? "" : addBox}
+  ${setup ? connect() : ""}
+  ${list.map(b => `<h2>${b.name} <small>${b.marks} marks, ${b.minutes} min</small></h2><div class="card">${b.papers.map(p => `<button class="item" data-paper="${p.id}"><span></span><span>${p.when}<small>${done[p.id] === 'open' ? 'Started' : done[p.id] ? done[p.id] : have.has(p.id + '-q') || (native && p.fetched) ? 'Ready' : p.hasQuestions ? 'Not added yet' : 'You’ll need to find the question paper'}</small></span><b class="muted">›</b></button>`).join('')}</div>`).join('')}
+  ${(native && !missing) || get("storekey") ? "" : addBox}
   ${scores.length ? `<h2>Your scores</h2><div class="card">${scores.map(s => `<div class="item">${dot(s.subject)}<span>${s.name}<small>${s.series}${s.lost ? '. ' + s.lost : ''}</small></span><b>${s.marks}/${s.outOf}</b></div>`).join('')}</div>` : ''}`;
 }
 async function openPaper(id) {
-  const p = ask('paper', { id }), have = new Set(await db.keys('files'));
+  const p = ask('paper', { id }), have = new Set(await haveFiles());
   const rec = await db.get('papers', id);
   tabs.hidden = true; page.scrollTop = 0; q = null;
   top_.innerHTML = `<button class="icon" data-tab="papers" aria-label="Back">‹</button><div class="mid"><b>${p.name}</b><small>${p.when}</small></div>`;
-  const hasQ = have.has(id + '-q'), hasM = have.has(id + '-m');
+  const hasQ = have.has(id + '-q') || fetchable(p.q), hasM = have.has(id + '-m') || fetchable(p.m);
   page.innerHTML = `<div class="card"><span class="big">${p.marks} marks, ${p.minutes} minutes</span><p class="muted">${p.calculator ? 'You can use a calculator and the formula booklet.' : 'No calculator is allowed in this paper, so there isn’t one here.'}</p></div>
   ${hasQ ? `<button class="btn" data-start="${id}">${rec && !rec.finished ? (rec.marking ? 'Carry on marking' : 'Carry on') : 'Start'}</button>${rec ? `<button class="btn quiet" data-restart="${id}" style="margin-top:10px">Start again</button>` : ''}` : ''}
   ${hasQ ? '' : `<h2>Question paper</h2>${getFile(id + '-q', p.q, p.board, p.fetches && p.q)}`}
@@ -492,7 +541,7 @@ async function startPaper(id, fresh) {
   r ??= { left: p.minutes * 60, at: 0, text: {}, choice: {}, got: {}, inks: {}, pages: {}, mpage: 1 };
   if (r.finished) r = { ...r, finished: false, marking: true };
   P = { p, r, side: r.marking ? 'm' : 'q' };
-  P.hasM = (await db.keys('files')).includes(id + '-m');
+  P.hasM = fetchable(p.m) || (await haveFiles()).includes(id + '-m');
   put('papersdone', { ...get('papersdone'), [id]: 'open' });
   gotoPart(r.at); stopClock();
   if (!r.marking) clock = setInterval(() => { if (document.hidden) return; r.left--; const t = $('#clock'); if (t) { t.textContent = time(r.left); t.classList.toggle('late', r.left < 300); } if (r.left === 300) toast('5 minutes left'); if (r.left === 0) toast('Time’s up. You can carry on, but the clock will show how far over you are'); if (r.left % 15 === 0) keepPaper(); }, 1000);
@@ -540,16 +589,29 @@ function finishPaper() {
 
 // ---- More
 async function more() {
-  const s = ask('settings'), n = (await db.keys('files')).length;
+  const s = ask('settings'), n = new Set(native ? await haveFiles() : await db.keys('files')).size;
   if (tab !== 'more' || q) return;
   top_.innerHTML = '<h1>More</h1>';
   page.innerHTML = `<div class="card"><button class="item" data-act="calc"><span></span><span>Calculator<small>For Maths, Further Maths and Physics</small></span><b class="muted">›</b></button>
   ${["Maths and Further Maths booklet", "Physics booklet"].map((t, i) => `<button class="item" data-bookof="${i + 1}"><span></span><span>${t}</span><b class="muted">›</b></button>`).join('')}</div>
   <h2>Your day</h2><div class="card"><button class="item" data-act="dates"><span></span><span>Exam dates</span><b class="muted">›</b></button><label class="item"><span></span><span>Minutes a day</span><input class="entry num" type="number" inputmode="numeric" data-set="minutes" value="${s.minutes}"></label><label class="item"><span></span><span>New cards a day</span><input class="entry num" type="number" inputmode="numeric" data-set="newCards" value="${s.newCards}"></label></div>
-  <h2>Your progress</h2><div class="card"><p class="muted">Progress is only kept on this device. Save a copy now and then, or use one to move between your phone and computer.</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
-  <p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this phone.` : ''}</p><p class="muted">Version 0.4.0a</p>`;
+  <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it. Use a copy to move it to or from your phone." : "Progress is only kept on this device. Save a copy now and then, or use one to move between your phone and computer."}</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
+  ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 140 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : ""}<p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.5.0a</p>`;
 }
 Object.assign(ACT, {
+  connect: async b => {
+    const k = page.querySelector('[data-key]').value.trim(); if (!k) return toast('Paste the key first');
+    b.disabled = true; b.textContent = 'Checking…';
+    try { const l = await cloudList(k); put('storekey', k); navigator.storage?.persist?.(); toast(`Connected. ${l.filter(x => /-[qm]$/.test(x)).length} papers and mark schemes are ready`); papers(); }
+    catch (e) { b.disabled = false; b.textContent = 'Connect'; toast(e instanceof TypeError ? 'Check you’re online, then try again' : e.message); }
+  },
+  disconnect: () => { if (!confirm('Remove the key from this device? Papers already on it stay.')) return; localStorage.removeItem('storekey'); localStorage.removeItem('storelist'); more(); },
+  keepall: async b => {
+    let l; try { l = await cloudList(); } catch (e) { return toast(e instanceof TypeError ? 'Check you’re online, then try again' : e.message); }
+    const have = new Set(await db.keys('files')), want = l.filter(k => !have.has(k)); let n = 0; b.disabled = true;
+    for (const k of want) { b.textContent = `Saving ${++n} of ${want.length}…`; try { await store(k, await (await cloud(k + '.pdf', 'raw')).arrayBuffer()); } catch { toast('That stopped part way. What’s saved so far is kept'); break; } }
+    if (b.isConnected) more();
+  },
   calc: () => calculator(), shut: closeOver, book: () => booklet(q.subject), plist: paperList,
   useans: () => { if (q && focus) { ask('useAnswer', { entry: focus }); closeOver(); refresh(); stash(); } },
   pmark: () => { if (!confirm('Finish the paper and start marking?')) return; stopClock(); P.r.marking = true; P.side = 'm'; closeOver(); gotoPart(0); },
@@ -576,6 +638,11 @@ document.addEventListener('click', async e => {
   else if (d.deck) startCards({ topic: d.deck });
   else if (d.deckall) startCards({ all: true, subject: +(get("cardsub") ?? 0) });
   else if (d.bookof) booklet(+d.bookof);
+  else if (d.byhand) {
+    const r = await fetch('/local/by-hand/' + d.byhand, { method: 'POST' }).catch(() => null); if (!r?.ok) return toast('That couldn’t be opened');
+    b.textContent = 'Waiting for you to save it…';
+    while (b.isConnected) { if ((await haveFiles()).includes(d.byhand)) { toast('Added'); again(); break; } await new Promise(k => setTimeout(k, 1000)); }
+  }
   else if (d.fetch) { b.disabled = true; b.textContent = 'Downloading…'; try { await download(d.fetch, d.url); again(); } catch { b.disabled = false; b.textContent = "Try again"; toast("That didn’t download. Check you’re online, or save it by hand"); if (!b.nextElementSibling?.matches(".steps")) b.insertAdjacentHTML("afterend", `<p class="muted">Or save it by hand:</p>` + getFile(d.fetch, d.url, "Pearson", false)); } }
 });
 document.addEventListener('change', async e => {
@@ -583,7 +650,7 @@ document.addEventListener('change', async e => {
   const files = [...i.files]; i.value = '';
   if ('import' in d) {
     if (!files[0] || !confirm('Replace the progress on this device with this copy?')) return;
-    const old = localStorage.getItem('progress'), text = await files[0].text();
+    const old = ask('state'), text = await files[0].text();
     const r = ask('start', { today: day(), seed: Date.now(), state: text });
     if (r.error) { ask('start', { today: day(), seed: Date.now(), state: old }); return toast('That isn’t a Revision progress file, so nothing changed'); }
     if (old) put('progress-before', old); localStorage.removeItem('run'); save(); toast('Progress loaded'); return more();
@@ -660,7 +727,8 @@ document.addEventListener("input", e => { const d = e.target.dataset; if ("wtext
 document.addEventListener("change", e => { const d = e.target.dataset; if (d.tick) { q.ticks[+d.tick] = e.target.checked; page.querySelector("[data-act=wdone]").textContent = `Save ${Math.min(q.w.marks, q.ticks.filter(Boolean).length)} of ${plural(q.w.marks, "mark")}`; } if (d.exam && e.target.value) { ask("exams", { id: d.exam, date: e.target.value }); save(); } });
 
 const kept = get("run");
-const s = ask('start', { today: day(), seed: Date.now(), state: localStorage.getItem('progress'), run: kept?.run, at: kept?.at, title: kept?.title });
+const s = ask('start', { today: day(), seed: Date.now(), state: native ? (await (await fetch('/local/progress')).text()) || null : localStorage.getItem('progress'), run: kept?.run, at: kept?.at, title: kept?.title });
 if (s.error) page.textContent = s.error; else show('today');
 navigator.storage?.persist?.();
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+if (!native && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+if (!native && get('storekey')) cloudList().catch(() => {});
