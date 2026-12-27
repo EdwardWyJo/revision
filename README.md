@@ -13,7 +13,7 @@ A revision program for Windows and iPhone, written in Rust. It is an early alpha
 2. Tap Share, then **Add to Home Screen**.
 3. Open it from the new icon. After the first time it works offline.
 
-It has the questions, flashcards, written questions, timed tests, space for working, a calculator, the formula booklet and past papers. There is no calculator or formula booklet for Computer Science, because OCR does not allow one or give the other.
+It has the textbooks, questions, flashcards, written questions, timed tests, space for working, a calculator, the formula booklet and past papers. There is no calculator or formula booklet for Computer Science, because OCR does not allow one or give the other.
 
 Progress stays on the device. Use **More**, then **Save a copy**, to back it up or move it.
 
@@ -43,7 +43,7 @@ It needs 64-bit Windows 11, or Windows 10 with Microsoft Edge WebView2. It is no
 ## Using it
 
 1. Open **Practice** and mark each topic with what you have been taught and how sure you are of it. Topics marked "Not taught" stay out of your plan.
-2. Each day, work through the plan on **Today**: flashcards, mixed practice, then one written question.
+2. Each day, do the **Cards** for each subject you are working on, then some mixed questions and a written question from **Practice**. **Books** explains any topic you are stuck on, and **Exams** counts down to each paper.
 3. Go through **Questions you got wrong**, in **Practice**, every few days. A question leaves the list once you can do it.
 4. As the exams get closer, use **Timed test**, then do whole past papers in **Papers**. It keeps your scores.
 
@@ -75,7 +75,7 @@ The Windows program saves everything in the `data` folder next to it. Devices do
 
 - The questions, cards and mark schemes were written for this program. They are not official exam board material, so use real past papers as well.
 - The Pearson exam dates come from its final summer 2027 timetable. The AQA and OCR dates come from school timetables. Check all of them against your own timetable. You can change them in Settings.
-- The formula booklet was typed out for this program from the Pearson and AQA booklets. Check it against your school’s copy before you rely on it. OCR does not give one for Computer Science, so those formulae only appear in hints, solutions and flashcards.
+- The formula booklet was typed out for this program from the Pearson and AQA booklets. Check it against your school’s copy before you rely on it. OCR does not give one for Computer Science, so those formulae only appear in hints, solutions, flashcards and the Computer Science book.
 
 ## Changing it
 
