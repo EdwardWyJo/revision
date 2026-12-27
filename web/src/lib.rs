@@ -578,7 +578,7 @@ impl App {
         let (shift, alpha, deg, dec) = c.lights();
         let (tabs, tab) = c.tabs();
         json!({
-            "title": c.title(), "rows": rows, "shift": shift, "alpha": alpha, "deg": deg, "decimal": dec, "tabs": tabs, "tab": tab, "scroll": c.scroll(), "answer": c.answer().is_some(),
+            "title": c.title(), "rows": rows, "shift": shift, "alpha": alpha, "deg": deg, "decimal": dec, "complex": (["a+bi", "r∠θ", ""][c.complex() as usize]), "tabs": tabs, "tab": tab, "scroll": c.scroll(), "answer": c.answer().is_some(),
             "home": c.home().map(|h| json!({"at": h, "apps": calc::apps::APPS.iter().map(|a| json!([a.name, a.key])).collect::<Vec<_>>()})),
             "menu": c.menu().map(|x| json!({"title": x.title, "head": inline(&x.title), "at": x.at, "items": x.items.iter().map(|o| json!({"key": o.key, "label": inline(&o.label), "math": m(&o.latex), "value": inline(&o.value), "more": o.more})).collect::<Vec<_>>()})),
             "saved": c,

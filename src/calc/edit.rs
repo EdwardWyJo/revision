@@ -97,6 +97,8 @@ fn latex_of(t: &str) -> String {
         "nPr" => r"\text{P}".into(),
         "∠" => r"\angle ".into(),
         "→" => r"\to ".into(),
+        super::eval::TO_POLAR => r"\text{▶}r\angle \theta ".into(),
+        super::eval::TO_RECT => r"\text{▶}a+bi ".into(),
         _ if t.starts_with("k.") => super::constants::CONSTANTS.iter().find(|k| k.token == t).map_or(String::new(), |k| format!("{} ", k.latex)),
         _ if t.chars().count() > 1 => format!(r"\text{{{t}}}"),
         _ => t.into(),
@@ -310,7 +312,7 @@ fn operand(r: &[Item]) -> usize {
                 }
             }
             i = j;
-        } else if t.ends_with('(') || ["+", "−", "×", "÷", "=", ",", "→", "nCr", "nPr", "∠", "→"].contains(&t) {
+        } else if t.ends_with('(') || ["+", "−", "×", "÷", "=", ",", "→", "nCr", "nPr", "∠", super::eval::TO_POLAR, super::eval::TO_RECT].contains(&t) {
             break;
         } else if digit(i - 1) {
             while i > 0 && digit(i - 1) {

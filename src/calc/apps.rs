@@ -5,7 +5,8 @@
 use super::constants::CONSTANTS;
 use super::dist;
 use super::edit::{Editor, Item, Kind, Row as Line};
-use super::eval::{Ctx, Val};
+use super::eval::{Complex, Ctx, TO_POLAR, TO_RECT, Val};
+use super::exact::Exact;
 use super::num::{Mat, Num, Res, Saved, decimal, err};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -233,7 +234,25 @@ fn toks(s: &str) -> Line {
 /// A number as it would be typed, so an answer can go into another line.
 fn as_typed(n: &Num) -> Option<Line> {
     if !n.is_real() {
-        return None;
+        let (re, im) = n.parts();
+        let mut out = if re.is_zero() { vec![] } else { as_typed(&re)? };
+        let minus = Item::Tok("−".into());
+        let mut im = as_typed(&im)?;
+        let sum = im.iter().skip(1).any(|i| *i == minus || *i == Item::Tok("+".into()));
+        if sum {
+            im.insert(0, Item::Tok("(".into()));
+            im.push(Item::Tok(")".into()));
+        }
+        if !out.is_empty() && im[0] != minus {
+            out.push(Item::Tok("+".into()));
+        }
+        // 1i is written as i
+        if im.last() == Some(&Item::Tok("1".into())) && (im.len() == 1 || im.len() == 2 && im[0] == minus) {
+            im.pop();
+        }
+        out.append(&mut im);
+        out.push(Item::Tok("i".into()));
+        return Some(out);
     }
     let Some(terms) = n.ex.as_ref().map(|e| e.0.terms()).filter(|t| t.iter().all(|t| t.3 >= 0)) else { return Some(toks(&crate::fmt::plain(n.re))) };
     if terms.is_empty() {
@@ -268,12 +287,13 @@ const CATALOG: &[(&str, &[(&str, &str)])] = &[
     ("Numeric Calc", &[("GCD", "gcd("), ("LCM", "lcm("), ("Absolute Value", "abs"), ("Integer Part", "int("), ("Round Off", "rnd("), ("Percent", "%")]),
     ("Vector", &[("Vct A", "VctA"), ("Vct B", "VctB"), ("Dot Product", "dot("), ("Cross Product", "cross("), ("Vector Angle", "angle("), ("Unit Vector", "unit("), ("Magnitude", "abs")]),
     ("Matrix", &[("Mat A", "MatA"), ("Mat B", "MatB"), ("Mat C", "MatC"), ("Inverse", "⁻¹"), ("Determinant", "det("), ("Transpose", "trn(")]),
-    ("Complex Number", &[("Imaginary Unit", "i"), ("Argument", "arg("), ("Modulus", "abs"), ("Conjugate", "conj("), ("Real Part", "re("), ("Imaginary Part", "im("), ("Polar Form", "∠")]),
+    ("Complex Number", &[("Imaginary Unit", "i"), ("Argument", "arg("), ("Modulus", "abs"), ("Conjugate", "conj("), ("Real Part", "re("), ("Imaginary Part", "im("), ("Polar Form", "∠"), ("Convert to Polar", TO_POLAR), ("Convert to Rectangular", TO_RECT)]),
     ("Angle", &[("Degrees", "°"), ("Theta", "θ")]),
     ("Hyperbolic Calc", &[("sinh", "sinh("), ("cosh", "cosh("), ("tanh", "tanh("), ("Inverse sinh", "asinh("), ("Inverse cosh", "acosh("), ("Inverse tanh", "atanh(")]),
     ("Reciprocal Trig", &[("sec", "sec("), ("cosec", "cosec("), ("cot", "cot(")]),
     ("Powers and Logs", &[("Cube", "³"), ("Reciprocal", "⁻¹"), ("Constant e", "e"), ("Log to a Base", "logb")]),
 ];
+const COMPLEX: [&str; 3] = ["$a+bi$", r"$r\angle \theta$", "Real"];
 const TAILS: [&str; 4] = [r"P(X\le x)", r"P(l\le X\le u)", r"P(X\ge x)", "P(X=x)"];
 /// In the order they are listed, with the number each is stored as.
 const DISTRIBUTIONS: [(&str, usize); 5] = [("Binomial", 0), ("Poisson", 2), ("Geometric", 3), ("Normal", 1), ("Chi-squared", 4)];
@@ -512,8 +532,13 @@ impl Calc {
         id == "c" || id == "e" || self.typing
     }
 
+    /// The Complex Mode setting. It starts on a+bi, so that nothing has to be set first.
+    pub fn complex(&self) -> Complex {
+        [Complex::Rect, Complex::Polar, Complex::Real][self.pick("complex").min(2)]
+    }
+
     fn ctx(&self) -> Ctx {
-        let mut c = Ctx { deg: self.deg, ..Default::default() };
+        let mut c = Ctx { deg: self.deg, complex: self.complex(), ..Default::default() };
         c.seed.set(self.seed);
         c.vars = self.vars.iter().map(|(k, v)| (k.clone(), Num::load(*v))).collect();
         for m in 0..3 {
@@ -566,9 +591,11 @@ impl Calc {
         let (title, mut items): (&str, Vec<Opt>) = match name.as_str() {
             "settings" => ("Settings", vec![
                 sub("Angle", "angle", if self.deg { "Degree" } else { "Radian" }),
+                sub("Complex Mode", "complex", COMPLEX[self.pick("complex").min(2)]),
                 Opt { value: if self.decimal { "Off" } else { "On" }.into(), ..one("√π Result", "exact") },
             ]),
             "angle" => ("Angle", [("Degree", true), ("Radian", false)].iter().map(|(l, d)| Opt { value: if self.deg == *d { "✓" } else { "" }.into(), ..one(l, if *d { "deg" } else { "rad" }) }).collect()),
+            "complex" => ("Complex Mode", [2, 0, 1].iter().map(|i| tick(COMPLEX[*i], "complex", *i)).collect()),
             "vars" => ("Variable", vec![sub("Alpha", "alpha", ""), sub("Vector", "c.3", ""), sub("Matrix", "c.4", "")]),
             "alpha" => ("Alpha", std::iter::once("Ans".to_string()).chain(('A'..='Z').map(String::from)).chain(["θ".to_string()]).map(|l| {
                 let n = self.vars.get(letter(&l)).map_or(Num::int(0), |s| Num::load(*s));
@@ -655,7 +682,7 @@ impl Calc {
         // a setting steps back to the Settings menu, and the rest close everything
         if self.menus.first().is_none_or(|m| m.0 != "settings") {
             self.menus.clear();
-        } else if verb == "deg" || verb == "rad" {
+        } else if verb == "deg" || verb == "rad" || verb == "set" {
             self.menus.pop();
         }
         match verb {
@@ -920,7 +947,7 @@ impl Calc {
             self.fields.entry(now.clone()).or_default().end();
             self.typing = true;
         }
-        if now == "c" && self.field("c").is_empty() && ["+", "−", "×", "÷", "²", "³", "⁻¹", "pow", "!", "%", "→", "nCr", "nPr", "∠"].contains(&t) && self.vars.contains_key("Ans") {
+        if now == "c" && self.field("c").is_empty() && ["+", "−", "×", "÷", "²", "³", "⁻¹", "pow", "!", "%", "→", "nCr", "nPr", "∠", TO_POLAR, TO_RECT].contains(&t) && self.vars.contains_key("Ans") {
             // carry on from the last answer
             self.fields.entry("c".into()).or_default().token("Ans");
         }
@@ -1244,7 +1271,9 @@ impl Calc {
             // it only looks for what it can see in the range
             self.error = "More solutions may exist".into();
         }
-        self.past.push(Past { typed: e, exact: v.latex(true), decimal: v.latex(false), val: saved(&v), line: line_of(&v), form: (near || self.decimal) as u8 });
+        let c = self.ctx();
+        let (exact, decimal) = (c.write(&v, true, &e.row), c.write(&v, false, &e.row));
+        self.past.push(Past { typed: e, exact, decimal, val: saved(&v), line: line_of(&v), form: (near || self.decimal) as u8 });
         if self.past.len() > 30 {
             self.past.remove(0);
         }
@@ -1259,8 +1288,9 @@ impl Calc {
         for i in from..self.past.len() {
             let row = self.past[i].typed.row.clone();
             let v = self.line(&row)?;
+            let c = self.ctx();
             let p = &mut self.past[i];
-            (p.exact, p.decimal, p.val, p.line) = (v.latex(true), v.latex(false), saved(&v), line_of(&v));
+            (p.exact, p.decimal, p.val, p.line) = (c.write(&v, true, &row), c.write(&v, false, &row), saved(&v), line_of(&v));
         }
         Ok(())
     }
@@ -1338,7 +1368,7 @@ impl Calc {
         Row::Grid { head: head.iter().map(|s| s.to_string()).collect(), cells }
     }
     fn show(&self, n: &Num) -> String {
-        n.latex(!self.decimal)
+        Ctx { deg: self.deg, complex: self.complex(), ..Default::default() }.number(n, !self.decimal)
     }
 
     pub fn screen(&self) -> Vec<Row> {
@@ -1450,8 +1480,15 @@ impl Calc {
             if all.iter().all(Num::is_real) {
                 all.sort_by(|a, b| b.re.total_cmp(&a.re));
             }
+            let found = all.len();
+            if self.complex() == Complex::Real {
+                all.retain(Num::is_real);
+            }
             for (i, r) in all.iter().enumerate() {
                 v.push(Row::Out { label: format!("$x_{}$", i + 1), latex: self.show(r) });
+            }
+            if all.len() < found {
+                v.push(Row::Text { text: format!("{} of the solutions {} not real. To see {}, change Complex Mode in Settings.", found - all.len(), if found - all.len() == 1 { "is" } else { "are" }, if found - all.len() == 1 { "it" } else { "them" }) });
             }
             return Ok(());
         }
@@ -1699,6 +1736,7 @@ fn roots(c: &[Num]) -> Res<Vec<Num>> {
             }
         }
     }
+    let given = c.clone();
     // Durand–Kerner, all roots at once
     let plain = |x: &Num| Num { re: x.re, im: x.im, ex: None };
     let c: Vec<Num> = c.iter().map(plain).collect();
@@ -1721,6 +1759,18 @@ fn roots(c: &[Num]) -> Res<Vec<Num>> {
         }
     }
     for r in &mut z {
+        // a tidy exact number, if putting it back in the equation gives exactly 0.
+        // Repeated roots are found less precisely, so they need the wider search
+        let tidy = [1e-12, 1e-9, 1e-6].iter().find_map(|t| {
+            let e = Exact::within(r.re, *t).zip(Exact::within(r.im, *t))?;
+            let e = Num::exact(e.0).add(&Num::exact(e.1).mul(&Num::i()));
+            let v = given.iter().fold(Num::int(0), |a, k| a.mul(&e).add(k));
+            (v.is_zero() && v.ex.is_some()).then_some(e)
+        });
+        if let Some(e) = tidy {
+            *r = e;
+            continue;
+        }
         if r.im.abs() < 1e-7 * (1.0 + r.re.abs()) {
             *r = Num::about(r.re);
         }
@@ -1927,6 +1977,86 @@ mod tests {
         // polar form, in degrees from the settings menu
         keys(&mut c, "clear settings 1 1 back 2 shift 8 6 0 exe");
         assert_eq!(last(&c), "1+\\sqrt{3}i");
+    }
+
+    #[test]
+    fn complex_mode_and_conversions() {
+        let mut c = Calc::default();
+        // a new calculator needs nothing set first
+        keys(&mut c, "sqrt neg 9 exe");
+        assert_eq!(last(&c), "3i");
+        keys(&mut c, "1 + sqrt 3 right shift 9 exe");
+        assert_eq!(last(&c), "1+\\sqrt{3}i");
+        // Settings, Complex Mode, r∠θ, which steps back to Settings
+        keys(&mut c, "settings 2 3");
+        assert_eq!(c.menu().unwrap().title, "Settings");
+        assert_eq!(c.menu().unwrap().items[1].value, COMPLEX[1]);
+        keys(&mut c, "clear 1 + sqrt 3 right shift 9 exe");
+        assert_eq!(last(&c), "2\\angle \\frac{\\pi}{3}");
+        keys(&mut c, "settings 1 1 clear 1 + shift 9 exe");
+        assert_eq!(last(&c), "\\sqrt{2}\\angle 45");
+        keys(&mut c, "3 + 4 shift 9 exe format");
+        assert_eq!(last(&c), "5\\angle 53.13010235");
+        // Real, where only a complex number typed in gives a complex answer
+        keys(&mut c, "settings 2 1 clear sqrt neg 9 exe");
+        assert!(matches!(c.screen().last(), Some(Row::Error { text }) if text.starts_with("Non-Real ERROR")));
+        keys(&mut c, "clear ( 2 + shift 9 ) ² exe");
+        assert_eq!(last(&c), "3+4i");
+        let kept: Calc = serde_json::from_str(&serde_json::to_string(&c).unwrap()).unwrap();
+        assert_eq!(kept.complex(), Complex::Real);
+        // the two commands beat the setting, and carry on from the last answer
+        let mut c = Calc::default();
+        keys(&mut c, "2 + 2 shift 9 exe catalog 7 8 exe");
+        assert_eq!(last(&c), "2\\sqrt{2}\\angle \\frac{\\pi}{4}");
+        keys(&mut c, "settings 2 3 clear catalog 7 9 exe");
+        assert_eq!(last(&c), "2+2i");
+        // a complex answer can be stored, copied and used
+        let mut c = Calc::default();
+        keys(&mut c, "2 − shift 9 exe up ok down ( shift . ) ² exe");
+        assert_eq!(last(&c), "3-4i");
+        assert_eq!(c.answer().unwrap().linear(), "3-4i");
+        for (typed, want) in [("sqrt 3 right shift 9 − 1", "-1+√(3)i"), ("neg shift 9", "-i"), ("( 1 + sqrt 5 right ) shift 9", "(1+√(5))i"), ("shift 9 ÷ 2", "((1)/(2))i"), ("1 1 shift 9", "11i")] {
+            keys(&mut c, &format!("{typed} exe"));
+            assert_eq!(c.answer().unwrap().linear(), want, "{typed}");
+            let was = last(&c);
+            let row = c.answer().unwrap().row;
+            let v = c.line(&row).unwrap();
+            assert_eq!(v.latex(true), was, "{typed} copied back");
+        }
+    }
+
+    #[test]
+    fn complex_roots() {
+        let find = |c: &[i128]| roots(&c.iter().map(|n| Num::int(*n)).collect::<Vec<_>>()).unwrap().iter().map(|r| r.latex(true)).collect::<Vec<_>>();
+        assert_eq!(find(&[1, -4, 13]), ["2+3i", "2-3i"]);
+        assert_eq!(find(&[1, 0, 0, -1]), ["1", "-\\frac{1}{2}+\\frac{\\sqrt{3}}{2}i", "-\\frac{1}{2}-\\frac{\\sqrt{3}}{2}i"]);
+        // (x² − 4x + 5)(x² − 2x + 10), as in Core Pure
+        assert_eq!(find(&[1, -6, 23, -50, 50]), ["1+3i", "1-3i", "2+i", "2-i"]);
+        assert_eq!(find(&[1, 0, 5, 0, 4]), ["2i", "i", "-i", "-2i"]);
+        // (x² + 1)², where the roots are repeated
+        assert_eq!(find(&[1, 0, 2, 0, 1]), ["i", "i", "-i", "-i"]);
+        // z⁴ = −16 and z³ = 8i
+        assert_eq!(find(&[1, 0, 0, 0, 16]), ["-\\sqrt{2}+\\sqrt{2}i", "-\\sqrt{2}-\\sqrt{2}i", "\\sqrt{2}+\\sqrt{2}i", "\\sqrt{2}-\\sqrt{2}i"]);
+        let mut z3 = roots(&[Num::int(1), Num::int(0), Num::int(0), Num::int(-8).mul(&Num::i())]).unwrap().iter().map(|r| r.latex(true)).collect::<Vec<_>>();
+        z3.sort();
+        assert_eq!(z3, ["-2i", "-\\sqrt{3}+i", "\\sqrt{3}+i"]);
+        // the Equation app follows the setting
+        let mut c = Calc::default();
+        c.tap("app:5");
+        let at = APPS.iter().position(|a| a.name == "Equation").unwrap();
+        c.start(at);
+        c.picks.insert("type".into(), 1);
+        for (i, t) in ["1", "0", "4"].iter().enumerate() {
+            c.fields.insert(format!("p{i}"), Editor::of(t));
+        }
+        c.tab.insert(at, 3);
+        let outs = |c: &Calc| c.screen().into_iter().filter_map(|r| if let Row::Out { latex, .. } = r { Some(latex) } else { None }).collect::<Vec<_>>();
+        assert_eq!(outs(&c), ["2i", "-2i"]);
+        c.picks.insert("complex".into(), 1);
+        assert_eq!(outs(&c), ["2\\angle \\frac{\\pi}{2}", "2\\angle -\\frac{\\pi}{2}"]);
+        c.picks.insert("complex".into(), 2);
+        assert!(outs(&c).is_empty());
+        assert!(matches!(c.screen().last(), Some(Row::Text { text }) if text.starts_with("2 of the solutions are not real")));
     }
 
     #[test]

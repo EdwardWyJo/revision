@@ -47,16 +47,59 @@ impl Val {
     }
 }
 
+/// The Complex Mode setting.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum Complex {
+    #[default]
+    Rect,
+    Polar,
+    Real,
+}
+/// Put after a calculation to choose the form of its answer.
+pub const TO_POLAR: &str = "▶r∠θ";
+pub const TO_RECT: &str = "▶a+bi";
+
 #[derive(Clone, Default)]
 pub struct Ctx {
     pub deg: bool,
+    pub complex: Complex,
     pub vars: BTreeMap<String, Num>,
     pub mats: BTreeMap<String, Mat>,
     pub seed: Cell<u64>,
 }
 
 impl Ctx {
+    /// An answer in the form asked for at the end of the line, or else in the settings.
+    pub fn write(&self, v: &Val, exact: bool, row: &[Item]) -> String {
+        match (v, row.last()) {
+            (N(n), Some(Item::Tok(t))) if t == TO_POLAR => self.polar(n, exact),
+            (N(n), Some(Item::Tok(t))) if t == TO_RECT => n.latex(exact),
+            (N(n), _) => self.number(n, exact),
+            _ => v.latex(exact),
+        }
+    }
+    pub fn number(&self, n: &Num, exact: bool) -> String {
+        if self.complex == Complex::Polar && !n.is_real() { self.polar(n, exact) } else { n.latex(exact) }
+    }
+    fn polar(&self, n: &Num, exact: bool) -> String {
+        if n.is_zero() {
+            return "0".into();
+        }
+        format!("{}\\angle {}", n.modulus().latex(exact), self.from_rad(n.arg()).latex(exact))
+    }
+    /// In Real mode, real numbers may only give real answers.
+    fn allow(&self, from: &[&Num], out: Num) -> Res<Num> {
+        if self.complex == Complex::Real && !out.is_real() && from.iter().all(|n| n.is_real()) {
+            return err("Non-Real ERROR. To get complex answers, change Complex Mode in Settings");
+        }
+        Ok(out)
+    }
+
     pub fn eval(&self, row: &[Item]) -> Res<Val> {
+        let row = match row {
+            [sum @ .., Item::Tok(t)] if t == TO_POLAR || t == TO_RECT => sum,
+            _ => row,
+        };
         if row.is_empty() {
             return err("Something is missing");
         }
@@ -92,21 +135,24 @@ impl Ctx {
     /// The angle as a whole number of degrees, if it is one.
     fn whole_degrees(&self, a: &Num) -> Option<i64> {
         let e = &a.ex.as_ref()?.0;
-        let (n, d) = if self.deg { e.as_ratio()? } else { e.div(&Exact::pi())?.mul(&Exact::int(180))?.as_ratio()? };
+        if !self.deg {
+            return whole_degrees(e);
+        }
+        let (n, d) = e.as_ratio()?;
         (d == 1).then(|| i64::try_from(n).ok()).flatten()
     }
     fn from_rad(&self, r: f64) -> Num {
         let d = r.to_degrees();
         let tidy = (d - d.round()).abs() < 1e-11 && d.round() as i64 % 15 == 0;
-        if self.deg {
-            if tidy { Num::int(d.round() as i128) } else { Num::real(d) }
-        } else if tidy && let Some(e) = Exact::ratio(d.round() as i128, 180).and_then(|q| q.mul(&Exact::pi())) {
-            Num::exact(e)
-        } else {
-            Num::real(r)
+        if !self.deg {
+            return angle(r);
         }
+        if tidy { Num::int(d.round() as i128) } else { Num::real(d) }
     }
     fn sin_cos(&self, a: &Num) -> Res<(Num, Num)> {
+        if !a.is_real() {
+            return err("Angles have to be real numbers");
+        }
         if let Some(d) = self.whole_degrees(a)
             && let (Some(s), Some(c)) = (sin_deg(d), sin_deg(d + 90))
         {
@@ -248,6 +294,9 @@ impl Parser<'_> {
             if self.eat("∠") {
                 // a length and an angle
                 let (r, t) = numbers(v, self.signed()?)?;
+                if !r.is_real() || !t.is_real() {
+                    return err("Invalid Polar Form. Both parts of r∠θ have to be real numbers");
+                }
                 let (s, k) = self.c.sin_cos(&t)?;
                 v = N(r.mul(&k.add(&s.mul(&Num::i()))));
                 continue;
@@ -287,7 +336,14 @@ impl Parser<'_> {
         let mut v = self.primary()?;
         loop {
             match self.r.get(self.i) {
-                Some(Item::Box(Kind::Pow, s)) => v = power(v, self.c.num(&s[0])?)?,
+                Some(Item::Box(Kind::Pow, s)) => {
+                    let p = self.c.num(&s[0])?;
+                    let from = if let N(n) = &v { n.clone() } else { Num::i() };
+                    v = match power(v, p.clone())? {
+                        N(n) => N(self.c.allow(&[&from, &p], n)?),
+                        m => m,
+                    };
+                }
                 Some(Item::Box(Kind::Sci, s)) => v = times(v, N(ten(&self.c.num(&s[0])?)?))?,
                 Some(Item::Tok(t)) => match t.as_str() {
                     "²" => v = power(v, Num::int(2))?,
@@ -467,18 +523,26 @@ impl Parser<'_> {
                 }
             }
             Kind::Mixed => n(0)?.add(&n(1)?.div(&n(2)?)?),
-            Kind::Sqrt => n(0)?.sqrt(),
-            Kind::Root => n(1)?.root(&n(0)?)?,
+            Kind::Sqrt => {
+                let z = n(0)?;
+                c.allow(&[&z], z.sqrt())?
+            }
+            Kind::Root => {
+                let (k, z) = (n(0)?, n(1)?);
+                c.allow(&[&k, &z], z.root(&k)?)?
+            }
             Kind::Abs => match c.eval(&s[0])? {
-                N(a) if a.is_real() => if a.re < 0.0 { a.neg() } else { a },
-                N(a) => a.mul(&a.conj()).sqrt(),
+                N(a) => a.modulus(),
                 M(m) => m.size()?,
                 L(_) => return err("SolveN has to be on its own"),
             },
             Kind::Log => {
                 let (b, a) = (n(0)?, n(1)?);
-                if !(b.is_real() && a.is_real() && b.re > 0.0 && b.re != 1.0 && a.re > 0.0) {
-                    return err("Logs need a positive number and a positive base other than 1");
+                if a.is_zero() || b.is_zero() || b == Num::int(1) {
+                    return err("Logs need a number that isn’t 0, and a base that isn’t 0 or 1");
+                }
+                if !(b.is_real() && a.is_real() && b.re > 0.0 && a.re > 0.0) {
+                    return Ok(N(c.allow(&[&b, &a], a.ln()?.div(&b.ln()?)?)?));
                 }
                 let v = a.re.ln() / b.re.ln();
                 Exact::recognise(v).filter(|e| e.as_ratio().is_some_and(|r| r.1 < 20)).map_or(Num::real(v), Num::exact)
@@ -576,9 +640,9 @@ impl Parser<'_> {
                 }
                 snap(v.atanh())
             }
-            "ln(" => z.ln()?,
+            "ln(" => c.allow(&[&z], z.ln()?)?,
             "log(" => {
-                if z.is_real() && z.re > 0.0 { snap(z.re.log10()) } else { z.ln()?.div(&Num::real(10f64.ln()))? }
+                if z.is_real() && z.re > 0.0 { snap(z.re.log10()) } else { c.allow(&[&z], z.ln()?.div(&Num::real(10f64.ln()))?)? }
             }
             "arg(" => {
                 if z.is_zero() {
@@ -587,9 +651,9 @@ impl Parser<'_> {
                 c.from_rad(z.arg())
             }
             "conj(" => z.conj(),
-            "re(" => z.add(&z.conj()).div(&Num::int(2))?,
-            "im(" => z.sub(&z.conj()).div(&Num::i().mul(&Num::int(2)))?,
-            "int(" => Num::int(z.to_real()?.trunc() as i128),
+            "re(" => z.parts().0,
+            "im(" => z.parts().1,
+            "int(" => Num::int(z.re.trunc() as i128).add(&Num::int(z.im.trunc() as i128).mul(&Num::i())),
             "gcd(" | "lcm(" => {
                 let w = a.remove(0).num()?;
                 let (Some(x), Some(y)) = (z.whole(), w.whole()) else { return err("This needs whole numbers") };
@@ -601,7 +665,8 @@ impl Parser<'_> {
             }
             "rnd(" => {
                 let Some(d @ 0..=12) = a.remove(0).num()?.whole() else { return err("Round to between 0 and 12 decimal places") };
-                Num::found(format!("{:.*}", d as usize, z.to_real()?).parse().unwrap_or(f64::NAN))
+                let r = |v: f64| Num::found(format!("{:.*}", d as usize, v).parse().unwrap_or(f64::NAN));
+                if z.is_real() { r(z.re) } else { r(z.re).add(&r(z.im).mul(&Num::i())) }
             }
             "ran(" => {
                 let (Some(lo), Some(hi)) = (z.whole(), a.remove(0).num()?.whole()) else { return err("This needs whole numbers") };
@@ -842,6 +907,98 @@ mod tests {
         assert_eq!(go(true, "sin(60)").unwrap(), "\\frac{\\sqrt{3}}{2}");
         assert_eq!(go(true, "atan(1)").unwrap(), "45");
         assert_eq!(go(true, "sin(π/6>)").unwrap(), go(true, "sin(0.5235987755982988)").unwrap());
+    }
+
+    #[test]
+    fn complex_answers() {
+        for (s, want) in [
+            // Euler's form, exactly where there is an exact answer
+            ("e^iπ", "-1"), ("e^iπ/3>>", "\\frac{1}{2}+\\frac{\\sqrt{3}}{2}i"), ("2e^iπ/4>>", "\\sqrt{2}+\\sqrt{2}i"), ("e^-iπ/2>>", "-i"), ("e^i", "0.5403023059+0.8414709848i"),
+            ("2∠(π:3)", "1+\\sqrt{3}i"), ("4∠(-π:6)", "2\\sqrt{3}-2i"),
+            // arguments are more than −π and at most π
+            ("arg(-1)", "\\pi"), ("arg(conj(-1))", "\\pi"), ("arg(-1-i)", "-\\frac{3\\pi}{4}"), ("arg(3)", "0"), ("arg(-2i)", "-\\frac{\\pi}{2}"), ("arg(3+4i)", "0.927295218"),
+            ("ln(-1)", "\\pi i"), ("ln(i)", "\\frac{\\pi}{2}i"), ("ln(1+i)", "0.3465735903+0.7853981634i"), ("L2>-8", "3+4.532360142i"), ("log(-100)", "2+1.364376354i"),
+            // de Moivre
+            ("(1+r3>i)^5", "16-16\\sqrt{3}i"), ("(1+i)^8", "16"), ("(1+i)^-3", "-\\frac{1}{4}-\\frac{1}{4}i"), ("(cos(π:5)+isin(π:5))^5", "-1"), ("(cos(π:12)+isin(π:12))^4", "\\frac{1}{2}+\\frac{\\sqrt{3}}{2}i"),
+            // roots
+            ("(8i)^1/3", "\\sqrt{3}+i"), ("(2+11i)^1/3", "2+i"), ("(-16)^1/4", "\\sqrt{2}+\\sqrt{2}i"), ("(-8)^1/3", "-2"), ("r3+4i", "2+i"), ("r-3-4i", "1-2i"), ("r-9", "3i"), ("r2i", "1+i"), ("(1+2i)^1/2", "1.27201965+0.7861513778i"),
+            ("(2+3i):(1-i)", "-\\frac{1}{2}+\\frac{5}{2}i"), ("(1+i)⁻¹", "\\frac{1}{2}-\\frac{1}{2}i"), ("|3+4i", "5"), ("|1+i", "\\sqrt{2}"), ("i³", "-i"), ("i^i", "0.2078795764"),
+            ("re(3+4i)", "3"), ("im(3-4i)", "-4"), ("im(e^2+i>)", "6.217676312"), ("conj(2-r5>i)", "2+\\sqrt{5}i"), ("int(2.7-3.2i)", "2-3i"), ("rnd(1.234+2.345i,1)", "\\frac{6}{5}+\\frac{23}{10}i"),
+        ] {
+            assert_eq!(go(false, s).unwrap(), want, "{s}");
+        }
+        assert_eq!(go(true, "2∠60").unwrap(), "1+\\sqrt{3}i");
+        assert_eq!(go(true, "arg(-1)").unwrap(), "180");
+        for (s, want) in [("sin(π:6+i)", "Angles"), ("cos(i)", "Angles"), ("2∠i", "Invalid Polar Form"), ("(1+i)∠2", "Invalid Polar Form"), ("sinh(i)", "real number"), ("arg(0)", "no argument"), ("L1>i", "base"), ("1:(i-i)", "divide by 0")] {
+            let m = go(false, s).unwrap_err();
+            assert!(m.contains(want), "{s}: {m}");
+        }
+        let real = Ctx { complex: Complex::Real, ..Default::default() };
+        for s in ["r-9", "ln(-1)", "log(-1)", "(-2)^1/2", "(-2)^r2", "L2>-8", "R4>-16"] {
+            assert!(real.eval(&typed(s).row).err().unwrap().starts_with("Non-Real"), "{s}");
+        }
+        for s in ["r9", "ln(2)", "(-8)^1/3", "R3>-8", "(1+i)^2", "r2i", "ln(i)", "e^iπ"] {
+            assert!(real.eval(&typed(s).row).is_ok(), "{s}");
+        }
+    }
+
+    #[test]
+    fn complex_matrices() {
+        let i = Num::i;
+        let m = Mat { r: 2, c: 2, d: vec![Num::int(1).add(&i()), Num::int(2), i(), Num::int(1).sub(&i())] };
+        assert_eq!(m.det().unwrap().latex(true), "2-2i");
+        let one = m.mul(&m.inverse().unwrap()).unwrap();
+        assert_eq!(one.d.iter().map(|n| n.latex(true)).collect::<Vec<_>>(), ["1", "0", "0", "1"]);
+        // (1+i)x + 2y = 3+i and ix + (1−i)y = 1, where x = 1 and y = 1
+        let b = Mat { r: 2, c: 1, d: vec![Num::int(3).add(&i()), Num::int(1)] };
+        let x = m.solve(&b).unwrap().1.unwrap();
+        assert_eq!(x.d.iter().map(|n| n.latex(true)).collect::<Vec<_>>(), ["1", "1"]);
+    }
+
+    /// Rules that hold for every complex number, tried on hundreds of them.
+    #[test]
+    fn complex_rules_always_hold() {
+        let near = |a: &Num, b: &Num, what: &str| {
+            assert!(a.sub(b).abs() < 1e-9 * (1.0 + a.abs()), "{what}: {a:?} and {b:?}");
+            // an exact form has to agree with its own decimal
+            for n in [a, b] {
+                if let Some(e) = &n.ex {
+                    assert!((e.0.value() - n.re).abs() + (e.1.value() - n.im).abs() < 1e-9 * (1.0 + n.abs()), "{what}: {n:?}");
+                }
+            }
+        };
+        let part = |k: i128| match k.rem_euclid(3) {
+            0 => Num::int(k % 7),
+            1 => Num::exact(Exact::surd(k % 5, 3, 2)),
+            _ => Num::real(k as f64 * 0.377),
+        };
+        let mut n = 0;
+        for a in -9..=9i128 {
+            for b in -9..=9i128 {
+                let z = part(a).add(&part(b).mul(&Num::i()));
+                let w = part(b + 4).add(&part(a - 2).mul(&Num::i()));
+                if z.is_zero() || w.is_zero() {
+                    continue;
+                }
+                n += 1;
+                near(&z.mul(&w).div(&w).unwrap(), &z, "zw ÷ w");
+                near(&z.mul(&w).conj(), &z.conj().mul(&w.conj()), "conjugate of zw");
+                near(&z.mul(&w).modulus(), &z.modulus().mul(&w.modulus()), "|zw|");
+                near(&z.sqrt().mul(&z.sqrt()), &z, "√z squared");
+                assert!(z.sqrt().re >= 0.0, "√z is the principal root");
+                near(&z.ln().unwrap().exp(), &z, "e^ln z");
+                assert!(z.arg() > -PI - 1e-15 && z.arg() <= PI, "arg {z:?}");
+                assert!(z.is_real() || (z.arg() + z.conj().arg()).abs() < 1e-12);
+                near(&z.modulus().mul(&angle(z.arg()).mul(&Num::i()).exp()), &z, "r e^iθ");
+                for k in 2..=6 {
+                    let r = z.pow(&Num::int(1).div(&Num::int(k)).unwrap()).unwrap();
+                    near(&r.pow(&Num::int(k)).unwrap(), &z, "a root to its power");
+                }
+                near(&z.pow(&w).unwrap(), &w.mul(&z.ln().unwrap()).exp(), "z^w");
+                near(&z.pow(&Num::int(-3)).unwrap().mul(&z).mul(&z).mul(&z), &Num::int(1), "z⁻³ z³");
+            }
+        }
+        assert!(n > 300);
     }
 
     #[test]

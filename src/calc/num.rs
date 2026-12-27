@@ -1,6 +1,6 @@
 //! Numbers and matrices, carrying an exact form alongside the decimal while there is one.
 
-use super::exact::Exact;
+use super::exact::{Exact, sin_deg};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, PartialEq, Default)]
@@ -74,8 +74,27 @@ impl Num {
     pub fn abs(&self) -> f64 {
         self.re.hypot(self.im)
     }
+    /// From −π to π. Adding 0 turns −0 into 0, so a negative number gives π and not −π.
     pub fn arg(&self) -> f64 {
-        self.im.atan2(self.re)
+        (self.im + 0.0).atan2(self.re + 0.0)
+    }
+    pub fn modulus(&self) -> Num {
+        if self.is_real() {
+            return if self.re < 0.0 { self.neg() } else { self.clone() };
+        }
+        let r = self.mul(&self.conj()).sqrt();
+        if r.ex.is_some() { r } else { Num::real(self.abs()) }
+    }
+    /// The real and imaginary parts, each as a number of its own.
+    pub fn parts(&self) -> (Num, Num) {
+        let z = Exact::int(0);
+        let one = |v: f64, e: Option<&Exact>| Num::of(v, 0.0, e.map(|e| (e.clone(), z.clone())));
+        (one(self.re, self.ex.as_ref().map(|e| &e.0)), one(self.im, self.ex.as_ref().map(|e| &e.1)))
+    }
+    /// cos θ + i sin θ exactly, for a whole number of degrees that has an exact form.
+    fn cis(deg: i64) -> Option<Num> {
+        let (s, c) = (sin_deg(deg)?, sin_deg(deg + 90)?);
+        Some(Num::of(0.0, 0.0, Some((c, s))))
     }
     pub fn neg(&self) -> Num {
         Num::of(-self.re, -self.im, self.ex.as_ref().map(|e| (e.0.neg(), e.1.neg())))
@@ -123,6 +142,10 @@ impl Num {
             return Num::int(1);
         }
         let m = self.re.exp();
+        let turn = self.ex.as_ref().and_then(|e| whole_degrees(&e.1)).and_then(Num::cis);
+        if let Some(t) = turn.filter(|_| !self.is_real()) {
+            return if self.re == 0.0 { t } else { t.mul(&Num::real(m)) };
+        }
         if self.is_real() { Num::real(m) } else { Num { re: tidy(m * self.im.cos(), m), im: tidy(m * self.im.sin(), m), ex: None } }
     }
     pub fn ln(&self) -> Res<Num> {
@@ -132,7 +155,8 @@ impl Num {
         if self.is_real() && self.re > 0.0 {
             return Ok(snap(self.re.ln()));
         }
-        Ok(Num { re: self.abs().ln(), im: self.arg(), ex: None })
+        let (re, im) = (snap(self.abs().ln()), angle(self.arg()));
+        Ok(Num { re: re.re, im: im.re, ex: re.ex.zip(im.ex).map(|(a, b)| (a.0, b.0)) })
     }
     pub fn sqrt(&self) -> Num {
         if self.is_real() {
@@ -141,10 +165,33 @@ impl Num {
             let z = Exact::int(0);
             return if self.re < 0.0 { Num::of(0.0, v, ex.map(|e| (z, e))) } else { Num::of(v, 0.0, ex.map(|e| (e, z))) };
         }
-        let m = self.abs();
-        let (re, im) = (((m + self.re) / 2.0).sqrt(), ((m - self.re) / 2.0).sqrt() * self.im.signum());
-        let (a, b) = (Num::found(re), Num::found(im));
-        Num { re, im, ex: a.ex.zip(b.ex).map(|(a, b)| (a.0, b.0)) }
+        // the larger part first, and the other from it, so that neither loses figures
+        let big = ((self.abs() + self.re.abs()) / 2.0).sqrt();
+        let small = self.im / (2.0 * big);
+        let (re, im) = if self.re >= 0.0 { (big, small) } else { (small.abs(), big * self.im.signum()) };
+        Num { re, im, ex: None }.if_exact(|z| z.mul(z).ex == self.ex)
+    }
+    /// The tidy exact number this is close to, if that passes the check.
+    fn if_exact(self, right: impl Fn(&Num) -> bool) -> Num {
+        let (a, b) = (Num::found(tidy(self.re, self.abs())), Num::found(tidy(self.im, self.abs())));
+        match a.ex.zip(b.ex) {
+            Some((a, b)) => Some(Num::of(0.0, 0.0, Some((a.0, b.0)))).filter(|z| right(z)).unwrap_or(self),
+            None => self,
+        }
+    }
+    /// A power that is a fraction, for numbers with no real answer: r^p at p times the angle.
+    fn turned(&self, a: i64, b: i64, p: &Num) -> Option<Num> {
+        let whole = self.pow(&Num::int(a as i128)).ok()?;
+        let d = whole_degrees(&angle(self.arg()).ex?.0);
+        if let (Some(d), Some(r)) = (d, self.modulus().pow(p).ok().filter(|r| r.ex.is_some()))
+            && d * a % b == 0
+            && let Some(t) = Num::cis(d * a / b)
+        {
+            return Some(t.mul(&r));
+        }
+        whole.ex.as_ref()?;
+        let z = p.mul(&self.ln().ok()?).exp().if_exact(|z| z.pow(&Num::int(b as i128)).is_ok_and(|w| w.ex == whole.ex));
+        z.ex.is_some().then_some(z)
     }
     /// The real root where there is one, so ³√−8 is −2.
     pub fn root(&self, k: &Num) -> Res<Num> {
@@ -200,7 +247,19 @@ impl Num {
                 return if v.is_finite() { Ok(Num::real(v)) } else { err("That number is too big") };
             }
         }
-        Ok(p.mul(&self.ln()?).exp())
+        if let Some((a, b)) = p.ex.as_ref().filter(|_| p.is_real()).and_then(|e| e.0.as_ratio())
+            && b <= 12
+            && a.abs() <= 60
+        {
+            if (a, b) == (1, 2) {
+                return Ok(self.sqrt());
+            }
+            if let Some(z) = self.turned(a as i64, b as i64, p) {
+                return Ok(z);
+            }
+        }
+        let z = p.mul(&self.ln()?).exp();
+        Ok(if z.ex.is_some() { z } else { Num { re: tidy(z.re, z.abs()), im: tidy(z.im, z.abs()), ex: None } })
     }
 
     /// Typeset: exact if asked for and possible, otherwise to 10 significant figures.
@@ -217,6 +276,21 @@ impl Num {
     /// Whether the exact form says something the decimal doesn't.
     pub fn has_exact(&self) -> bool {
         self.latex(true) != self.latex(false)
+    }
+}
+
+/// An angle in radians as a whole number of degrees, if it is exactly that.
+pub fn whole_degrees(rad: &Exact) -> Option<i64> {
+    let (n, d) = rad.div(&Exact::pi())?.mul(&Exact::int(180))?.as_ratio()?;
+    (d == 1).then(|| i64::try_from(n).ok()).flatten()
+}
+/// An angle in radians, in terms of π if it is a multiple of 15 degrees.
+pub fn angle(r: f64) -> Num {
+    let d = r.to_degrees();
+    if (d - d.round()).abs() < 1e-11 && d.round() as i64 % 15 == 0 && let Some(e) = Exact::ratio(d.round() as i128, 180).and_then(|q| q.mul(&Exact::pi())) {
+        Num::exact(e)
+    } else {
+        Num::real(r)
     }
 }
 
@@ -239,6 +313,7 @@ fn join(no_re: bool, re: String, no_im: bool, im: String) -> String {
         "-1" => "-i".into(),
         // a sum needs brackets before the i
         s if s[1..].contains(['+', '-']) && !s.contains("10^") && !s.starts_with("\\frac") && !s.starts_with("-\\frac") => format!("({s})i"),
+        s if s.ends_with("\\pi") => format!("{s} i"),
         s => format!("{s}i"),
     };
     if no_re {
