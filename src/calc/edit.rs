@@ -19,6 +19,8 @@ pub enum Kind {
     Int,
     /// function of x, then where
     Diff,
+    /// the same, for the second derivative
+    Diff2,
     /// first x, last x, expression in x
     Sum,
     /// base, then number
@@ -29,9 +31,21 @@ impl Kind {
     fn slots(self) -> usize {
         match self {
             Kind::Sqrt | Kind::Pow | Kind::Sci | Kind::Abs => 1,
-            Kind::Frac | Kind::Root | Kind::Diff | Kind::Log => 2,
+            Kind::Frac | Kind::Root | Kind::Diff | Kind::Diff2 | Kind::Log => 2,
             Kind::Int | Kind::Sum | Kind::Mixed => 3,
         }
+    }
+    /// The order the cursor visits them in: an integral is typed before its limits.
+    fn order(self) -> &'static [usize] {
+        match self {
+            Kind::Int | Kind::Sum => &[2, 0, 1],
+            _ => &[0, 1, 2][..self.slots()],
+        }
+    }
+    fn beside(self, slot: usize, by: isize) -> Option<usize> {
+        let o = self.order();
+        let i = o.iter().position(|s| *s == slot)? as isize + by;
+        usize::try_from(i).ok().and_then(|i| o.get(i).copied())
     }
 }
 
@@ -60,7 +74,7 @@ pub const FUNCTIONS: &[(&str, &str)] = &[
     ("ln(", r"\ln"), ("log(", r"\log"), ("arg(", r"\arg"), ("conj(", r"\text{Conj}"),
     ("re(", r"\Re"), ("im(", r"\Im"), ("det(", r"\det"), ("trn(", r"\text{Trn}"),
     ("dot(", r"\text{Dot}"), ("cross(", r"\text{Cross}"), ("angle(", r"\text{Angle}"), ("unit(", r"\text{Unit}"),
-    ("gcd(", r"\text{GCD}"), ("lcm(", r"\text{LCM}"), ("rnd(", r"\text{Round}"), ("int(", r"\text{Int}"), ("ran(", r"\text{RanInt}"),
+    ("gcd(", r"\text{GCD}"), ("lcm(", r"\text{LCM}"), ("rnd(", r"\text{Round}"), ("int(", r"\text{Int}"), ("ran(", r"\text{RanInt}"), ("solven(", r"\text{SolveN}"),
 ];
 
 fn latex_of(t: &str) -> String {
@@ -122,7 +136,7 @@ impl Editor {
     pub fn open(&mut self, kind: Kind) {
         let mut slots = vec![vec![]; kind.slots()];
         let mut at = self.at;
-        let mut slot = 0;
+        let mut slot = kind.order()[0];
         if kind == Kind::Frac {
             // a number or bracket just typed becomes the top
             let from = operand(&self.cur()[..at]);
@@ -140,19 +154,20 @@ impl Editor {
     pub fn right(&mut self) -> bool {
         let at = self.at;
         match self.cur().get(at) {
-            Some(Item::Box(..)) => {
-                self.path.push((at, 0));
+            Some(Item::Box(k, _)) => {
+                let first = k.order()[0];
+                self.path.push((at, first));
                 self.at = 0;
             }
             Some(_) => self.at += 1,
             None => match self.path.pop() {
                 Some((i, s)) => {
-                    let n = match &self.cur()[i] {
-                        Item::Box(k, _) => k.slots(),
-                        _ => 0,
+                    let next = match &self.cur()[i] {
+                        Item::Box(k, _) => k.beside(s, 1),
+                        _ => None,
                     };
-                    if s + 1 < n {
-                        self.path.push((i, s + 1));
+                    if let Some(n) = next {
+                        self.path.push((i, n));
                         self.at = 0;
                     } else {
                         self.at = i + 1;
@@ -167,8 +182,12 @@ impl Editor {
     pub fn left(&mut self) -> bool {
         if self.at == 0 {
             let Some((i, s)) = self.path.pop() else { return false };
-            if s > 0 {
-                self.path.push((i, s - 1));
+            let last = match &self.cur()[i] {
+                Item::Box(k, _) => k.beside(s, -1),
+                _ => None,
+            };
+            if let Some(n) = last {
+                self.path.push((i, n));
                 self.at = self.cur().len();
             } else {
                 self.at = i;
@@ -177,7 +196,7 @@ impl Editor {
         }
         let at = self.at - 1;
         if let Item::Box(k, _) = self.cur()[at] {
-            self.path.push((at, k.slots() - 1));
+            self.path.push((at, k.order()[k.slots() - 1]));
             self.at = self.cur().len();
         } else {
             self.at = at;
@@ -331,6 +350,7 @@ fn row_latex(r: &[Item], cur: Option<(&[(usize, usize)], usize)>) -> String {
                     Kind::Abs => format!(r"\left|{}\right|", s(0)),
                     Kind::Int => format!(r"\int_{{{}}}^{{{}}}{{{}}}\,dx", s(0), s(1), s(2)),
                     Kind::Diff => format!(r"\frac{{d}}{{dx}}\left({}\right)_{{x={}}}", s(0), s(1)),
+                    Kind::Diff2 => format!(r"\frac{{d^{{2}}}}{{dx^{{2}}}}\left({}\right)_{{x={}}}", s(0), s(1)),
                     Kind::Sum => format!(r"\sum_{{x={}}}^{{{}}}\left({}\right)", s(0), s(1), s(2)),
                     Kind::Log => format!(r"\log_{{{}}}\left({}\right)", s(0), s(1)),
                 };
@@ -370,7 +390,7 @@ fn row_linear(r: &[Item]) -> String {
                     Kind::Sci => format!("*10^({})", s[0]),
                     Kind::Abs => format!("abs({})", s[0]),
                     Kind::Log => format!("(ln({})/ln({}))", s[1], s[0]),
-                    Kind::Int | Kind::Diff | Kind::Sum => String::new(),
+                    Kind::Int | Kind::Diff | Kind::Diff2 | Kind::Sum => String::new(),
                 }
             }
         })
@@ -445,7 +465,7 @@ mod tests {
 
     #[test]
     fn typeset_forms_are_valid() {
-        for k in [Kind::Frac, Kind::Sqrt, Kind::Root, Kind::Pow, Kind::Sci, Kind::Abs, Kind::Int, Kind::Diff, Kind::Sum, Kind::Log] {
+        for k in [Kind::Frac, Kind::Sqrt, Kind::Root, Kind::Pow, Kind::Sci, Kind::Abs, Kind::Int, Kind::Diff, Kind::Diff2, Kind::Sum, Kind::Log] {
             let mut e = typed("4");
             e.open(k);
             e.token("2");

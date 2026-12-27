@@ -41,6 +41,11 @@ impl Num {
     pub fn about(v: f64) -> Num {
         Exact::within(v, 1e-9).map_or(Num::real(v), Num::exact)
     }
+    /// A less certain value, taken as a tidy one if it is this close.
+    pub fn within(v: f64, tol: f64) -> Num {
+        let r = (v * 1000.0).round() / 1000.0;
+        if (v - r).abs() < tol * (1.0 + v.abs()) { Num::found(r) } else { Num::real(v) }
+    }
     pub fn save(&self) -> Saved {
         Saved(self.re, self.im)
     }

@@ -12,32 +12,37 @@ use std::f64::consts::PI;
 pub enum Val {
     N(Num),
     M(Mat),
+    /// the solutions of an equation
+    L(Vec<Num>),
 }
-use Val::{M, N};
+use Val::{L, M, N};
 
 impl Val {
     pub fn latex(&self, exact: bool) -> String {
         match self {
             N(n) => n.latex(exact),
             M(m) => m.latex(exact),
+            L(l) => format!(r"\left\{{{}\right\}}", l.iter().map(|n| n.latex(exact)).collect::<Vec<_>>().join(r",\;")),
         }
     }
     pub fn has_exact(&self) -> bool {
         match self {
             N(n) => n.has_exact(),
             M(m) => m.d.iter().any(Num::has_exact),
+            L(l) => l.iter().any(Num::has_exact),
         }
     }
     pub fn num(self) -> Res<Num> {
         match self {
             N(n) => Ok(n),
             M(_) => err("This needs a number, not a matrix"),
+            L(_) => err("SolveN has to be on its own"),
         }
     }
     fn mat(self) -> Res<Mat> {
         match self {
             M(m) => Ok(m),
-            N(_) => err("This needs a matrix or vector"),
+            _ => err("This needs a matrix or vector"),
         }
     }
 }
@@ -75,7 +80,10 @@ impl Ctx {
     }
     /// The value of a function of x, or NaN where it isn't defined.
     pub fn at(&mut self, row: &[Item], x: f64) -> f64 {
-        self.vars.insert("x".into(), Num::real(x));
+        self.along(row, "x", x)
+    }
+    pub fn along(&mut self, row: &[Item], letter: &str, x: f64) -> f64 {
+        self.vars.insert(letter.into(), Num::real(x));
         self.num(row).and_then(|n| n.to_real()).unwrap_or(f64::NAN)
     }
     fn to_rad(&self, a: &Num) -> Res<f64> {
@@ -124,6 +132,7 @@ fn times(a: Val, b: Val) -> Res<Val> {
         (N(a), N(b)) => N(a.mul(&b)),
         (N(k), M(m)) | (M(m), N(k)) => M(m.scale(&k)),
         (M(a), M(b)) => M(a.mul(&b)?),
+        _ => return err("SolveN has to be on its own"),
     })
 }
 
@@ -139,6 +148,7 @@ fn negate(v: Val) -> Val {
     match v {
         N(n) => N(n.neg()),
         M(m) => M(m.scale(&Num::int(-1))),
+        L(l) => L(l.iter().map(Num::neg).collect()),
     }
 }
 
@@ -154,6 +164,7 @@ fn power(b: Val, p: Num) -> Res<Val> {
             }
             Ok(M(out))
         }
+        L(_) => err("SolveN has to be on its own"),
     }
 }
 
@@ -222,6 +233,7 @@ impl Parser<'_> {
                     (a, N(b)) => match a {
                         N(a) => N(a.div(&b)?),
                         M(m) => M(m.scale(&Num::int(1).div(&b)?)),
+                        L(_) => return err("SolveN has to be on its own"),
                     },
                     _ => return err("You can't divide by a matrix"),
                 };
@@ -329,6 +341,9 @@ impl Parser<'_> {
             let mut a = self.args()?;
             return if a.len() == 1 { Ok(a.remove(0)) } else { err("There is a comma out of place") };
         }
+        if t == "solven(" {
+            return self.solve_n();
+        }
         if t.ends_with('(') {
             let a = self.args()?;
             return self.function(t, a);
@@ -356,6 +371,74 @@ impl Parser<'_> {
         }
     }
 
+    /// SolveN(equation, letter, lower, upper): every solution between the bounds.
+    fn solve_n(&mut self) -> Res<Val> {
+        let tok = |i: usize| if let Item::Tok(t) = &self.r[i] { t.as_str() } else { "" };
+        let (mut depth, mut from, mut parts) = (0, self.i, vec![]);
+        let mut i = self.i;
+        while i < self.r.len() {
+            match tok(i) {
+                ")" if depth == 0 => break,
+                ")" => depth -= 1,
+                "," if depth == 0 => {
+                    parts.push(&self.r[from..i]);
+                    from = i + 1;
+                }
+                t if t.ends_with('(') => depth += 1,
+                _ => {}
+            }
+            i += 1;
+        }
+        parts.push(&self.r[from..i]);
+        self.i = (i + 1).min(self.r.len());
+        let how = "SolveN needs an equation, then the letter, the lower bound and the upper bound, with commas between them";
+        if ![1, 2, 4].contains(&parts.len()) || parts.iter().any(|p| p.is_empty()) {
+            return err(how);
+        }
+        let name = match parts.get(1) {
+            None => "x",
+            Some([Item::Tok(t)]) if t == "X" => "x",
+            Some([Item::Tok(t)]) if t.chars().count() == 1 && t.chars().all(char::is_alphabetic) => t,
+            _ => return err(how),
+        };
+        let mut c = self.c.clone();
+        let (lo, hi) = if parts.len() == 4 { (c.num(parts[2])?.to_real()?, c.num(parts[3])?.to_real()?) } else if c.deg { (-360.0, 360.0) } else { (-10.0, 10.0) };
+        if hi <= lo {
+            return err("The lower bound needs to be less than the upper bound");
+        }
+        let mut sides = parts[0].split(|i| *i == Item::Tok("=".into()));
+        let (left, right) = (sides.next().unwrap_or(&[]), sides.next());
+        if sides.next().is_some() {
+            return err("An equation can only have one =");
+        }
+        // a mistake in the equation gets its own message
+        c.vars.insert(name.into(), Num::real(lo + (hi - lo) * 0.437));
+        for side in std::iter::once(left).chain(right) {
+            if let Err(m) = c.eval(side)
+                && (m.contains("sense") || m.contains("missing"))
+            {
+                return Err(m);
+            }
+        }
+        let mut gap = |x: f64| c.along(left, name, x) - right.map_or(0.0, |r| c.along(r, name, x));
+        const N: usize = 2400;
+        let xs: Vec<f64> = (0..=N).map(|i| if i == N { hi } else { lo + (hi - lo) * i as f64 / N as f64 }).collect();
+        let ys: Vec<f64> = xs.iter().map(|x| gap(*x)).collect();
+        let mut out = super::apps::crossings(&xs, &ys, &mut gap, 1.0);
+        // and where it only touches
+        for x in super::apps::turning(&xs, &ys, &mut gap) {
+            if gap(x).abs() < 1e-9 && !out.iter().any(|o| (o - x).abs() < (hi - lo) * 1e-6) {
+                out.push(x);
+            }
+        }
+        out.sort_by(f64::total_cmp);
+        out.dedup_by(|a, b| (*a - *b).abs() < 1e-9 * (hi - lo));
+        if out.is_empty() {
+            return err("No solutions found between those bounds");
+        }
+        Ok(L(out.into_iter().take(40).map(Num::about).collect()))
+    }
+
     fn number(&mut self) -> Res<Val> {
         let mut s = String::new();
         while let Some(t) = self.tok().filter(|t| t.starts_with(|c: char| c.is_ascii_digit() || c == '.')) {
@@ -380,6 +463,7 @@ impl Parser<'_> {
                 match c.eval(&s[0])? {
                     N(a) => a.div(&b)?,
                     M(m) => return Ok(M(m.scale(&Num::int(1).div(&b)?))),
+                    L(_) => return err("SolveN has to be on its own"),
                 }
             }
             Kind::Mixed => n(0)?.add(&n(1)?.div(&n(2)?)?),
@@ -389,6 +473,7 @@ impl Parser<'_> {
                 N(a) if a.is_real() => if a.re < 0.0 { a.neg() } else { a },
                 N(a) => a.mul(&a.conj()).sqrt(),
                 M(m) => m.size()?,
+                L(_) => return err("SolveN has to be on its own"),
             },
             Kind::Log => {
                 let (b, a) = (n(0)?, n(1)?);
@@ -408,6 +493,13 @@ impl Parser<'_> {
                 let x = n(1)?.to_real()?;
                 let mut inner = c.clone();
                 Num::about(derivative(&mut |x| inner.at(&s[0], x), x)?)
+            }
+            Kind::Diff2 => {
+                let x = n(1)?.to_real()?;
+                let mut inner = c.clone();
+                let mut f = |x: f64| inner.at(&s[0], x);
+                derivative(&mut f, x)?;
+                Num::within(second(&mut f, x)?, 1e-6)
             }
             Kind::Sum => {
                 let (Some(a), Some(b)) = (n(0)?.whole(), n(1)?.whole()) else { return err("Sums need whole number limits") };
@@ -579,6 +671,32 @@ pub fn integrate(f: &mut dyn FnMut(f64) -> f64, a: f64, b: f64) -> Res<f64> {
     if total.is_finite() && bad <= 1e-7 * (1.0 + total.abs()) { Ok(total) } else { err("This integral didn't settle. The function may not be defined everywhere between those limits") }
 }
 
+/// The second derivative, by the same extrapolation.
+fn second(f: &mut dyn FnMut(f64) -> f64, x: f64) -> Res<f64> {
+    const N: usize = 9;
+    let mut h = 0.2 * (1.0 + x.abs()).min(5.0);
+    while h > 1e-4 && !(f(x + h).is_finite() && f(x - h).is_finite()) {
+        h /= 2.0;
+    }
+    let here = f(x);
+    let mut a = [[0.0; N]; N];
+    let (mut best, mut bad) = (0.0, f64::MAX);
+    for i in 0..N {
+        a[0][i] = (f(x + h) - 2.0 * here + f(x - h)) / (h * h);
+        h /= 1.6;
+        let mut k = 2.56;
+        for j in 1..=i {
+            a[j][i] = (a[j - 1][i] * k - a[j - 1][i - 1]) / (k - 1.0);
+            k *= 2.56;
+            let e = (a[j][i] - a[j - 1][i]).abs().max((a[j][i] - a[j - 1][i - 1]).abs());
+            if e <= bad {
+                (bad, best) = (e, a[j][i]);
+            }
+        }
+    }
+    if best.is_finite() && bad < 1e-3 * (1.0 + best.abs()) { Ok(best) } else { err("The second derivative isn’t defined there") }
+}
+
 /// Ridders' method: central differences, extrapolated to a step of 0.
 pub fn derivative(f: &mut dyn FnMut(f64) -> f64, x: f64) -> Res<f64> {
     const N: usize = 12;
@@ -699,13 +817,13 @@ mod tests {
             ("tan(π/3>)", "\\sqrt{3}"),
             ("asin(1/2>)", "\\frac{\\pi}{6}"),
             ("sin(30°)", "\\frac{1}{2}"),
-            ("∫0>1>x²", "\\frac{1}{3}"),
-            ("∫0>π>sin(x)", "2"),
-            ("∫0>1>1/1+x²", "\\frac{\\pi}{4}"),
+            ("∫x²>0>1", "\\frac{1}{3}"),
+            ("∫sin(x)>0>π", "2"),
+            ("∫1/1+x²>>0>1", "\\frac{\\pi}{4}"),
             ("Dx^3>>2", "12"),
             ("Dsin(x)>0", "1"),
-            ("Σ1>10>x²", "385"),
-            ("Σ1>4>1/x", "\\frac{25}{12}"),
+            ("Σx²>1>10", "385"),
+            ("Σ1/x>>1>4", "\\frac{25}{12}"),
             ("|3-5", "2"),
             ("r-4", "2i"),
             ("(2+3i)(1-i)", "5+i"),
@@ -733,9 +851,9 @@ mod tests {
             ("1:2E3", 1.0 / 2000.0),
             ("sinh(1)", 1f64.sinh()),
             ("acosh(2)", 2f64.acosh()),
-            ("∫0>1>e^x²>", 1.462651745907181608),
-            ("∫0>1>rx", 2.0 / 3.0),
-            ("∫1>e>ln(x)", 1.0),
+            ("∫e^x²>>0>1", 1.462651745907181608),
+            ("∫rx>>0>1", 2.0 / 3.0),
+            ("∫ln(x)>1>e", 1.0),
             ("Dx²ln(x)>3", 6.0 * 3f64.ln() + 3.0),
             ("De^2x>>1", 2.0 * 2f64.exp()),
             ("70!", 1.197857166996989e100),
@@ -753,7 +871,7 @@ mod tests {
 
     #[test]
     fn mistakes_are_explained() {
-        for s in ["", "1/0", "2+", "*3", "1/", "(-3)!", "3nCr5", "asin(2)", "ln(0)", "tan(π/2>)", "∫-1>1>1/x", "D|x>>0", "2)", "1.2.3", "171!", "0^-1", "gcd(4)", "MatA", "^2", "acosh(0)", "L1>5"] {
+        for s in ["", "1/0", "2+", "*3", "1/", "(-3)!", "3nCr5", "asin(2)", "ln(0)", "tan(π/2>)", "∫1/x>>-1>1", "D|x>>0", "2)", "1.2.3", "171!", "0^-1", "gcd(4)", "MatA", "^2", "acosh(0)", "L1>5"] {
             assert!(go(false, s).is_err(), "{s} gave {:?}", go(false, s));
         }
     }

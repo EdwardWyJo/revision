@@ -475,37 +475,44 @@ function calculator(more = {}) {
   scr.innerHTML = c.home ? `<div class="chome">${c.home.apps.map((a, i) => `<button data-ct="app:${i}" class="${i === c.home.at ? 'hl' : ''}"><i class="on">${a[1]}</i><svg viewBox="0 0 50 46">${HI[i]}</svg><span>${a[0].replace('&', '&amp;')}</span></button>`).join('')}</div>`
     : c.rows.map(r => ({
       text: () => `<div class="ct">${r.html}</div>`, error: () => `<div class="ce" role="alert">${r.html}</div>`,
-      input: () => r.label ? `<button data-ct="${r.id}" class="ci ${r.focus ? 'here' : ''}"><span>${r.label}</span><span class="v">${r.math || '&nbsp;'}</span></button>` : `<button data-ct="${r.id}" class="cline ${r.focus ? 'here' : ''}">${r.math}</button>`,
+      input: () => r.label ? `<button data-ct="${r.id}" class="ci ${r.pick ? 'hl' : r.focus ? 'here' : ''} ${r.off ? 'off' : ''} ${/^(y|xt|yt)\d$/.test(r.id) ? 'fn n' + (r.id.slice(-1) - 1) : ''}"><span>${r.label}</span><span class="v">${r.math || '&nbsp;'}</span></button>` : `<button data-ct="${r.id}" class="cline ${r.focus ? 'here' : ''}">${r.math}</button>`,
       item: () => `<button data-ct="${r.id}" class="cb ${r.focus ? 'hl' : ''}">${opt(r)}<span>${r.label}</span><span class="v">${r.value}${r.math}</span><em>›</em></button>`,
-      go: () => `<button data-ct="go" class="cgo ${r.focus ? 'hl' : ''}">${r.label}</button>`,
+      go: () => `<button data-ct="${r.id}" class="cgo ${r.focus ? 'hl' : ''}">${r.label}</button>`,
       grid: () => `<div class="cgrid"><table>${r.head.length ? `<tr>${r.head.map(h => `<th>${h}</th>`).join('')}</tr>` : ''}${r.cells.map(x => `<tr>${x.map(cell).join('')}</tr>`).join('')}</table></div>`,
       out: () => `<div class="co"><span>${r.label}</span><span class="v">${r.math}</span></div>`,
       past: () => `<button data-ct="line:${r.id}" class="cline ${r.line ? 'hl' : r.editing ? 'here' : ''}">${r.math}</button><button data-ct="res:${r.id}" class="cres ${r.answer ? 'hl' : ''}">${r.result}</button>`,
       graph: () => plot(r.graph),
     })[r.row]()).join('');
+  // the picture takes the room the rows above it leave
+  const pic = scr.querySelector('.plot'), g = c.rows?.find(r => r.row === 'graph')?.graph;
+  if (pic && g) {
+    const box = pic.getBoundingClientRect(), room = scr.clientHeight - 12 - (scr.scrollHeight - 12 - box.height), H = Math.round(Math.max(76, Math.min(g.bars.length || !g.lines.length ? 216 : 230, room / box.width * 360)));
+    if (scr.scrollHeight > scr.clientHeight || H > 216) pic.outerHTML = plot(g, H);
+  }
   scr.dataset.at = c.title + c.tab;
   scr.scrollTop = c.title === 'Calculate' && c.tab === 0 ? scr.scrollHeight : same ? was + c.scroll * 22 : 0;
   $c('.ctabs').innerHTML = c.home || c.tabs.length < 2 ? '' : `<button data-ck="tabl" aria-label="Previous tab">${ci('tabl')}</button>${c.tabs.map((t, i) => `<button data-ct="tab:${i}" class="t ${i === c.tab ? 'on' : ''}">${t}</button>`).join('')}<button data-ck="tabr" aria-label="Next tab">${ci('tabr')}</button>`;
   $c('.ctabs').onclick = e => { const b = e.target.closest('[data-ck]'); if (b) calculator({ press: b.dataset.ck }); };
   const menu = $c('.cmenu'), old = menu.dataset.t === c.menu?.title ? menu.querySelector('.cm')?.scrollTop : 0;
   menu.hidden = !c.menu; menu.dataset.t = c.menu?.title ?? '';
-  menu.innerHTML = c.menu ? `<div class="cbox"><b>${c.menu.title}</b><div class="cm">${c.menu.items.map((o, i) => `<button data-ct="m:${i}" class="cb ${i === c.menu.at ? 'hl' : ''}">${opt(o)}<span>${o.label}</span><span class="v">${o.math}${o.value}</span>${o.more ? '<em>›</em>' : ''}</button>`).join('')}</div></div>` : '';
+  menu.innerHTML = c.menu ? `<div class="cbox"><b>${c.menu.head}</b><div class="cm">${c.menu.items.map((o, i) => `<button data-ct="m:${i}" class="cb ${i === c.menu.at ? 'hl' : ''}">${opt(o)}<span>${o.label}</span><span class="v">${o.math}${o.value}</span>${o.more ? '<em>›</em>' : ''}</button>`).join('')}</div></div>` : '';
   if (c.menu) menu.querySelector('.cm').scrollTop = old ?? 0;
   menu.onclick = e => { if (e.target === menu) calculator({ press: 'back' }); };
   (c.menu ? menu.querySelector('.hl') : scr.querySelector('.hl,.here,td .hl'))?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   scr.querySelector('.ce')?.scrollIntoView({ block: 'nearest' });
   scr.querySelector('.caret')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
-function plot(g) {
-  const W = 360, H = 216, X = x => (x - g.x[0]) / (g.x[1] - g.x[0]) * W, Y = y => H - (y - g.y[0]) / (g.y[1] - g.y[0]) * H;
-  const nice = d => { const p = 10 ** Math.floor(Math.log10(d / 6)), m = d / 6 / p; return p * (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10); };
-  const ticks = ([a, b]) => { const s = nice(b - a), v = []; for (let k = Math.ceil(a / s); k * s <= b; k++) v.push(+(k * s).toPrecision(8)); return v; };
-  const ax = Math.max(0, Math.min(W, X(0))), ay = Math.max(0, Math.min(H, Y(0)));
+function plot(g, H = 216) {
+  const W = 360, X = x => (x - g.x[0]) / (g.x[1] - g.x[0]) * W, Y = y => H - (y - g.y[0]) / (g.y[1] - g.y[0]) * H;
+  const nice = (d, n) => { const p = 10 ** Math.floor(Math.log10(d / n)), m = d / n / p; return p * (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10); };
+  const ticks = ([a, b], n = 6) => { const s = nice(b - a, n), v = []; for (let k = Math.ceil(a / s); k * s <= b; k++) v.push(+(k * s).toPrecision(8)); return v; };
+  const ax = Math.max(0, Math.min(W, X(0))), ay = Math.max(0, Math.min(H, Y(0))), cap = (v, m) => Math.max(-900, Math.min(m + 900, v)).toFixed(1), pt = ([x, y]) => `${cap(X(x), W)} ${cap(Y(y), H)}`, bw = g.bars.length ? Math.max(1, (X(g.bars[1]?.[0] ?? g.bars[0][0] + 1) - X(g.bars[0][0])) * .78) : 0;
   return `<svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="Graph"><defs><clipPath id="gc"><rect width="${W}" height="${H}"/></clipPath></defs>
   ${ticks(g.x).map(t => `<path class="gr" d="M${X(t)} 0V${H}"/>${t ? `<text x="${Math.min(W - 10, Math.max(10, X(t)))}" y="${Math.min(H - 4, ay + 13)}" text-anchor="middle">${t}</text>` : ''}`).join('')}
-  ${ticks(g.y).map(t => `<path class="gr" d="M0 ${Y(t)}H${W}"/>${t ? `<text x="${ax > W - 30 ? ax - 4 : ax + 4}" y="${Y(t) + 4}" text-anchor="${ax > W - 30 ? 'end' : 'start'}">${t}</text>` : ''}`).join('')}
-  <path class="ax" d="M0 ${ay}H${W}M${ax} 0V${H}"/><g clip-path="url(#gc)">${g.curves.map((c, i) => `<path class="cv c${i}" d="${c.map(p => 'M' + p.map(([x, y]) => `${X(x).toFixed(1)} ${Math.max(-900, Math.min(1200, Y(y))).toFixed(1)}`).join('L')).join('')}"/>`).join('')}
-  ${g.points.map(([x, y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="3.5"/>`).join('')}${g.at ? `<path class="ptr" d="M${X(g.at[0]) - 9} ${Y(g.at[1])}h18M${X(g.at[0])} ${Y(g.at[1]) - 9}v18"/>` : ''}</g></svg>`;
+  ${ticks(g.y, H / 36).filter(t => t > 0 || g.y[0] < -g.y[1] * .2).map(t => `<path class="gr" d="M0 ${Y(t)}H${W}"/>${t ? `<text x="${ax > W - 30 ? ax - 4 : ax + 4}" y="${Y(t) + 4}" text-anchor="${ax > W - 30 ? 'end' : 'start'}">${t}</text>` : ''}`).join('')}
+  ${g.shade.length ? `<path class="area" clip-path="url(#gc)" d="M${g.shade.map(p => pt(p)).join('L')}Z"/>` : ''}${g.bars.map(([x, y, on]) => `<path class="bar ${on ? 'in' : ''}" d="M${(X(x) - bw / 2).toFixed(2)} ${Y(0)}V${Y(y).toFixed(2)}h${bw.toFixed(2)}V${Y(0)}z"/>`).join('')}
+  <path class="ax" d="M0 ${ay}H${W}M${ax} 0V${H}"/><g clip-path="url(#gc)">${g.curves.map((c, i) => `<path class="cv c${g.lines[i] ?? i}" d="${c.map(p => 'M' + p.map(pt).join('L')).join('')}"/>`).join('')}
+  ${g.at ? `<path class="ptr" d="M${X(g.at[0]) - 9} ${Y(g.at[1])}h18M${X(g.at[0])} ${Y(g.at[1]) - 9}v18"/>` : ''}</g></svg>`;
 }
 const kinds = official => `<div class="turn"><div class="seg wideseg"><button data-kind="typed" class="${official ? '' : 'on'}">Typed</button><button data-kind="official" class="${official ? 'on' : ''}">Official</button></div></div>`;
 async function officialBook(subject) {
@@ -665,7 +672,7 @@ async function more() {
   ${["Maths and Further Maths booklet", "Physics booklet"].map((t, i) => `<button class="item" data-bookof="${i + 1}"><span></span><span>${t}</span><b class="muted">›</b></button>`).join('')}</div>
   <h2>Your day</h2><div class="card"><button class="item" data-act="dates"><span></span><span>Exam dates</span><b class="muted">›</b></button><label class="item"><span></span><span>Minutes a day</span><input class="entry num" type="number" inputmode="numeric" data-set="minutes" value="${s.minutes}"></label><label class="item"><span></span><span>New cards a day</span><input class="entry num" type="number" inputmode="numeric" data-set="newCards" value="${s.newCards}"></label></div>
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it. Use a copy to move it to or from your phone." : "Progress is only kept on this device. Save a copy now and then, or use one to move between your phone and computer."}</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
-  ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}<p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.6.1a</p>`;
+  ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}<p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.7.0a</p>`;
 }
 Object.assign(ACT, {
   connect: async b => {

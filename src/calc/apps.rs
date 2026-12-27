@@ -10,6 +10,10 @@ use super::num::{Mat, Num, Res, Saved, decimal, err};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
+mod chance;
+mod graph;
+use graph::{BETWEEN, SOLVES, TYPES};
+
 pub struct App {
     pub name: &'static str,
     /// The key that opens it from HOME, as on the real one.
@@ -70,7 +74,11 @@ pub struct Graph {
     pub y: (f64, f64),
     /// Each curve in pieces, broken where it isn't defined.
     pub curves: Vec<Vec<Vec<(f64, f64)>>>,
-    pub points: Vec<(f64, f64)>,
+    /// The line of the Function tab each curve is from, for its colour.
+    pub lines: Vec<usize>,
+    pub shade: Vec<(f64, f64)>,
+    /// Where, how high, and whether it is counted.
+    pub bars: Vec<(f64, f64, bool)>,
     /// Where the pointer is while tracing or solving.
     pub at: Option<(f64, f64)>,
 }
@@ -80,10 +88,11 @@ pub struct Graph {
 pub enum Row {
     Text { text: String },
     Error { text: String },
-    Input { id: String, label: String, latex: String, focus: bool },
+    /// `pick` is highlighted whole, so that typing replaces it. `off` is a graph switched off.
+    Input { id: String, label: String, latex: String, focus: bool, pick: bool, off: bool },
     /// A line that is chosen, not typed in: `more` opens a menu.
     Item { id: String, key: String, label: String, value: String, latex: String, focus: bool, more: bool },
-    Go { label: String, focus: bool },
+    Go { id: String, label: String, focus: bool },
     Grid { head: Vec<String>, cells: Vec<Vec<Cell>> },
     Out { label: String, latex: String },
     Past { id: usize, latex: String, result: String, line: bool, answer: bool, editing: bool },
@@ -161,13 +170,22 @@ pub struct Calc {
     error: String,
     #[serde(skip)]
     scroll: i32,
+    /// The cursor is in the highlighted entry. Otherwise typing replaces it.
+    #[serde(skip)]
+    typing: bool,
+    /// Where Trace is: x, θ or T.
+    #[serde(skip)]
+    spot: Option<f64>,
+    /// The view window before zooming.
+    #[serde(skip)]
+    before: Option<[f64; 4]>,
 }
 
 fn typed(v: &Editor) -> bool {
     !v.is_empty()
 }
 fn is_entry(id: &str) -> bool {
-    !id.is_empty() && id != "go" && !id.starts_with("menu:") && !id.starts_with("pick:")
+    !id.is_empty() && !id.starts_with("go") && !id.starts_with("menu:") && !id.starts_with("pick:")
 }
 /// The number or letter beside a menu line: 1 to 9, then A to L.
 fn option_key(i: usize) -> String {
@@ -243,7 +261,7 @@ fn as_typed(n: &Num) -> Option<Line> {
 
 /// The groups in the catalogue, in the order of the real one where it has them.
 const CATALOG: &[(&str, &[(&str, &str)])] = &[
-    ("Function Analysis", &[("Derivative", "diff"), ("Integration", "int"), ("Summation", "sum")]),
+    ("Function Analysis", &[("First Derivative", "diff"), ("Second Derivative", "diff2"), ("Integration", "int"), ("Summation", "sum"), ("SolveN", "solven(")]),
     ("Probability", &[("Factorial", "!"), ("Permutation", "nPr"), ("Combination", "nCr"), ("Random Integer", "ran(")]),
     ("Numeric Calc", &[("GCD", "gcd("), ("LCM", "lcm("), ("Absolute Value", "abs"), ("Integer Part", "int("), ("Round Off", "rnd("), ("Percent", "%")]),
     ("Vector", &[("Vct A", "VctA"), ("Vct B", "VctB"), ("Dot Product", "dot("), ("Cross Product", "cross("), ("Vector Angle", "angle("), ("Unit Vector", "unit("), ("Magnitude", "abs")]),
@@ -254,24 +272,13 @@ const CATALOG: &[(&str, &[(&str, &str)])] = &[
     ("Reciprocal Trig", &[("sec", "sec("), ("cosec", "cosec("), ("cot", "cot(")]),
     ("Powers and Logs", &[("Cube", "³"), ("Reciprocal", "⁻¹"), ("Constant e", "e"), ("Log to a Base", "logb")]),
 ];
-const TAILS: [&str; 5] = [r"P(X\le x)", r"P(l\le X\le u)", r"P(X\ge x)", "P(X=x)", ""];
+const TAILS: [&str; 4] = [r"P(X\le x)", r"P(l\le X\le u)", r"P(X\ge x)", "P(X=x)"];
 /// In the order they are listed, with the number each is stored as.
 const DISTRIBUTIONS: [(&str, usize); 5] = [("Binomial", 0), ("Poisson", 2), ("Geometric", 3), ("Normal", 1), ("Chi-squared", 4)];
-const STAT_KINDS: [&str; 4] = ["1-Variable", "1-Variable, with frequencies", "2-Variable", "Linear Regression (a+bx)"];
+const STAT_KINDS: [&str; 4] = ["1-Variable", "2-Variable", "Linear Regression (ax+b)", "Linear Regression (a+bx)"];
+/// Lists in the List Editor.
+const LISTS: usize = 3;
 const POLYNOMIALS: [&str; 3] = ["$ax^2+bx+c=0$", "$ax^3+bx^2+cx+d=0$", "$ax^4+bx^3+cx^2+dx+e=0$"];
-const SOLVES: [&str; 6] = ["", "Root", "Maximum Value", "Minimum Value", "Y-Intercept", "Intersection"];
-const TRACE: usize = 6;
-/// How many pieces each curve is drawn in.
-const STEPS: usize = 600;
-
-/// A drawn graph, and everything worth pointing at on it.
-struct Plot {
-    g: Graph,
-    found: Vec<(usize, String, f64, f64)>,
-    xs: Vec<f64>,
-    all: Vec<Vec<f64>>,
-    names: Vec<usize>,
-}
 
 fn saved(v: &Val) -> Option<Saved> {
     if let Val::N(n) = v { Some(n.save()) } else { None }
@@ -305,6 +312,7 @@ fn put(e: &mut Editor, t: &str) {
         "abs" => e.open(Kind::Abs),
         "int" => e.open(Kind::Int),
         "diff" => e.open(Kind::Diff),
+        "diff2" => e.open(Kind::Diff2),
         "sum" => e.open(Kind::Sum),
         "logb" => e.open(Kind::Log),
         "exp" => {
@@ -410,8 +418,11 @@ impl Calc {
         let list = |v: &[&str]| v.iter().map(|s| vec![s.to_string()]).collect::<Vec<_>>();
         let choices = |k: &str, n: usize| (0..n).map(|i| vec![format!("pick:{k}:{i}")]).collect::<Vec<_>>();
         match self.dialog {
-            1 => return list(&["xmin", "xmax", "ymin", "ymax", "go"]),
+            1 => return list(&[&["menu:presets"], &self.window_ids()[..], &["go"]].concat()),
             2 => return list(&["from", "to", "step", "go"]),
+            3 => return list(&["tx", "go"]),
+            4 => return list(&["ilo", "ihi", "go"]),
+            5 => return list(&["ycal", "go"]),
             _ => {}
         }
         match (self.app(), self.tab()) {
@@ -423,8 +434,9 @@ impl Calc {
                 v.extend((0..r).map(|i| (0..c).map(|j| format!("{m}.{i}.{j}")).collect::<Vec<_>>()));
                 v
             }
-            (STATS, 0) => (0..self.stat_rows()).map(|r| (0..2).map(|c| format!("d{c}.{r}")).collect()).collect(),
-            (STATS, 1) => list(&["menu:stat", "go"]),
+            (STATS, 0) => (0..self.stat_rows()).map(|r| (0..LISTS).map(|c| format!("d{c}.{r}")).collect()).collect(),
+            (STATS, 1) if self.pick("stat") == 0 => list(&["menu:stat", "menu:xlist", "menu:freq", "go"]),
+            (STATS, 1) => list(&["menu:stat", "menu:xlist", "menu:ylist", "menu:freq", "go"]),
             (DIST, 0) => choices("dist", DISTRIBUTIONS.len()),
             (DIST, 1) => {
                 let mut v = list(&["menu:tail"]);
@@ -432,7 +444,19 @@ impl Calc {
                 v.extend(list(&["go"]));
                 v
             }
-            (GRAPH, 0) => list(&["menu:gsetup", "y1", "y2", "y3"]),
+            (DIST, 2) => {
+                let mut v = self.bounds().to_vec();
+                if self.tail() != 3 {
+                    v.push("area");
+                }
+                list(&v)
+            }
+            (GRAPH, 0) => {
+                let mut v = list(&["menu:gsetup"]);
+                v.extend(self.function_ids().into_iter().map(|i| vec![i]));
+                v.extend(list(&["go", "go:table"]));
+                v
+            }
             (EQUATION, 0) => choices("type", 3),
             (EQUATION, 1) if self.pick("type") == 2 => {
                 let mut v = list(&["sf"]);
@@ -453,28 +477,13 @@ impl Calc {
             _ => vec![],
         }
     }
-    fn dist_ids(&self) -> Vec<&'static str> {
-        let mut v = match self.pick("dist") {
-            0 => vec!["n", "p"],
-            1 => vec!["mu", "sd"],
-            2 => vec!["lam"],
-            3 => vec!["p"],
-            _ => vec!["df"],
-        };
-        v.extend(match self.pick("tail") {
-            1 => vec!["lo", "hi"],
-            4 => vec!["area"],
-            _ => vec!["x"],
-        });
-        v
-    }
     fn unknowns(&self) -> Vec<String> {
         let mut v = vec![];
         letters(&self.field("sf").row, &mut v);
         v
     }
     fn stat_rows(&self) -> usize {
-        (0..400).rev().find(|r| (0..2).any(|c| typed(&self.field(&format!("d{c}.{r}"))))).map_or(4, |r| (r + 2).max(4))
+        (0..400).rev().find(|r| (0..LISTS).any(|c| typed(&self.field(&format!("d{c}.{r}"))))).map_or(4, |r| (r + 2).max(4))
     }
     fn mat_size(&self, m: usize) -> (String, usize, usize) {
         (format!("m{m}"), 3 - self.pick(&format!("rows{m}")).min(2), 3 - self.pick(&format!("cols{m}")).min(2))
@@ -488,12 +497,17 @@ impl Calc {
         match self.focus.get(&self.place()) {
             Some(f) if all.contains(f) => f.clone(),
             // the view window opens with Draw highlighted
-            _ if self.dialog > 0 => "go".into(),
+            _ if self.dialog == 1 => "go".into(),
             _ => all.into_iter().next().unwrap_or_default(),
         }
     }
     fn go_to(&mut self, id: String) {
         self.focus.insert(self.place(), id);
+        self.typing = false;
+    }
+    /// Whether the cursor is in this entry. The line being calculated always has it.
+    fn writing(&self, id: &str) -> bool {
+        id == "c" || id == "e" || self.typing
     }
 
     fn ctx(&self) -> Ctx {
@@ -574,11 +588,20 @@ impl Calc {
             }
             "forms" => ("Format", vec![one("Standard ⇄ Decimal", "form:1"), one("Mixed ⇄ Improper Fraction", "form:2"), one("Sexagesimal", "form:3"), one("ENG Notation", "form:4")]),
             "tools" => ("Tools", self.tools().iter().map(|(l, a)| if let Some(m) = a.strip_prefix("open:") { sub(l, m, "") } else { one(l, a) }).collect()),
-            "gsolve" => ("Graph Solve", (1..=5).map(|i| one(SOLVES[i], &format!("solve:{i}"))).collect()),
+            "gsolve" => ("Graph Solve", (1..=8).map(|i| if i == 5 { sub(SOLVES[i], "area", "") } else { one(SOLVES[i], &format!("solve:{i}")) }).collect()),
+            "area" => ("$\\int dx$", vec![one("$\\int dx$", "solve:5"), one("Between two graphs", &format!("solve:{BETWEEN}"))]),
+            "gtype" => ("Type", TYPES.iter().enumerate().map(|(i, l)| tick(l, "gtype", i)).collect()),
+            "presets" => ("Pre-set Windows", vec![one("Initialize", "preset:0"), one("Trigonometric", "preset:1"), one("Standard", "preset:2")]),
+            "range" => ("Out of Drawing Range", vec![one("View Window", "window"), one("Auto Zoom", "zoom:auto"), one("Cancel", "")]),
+            "xlist" | "ylist" => {
+                let (k, by) = if name == "xlist" { ("xl", 0) } else { ("yl", 1) };
+                (if by == 0 { "XList" } else { "YList" }, (0..LISTS).map(|i| tick(&format!("List {}", i + 1), k, (i + LISTS - by) % LISTS)).collect())
+            }
+            "freq" => ("Frequency", (0..=LISTS).map(|i| tick(&if i == 0 { "1".to_string() } else { format!("List {i}") }, "fr", i)).collect()),
             "zoom" => ("Zoom", vec![one("Zoom Auto", "zoom:auto"), one("Zoom In", "zoom:in"), one("Zoom Out", "zoom:out"), one("Zoom Original", "zoom:all")]),
-            "gsetup" => ("Setup", vec![one("View Window", "window"), one("Set Table Domain", "domain")]),
+            "gsetup" => ("Setup", vec![sub("Type", "gtype", TYPES[self.pick("gtype").min(2)]), one("View Window", "window"), one("Set Table Domain", "domain")]),
             "stat" => ("Calculate Statistics", STAT_KINDS.iter().enumerate().map(|(i, l)| tick(l, "stat", i)).collect()),
-            "tail" => ("Tail", (0..5).filter(|i| *i != 3 || !self.continuous()).map(|i| Opt { latex: TAILS[i].into(), ..tick(if i == 4 { "Inverse" } else { "" }, "tail", i) }).collect()),
+            "tail" => ("Tail", (0..4).filter(|i| *i != 3 || !self.continuous()).map(|i| Opt { latex: TAILS[i].into(), value: if i == self.tail() { "✓" } else { "" }.into(), ..one("", &format!("set:tail:{i}")) }).collect()),
             "mat" => ("Matrix", ["Mat A", "Mat B", "Mat C"].iter().enumerate().map(|(i, l)| tick(l, "mat", i)).collect()),
             "dim" => {
                 let (_, r, c) = self.mat_size(self.pick("mat"));
@@ -612,8 +635,8 @@ impl Calc {
             (STATS, 0) => &[("Delete All", "wipe")],
             (STATS, _) => &[("Calculate Statistics", "open:stat")],
             (DIST, 1..) => &[("Tail", "open:tail")],
-            (GRAPH, 0) => &[("View Window", "window"), ("Set Table Domain", "domain"), ("Delete All", "wipe")],
-            (GRAPH, 1) => &[("Graph Solve", "open:gsolve"), ("Trace", "solve:6"), ("Zoom", "open:zoom"), ("View Window", "window")],
+            (GRAPH, 0) => &[("Switch On or Off", "switch"), ("View Window", "window"), ("Set Table Domain", "domain"), ("Delete All", "wipe")],
+            (GRAPH, 1) => &[("View Window", "window"), ("Graph Solve", "open:gsolve"), ("Trace", "solve:9"), ("Zoom", "open:zoom")],
             (GRAPH, _) => &[("Set Table Domain", "domain")],
             (EQUATION, 1) if self.pick("type") == 2 => &[("Delete All", "wipe")],
             (EQUATION, 2) if self.pick("type") < 2 => &[("Delete All", "wipe")],
@@ -644,7 +667,19 @@ impl Calc {
             }
             "set" => {
                 if let Some((k, n)) = rest.rsplit_once(':') {
-                    self.picks.insert(k.into(), n.parse().unwrap_or(0));
+                    let n = n.parse().unwrap_or(0);
+                    self.picks.insert(k.into(), n);
+                    match k {
+                        "gtype" => self.set_type(n),
+                        "tail" => {
+                            self.picks.insert("inv".into(), 0);
+                            // opens the next value to fill in
+                            if self.tab() == 2 && self.bounds().iter().any(|b| !typed(&self.field(b))) {
+                                self.show_tab(1);
+                            }
+                        }
+                        _ => {}
+                    }
                 }
             }
             "size" => {
@@ -653,7 +688,12 @@ impl Calc {
                     self.picks.insert(format!("{k}{m}"), 3 - (d - b'0').clamp(1, 3) as usize);
                 }
             }
-            "deg" | "rad" => self.deg = verb == "deg",
+            "deg" | "rad" => {
+                self.deg = verb == "deg";
+                // a full turn is 360 in one and 2π in the other
+                self.fields.remove("tmin");
+                self.fields.remove("tmax");
+            }
             "exact" => self.decimal = !self.decimal,
             "form" => self.form(rest.parse().unwrap_or(1)),
             "copy" => self.copy(),
@@ -665,27 +705,24 @@ impl Calc {
                 (self.sel, self.editing) = (None, None);
             }
             "delall" => self.forget(),
+            "switch" => self.switch(),
+            "preset" => self.set_preset(rest.parse().unwrap_or(0)),
+            "wipe" if self.app() == GRAPH => self.wipe_functions(),
             "wipe" => {
                 for id in self.layout().concat().iter().filter(|i| is_entry(i)) {
                     self.fields.remove(id);
                 }
+                // and start again from the first one
+                self.focus.remove(&self.place());
+                self.typing = false;
             }
             "window" | "domain" => {
                 if verb == "window" {
                     self.tab.insert(GRAPH, 1);
                 }
-                self.dialog = if verb == "window" { 1 } else { 2 };
-                self.focus.remove(&self.place());
+                self.open_dialog(if verb == "window" { 1 } else { 2 });
             }
-            "solve" => {
-                self.picks.insert("solve".into(), rest.parse().unwrap_or(0));
-                self.picks.insert("nth".into(), if rest == "6" { STEPS / 2 } else { 0 });
-                self.picks.insert("curve".into(), 0);
-                if self.pointer().is_none() {
-                    self.picks.insert("solve".into(), 0);
-                    self.error = "There isn’t one in this window".into();
-                }
-            }
+            "solve" => self.solve_for(rest.parse().unwrap_or(0)),
             "zoom" => self.zoom(rest),
             _ => {}
         }
@@ -708,6 +745,7 @@ impl Calc {
     fn close(&mut self) {
         self.menus.clear();
         (self.sel, self.editing, self.dialog) = (None, None, 0);
+        (self.typing, self.spot) = (false, None);
         self.picks.insert("solve".into(), 0);
     }
     fn show_tab(&mut self, to: usize) {
@@ -715,14 +753,13 @@ impl Calc {
         self.tab.insert(self.app(), to);
         // as on the real one, drawing goes by way of the view window
         if (self.app(), to) == (GRAPH, 1) {
-            self.dialog = 1;
-            self.focus.remove(&901);
+            self.open_dialog(1);
         }
     }
     fn turn(&mut self, forward: bool) {
         if self.dialog > 0 {
             if forward {
-                self.dialog = 0;
+                self.dialog_done();
             } else {
                 self.back();
             }
@@ -744,6 +781,7 @@ impl Calc {
         } else if self.dialog > 0 {
             let window = self.dialog == 1;
             self.dialog = 0;
+            self.typing = false;
             if window {
                 self.tab.insert(GRAPH, 0);
             }
@@ -752,7 +790,8 @@ impl Calc {
         } else if self.sel.is_some() || self.editing.is_some() {
             (self.sel, self.editing) = (None, None);
         } else if self.tab() > 0 {
-            self.show_tab(self.tab() - 1);
+            // BACK goes to the functions from the graph and from the table
+            self.show_tab(if self.app() == GRAPH { 0 } else { self.tab() - 1 });
         }
     }
     /// Stores the choice on a tab that is a list.
@@ -764,6 +803,9 @@ impl Calc {
             if k == "dist" && self.continuous() && self.pick("tail") == 3 {
                 self.picks.insert("tail".into(), 0);
             }
+            if k == "dist" {
+                self.picks.insert("inv".into(), 0);
+            }
         }
     }
     /// OK, or a tap, on something highlighted.
@@ -771,6 +813,9 @@ impl Calc {
         if let Some(m) = id.strip_prefix("menu:") {
             self.go_to(id.into());
             self.open(m);
+        } else if id == "go:table" {
+            self.go_to(id.into());
+            self.show_tab(2);
         } else if id == "go" || id.starts_with("pick:") {
             self.go_to(id.into());
             self.turn(true);
@@ -781,11 +826,20 @@ impl Calc {
     /// The next box to type in: down a list, or along a row of a matrix.
     fn next(&mut self, now: &str) {
         let l = self.layout();
+        if self.app() == DIST && self.tab() == 2 {
+            return self.recalculate(now);
+        }
         let down = [STATS * 10, 1].contains(&self.place());
-        let order: Vec<String> = if down { (0..2).flat_map(|c| l.iter().map(move |r| r[c].clone())).collect() } else { l.concat() };
+        let order: Vec<String> = if down { (0..l[0].len()).flat_map(|c| l.iter().map(move |r| r[c].clone())).collect() } else { l.concat() };
         let at = order.iter().position(|i| i == now).unwrap_or(0);
-        if self.app() == STATS && self.tab() == 0 && at + 1 >= l.len() && now.starts_with("d0") {
+        if self.app() == STATS && self.tab() == 0 && (at + 1) % l.len() == 0 {
+            self.typing = false;
             return;
+        }
+        // the last coefficient, or the last value a dialog asks for, leads on to the answer
+        let last = at + 1 == order.len();
+        if last && (self.app(), self.tab()) == (EQUATION, 2) || self.dialog > 2 && order.get(at + 1).is_some_and(|i| i == "go") {
+            return self.turn(true);
         }
         self.go_to(order[(at + 1) % order.len()].clone());
     }
@@ -826,7 +880,15 @@ impl Calc {
             }
             _ if self.layout().iter().flatten().any(|i| i == id) => {
                 (self.sel, self.editing) = (None, None);
-                if is_entry(id) { self.go_to(id.into()) } else { self.activate(id) }
+                if !is_entry(id) {
+                    self.activate(id);
+                } else if self.now() == id && typed(&self.field(id)) {
+                    // a second tap puts the cursor in
+                    self.typing = true;
+                    self.fields.entry(id.into()).or_default().end();
+                } else {
+                    self.go_to(id.into());
+                }
             }
             _ => {}
         }
@@ -846,6 +908,15 @@ impl Calc {
         let now = self.now();
         if !is_entry(&now) {
             return;
+        }
+        let t = if ["x", "X", "t"].contains(&t) && self.letter_here() != "x" { self.letter_here() } else { t };
+        if !self.writing(&now) {
+            // typing on something highlighted replaces it, unless it carries on from it
+            if !["²", "³", "⁻¹", "pow", "!", "%", "+", "×", "÷", "°"].contains(&t) {
+                self.fields.remove(&now);
+            }
+            self.fields.entry(now.clone()).or_default().end();
+            self.typing = true;
         }
         if now == "c" && self.field("c").is_empty() && ["+", "−", "×", "÷", "²", "³", "⁻¹", "pow", "!", "%", "→", "nCr", "nPr", "∠"].contains(&t) && self.vars.contains_key("Ans") {
             // carry on from the last answer
@@ -914,12 +985,21 @@ impl Calc {
                 self.form(1);
             }
             _ if !self.menus.is_empty() => {}
+            // a value typed while tracing jumps there
+            t if self.tracing() && (t.len() == 1 && t.as_bytes()[0].is_ascii_digit() || [".", "π", "neg", "frac", "sqrt"].contains(&t)) => {
+                self.open_dialog(3);
+                self.insert(t);
+            }
             "paste" => self.paste(),
             "+" | "−" if (self.app(), self.tab(), self.dialog) == (GRAPH, 1, 0) => self.zoom(if key == "+" { "in" } else { "out" }),
             "del" => {
                 let now = self.now();
                 if is_entry(&now) && self.sel.is_none() {
-                    self.fields.entry(now).or_default().delete();
+                    if self.writing(&now) {
+                        self.fields.entry(now).or_default().delete();
+                    } else {
+                        self.fields.remove(&now);
+                    }
                 }
             }
             t => self.insert(t),
@@ -1003,7 +1083,16 @@ impl Calc {
         if self.app() == CALC && self.tab() == 0 && self.history(key, dx, dy) {
             return;
         }
-        if is_entry(&now) && self.sel.is_none() {
+        let l = self.layout();
+        let alone = l.iter().any(|r| r.len() == 1 && r[0] == now);
+        if is_entry(&now) && !self.writing(&now) && alone && dx != 0 && typed(&self.field(&now)) {
+            // ◀ and ▶ put the cursor in at that end
+            let e = self.fields.entry(now).or_default();
+            if dx > 0 { e.start() } else { e.end() }
+            self.typing = true;
+            return;
+        }
+        if is_entry(&now) && self.sel.is_none() && self.writing(&now) {
             let e = self.fields.entry(now.clone()).or_default();
             let moved = match key {
                 "left" => e.left(),
@@ -1014,11 +1103,14 @@ impl Calc {
                 return;
             }
         }
-        let l = self.layout();
         let Some((r, c)) = l.iter().enumerate().find_map(|(r, row)| row.iter().position(|i| *i == now).map(|c| (r, c))) else {
             self.scroll = dy as i32 * 2;
             return;
         };
+        // a changed area is only used once EXE is pressed
+        if now == "area" {
+            self.fields.remove("area");
+        }
         let (r2, c2) = (r as isize + dy, c as isize + dx);
         if r2 >= 0 && c2 >= 0 && let Some(row) = l.get(r2 as usize) {
             if dy != 0 {
@@ -1076,8 +1168,12 @@ impl Calc {
         } else if now == "c" && self.field("c").is_empty() {
             // AC on an empty line clears the whole tab
             self.forget();
+        } else if (self.app(), self.tab(), self.dialog) == (GRAPH, 0, 0) && !(self.typing && typed(&self.field(&now))) {
+            // and so does AC on the Function tab, unless a line is being typed
+            self.wipe_functions();
         } else if is_entry(&now) {
             self.fields.remove(&now);
+            self.typing = false;
         }
     }
 
@@ -1142,6 +1238,10 @@ impl Calc {
             return Ok(());
         }
         let v = self.line(&e.row)?;
+        if matches!(v, Val::L(_)) {
+            // it only looks for what it can see in the range
+            self.error = "More solutions may exist".into();
+        }
         self.past.push(Past { typed: e, exact: v.latex(true), decimal: v.latex(false), val: saved(&v), line: line_of(&v), form: (near || self.decimal) as u8 });
         if self.past.len() > 30 {
             self.past.remove(0);
@@ -1194,6 +1294,10 @@ impl Calc {
         self.sel = None;
         let (now, clip) = (self.now(), self.clip.clone());
         if is_entry(&now) {
+            if !self.writing(&now) {
+                self.fields.remove(&now);
+                self.typing = true;
+            }
             self.fields.entry(now).or_default().paste(clip);
         }
     }
@@ -1212,20 +1316,22 @@ impl Calc {
 
     fn input(&self, id: &str, label: &str) -> Row {
         let f = self.now() == id;
-        Row::Input { id: id.into(), label: label.into(), latex: self.field(id).latex(f), focus: f }
+        let e = self.field(id);
+        let pick = f && !self.writing(id) && typed(&e);
+        Row::Input { id: id.into(), label: label.into(), latex: e.latex(f && !pick), focus: f, pick, off: false }
     }
     fn item(&self, id: &str, label: &str, value: &str, latex: &str) -> Row {
         let key = id.strip_prefix("pick:").and_then(|t| t.rsplit_once(':')).map_or(String::new(), |t| option_key(t.1.parse().unwrap_or(0)));
         Row::Item { id: id.into(), key, label: label.into(), value: value.into(), latex: latex.into(), focus: self.now() == id, more: true }
     }
-    fn go(&self, label: &str) -> Row {
-        Row::Go { label: label.into(), focus: self.now() == "go" }
+    fn button(&self, id: &str, label: &str) -> Row {
+        Row::Go { id: id.into(), label: label.into(), focus: self.now() == id }
     }
     fn grid(&self, head: &[&str]) -> Row {
         let now = self.now();
         let cells = self.layout().into_iter().filter(|r| is_entry(&r[0])).map(|r| r.into_iter().map(|id| {
             let (f, e) = (id == now, self.field(&id));
-            Cell { latex: if e.is_empty() && !f { String::new() } else { e.latex(f) }, focus: f, id }
+            Cell { latex: if e.is_empty() && !f { String::new() } else { e.latex(f && (self.typing || e.is_empty())) }, focus: f, id }
         }).collect()).collect();
         Row::Grid { head: head.iter().map(|s| s.to_string()).collect(), cells }
     }
@@ -1236,18 +1342,7 @@ impl Calc {
     pub fn screen(&self) -> Vec<Row> {
         let mut v = vec![];
         let r = match (self.dialog, self.app(), self.tab()) {
-            (1, ..) => {
-                for (id, l) in [("xmin", "$x$ Minimum"), ("xmax", "$x$ Maximum"), ("ymin", "$y$ Minimum"), ("ymax", "$y$ Maximum")] {
-                    v.push(self.input(id, l));
-                }
-                v.push(self.go("Draw"));
-                v.push(Row::Text { text: "Leave any of these blank and it is chosen to fit.".into() });
-                Ok(())
-            }
-            (2, ..) => {
-                v.extend([self.input("from", "Start"), self.input("to", "End"), self.input("step", "Step"), self.go("OK")]);
-                Ok(())
-            }
+            (1.., ..) => self.dialog_rows(&mut v),
             (_, CALC, 0) => {
                 for (i, p) in self.past.iter().enumerate() {
                     let editing = self.editing == Some(i);
@@ -1262,21 +1357,26 @@ impl Calc {
                 }
                 if self.editing.is_none() {
                     let f = self.sel.is_none();
-                    v.push(Row::Input { id: "c".into(), label: String::new(), latex: self.field("c").latex(f), focus: f });
+                    v.push(Row::Input { id: "c".into(), label: String::new(), latex: self.field("c").latex(f), focus: f, pick: false, off: false });
                 }
                 Ok(())
             }
             (_, CALC, 1) => self.vectors(&mut v),
             (_, CALC, _) => self.matrices(&mut v),
             (_, STATS, 0) => {
-                v.push(self.grid(&["List 1", "List 2"]));
+                v.push(self.grid(&["List 1", "List 2", "List 3"]));
                 Ok(())
             }
             (_, STATS, 1) => {
                 let k = self.pick("stat").min(3);
                 v.push(self.item("menu:stat", "Calculate", STAT_KINDS[k], ""));
-                v.push(Row::Text { text: ["XList is List 1.", "XList is List 1 and Freq is List 2.", "XList is List 1 and YList is List 2.", "XList is List 1 and YList is List 2."][k].into() });
-                v.push(self.go("Execute"));
+                v.push(self.item("menu:xlist", "XList", &format!("List {}", self.pick("xl") % LISTS + 1), ""));
+                if k > 0 {
+                    v.push(self.item("menu:ylist", "YList", &format!("List {}", (self.pick("yl") + 1) % LISTS + 1), ""));
+                }
+                let f = self.pick("fr").min(LISTS);
+                v.push(self.item("menu:freq", "Frequency", &if f == 0 { "1".to_string() } else { format!("List {f}") }, ""));
+                v.push(self.button("go", "Execute"));
                 Ok(())
             }
             (_, STATS, _) => self.statistics(&mut v),
@@ -1288,10 +1388,7 @@ impl Calc {
             }
             (_, DIST, t) => self.distributions(&mut v, t == 2),
             (_, GRAPH, 0) => {
-                v.push(self.item("menu:gsetup", "Setup", "", ""));
-                for i in 1..=3 {
-                    v.push(self.input(&format!("y{i}"), &format!("$y_{i}=$")));
-                }
+                self.functions(&mut v);
                 Ok(())
             }
             (_, GRAPH, 1) => self.graphs(&mut v),
@@ -1341,7 +1438,11 @@ impl Calc {
             if m.d[0].is_zero() {
                 return err("a can’t be 0");
             }
-            for (i, r) in roots(&m.d)?.iter().enumerate() {
+            let mut all = roots(&m.d)?;
+            if all.iter().all(Num::is_real) {
+                all.sort_by(|a, b| b.re.total_cmp(&a.re));
+            }
+            for (i, r) in all.iter().enumerate() {
                 v.push(Row::Out { label: format!("$x_{}$", i + 1), latex: self.show(r) });
             }
             return Ok(());
@@ -1381,7 +1482,7 @@ impl Calc {
                     v.push(self.input(&format!("w.{l}"), &format!("${l}{}$", if l == w { r"\approx" } else { "=" })));
                 }
             }
-            v.push(self.go("Execute"));
+            v.push(self.button("go", "Execute"));
             return Ok(());
         }
         let Some(w) = which else { return err("Type an equation with a letter in it on the Setup tab first") };
@@ -1410,73 +1511,92 @@ impl Calc {
 
     fn statistics(&self, v: &mut Vec<Row>) -> Res<()> {
         let kind = self.pick("stat").min(3);
-        let (cols, rows) = (if kind == 0 { 1 } else { 2 }, self.stat_rows());
+        let (xl, yl, fr) = (self.pick("xl") % LISTS, (self.pick("yl") + 1) % LISTS, self.pick("fr").min(LISTS));
         let c = self.ctx();
         let mut d = vec![];
-        for r in 0..rows {
-            let (a, b) = (self.field(&format!("d0.{r}")), self.field(&format!("d1.{r}")));
-            if a.is_empty() || cols == 2 && b.is_empty() {
-                continue;
+        for r in 0..self.stat_rows() {
+            let get = |l: usize| -> Res<Option<f64>> {
+                let e = self.field(&format!("d{l}.{r}"));
+                if e.is_empty() { Ok(None) } else { Ok(Some(c.num(&e.row)?.to_real()?)) }
+            };
+            let (x, y) = (get(xl)?, if kind > 0 { get(yl)? } else { Some(0.0) });
+            let f = if fr > 0 { get(fr - 1)? } else { Some(1.0) };
+            if let (Some(x), Some(y), Some(f)) = (x, y, f) {
+                d.push((x, y, f));
             }
-            d.push((c.num(&a.row)?.to_real()?, if cols == 2 { c.num(&b.row)?.to_real()? } else { 1.0 }));
         }
+        if d.iter().any(|p| p.2 < 0.0 || p.2.fract() != 0.0) {
+            return err("Frequencies need to be whole numbers");
+        }
+        d.retain(|p| p.2 > 0.0);
         if d.is_empty() {
             return err("Type the data on the List Editor tab first");
         }
         let mut out = |l: &str, x: f64| v.push(Row::Out { label: l.into(), latex: decimal(x) });
-        if kind >= 2 {
-            let n = d.len() as f64;
-            let s = |f: &dyn Fn(&(f64, f64)) -> f64| d.iter().map(f).sum::<f64>();
+        let n: f64 = d.iter().map(|p| p.2).sum();
+        if kind >= 1 {
+            let s = |f: &dyn Fn(&(f64, f64, f64)) -> f64| d.iter().map(|p| p.2 * f(p)).sum::<f64>();
             let (sx, sy) = (s(&|p| p.0), s(&|p| p.1));
             let (mx, my) = (sx / n, sy / n);
             let (xx, yy, xy) = (s(&|p| (p.0 - mx).powi(2)), s(&|p| (p.1 - my).powi(2)), s(&|p| (p.0 - mx) * (p.1 - my)));
-            out("$n$", n);
+            if kind >= 2 {
+                if xx <= 0.0 {
+                    return err("Regression needs at least two different values of x");
+                }
+                let b = xy / xx;
+                let (slope, cut) = (b, my - b * mx);
+                out("$a$", if kind == 2 { slope } else { cut });
+                out("$b$", if kind == 2 { cut } else { slope });
+                if yy > 0.0 {
+                    let r = xy / (xx * yy).sqrt();
+                    out("$r$", r);
+                    out("$r^2$", r * r);
+                }
+                out("Residual sum of squares", (yy - b * xy).max(0.0));
+            }
             out("$\\bar{x}$", mx);
-            out("$\\bar{y}$", my);
             out("$\\sum x$", sx);
-            out("$\\sum y$", sy);
             out("$\\sum x^2$", s(&|p| p.0 * p.0));
+            out("$\\sigma_x$", (xx / n).sqrt());
+            if n > 1.0 {
+                out("$s_x$", (xx / (n - 1.0)).sqrt());
+            }
+            out("$n$", n);
+            out("$\\bar{y}$", my);
+            out("$\\sum y$", sy);
             out("$\\sum y^2$", s(&|p| p.1 * p.1));
+            out("$\\sigma_y$", (yy / n).sqrt());
+            if n > 1.0 {
+                out("$s_y$", (yy / (n - 1.0)).sqrt());
+            }
             out("$\\sum xy$", s(&|p| p.0 * p.1));
             out("$S_{xx}$", xx);
             out("$S_{yy}$", yy);
             out("$S_{xy}$", xy);
-            if xx > 0.0 && d.len() > 1 {
-                let b = xy / xx;
-                if yy > 0.0 {
-                    out("$r$", xy / (xx * yy).sqrt());
-                }
-                out("$b$", b);
-                out("$a$", my - b * mx);
-                out("Residual sum of squares", (yy - b * xy).max(0.0));
-                v.push(Row::Text { text: "The regression line is $y=a+bx$.".into() });
+            if kind >= 2 {
+                v.push(Row::Text { text: if kind == 2 { "The regression line is $y=ax+b$." } else { "The regression line is $y=a+bx$." }.into() });
             }
             return Ok(());
         }
-        if d.iter().any(|p| p.1 < 0.0 || p.1.fract() != 0.0) {
-            return err("Frequencies need to be whole numbers");
-        }
-        d.retain(|p| p.1 > 0.0);
         d.sort_by(|a, b| a.0.total_cmp(&b.0));
-        let n: f64 = d.iter().map(|p| p.1).sum();
         if n == 0.0 {
             return Ok(());
         }
-        let mean = d.iter().map(|p| p.0 * p.1).sum::<f64>() / n;
-        let ss = d.iter().map(|p| p.1 * (p.0 - mean).powi(2)).sum::<f64>();
-        out("$n$", n);
+        let mean = d.iter().map(|p| p.0 * p.2).sum::<f64>() / n;
+        let ss = d.iter().map(|p| p.2 * (p.0 - mean).powi(2)).sum::<f64>();
         out("Mean $\\bar{x}$", mean);
-        out("$\\sum x$", d.iter().map(|p| p.0 * p.1).sum());
-        out("$\\sum x^2$", d.iter().map(|p| p.0 * p.0 * p.1).sum());
-        out("Standard deviation $\\sigma$", (ss / n).sqrt());
-        out("Variance $\\sigma^2$", ss / n);
+        out("$\\sum x$", d.iter().map(|p| p.0 * p.2).sum());
+        out("$\\sum x^2$", d.iter().map(|p| p.0 * p.0 * p.2).sum());
+        out("Standard deviation $\\sigma_x$", (ss / n).sqrt());
+        out("Variance $\\sigma_x^2$", ss / n);
         if n > 1.0 {
-            out("Sample standard deviation $s$", (ss / (n - 1.0)).sqrt());
+            out("Sample standard deviation $s_x$", (ss / (n - 1.0)).sqrt());
         }
+        out("$n$", n);
         // the kth value, and the median of values from a to b
         let kth = |k: f64| {
             let mut seen = 0.0;
-            d.iter().find(|p| { seen += p.1; seen >= k }).map_or(f64::NAN, |p| p.0)
+            d.iter().find(|p| { seen += p.2; seen >= k }).map_or(f64::NAN, |p| p.0)
         };
         let mid = |a: f64, b: f64| { let m = (a + b) / 2.0; (kth(m.floor()) + kth(m.ceil())) / 2.0 };
         let half = (n / 2.0).floor();
@@ -1489,318 +1609,6 @@ impl Calc {
             out("Upper quartile $Q_3$", mid(n - half + 1.0, n));
         }
         out("Largest", d[d.len() - 1].0);
-        Ok(())
-    }
-
-    fn distributions(&self, v: &mut Vec<Row>, results: bool) -> Res<()> {
-        let (d, tail) = (self.pick("dist").min(4), self.pick("tail").min(4));
-        let label = |id: &str| match id {
-            "n" => "Trials $n$",
-            "p" => "Probability $p$",
-            "mu" => "Mean $\\mu$",
-            "sd" => "Standard deviation $\\sigma$",
-            "lam" => "Mean $\\lambda$",
-            "df" => "Degrees of freedom $\\nu$",
-            "x" => "$x$",
-            "lo" => "Lower",
-            "hi" => "Upper",
-            _ if d == 4 => "Area to the right (significance level)",
-            _ => "Area to the left",
-        };
-        if !results {
-            let shown = if tail == 4 { "Inverse" } else { "" };
-            v.push(self.item("menu:tail", "Tail", shown, TAILS[tail]));
-            for id in self.dist_ids() {
-                v.push(self.input(id, label(id)));
-            }
-            v.push(self.go("Execute"));
-            return Ok(());
-        }
-        let c = self.ctx();
-        let opt = |id: &str| -> Res<Option<f64>> {
-            let e = self.field(id);
-            if e.is_empty() { Ok(None) } else { Ok(Some(c.num(&e.row)?.to_real()?)) }
-        };
-        let need = |id: &str| opt(id)?.ok_or("Fill in the values on the Setup tab first".to_string());
-        let ids = self.dist_ids();
-        let a = need(ids[0])?;
-        let b = if d <= 1 { need(ids[1])? } else { 0.0 };
-        match d {
-            0 if a < 0.0 || a.fract() != 0.0 || a > 1e6 => return err("n needs to be a whole number"),
-            0 if !(0.0..=1.0).contains(&b) => return err("p needs to be from 0 to 1"),
-            1 if b <= 0.0 => return err("The standard deviation needs to be more than 0"),
-            2 if a <= 0.0 => return err("The mean needs to be more than 0"),
-            3 if a <= 0.0 || a > 1.0 => return err("p needs to be more than 0 and at most 1"),
-            4 if a < 1.0 || a.fract() != 0.0 => return err("The degrees of freedom need to be a whole number"),
-            _ => {}
-        }
-        let mass = |x: f64| match d {
-            _ if x.fract() != 0.0 => 0.0,
-            0 => dist::binomial(a, b, x),
-            2 => dist::poisson(a, x),
-            _ => dist::geometric(a, x),
-        };
-        let bottom = (d == 3) as u8 as f64;
-        let below = |x: f64| -> f64 {
-            match d {
-                1 => dist::normal((x - a) / b),
-                4 => if x <= 0.0 { 0.0 } else { 1.0 - dist::chi_upper(x, a) },
-                3 => if x < 1.0 { 0.0 } else { 1.0 - (1.0 - a).powf(x.floor()) },
-                0 if x >= a => 1.0,
-                _ => {
-                    // far out in the tail everything has been counted
-                    let top = x.floor().min(a + 60.0 * (a.sqrt() + 1.0) + if d == 0 { a } else { 0.0 });
-                    (0..=top.max(-1.0) as i64).map(|i| mass(i as f64)).sum::<f64>().min(1.0)
-                }
-            }
-        };
-        match tail {
-            3 => {
-                let x = need("x")?;
-                v.push(Row::Out { label: "$P(X=x)$".into(), latex: decimal(mass(x)) });
-            }
-            0..=2 => {
-                let (lo, hi) = match tail {
-                    0 => (None, Some(need("x")?)),
-                    2 => (Some(need("x")?), None),
-                    _ => (Some(need("lo")?), Some(need("hi")?)),
-                };
-                if lo.zip(hi).is_some_and(|(l, h)| l > h) {
-                    return err("The first value needs to be the smaller one");
-                }
-                let p = match (lo, hi, d) {
-                    (Some(l), None, 1) => dist::normal((a - l) / b),
-                    (Some(l), None, 4) => if l <= 0.0 { 1.0 } else { dist::chi_upper(l, a) },
-                    (Some(l), Some(h), 1) if l > a => dist::normal((a - l) / b) - dist::normal((a - h) / b),
-                    _ => hi.map_or(1.0, below) - lo.map_or(0.0, |l| if d == 1 || d == 4 { below(l) } else { below(l.ceil() - 1.0) }),
-                };
-                v.push(Row::Out { label: format!("${}$", TAILS[tail]), latex: decimal(p.max(0.0)) });
-            }
-            _ => {
-                let p = need("area")?;
-                if p <= 0.0 || p >= 1.0 {
-                    return err("The area needs to be between 0 and 1");
-                }
-                if d == 1 || d == 4 {
-                    let x = if d == 1 { a + b * dist::inv_normal(p) } else { dist::inv_chi(p, a) };
-                    v.push(Row::Out { label: "$x$".into(), latex: decimal(x) });
-                    return Ok(());
-                }
-                let mut x = bottom;
-                let mut total = mass(x);
-                while total < p && x < 1e6 {
-                    x += 1.0;
-                    total += mass(x);
-                }
-                v.push(Row::Text { text: "The smallest $x$ with at least that much to the left. Check the values on both sides for a critical region.".into() });
-                for y in [x - 1.0, x] {
-                    if y >= bottom {
-                        v.push(Row::Out { label: format!("$P(X\\le {y})$"), latex: decimal(below(y)) });
-                    }
-                }
-            }
-        }
-        Ok(())
-    }
-
-    /// The view window: what is typed, or else what fits.
-    fn window(&self, c: &Ctx) -> Res<[Option<f64>; 4]> {
-        let mut w = [None; 4];
-        for (w, id) in w.iter_mut().zip(["xmin", "xmax", "ymin", "ymax"]) {
-            let e = self.field(id);
-            if typed(&e) {
-                *w = Some(c.num(&e.row)?.to_real()?);
-            }
-        }
-        let (a, b) = if self.deg { (-360.0, 360.0) } else { (-10.0, 10.0) };
-        w[0] = w[0].or(Some(w[1].map_or(a, |h| if h > a { a } else { h - (b - a) })));
-        w[1] = w[1].or(w[0].map(|l| if l < b { b } else { l + (b - a) }));
-        Ok(w)
-    }
-
-    fn plot(&self) -> Res<Plot> {
-        let mut c = self.ctx();
-        let [Some(lo), Some(hi), low, high] = self.window(&c)? else { return err("") };
-        if hi <= lo || low.zip(high).is_some_and(|(l, h)| h <= l) {
-            return err("Each minimum in the view window needs to be less than its maximum");
-        }
-        let fs: Vec<(usize, Line)> = (1..=3).map(|i| (i, self.field(&format!("y{i}")).row)).filter(|f| !f.1.is_empty()).collect();
-        if fs.is_empty() {
-            return err("Type a function on the Function tab first");
-        }
-        let xs: Vec<f64> = (0..=STEPS).map(|i| lo + (hi - lo) * i as f64 / STEPS as f64).collect();
-        let mut all = vec![];
-        for (_, f) in &fs {
-            // the first evaluation gives a proper message for a mistake
-            c.vars.insert("x".into(), Num::real(xs[STEPS / 2] + 1e-7));
-            if let Err(m) = c.eval(f)
-                && (m.contains("sense") || m.contains("missing"))
-            {
-                return Err(m);
-            }
-            all.push(xs.iter().map(|x| c.at(f, *x)).collect::<Vec<f64>>());
-        }
-        // leave the wildest values off the top and bottom
-        let mut ys: Vec<f64> = all.iter().flatten().copied().filter(|y| y.is_finite()).collect();
-        if ys.is_empty() {
-            return err("There is nothing to draw between those x values");
-        }
-        ys.sort_by(f64::total_cmp);
-        let q = |t: f64| ys[((ys.len() - 1) as f64 * t) as usize];
-        let (a, b) = (q(0.04), q(0.96));
-        let room = (b - a).max(1e-9) * 0.6;
-        let (mut y0, mut y1) = (ys[0].max(a - room).min(0.0), ys[ys.len() - 1].min(b + room).max(0.0));
-        if y1 - y0 < 1e-9 {
-            (y0, y1) = (y0 - 1.0, y1 + 1.0);
-        }
-        let pad = (y1 - y0) * 0.06;
-        let (y0, y1) = (low.unwrap_or(high.map_or(y0 - pad, |h| (y0 - pad).min(h - 1.0))), high.unwrap_or(low.map_or(y1 + pad, |l| (y1 + pad).max(l + 1.0))));
-        let tall = y1 - y0;
-        let mut g = Graph { x: (lo, hi), y: (y0, y1), ..Default::default() };
-        for y in &all {
-            let mut parts = vec![vec![]];
-            for i in 0..=STEPS {
-                let jump = i > 0 && (y[i] - y[i - 1]).abs() > tall * 1.5;
-                if (!y[i].is_finite() || jump) && !parts.last().is_some_and(Vec::is_empty) {
-                    parts.push(vec![]);
-                }
-                if y[i].is_finite() {
-                    let last = parts.len() - 1;
-                    parts[last].push((xs[i], y[i]));
-                }
-            }
-            parts.retain(|p| p.len() > 1);
-            g.curves.push(parts);
-        }
-        // kind, which graph, its label, and where
-        let mut found = vec![];
-        for (k, (i, f)) in fs.iter().enumerate() {
-            let y = c.at(f, 0.0);
-            if lo <= 0.0 && hi >= 0.0 && y.is_finite() {
-                found.push((4, format!("$y_{i}$ crosses the $y$-axis"), 0.0, y));
-            }
-            for x in crossings(&xs, &all[k], &mut |x| c.at(f, x), tall) {
-                found.push((1, format!("$y_{i}$ root"), x, 0.0));
-            }
-            for x in turning(&xs, &all[k], &mut |x| c.at(f, x)) {
-                let (y, side) = (c.at(f, x), c.at(f, x + (hi - lo) / STEPS as f64));
-                let top = side < y;
-                found.push((if top { 2 } else { 3 }, format!("$y_{i}$ {}", if top { "maximum" } else { "minimum" }), x, y));
-            }
-            for (m, (j, h)) in fs.iter().enumerate().skip(k + 1) {
-                let gap: Vec<f64> = all[k].iter().zip(&all[m]).map(|(a, b)| a - b).collect();
-                for x in crossings(&xs, &gap, &mut |x| c.at(f, x) - c.at(h, x), tall) {
-                    found.push((5, format!("$y_{i}$ meets $y_{j}$"), x, c.at(f, x)));
-                }
-            }
-        }
-        g.points = found.iter().map(|p| (p.2, p.3)).collect();
-        Ok(Plot { g, found, xs, all, names: fs.iter().map(|f| f.0).collect() })
-    }
-
-    /// Where Trace or Graph Solve is pointing, and what to call it.
-    fn pointer(&self) -> Option<(String, f64, f64)> {
-        let solve = self.pick("solve");
-        if solve == 0 {
-            return None;
-        }
-        let p = self.plot().ok()?;
-        if solve == TRACE {
-            let (k, i) = (self.pick("curve").min(p.all.len() - 1), self.pick("nth").min(STEPS));
-            return Some((format!("$y_{}$", p.names[k]), p.xs[i], p.all[k][i]));
-        }
-        let mut hits: Vec<_> = p.found.into_iter().filter(|f| f.0 == solve).collect();
-        let n = hits.len();
-        (n > 0).then(|| hits.swap_remove(self.pick("nth").min(n - 1))).map(|f| (f.1, f.2, f.3))
-    }
-
-    /// The arrow keys on a graph: along the curve while tracing, and otherwise moving the window.
-    fn steer(&mut self, dx: isize, dy: isize) {
-        let solve = self.pick("solve");
-        let Ok(p) = self.plot() else { return };
-        if solve > 0 {
-            let (nth, most, by) = if solve == TRACE { (self.pick("nth"), STEPS, 4) } else { (self.pick("nth"), p.found.iter().filter(|f| f.0 == solve).count().saturating_sub(1), 1) };
-            self.picks.insert("nth".into(), (nth as isize + dx * by).clamp(0, most as isize) as usize);
-            if solve == TRACE && dy != 0 {
-                let n = p.all.len() as isize;
-                self.picks.insert("curve".into(), (self.pick("curve") as isize + dy).rem_euclid(n) as usize);
-            }
-            return;
-        }
-        let (w, h) = ((p.g.x.1 - p.g.x.0) / 8.0 * dx as f64, (p.g.y.1 - p.g.y.0) / 8.0 * -dy as f64);
-        self.set_window([p.g.x.0 + w, p.g.x.1 + w, p.g.y.0 + h, p.g.y.1 + h]);
-    }
-    fn zoom(&mut self, how: &str) {
-        if how == "auto" || how == "all" {
-            for id in ["ymin", "ymax", "xmin", "xmax"].iter().take(if how == "auto" { 2 } else { 4 }) {
-                self.fields.remove(*id);
-            }
-            return;
-        }
-        let Ok(p) = self.plot() else { return };
-        let f = if how == "in" { 0.25 } else { 1.0 };
-        let around = |(a, b): (f64, f64)| ((a + b) / 2.0 - (b - a) * f, (a + b) / 2.0 + (b - a) * f);
-        let ((a, b), (c, d)) = (around(p.g.x), around(p.g.y));
-        self.set_window([a, b, c, d]);
-    }
-    fn set_window(&mut self, w: [f64; 4]) {
-        for (id, span, v) in [("xmin", w[1] - w[0], w[0]), ("xmax", w[1] - w[0], w[1]), ("ymin", w[3] - w[2], w[2]), ("ymax", w[3] - w[2], w[3])] {
-            // no more figures than the picture can show
-            let places = (3.0 - span.log10().floor()).clamp(0.0, 12.0) as usize;
-            let s = format!("{v:.places$}");
-            let s = if s.contains('.') { s.trim_end_matches('0').trim_end_matches('.') } else { &s };
-            self.fields.insert(id.into(), Editor::of(if s == "-0" { "0" } else { s }));
-        }
-    }
-
-    fn graphs(&self, v: &mut Vec<Row>) -> Res<()> {
-        let mut p = self.plot()?;
-        let tag = |x: f64, y: f64| format!("\\left({},\\,{}\\right)", Num::about(x).latex(!self.decimal), Num::about(y).latex(!self.decimal));
-        if let Some((l, x, y)) = self.pointer() {
-            p.g.at = y.is_finite().then_some((x, y));
-            v.push(Row::Graph(p.g));
-            let latex = if self.pick("solve") == TRACE { format!("x={},\\;y={}", decimal(x), if y.is_finite() { decimal(y) } else { "\\text{undefined}".into() }) } else { tag(x, y) };
-            v.push(Row::Out { label: l, latex });
-            return Ok(());
-        }
-        v.push(Row::Graph(p.g));
-        let many = p.found.len() > 40;
-        for (_, l, x, y) in p.found.into_iter().take(40) {
-            v.push(Row::Out { label: l, latex: tag(x, y) });
-        }
-        if many {
-            v.push(Row::Text { text: "Only the first 40 points are listed.".into() });
-        }
-        Ok(())
-    }
-
-    fn table(&self, v: &mut Vec<Row>) -> Res<()> {
-        let c = self.ctx();
-        let n = |id: &str, or: f64| -> Res<f64> {
-            let e = self.field(id);
-            if e.is_empty() { Ok(or) } else { c.num(&e.row)?.to_real() }
-        };
-        let fs: Vec<(usize, Line)> = (1..=3).map(|i| (i, self.field(&format!("y{i}")).row)).filter(|f| !f.1.is_empty()).collect();
-        if fs.is_empty() {
-            return err("Type a function on the Function tab first");
-        }
-        let (a, b, s) = (n("from", 1.0)?, n("to", 5.0)?, n("step", 1.0)?);
-        if s <= 0.0 || b < a || (b - a) / s > 200.0 {
-            return err("Use a step above 0, with no more than 200 rows");
-        }
-        let mut c2 = c.clone();
-        let mut head = vec!["$x$".to_string()];
-        head.extend(fs.iter().map(|f| format!("$y_{}$", f.0)));
-        let cells = (0..=((b - a) / s + 1e-9) as usize)
-            .map(|i| {
-                let x = Num::found(a + s * i as f64);
-                c2.vars.insert("x".into(), x.clone());
-                let mut row = vec![self.show(&x)];
-                row.extend(fs.iter().map(|f| c2.num(&f.1).map_or("\\text{ERROR}".into(), |y| self.show(&y))));
-                row.into_iter().map(|latex| Cell { id: String::new(), latex, focus: false }).collect()
-            })
-            .collect();
-        v.push(Row::Grid { head, cells });
         Ok(())
     }
 
@@ -1963,7 +1771,7 @@ fn solve(f: &mut dyn FnMut(f64) -> f64, near: f64) -> Option<f64> {
     (f(x).abs() < 1e-10).then_some(x)
 }
 
-fn crossings(xs: &[f64], ys: &[f64], f: &mut dyn FnMut(f64) -> f64, tall: f64) -> Vec<f64> {
+pub(super) fn crossings(xs: &[f64], ys: &[f64], f: &mut dyn FnMut(f64) -> f64, tall: f64) -> Vec<f64> {
     let mut out: Vec<f64> = vec![];
     for i in 0..xs.len() {
         let x = if ys[i] == 0.0 {
@@ -1982,13 +1790,14 @@ fn crossings(xs: &[f64], ys: &[f64], f: &mut dyn FnMut(f64) -> f64, tall: f64) -
     if out.len() > xs.len() / 4 { vec![] } else { out }
 }
 
-fn turning(xs: &[f64], ys: &[f64], f: &mut dyn FnMut(f64) -> f64) -> Vec<f64> {
-    let mut out = vec![];
+/// Peaks and troughs, corners included.
+pub(super) fn turning(xs: &[f64], ys: &[f64], f: &mut dyn FnMut(f64) -> f64) -> Vec<f64> {
+    let mut out: Vec<f64> = vec![];
     for i in 1..xs.len() - 1 {
         let (a, b, c) = (ys[i - 1], ys[i], ys[i + 1]);
         let top = b > a && b >= c;
         let low = b < a && b <= c;
-        if !(a.is_finite() && b.is_finite() && c.is_finite()) || !(top || low) || b == c && b == a {
+        if !(a.is_finite() && b.is_finite() && c.is_finite()) || !(top || low) {
             continue;
         }
         let mut slope = |x: f64| super::eval::derivative(f, x).unwrap_or(f64::NAN);
@@ -1997,7 +1806,22 @@ fn turning(xs: &[f64], ys: &[f64], f: &mut dyn FnMut(f64) -> f64) -> Vec<f64> {
             let x = bisect(&mut slope, xs[i - 1], xs[i + 1]);
             if slope(x).abs() < 1e-4 * (1.0 + l.abs() + r.abs()) {
                 out.push(x);
+                continue;
             }
+        }
+        // a corner, as in |x|, has no gradient to go by
+        let (mut l, mut r) = (xs[i - 1], xs[i + 1]);
+        for _ in 0..110 {
+            let (p, q) = (l + (r - l) * 0.382, l + (r - l) * 0.618);
+            if (f(p) > f(q)) == top { r = q } else { l = p }
+        }
+        let x = (l + r) / 2.0;
+        let y = f(x);
+        let step = 1e-8 * (1.0 + x.abs());
+        let calm = (f(x - step) - y).abs().max((f(x + step) - y).abs()) < 1e-3 * (1.0 + y.abs().min(1.0));
+        // near an asymptote it runs away instead of settling
+        if calm && (y - b).abs() <= 2.0 * (b - a).abs().max((b - c).abs()) {
+            out.push(x);
         }
     }
     out
@@ -2194,54 +2018,82 @@ mod tests {
     fn statistics_and_regression() {
         let mut c = Calc::default();
         keys(&mut c, "home 2 2 exe 4 exe 4 exe 4 exe 5 exe 5 exe 7 exe 9 exe tabr tabr");
-        assert_eq!((out(&c, "Mean"), out(&c, "deviation $\\sigma")), ("5".into(), "2".into()));
+        assert_eq!((out(&c, "Mean"), out(&c, "deviation $\\sigma_x")), ("5".into(), "2".into()));
         assert_eq!((out(&c, "Q_1"), out(&c, "Median"), out(&c, "Q_3")), ("4".into(), "4.5".into(), "6".into()));
         keys(&mut c, "back back tools 1 1 exe 2 exe 3 exe 4 exe 5 exe");
         c.tap("d1.0");
-        keys(&mut c, "2 exe 4 exe 5 exe 4 exe 5 tabr ok 3 tabr");
+        keys(&mut c, "2 exe 4 exe 5 exe 4 exe 5 tabr ok 4 tabr");
         assert_eq!((out(&c, "$b$"), out(&c, "$a$"), out(&c, "S_{xy}")), ("0.6".into(), "2.2".into(), "6".into()));
         assert_eq!(out(&c, "$r$"), "0.7745966692");
         assert_eq!(out(&c, "Residual"), "2.4");
     }
 
+    fn input(c: &Calc, id: &str) -> String {
+        c.screen().into_iter().find_map(|r| match r { Row::Input { id: i, latex, .. } if i == id => Some(latex), _ => None }).unwrap_or_else(|| panic!("no {id} in {:?}", c.screen()))
+    }
+
     #[test]
     fn distributions_match_known_values() {
         let mut c = Calc::default();
-        // B(10, 0.25): choose it, then each value and EXE, then Execute
-        keys(&mut c, "home 3 1 down 1 0 exe . 2 5 exe 2 exe exe");
-        assert!(out(&c, "X\\le x").starts_with("0.5255928"));
+        // B(10, 0.25): choose it, then x, the parameters, and Execute
+        keys(&mut c, "home 3 1 down 2 exe 1 0 exe . 2 5 exe exe");
+        assert!(input(&c, "area").starts_with("0.5255928"));
         keys(&mut c, "tools 1 3");
-        assert!(out(&c, "X\\ge x").starts_with("0.75597"), "{:?}", outs(&c));
+        assert!(input(&c, "area").starts_with("0.75597"));
         keys(&mut c, "back back 4");
-        fill(&mut c, &[("mu", "1 0 0"), ("sd", "1 5"), ("x", "clear 1 3 0")]);
+        fill(&mut c, &[("mu", "1 0 0"), ("sd", "1 5"), ("x", "1 3 0")]);
         c.press("tabr");
-        assert!(out(&c, "X\\ge x").starts_with("0.02275013"));
-        keys(&mut c, "tools 1 4 back");
-        fill(&mut c, &[("mu", "clear 0"), ("sd", "clear 1"), ("area", ". 9 7 5")]);
+        assert!(input(&c, "area").starts_with("0.02275013"));
+        // a new area works back to x
+        keys(&mut c, "tools 1 1");
+        fill(&mut c, &[("area", ". 9 7 5 exe")]);
+        assert!(input(&c, "x").starts_with("129.39945"), "{}", input(&c, "x"));
+        assert_eq!(input(&c, "area"), "0.975");
+        keys(&mut c, "tools 1 2");
+        assert_eq!(c.tabs().1, 1, "Lower and Upper still need filling in");
+        fill(&mut c, &[("lo", "8 5"), ("hi", "1 1 5")]);
         c.press("tabr");
-        assert_eq!(out(&c, "x"), "1.959963985");
-        keys(&mut c, "back back 5");
-        fill(&mut c, &[("df", "4"), ("area", "clear . 0 5")]);
+        assert!(input(&c, "area").starts_with("0.6826894"));
+        fill(&mut c, &[("area", ". 9 5 exe")]);
+        assert!(input(&c, "lo").starts_with("70.600540"), "{}", input(&c, "lo"));
+        keys(&mut c, "back back 5 tools 1 3");
+        fill(&mut c, &[("df", "4"), ("x", "1")]);
         c.press("tabr");
-        assert!(out(&c, "x").starts_with("9.48772"));
-        keys(&mut c, "back back 2");
-        fill(&mut c, &[("lam", "4 . 5"), ("area", "clear . 3 4")]);
+        fill(&mut c, &[("area", ". 0 5 exe")]);
+        assert!(input(&c, "x").starts_with("9.48772"));
+        // critical values: Po(4.5), 34% at the bottom, then 5% at the top
+        keys(&mut c, "back back 2 tools 1 1");
+        fill(&mut c, &[("lam", "4 . 5"), ("x", "1")]);
         c.press("tabr");
+        fill(&mut c, &[("area", ". 3 4 exe")]);
+        assert_eq!(input(&c, "x"), "3");
         assert!(out(&c, "P(X\\le 3)").starts_with("0.3422959"));
-        keys(&mut c, "back back 3 menu");
+        assert!(out(&c, "P(X\\le 2)").starts_with("0.1735780"));
+        keys(&mut c, "tools 1 3");
+        fill(&mut c, &[("area", ". 0 5 exe")]);
+        assert_eq!(input(&c, "x"), "8");
+        assert!(out(&c, "P(X\\ge 9)").starts_with("0.0402573"), "{:?}", outs(&c));
+        keys(&mut c, "back back 3");
         c.tap("menu:tail");
         keys(&mut c, "4");
-        fill(&mut c, &[("p", "clear . 2"), ("x", "clear 3")]);
+        fill(&mut c, &[("p", ". 2"), ("x", "3")]);
         c.press("tabr");
         assert_eq!(out(&c, "P(X=x)"), "0.128");
-        keys(&mut c, "tools 1 2 back");
+        keys(&mut c, "tools 1 2");
         fill(&mut c, &[("lo", "2"), ("hi", "3")]);
         c.press("tabr");
-        assert_eq!(out(&c, "l\\le"), "0.288");
+        assert_eq!(input(&c, "area"), "0.288");
+        // the whole of each picture adds up
+        let g = graph(&c);
+        assert!((g.bars.iter().map(|b| b.1).sum::<f64>() - 1.0).abs() < 0.01);
+        assert_eq!(g.bars.iter().filter(|b| b.2).map(|b| b.0).collect::<Vec<_>>(), [2.0, 3.0]);
     }
 
     fn graph(c: &Calc) -> Graph {
         c.screen().into_iter().find_map(|r| if let Row::Graph(g) = r { Some(g) } else { None }).unwrap_or_else(|| panic!("no graph: {:?}", c.screen()))
+    }
+    fn at(c: &Calc) -> String {
+        outs(c).pop().unwrap_or_default().1
     }
 
     #[test]
@@ -2251,48 +2103,205 @@ mod tests {
         keys(&mut c, "home 5 down x ² − 4 x + 1 exe x − 3 tabr");
         assert_eq!(c.now(), "go");
         c.press("ok");
-        let o = outs(&c);
-        let has = |l: &str, p: &str| assert!(o.iter().any(|x| x.0.contains(l) && x.1.contains(p)), "{l} {p} in {o:?}");
-        has("y_1$ root", "0.2679491924");
-        has("y_1$ minimum", "2,\\,-3");
-        has("meets", "1,\\,-2");
-        has("meets", "4,\\,1");
-        has("y_2$ root", "3,\\,0");
-        // Graph Solve steps between roots, and BACK leaves it
-        keys(&mut c, "tools 1 1");
-        let first = graph(&c).at.unwrap();
+        assert!(outs(&c).is_empty(), "nothing is given away before Graph Solve");
+        keys(&mut c, "tools 2 1");
+        assert_eq!(at(&c), "x=0.2679491924,\\;y=0");
         c.press("right");
-        assert!(graph(&c).at.unwrap().0 > first.0 + 3.0);
+        assert_eq!(at(&c), "x=3.732050808,\\;y=0");
+        c.press("right");
+        assert_eq!(at(&c), "x=3,\\;y=0", "then the other graph's");
         c.press("back");
         assert_eq!(graph(&c).at, None);
-        keys(&mut c, "tools 2 right down");
+        keys(&mut c, "tools 2 3");
+        assert_eq!(at(&c), "x=2,\\;y=-3");
+        keys(&mut c, "tools 2 4 right");
+        assert_eq!(at(&c), "x=4,\\;y=1");
+        keys(&mut c, "tools 2 6");
+        assert_eq!(at(&c), "x=0,\\;y=1");
+        keys(&mut c, "tools 2 2");
+        assert!(at(&c).contains("Not found"));
+        // x-Cal and y-Cal, and the area between the graphs
+        keys(&mut c, "tools 2 7 6 exe right");
+        assert_eq!(at(&c), "x=5,\\;y=6");
+        keys(&mut c, "tools 2 8 5 exe");
+        assert_eq!(at(&c), "x=5,\\;y=6");
+        keys(&mut c, "tools 2 5 2 1 exe 4 exe");
+        assert_eq!(at(&c), "-4.5,\\;\\text{area}=4.5");
+        keys(&mut c, "tools 3 right down");
         assert_eq!(outs(&c)[0].0, "$y_2$");
         c.press("back");
-        // the arrows move the window and + zooms in
+        // the arrows move the window, + zooms in, and Original puts it back
         let was = graph(&c).x;
+        assert_eq!(was, (-6.3, 6.3));
         c.press("right");
         assert!(graph(&c).x.0 > was.0);
+        let moved = graph(&c).x;
         c.press("+");
         assert!(graph(&c).x.1 - graph(&c).x.0 < (was.1 - was.0) * 0.6);
-        keys(&mut c, "tools 3 4");
-        assert_eq!(graph(&c).x, (-10.0, 10.0));
+        keys(&mut c, "tools 4 4");
+        assert_eq!(graph(&c).x, was);
         // the table is the next tab, and then round to the functions
-        keys(&mut c, "tabr");
+        c.press("tabr");
         let Some(Row::Grid { cells, .. }) = c.screen().pop() else { panic!() };
         assert_eq!(cells[0].iter().map(|x| x.latex.as_str()).collect::<Vec<_>>(), ["1", "-2", "-2"]);
-        keys(&mut c, "tools 1");
-        fill(&mut c, &[("from", "0"), ("to", "1"), ("step", ". 5 exe ok")]);
-        let Some(Row::Grid { cells, .. }) = c.screen().pop() else { panic!() };
-        assert_eq!(cells.iter().map(|r| r[1].latex.clone()).collect::<Vec<_>>(), ["1", "-\\frac{3}{4}", "-2"]);
-        // no false roots at the asymptotes of tan
-        keys(&mut c, "tabr");
-        fill(&mut c, &[("y1", "clear tan( x )"), ("y2", "clear")]);
+        // no false roots at the asymptotes of tan, and nothing joined across them
+        keys(&mut c, "tabr down clear tan( x ) tabr");
+        fill(&mut c, &[("xmin", "neg 5"), ("xmax", "5")]);
         c.press("tabr");
-        fill(&mut c, &[("xmin", "clear − 5"), ("xmax", "clear 5")]);
-        c.press("tabr");
-        assert_eq!(outs(&c).iter().filter(|x| x.0.contains("root")).count(), 3, "{:?}", outs(&c));
-        assert!(!outs(&c).iter().any(|x| x.0.contains("mum")));
+        assert_eq!(c.hits_for_tests(1), 3);
+        assert_eq!((c.hits_for_tests(2), c.hits_for_tests(3)), (0, 0));
         assert_eq!(graph(&c).curves[0].len(), 5, "tan breaks at its asymptotes");
+        // a steep line isn't an asymptote
+        keys(&mut c, "tabl clear 1 0 0 0 x tabr ok");
+        assert_eq!(graph(&c).curves[0].len(), 1);
+        // nothing on the screen offers to find it
+        keys(&mut c, "tabl clear x ² + 5 0 tabr ok");
+        assert_eq!(c.menu().unwrap().title, "Out of Drawing Range");
+        c.press("2");
+        let g = graph(&c);
+        assert!(g.y.0 < 50.0 && g.y.1 > 50.0);
+        // a function switched off isn't drawn
+        keys(&mut c, "tabl tools 1 tabr ok");
+        assert!(outs(&c)[0].1.contains("Type a function"));
+    }
+
+    #[test]
+    fn polar_and_parametric() {
+        let mut c = Calc::default();
+        // r = 1 + cos θ
+        keys(&mut c, "home 5 ok 1 2 down 1 + cos( x ) tabr ok");
+        assert_eq!(c.field("y1").linear(), "1+cos(θ)");
+        keys(&mut c, "tools 3 shift 7 ÷ 2 exe");
+        assert_eq!(at(&c), "\\theta=1.570796327,\\;r=1");
+        assert!((graph(&c).at.unwrap().1 - 1.0).abs() < 1e-12);
+        keys(&mut c, "back back tabl");
+        let Some(Row::Grid { head, .. }) = c.screen().pop() else { panic!() };
+        assert_eq!(head[0], "$\\theta$");
+    }
+
+    #[test]
+    fn typing_replaces_what_is_highlighted() {
+        let mut c = Calc::default();
+        keys(&mut c, "home 3 4 down 1 1 5 exe up 1 3 0");
+        assert_eq!(c.field("x").linear(), "130");
+        // an arrow or a second tap edits it instead
+        keys(&mut c, "exe up left del 5");
+        assert_eq!(c.field("x").linear(), "135");
+        c.press("exe");
+        c.tap("x");
+        c.tap("x");
+        c.press("0");
+        assert_eq!(c.field("x").linear(), "1350");
+        keys(&mut c, "exe up del");
+        assert!(c.field("x").is_empty());
+    }
+
+    /// The questions worked through in Bicen Maths's video on the fx-CG100, pressed as they are there.
+    #[test]
+    fn the_same_keys_as_the_video() {
+        let mut c = Calc::default();
+        // 3|2 − x| + 3
+        keys(&mut c, "home 5 down 3 catalog 4 3 2 − x right + 3 exe tabr ok");
+        keys(&mut c, "up − + tools 2 6");
+        assert_eq!(at(&c), "x=0,\\;y=9");
+        keys(&mut c, "back tools 2 3");
+        assert_eq!(at(&c), "x=2,\\;y=3");
+        // where it meets 2x
+        keys(&mut c, "back back 2 x exe tabr ok tools 2 4");
+        assert_eq!(at(&c), "x=1.8,\\;y=3.6");
+        c.press("right");
+        assert_eq!(at(&c), "x=3,\\;y=6");
+        let g = graph(&c);
+        assert!(g.y.0 < 6.0 && g.y.1 > 6.0, "the view follows the point");
+        // x = sin t, y = 2 cos 2t
+        keys(&mut c, "back back clear up up up ok 1 3 down sin( x exe 2 cos( 2 x exe tabr");
+        assert_eq!((c.field("xt1").linear(), c.field("yt1").linear()), ("sin(T".into(), "2cos(2T".into()));
+        fill(&mut c, &[("tmax", "2 shift 7")]);
+        keys(&mut c, "tabr + tools 3 shift 7 ÷ 3 exe");
+        assert_eq!(at(&c), "T=1.047197551,\\;x=0.8660254038,\\;y=-1");
+        // the table of 2 tan x, from 0 to π in quarters
+        keys(&mut c, "back back clear");
+        c.tap("menu:gsetup");
+        keys(&mut c, "1 1 down 2 tan( x ) exe");
+        c.tap("menu:gsetup");
+        keys(&mut c, "3 0 exe shift 7 exe shift 7 ÷ 4 exe back");
+        c.tap("go:table");
+        let Some(Row::Grid { cells, .. }) = c.screen().pop() else { panic!() };
+        assert_eq!(cells.iter().map(|r| r[1].latex.clone()).collect::<Vec<_>>(), ["0", "2", "\\text{ERROR}", "-2", "0"]);
+        // ½x⁴ − 7/3 x³ + x² + 3x: turning points, and its integral from 0 to 1
+        keys(&mut c, "back clear 1 frac 2 right x pow 4 right − 7 frac 3 right x pow 3 right + x ² + 3 x exe tabr ok − tools 2 2");
+        assert!(at(&c).starts_with("x=1,\\;y="), "{}", at(&c));
+        keys(&mut c, "tools 2 3");
+        assert!(at(&c).starts_with("x=-0.5,"), "{}", at(&c));
+        c.press("right");
+        assert_eq!(at(&c), "x=3,\\;y=-4.5");
+        keys(&mut c, "tools 2 5 1 0 exe 1 exe");
+        assert_eq!(at(&c), "1.35");
+        assert!(!graph(&c).shade.is_empty());
+        // the range of 2 sin x − 3 from 0 to π
+        keys(&mut c, "back back clear 2 sin( x ) − 3 exe tabr ok tools 3 0 exe");
+        assert_eq!(at(&c), "x=0,\\;y=-3");
+        keys(&mut c, "tools 2 2");
+        assert!(at(&c).ends_with("y=-1"), "{}", at(&c));
+        // simultaneous equations, and a cubic
+        keys(&mut c, "home x 1 1 3 exe neg 2 exe 4 exe 2 exe 1 exe 1 1 exe");
+        assert_eq!(outs(&c), [("$x$".into(), "\\frac{26}{7}".into()), ("$y$".into(), "\\frac{25}{7}".into())]);
+        keys(&mut c, "back back back 2 2 1 exe neg 5 exe neg 5 exe 0 exe");
+        assert_eq!(outs(&c).iter().map(|o| o.1.as_str()).collect::<Vec<_>>(), ["\\frac{5+3\\sqrt{5}}{2}", "0", "\\frac{5-3\\sqrt{5}}{2}"]);
+        // an integral, a derivative and a sum, each typed before its limits
+        keys(&mut c, "home 1 catalog 2 3 x ² right 1 right 3 exe");
+        assert_eq!(last(&c), "\\frac{26}{3}");
+        keys(&mut c, "catalog 2 1 x ² right 3 exe");
+        assert_eq!(last(&c), "6");
+        keys(&mut c, "catalog 2 4 2 x + 3 right 1 right 1 0 exe");
+        assert_eq!(last(&c), "140");
+        keys(&mut c, "catalog 2 2 x pow 3 right right 2 exe");
+        assert_eq!(last(&c), "12");
+        // letters
+        keys(&mut c, "1 shift x alpha x exe neg 2 shift x alpha frac exe 3 shift x alpha sqrt exe alpha frac × alpha sqrt exe");
+        assert_eq!(last(&c), "-6");
+        // SolveN, in degrees and then exactly in radians
+        keys(&mut c, "settings 1 1 clear catalog 2 5 sin( 2 x − 3 ) shift ( . 5 , x , neg 1 8 0 , 1 8 0 ) exe format");
+        assert_eq!(last(&c), r"\left\{-163.5,\;-103.5,\;16.5,\;76.5\right\}");
+        keys(&mut c, "settings 1 2 clear catalog 2 5 cos( 2 x ) shift ( . 5 , x , 0 , shift 7 ) exe");
+        assert_eq!(last(&c), r"\left\{\frac{\pi}{6},\;\frac{5\pi}{6}\right\}");
+        // 5 choose 3
+        keys(&mut c, "5 catalog 3 3 3 exe");
+        assert_eq!(last(&c), "10");
+        // B(40, 0.2)
+        keys(&mut c, "home 3 ok down 1 0 exe 4 0 exe . 2 exe tabr");
+        assert!(input(&c, "area").starts_with("0.839"));
+        keys(&mut c, "back up up up up ok 2 down 4 exe 7 exe tabr");
+        assert!(input(&c, "area").starts_with("0.40868"), "{}", input(&c, "area"));
+        keys(&mut c, "tools 1 4 4 exe tabr");
+        assert!(out(&c, "X=x").starts_with("0.04745"));
+        keys(&mut c, "tools 1 3 6 exe");
+        assert!(input(&c, "area").starts_with("0.838") || input(&c, "area").starts_with("0.839"));
+        // N(120, 5²), then a from P(Y < a) = 0.2 and b from P(Y > b) = 0.15
+        keys(&mut c, "home 3 4");
+        c.tap("menu:tail");
+        keys(&mut c, "1 down 1 1 5 exe 1 2 0 exe 5 exe tabr");
+        assert!(input(&c, "area").starts_with("0.1586"));
+        keys(&mut c, "down . 2 exe");
+        assert!(input(&c, "x").starts_with("115.7918"));
+        keys(&mut c, "tools 1 3");
+        fill(&mut c, &[("area", ". 1 5 exe")]);
+        assert!(input(&c, "x").starts_with("125.1821"));
+        // a frequency table, and then r
+        keys(&mut c, "home 2 2 . 5 exe 3 . 5 exe 4 . 5 exe");
+        c.tap("d1.0");
+        keys(&mut c, "8 exe 1 6 exe 3 exe tabr");
+        c.tap("menu:freq");
+        keys(&mut c, "3 tabr");
+        assert_eq!((out(&c, "Mean"), out(&c, "sigma_x$"), out(&c, "$n$")), ("3.314814815".into(), "0.6108304631".into(), "27".into()));
+        keys(&mut c, "back back tools 1 1 exe 3 exe 4 exe 6 exe 7 exe");
+        c.tap("d1.0");
+        keys(&mut c, "2 . 4 exe 5 exe 6 exe 1 exe 1 0 exe tabr");
+        c.tap("menu:stat");
+        c.press("3");
+        c.tap("menu:freq");
+        keys(&mut c, "1 tabr");
+        assert!(out(&c, "$r$").starts_with("0.4478"), "{:?}", outs(&c));
     }
 
     #[test]

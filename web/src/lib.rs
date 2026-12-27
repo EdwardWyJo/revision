@@ -556,9 +556,9 @@ impl App {
             .map(|r| match r {
                 Row::Text { text } => json!({"row": "text", "html": rich(&text)}),
                 Row::Error { text } => json!({"row": "error", "html": inline(&text)}),
-                Row::Input { id, label, latex, focus } => json!({"row": "input", "id": id, "label": inline(&label), "math": m(&latex), "focus": focus}),
+                Row::Input { id, label, latex, focus, pick, off } => json!({"row": "input", "id": id, "label": inline(&label), "math": m(&latex), "focus": focus, "pick": pick, "off": off}),
                 Row::Item { id, key, label, value, latex, focus, more } => json!({"row": "item", "id": id, "key": key, "label": inline(&label), "value": value, "math": m(&latex), "focus": focus, "more": more}),
-                Row::Go { label, focus } => json!({"row": "go", "label": label, "focus": focus}),
+                Row::Go { id, label, focus } => json!({"row": "go", "id": id, "label": label, "focus": focus}),
                 Row::Grid { head, cells } => json!({"row": "grid", "head": head.iter().map(|h| inline(h)).collect::<Vec<_>>(),
                     "cells": cells.iter().map(|r| r.iter().map(|c| json!([c.id, m(&c.latex), c.focus])).collect::<Vec<_>>()).collect::<Vec<_>>()}),
                 Row::Out { label, latex } => json!({"row": "out", "label": inline(&label), "math": m(&latex)}),
@@ -571,7 +571,7 @@ impl App {
         json!({
             "title": c.title(), "rows": rows, "shift": shift, "alpha": alpha, "deg": deg, "decimal": dec, "tabs": tabs, "tab": tab, "scroll": c.scroll(), "answer": c.answer().is_some(),
             "home": c.home().map(|h| json!({"at": h, "apps": calc::apps::APPS.iter().map(|a| json!([a.name, a.key])).collect::<Vec<_>>()})),
-            "menu": c.menu().map(|x| json!({"title": x.title, "at": x.at, "items": x.items.iter().map(|o| json!({"key": o.key, "label": inline(&o.label), "math": m(&o.latex), "value": o.value, "more": o.more})).collect::<Vec<_>>()})),
+            "menu": c.menu().map(|x| json!({"title": x.title, "head": inline(&x.title), "at": x.at, "items": x.items.iter().map(|o| json!({"key": o.key, "label": inline(&o.label), "math": m(&o.latex), "value": inline(&o.value), "more": o.more})).collect::<Vec<_>>()})),
             "saved": c,
         })
     }
