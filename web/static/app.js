@@ -857,7 +857,10 @@ async function syncOnce() {
   // GitHub can answer with a copy from just before the last save. Joining that would undo newer work
   const old = name => files.has(name) && files.get(name) !== known.shas[name] && known.seen.includes(files.get(name));
   const saw = sha => { if (sha && !known.seen.includes(sha)) known.seen = [...known.seen, sha].slice(-300); };
-  if (old('progress.json')) throw Object.assign(Error('GitHub is still catching up. Try again in a minute'), { clash: true });
+  // unless it stays that way, which means progress really did go back to what it was
+  if (!old('progress.json')) delete known.stale;
+  else if (known.stale?.sha !== files.get('progress.json')) { known.stale = { sha: files.get('progress.json'), since: Date.now() }; note(); }
+  if (known.stale && Date.now() - known.stale.since < 120000) throw Object.assign(Error('GitHub is still catching up. Try again in a minute'), { clash: true });
   const at = files.get('progress.json'), base = await db.get('working', 'sync:base');
   let changed = false, send = false, state;
   if (at && at !== known.shas['progress.json']) {
@@ -866,7 +869,7 @@ async function syncOnce() {
     ({ changed, send, state } = r); if (changed) save();
   } else { state = ask('state'); send = !at || state !== base; }
   const sha = send ? await vaultPut('progress.json', state, at) : at;
-  await db.put('working', 'sync:base', state); known.shas['progress.json'] = sha; saw(at); saw(sha); note();
+  await db.put('working', 'sync:base', state); known.shas['progress.json'] = sha; delete known.stale; saw(at); saw(sha); note();
   // papers: whichever copy is newer, filling its gaps from the other
   const ids = new Set([...await db.keys('papers'), ...[...files.keys()].map(f => /^paper-(.+)\.json$/.exec(f)?.[1]).filter(Boolean)]);
   let reopen = false;
@@ -888,7 +891,7 @@ async function syncOnce() {
           out = { rec: { ...b.rec, ...a.rec, ...both('text'), ...both('choice'), ...both('maths'), ...both('how'), ...both('got'), ...both('part'), left: Math.min(a.rec.left, b.rec.left), saved: Date.now() }, working: { ...b.working, ...a.working } };
         }
       }
-      if (P?.p.id === id && !open) continue; // it was opened while this was loading
+      if (P?.p.id === id && (!open || P.r.saved !== rec.saved)) continue; // it was opened or answered while this was loading
       for (const k in mine) if (!(k in out.working)) await db.del('working', k);
       for (const k in out.working) if (k.startsWith(pre)) await db.put('working', k, out.working[k]);
       await db.put('papers', id, out.rec);
@@ -922,7 +925,7 @@ function syncSays() {
   return syncError ? `${syncError}. ${ago}.` : ago + '.';
 }
 const syncCard = () => `<h2>Sync between your devices</h2><div class="card">${get('sync')?.on ? `<p class="muted"><span id="synced">${syncSays()}</span></p><p class="muted" style="font-size:15px">Your progress and any papers you’ve started are kept the same on every device you turn this on for. They’re still saved here too, so everything works offline.</p><button class="btn" data-act="syncnow">Sync now</button><button class="btn quiet" data-act="syncoff" style="margin-top:10px">Turn off on this device</button>`
-  : `<p>Start a paper on one device and finish it on another. Everything goes through <a href="${VAULTPAGE}" target="_blank" rel="noopener">a private page of yours on GitHub</a>.</p>${get('storekey') ? `<ol class="steps"><li><a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">Open your keys on GitHub</a>, choose <b>Revision papers</b>, then <b>Edit</b></li><li>Under Repository access, add <b>revision-progress</b></li><li>Under Permissions, change Contents to <b>Read and write</b>, then save</li></ol><p class="muted">The key itself doesn’t change, so there’s nothing to paste.</p>` : `<ol class="steps"><li><a href="${KEYPAGE}" target="_blank" rel="noopener">Make a key on GitHub</a>, signed in as yourself</li><li>Under Repository access, choose <b>Only select repositories</b>, then <b>revision-papers</b> and <b>revision-progress</b></li><li>Check Contents says <b>Read and write</b>, generate the key and copy it</li><li>Paste it here:</li></ol><input class="entry" type="password" data-synckey placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Key">`}<button class="btn" data-act="syncon" style="margin-top:10px">Turn on sync</button>`}</div>`;
+  : `<p>Start a paper on one device and finish it on another. Everything goes through <a href="${VAULTPAGE}" target="_blank" rel="noopener">a private page of yours on GitHub</a>.</p>${get('storekey') ? `<ol class="steps"><li><a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">Open your keys on GitHub</a>, choose <b>Revision papers</b>, then <b>Edit</b></li><li>Under Repository access, add <b>revision-progress</b></li><li>Under Permissions, change Contents to <b>Read and write</b>, then save</li></ol><p class="muted">The key itself doesn’t change, so there’s nothing to paste.</p>` : `<ol class="steps"><li><a href="${KEYPAGE}" target="_blank" rel="noopener">Make a key on GitHub</a>, signed in as yourself</li><li>Under Repository access, choose <b>Only select repositories</b>, then <b>revision-papers</b> and <b>revision-progress</b></li><li>Check Contents says <b>Read and write</b>, generate the key and copy it</li><li>Paste it here:</li></ol><input class="entry" type="password" data-synckey placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Key">`}<button class="btn" data-act="syncon" style="margin-top:10px">Turn on sync</button>${get('storekey') ? '<button class="btn quiet" data-act="newkey" style="margin-top:10px">Use a different key</button>' : ''}`}</div>`;
 
 // ---- More
 let moreAt = 'settings';
@@ -945,7 +948,7 @@ async function more() {
   ${syncCard()}
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it." : "Progress is kept on this device."} You can also save a copy yourself.</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
   ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}
-  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="wipe">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<p class="muted" style="margin-top:16px">Version 0.9.0a</p>`;
+  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="wipe">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<p class="muted" style="margin-top:16px">Version 0.9.1a</p>`;
 }
 Object.assign(ACT, {
   connect: async b => {
@@ -964,6 +967,7 @@ Object.assign(ACT, {
     if (syncError) { const e = syncError; put('sync', { ...get('sync'), on: false }); if (k && !had) localStorage.removeItem('storekey'); syncError = ''; b.disabled = false; b.textContent = 'Turn on sync'; return toast(e); }
     toast('Sync is on'); cloudList().catch(() => {}); more();
   },
+  newkey: () => { if (!confirm('Take the key off this device, so you can paste another? Papers already here stay.')) return; localStorage.removeItem('storekey'); localStorage.removeItem('storelist'); more(); },
   syncoff: () => { put('sync', { ...get('sync'), on: false }); clearTimeout(syncTimer); syncError = ''; toast('Sync is off on this device. Everything here is kept'); more(); },
   addkey: () => { document.querySelector('[data-tab=papers]').click(); setTimeout(() => document.querySelector('[data-key]')?.scrollIntoView({ block: 'center' }), 300); },
   disconnect: () => { if (!confirm('Remove the key from this device? Papers already on it stay.')) return; localStorage.removeItem('storekey'); localStorage.removeItem('storelist'); if (get('sync')?.on) put('sync', { ...get('sync'), on: false }); more(); },
@@ -1035,7 +1039,7 @@ document.addEventListener('change', async e => {
     if (r.error) { ask('start', { today: day(), seed: Date.now(), state: old }); return toast('That isn’t a Revision progress file, so nothing changed'); }
     if (old) put('progress-before', old); localStorage.removeItem('run'); localStorage.removeItem('test');
     // joined with what's on GitHub as if new, so an old copy can't undo newer work there
-    await db.del('working', 'sync:base'); { const s = get('sync'); if (s?.shas) { delete s.shas['progress.json']; put('sync', s); } }
+    await db.del('working', 'sync:base'); { const s = get('sync'); if (s?.shas) { delete s.shas['progress.json']; delete s.stale; s.seen = []; put('sync', s); } }
     save(); toast('Progress loaded'); return more();
   }
   if (d.put) { try { await store(d.put, await files[0].arrayBuffer()); again(); } catch (x) { toast(x.message); } return; }
