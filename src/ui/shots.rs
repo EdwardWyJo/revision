@@ -155,6 +155,8 @@ thread_local! {
 /// Sets up a scene, waits for it to settle, saves it and moves on.
 pub fn step(app: &mut App, ctx: &egui::Context) {
     let Some(dir) = std::env::var_os("REVISION_SHOTS") else { return };
+    // the scenes fill in made-up progress, which must never reach the real folder
+    assert!(std::env::var_os("REVISION_DATA_DIR").is_some(), "set REVISION_DATA_DIR to a scratch folder too");
     ctx.request_repaint();
     let i = WANT.load(Ordering::SeqCst);
     let f = FRAME.get();

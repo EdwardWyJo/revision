@@ -1,0 +1,22 @@
+[package]
+name = "revision-windows"
+version = "0.5.0"
+edition = "2024"
+description = "Revision for Windows: the shared screens in a window of their own, with everything kept in one folder"
+
+[[bin]]
+name = "revision"
+path = "src/main.rs"
+
+[dependencies]
+chrono = "0.4.46"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tao = "0.38.0"
+windows = { version = "0.62.2", features = ["Win32_System_Com", "Win32_System_Com_Urlmon", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+wry = "0.58.2"
+
+[profile.release]
+strip = true
+
+[workspace]

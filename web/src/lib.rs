@@ -574,7 +574,7 @@ impl App {
             .filter(|b| syllabus::paper(b.1).is_some_and(|p| Some(p.subject) == s))
             .map(|b| json!({
                 "name": b.2, "marks": b.3, "minutes": b.4,
-                "papers": papers::all().iter().filter(|p| p.paper == b.0).map(|p| json!({"id": p.id(), "when": p.when(), "hasQuestions": p.question.is_some(), "hasScheme": p.scheme.is_some()})).collect::<Vec<_>>(),
+                "papers": papers::all().iter().filter(|p| p.paper == b.0).map(|p| json!({"id": p.id(), "when": p.when(), "hasQuestions": p.question.is_some(), "fetched": p.question.as_ref().is_some_and(|u| !u.contains("ocr.org.uk")), "hasScheme": p.scheme.is_some()})).collect::<Vec<_>>(),
             }))
             .filter(|b| b["papers"].as_array().is_some_and(|p| !p.is_empty()))
             .collect::<Vec<_>>())

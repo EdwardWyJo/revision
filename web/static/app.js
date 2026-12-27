@@ -12,7 +12,13 @@ function ask(op, more = {}) {
 const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 const day = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const save = () => localStorage.setItem('progress', ask('state'));
+// inside the Windows program, progress and papers are files in its own folder
+const native = location.hostname === 'revision.localhost';
+let sent = Promise.resolve();
+const save = () => {
+  const s = ask('state'); if (!native) return localStorage.setItem('progress', s);
+  sent = sent.then(() => fetch('/local/progress', { method: 'POST', body: s })).then(r => { if (!r.ok) throw 0; }).catch(() => toast('Your progress couldn’t be saved. Check the Revision folder isn’t read-only'));
+};
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const SUBJECTS = ['Maths', 'Further Maths', 'Physics', 'Computer Science'];
 const dot = s => `<i class="dot" style="--c:var(--s${s})"></i>`;
@@ -277,10 +283,17 @@ const db = {
 function toast(t) { document.querySelector('.toast')?.remove(); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 4500); }
 
 // ---- PDFs
+// the Windows program fetches a paper itself when it isn't in the folder yet
+const fetchable = u => native && u && !u.includes('ocr.org.uk');
+async function haveFiles() { const k = await db.keys('files'); return native ? [...k, ...await (await fetch('/local/papers')).json()] : k; }
+async function paperBytes(key) {
+  if (native) { const r = await fetch('/local/paper/' + key).catch(() => null); if (r?.ok) return r.arrayBuffer(); }
+  return db.get('files', key);
+}
 let pdfCode; const docs = new Map();
 async function openDoc(key) {
   if (docs.has(key)) return docs.get(key);
-  const bytes = await db.get('files', key); if (!bytes) return null;
+  const bytes = await paperBytes(key); if (!bytes) return null;
   pdfCode ??= WebAssembly.compileStreaming(fetch('pdf.wasm'));
   const e = (await WebAssembly.instantiate(await pdfCode)).exports, b = new Uint8Array(bytes), p = e.alloc(b.length);
   new Uint8Array(e.memory.buffer, p, b.length).set(b);
@@ -454,30 +467,32 @@ function booklet(subject) {
 }
 const getFile = (key, url, board, fetches) => fetches
   ? `<button class="btn" data-fetch="${key}" data-url="${url}">Download from ${board}</button>`
+  : native && url ? `<p class="muted">OCR only gives papers to a person using a browser. This opens it there. Save it to Downloads, and it appears here by itself.</p><button class="btn" data-byhand="${key}">Get it from ${board}</button>`
   : `<ol class="steps"><li>${url ? `<a href="${url}" target="_blank" rel="noopener">Open it on ${board}’s site</a>` : `Find it on <a href="https://www.ocr.org.uk/qualifications/as-and-a-level/computer-science-h046-h446-from-2015/assessment/" target="_blank" rel="noopener">${board}’s past paper page</a>`}</li><li>Tap Share, then Save to Files</li><li><label class="btn quiet">Choose the file<input type="file" accept="application/pdf,.pdf" data-put="${key}" hidden></label></li></ol>`;
 
 // ---- Papers
 let psub = get('psub') ?? 0, clock;
 const stopClock = () => { clearInterval(clock); clock = null; };
 async function papers() {
-  const list = ask('papers', { subject: psub }), have = new Set(await db.keys('files')), done = get('papersdone') ?? {};
+  const list = ask('papers', { subject: psub }), have = new Set(await haveFiles()), done = get('papersdone') ?? {};
   if (tab !== 'papers' || q) return;
   top_.innerHTML = '<h1>Papers</h1>';
   const scores = ask('scores');
-  const got = [...have].filter(k => /-q$/.test(k)).length, setup = got < 40;
+  const missing = list.some(b => b.papers.some(p => !p.fetched && !have.has(p.id + '-q')));
+  const got = [...have].filter(k => /-q$/.test(k)).length, setup = !native && got < 40;
   const addBox = `<h2>${setup ? "Set up past papers once" : "Add more papers"}</h2><div class="card">${setup ? `<p>Choose <b>All papers.zip</b> and every paper in it is added here for good, with nothing else to import.</p><p class="muted">On your computer it’s in the Revision folder, inside papers. To use it on your phone, send it there first, for example with iCloud Drive or a cable. The exam boards own these papers, so they can’t be put on this public site.</p>` : `<p class="muted">Choose PDFs or a zip. They’re recognised by name, so don’t rename them.</p>`}<label class="btn ${setup ? "" : "quiet"}"><span data-saying>${setup ? "Choose All papers.zip" : "Choose files"}</span><input type="file" accept=".zip,application/zip,application/pdf,.pdf" multiple data-many hidden></label></div>`;
   page.innerHTML = `<div class="chips">${SUBJECTS.map((s, i) => `<button data-psub="${i}" class="${i === psub ? 'on' : ''}">${s}</button>`).join('')}</div>
   ${setup ? addBox : ""}
-  ${list.map(b => `<h2>${b.name} <small>${b.marks} marks, ${b.minutes} min</small></h2><div class="card">${b.papers.map(p => `<button class="item" data-paper="${p.id}"><span></span><span>${p.when}<small>${done[p.id] === 'open' ? 'Started' : done[p.id] ? done[p.id] : have.has(p.id + '-q') ? 'Ready' : p.hasQuestions ? 'Not added yet' : 'You’ll need to find the question paper'}</small></span><b class="muted">›</b></button>`).join('')}</div>`).join('')}
-  ${setup ? "" : addBox}
+  ${list.map(b => `<h2>${b.name} <small>${b.marks} marks, ${b.minutes} min</small></h2><div class="card">${b.papers.map(p => `<button class="item" data-paper="${p.id}"><span></span><span>${p.when}<small>${done[p.id] === 'open' ? 'Started' : done[p.id] ? done[p.id] : have.has(p.id + '-q') || (native && p.fetched) ? 'Ready' : p.hasQuestions ? 'Not added yet' : 'You’ll need to find the question paper'}</small></span><b class="muted">›</b></button>`).join('')}</div>`).join('')}
+  ${setup || (native && !missing) ? "" : addBox}
   ${scores.length ? `<h2>Your scores</h2><div class="card">${scores.map(s => `<div class="item">${dot(s.subject)}<span>${s.name}<small>${s.series}${s.lost ? '. ' + s.lost : ''}</small></span><b>${s.marks}/${s.outOf}</b></div>`).join('')}</div>` : ''}`;
 }
 async function openPaper(id) {
-  const p = ask('paper', { id }), have = new Set(await db.keys('files'));
+  const p = ask('paper', { id }), have = new Set(await haveFiles());
   const rec = await db.get('papers', id);
   tabs.hidden = true; page.scrollTop = 0; q = null;
   top_.innerHTML = `<button class="icon" data-tab="papers" aria-label="Back">‹</button><div class="mid"><b>${p.name}</b><small>${p.when}</small></div>`;
-  const hasQ = have.has(id + '-q'), hasM = have.has(id + '-m');
+  const hasQ = have.has(id + '-q') || fetchable(p.q), hasM = have.has(id + '-m') || fetchable(p.m);
   page.innerHTML = `<div class="card"><span class="big">${p.marks} marks, ${p.minutes} minutes</span><p class="muted">${p.calculator ? 'You can use a calculator and the formula booklet.' : 'No calculator is allowed in this paper, so there isn’t one here.'}</p></div>
   ${hasQ ? `<button class="btn" data-start="${id}">${rec && !rec.finished ? (rec.marking ? 'Carry on marking' : 'Carry on') : 'Start'}</button>${rec ? `<button class="btn quiet" data-restart="${id}" style="margin-top:10px">Start again</button>` : ''}` : ''}
   ${hasQ ? '' : `<h2>Question paper</h2>${getFile(id + '-q', p.q, p.board, p.fetches && p.q)}`}
@@ -492,7 +507,7 @@ async function startPaper(id, fresh) {
   r ??= { left: p.minutes * 60, at: 0, text: {}, choice: {}, got: {}, inks: {}, pages: {}, mpage: 1 };
   if (r.finished) r = { ...r, finished: false, marking: true };
   P = { p, r, side: r.marking ? 'm' : 'q' };
-  P.hasM = (await db.keys('files')).includes(id + '-m');
+  P.hasM = fetchable(p.m) || (await haveFiles()).includes(id + '-m');
   put('papersdone', { ...get('papersdone'), [id]: 'open' });
   gotoPart(r.at); stopClock();
   if (!r.marking) clock = setInterval(() => { if (document.hidden) return; r.left--; const t = $('#clock'); if (t) { t.textContent = time(r.left); t.classList.toggle('late', r.left < 300); } if (r.left === 300) toast('5 minutes left'); if (r.left === 0) toast('Time’s up. You can carry on, but the clock will show how far over you are'); if (r.left % 15 === 0) keepPaper(); }, 1000);
@@ -540,14 +555,14 @@ function finishPaper() {
 
 // ---- More
 async function more() {
-  const s = ask('settings'), n = (await db.keys('files')).length;
+  const s = ask('settings'), n = new Set(await haveFiles()).size;
   if (tab !== 'more' || q) return;
   top_.innerHTML = '<h1>More</h1>';
   page.innerHTML = `<div class="card"><button class="item" data-act="calc"><span></span><span>Calculator<small>For Maths, Further Maths and Physics</small></span><b class="muted">›</b></button>
   ${["Maths and Further Maths booklet", "Physics booklet"].map((t, i) => `<button class="item" data-bookof="${i + 1}"><span></span><span>${t}</span><b class="muted">›</b></button>`).join('')}</div>
   <h2>Your day</h2><div class="card"><button class="item" data-act="dates"><span></span><span>Exam dates</span><b class="muted">›</b></button><label class="item"><span></span><span>Minutes a day</span><input class="entry num" type="number" inputmode="numeric" data-set="minutes" value="${s.minutes}"></label><label class="item"><span></span><span>New cards a day</span><input class="entry num" type="number" inputmode="numeric" data-set="newCards" value="${s.newCards}"></label></div>
-  <h2>Your progress</h2><div class="card"><p class="muted">Progress is only kept on this device. Save a copy now and then, or use one to move between your phone and computer.</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
-  <p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this phone.` : ''}</p><p class="muted">Version 0.4.0a</p>`;
+  <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it. Use a copy to move it to or from your phone." : "Progress is only kept on this device. Save a copy now and then, or use one to move between your phone and computer."}</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
+  <p class="muted" style="margin-top:16px">${n ? `${plural(n, 'paper or booklet file')} saved on this device.` : ''}</p><p class="muted">Version 0.5.0a</p>`;
 }
 Object.assign(ACT, {
   calc: () => calculator(), shut: closeOver, book: () => booklet(q.subject), plist: paperList,
@@ -576,6 +591,11 @@ document.addEventListener('click', async e => {
   else if (d.deck) startCards({ topic: d.deck });
   else if (d.deckall) startCards({ all: true, subject: +(get("cardsub") ?? 0) });
   else if (d.bookof) booklet(+d.bookof);
+  else if (d.byhand) {
+    const r = await fetch('/local/by-hand/' + d.byhand, { method: 'POST' }).catch(() => null); if (!r?.ok) return toast('That couldn’t be opened');
+    b.textContent = 'Waiting for you to save it…';
+    while (b.isConnected) { if ((await haveFiles()).includes(d.byhand)) { toast('Added'); again(); break; } await new Promise(k => setTimeout(k, 1000)); }
+  }
   else if (d.fetch) { b.disabled = true; b.textContent = 'Downloading…'; try { await download(d.fetch, d.url); again(); } catch { b.disabled = false; b.textContent = "Try again"; toast("That didn’t download. Check you’re online, or save it by hand"); if (!b.nextElementSibling?.matches(".steps")) b.insertAdjacentHTML("afterend", `<p class="muted">Or save it by hand:</p>` + getFile(d.fetch, d.url, "Pearson", false)); } }
 });
 document.addEventListener('change', async e => {
@@ -583,7 +603,7 @@ document.addEventListener('change', async e => {
   const files = [...i.files]; i.value = '';
   if ('import' in d) {
     if (!files[0] || !confirm('Replace the progress on this device with this copy?')) return;
-    const old = localStorage.getItem('progress'), text = await files[0].text();
+    const old = ask('state'), text = await files[0].text();
     const r = ask('start', { today: day(), seed: Date.now(), state: text });
     if (r.error) { ask('start', { today: day(), seed: Date.now(), state: old }); return toast('That isn’t a Revision progress file, so nothing changed'); }
     if (old) put('progress-before', old); localStorage.removeItem('run'); save(); toast('Progress loaded'); return more();
@@ -660,7 +680,7 @@ document.addEventListener("input", e => { const d = e.target.dataset; if ("wtext
 document.addEventListener("change", e => { const d = e.target.dataset; if (d.tick) { q.ticks[+d.tick] = e.target.checked; page.querySelector("[data-act=wdone]").textContent = `Save ${Math.min(q.w.marks, q.ticks.filter(Boolean).length)} of ${plural(q.w.marks, "mark")}`; } if (d.exam && e.target.value) { ask("exams", { id: d.exam, date: e.target.value }); save(); } });
 
 const kept = get("run");
-const s = ask('start', { today: day(), seed: Date.now(), state: localStorage.getItem('progress'), run: kept?.run, at: kept?.at, title: kept?.title });
+const s = ask('start', { today: day(), seed: Date.now(), state: native ? (await (await fetch('/local/progress')).text()) || null : localStorage.getItem('progress'), run: kept?.run, at: kept?.at, title: kept?.title });
 if (s.error) page.textContent = s.error; else show('today');
 navigator.storage?.persist?.();
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+if (!native && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');

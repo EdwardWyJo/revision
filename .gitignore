@@ -3,11 +3,12 @@
 /data
 # the exam boards' booklets are their copyright
 /booklets
-/Revision.exe
+/Revision*.exe
 /dist
 # past papers belong to the exam boards
 /papers
 /web/target
+/win/target
 /web/pdf/target
 /site
 /.claude
