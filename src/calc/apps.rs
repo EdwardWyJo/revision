@@ -342,6 +342,9 @@ fn put(e: &mut Editor, t: &str) {
             e.open(Kind::Pow);
         }
         "neg" => e.token("−"),
+        "close" => e.close(),
+        "endroot" => e.close_root(),
+        "|" => e.bar(),
         t => e.token(letter(t)),
     }
 }

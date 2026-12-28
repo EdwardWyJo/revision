@@ -19,7 +19,9 @@ pub fn lcd(src: &str) -> String {
     upright(&format!("<math displaystyle=\"true\">{}</math>", node(&n, true)))
 }
 pub fn upright(html: &str) -> String {
-    html.replace("<mi>", "<mi mathvariant=\"normal\">")
+    let html = html.replace("<mi>", "<mi mathvariant=\"normal\">");
+    // x and y are the only letters the real one slants
+    ["x", "y"].iter().fold(html, |h, l| h.replace(&format!("<mi mathvariant=\"normal\">{l}</mi>"), &format!("<mi mathvariant=\"normal\" class=\"vx\">{l}</mi>")))
 }
 
 fn row(v: &[Node], display: bool) -> String {
@@ -109,6 +111,16 @@ fn node(n: &Node, display: bool) -> String {
     }
 }
 
+#[cfg(test)]
+#[test]
+fn long_maths_can_wrap() {
+    let long = flowing(r"P(X>9)=1-P(X\leq 9)=1-0.6710=0.3290");
+    assert_eq!(long.matches("<wbr>").count(), 3, "only outside brackets: {long}");
+    assert_eq!(flowing("(2n + 1)^2 = 4n^2 + 4n + 1 = 2(2n^2 + 2n) + 1").matches("<wbr>").count(), 2);
+    assert_eq!(flowing("x=5").matches("<math>").count(), 1);
+    assert_eq!(flowing(r"y=(5\cos 5x)(\cos 2x)+(\sin 5x)(-2\sin 2x)").matches("<wbr>").count(), 2);
+}
+
 fn curl(s: &str) -> String {
     let mut out = String::new();
     let mut prev = ' ';
@@ -126,6 +138,50 @@ fn curl(s: &str) -> String {
     out
 }
 
+/// Maths in a sentence. Browsers never break a formula over two lines, so a long one
+/// is cut before each equals sign and the like, where a new line can start.
+fn flowing(src: &str) -> String {
+    let n = tex::parse(src, &mut vec![]);
+    let whole = |n: &Node| format!("<math>{}</math>", node(n, false));
+    let Node::Row(v) = &n else { return whole(&n) };
+    let long = |html: &str| {
+        let mut inside = false;
+        html.chars().filter(|c| { inside = *c == '<' || inside && *c != '>'; !inside && *c != '>' }).count() >= 24
+    };
+    // before each sign of one kind that isn't in brackets, or after it
+    let cut = |v: &[Node], at: Class, after: bool| {
+        let (mut parts, mut depth) = (vec![vec![]], 0);
+        for x in v {
+            let mut here = false;
+            // a closing bracket with a power on it still closes
+            let bare = if let Node::Script { base, .. } = x { &**base } else { x };
+            if let Node::Sym(s, _, class) = bare {
+                depth += (s == "(" || s == "[") as i32 - (s == ")" || s == "]") as i32;
+                here = *class == at && depth == 0 && parts.last().is_some_and(|p: &Vec<Node>| !p.is_empty() && !matches!(p.last(), Some(Node::Sym(_, _, Class::Rel | Class::Bin))));
+            }
+            if here && !after {
+                parts.push(vec![]);
+            }
+            parts.last_mut().expect("there is always a part").push(x.clone());
+            if here && after {
+                parts.push(vec![]);
+            }
+        }
+        parts.retain(|p| !p.is_empty());
+        parts
+    };
+    let html = whole(&n);
+    if !long(&html) {
+        return html;
+    }
+    let mut out = vec![];
+    for p in cut(v, Class::Rel, false) {
+        let html = whole(&Node::Row(p.clone()));
+        if long(&html) { out.extend(cut(&p, Class::Bin, true).into_iter().map(|p| whole(&Node::Row(p)))) } else { out.push(html) }
+    }
+    out.join("<wbr>")
+}
+
 pub fn inline(line: &str) -> String {
     let mut out = String::new();
     let mut bold = false;
@@ -141,7 +197,7 @@ pub fn inline(line: &str) -> String {
         } else if let Some(c) = rest.chars().next() {
             let body = &rest[1..];
             let end = body.find(c).unwrap_or(body.len());
-            out += &if c == '$' { math(&body[..end], false) } else { format!("<code>{}</code>", esc(&body[..end])) };
+            out += &if c == '$' { flowing(&body[..end]) } else { format!("<code>{}</code>", esc(&body[..end])) };
             rest = body.get(end + 1..).unwrap_or("");
         }
     }

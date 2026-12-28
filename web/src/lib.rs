@@ -183,6 +183,11 @@ impl App {
                 self.question()
             }
             "question" => self.question(),
+            "restore" => {
+                let kept = serde_json::from_value::<Vec<Kept>>(r["run"].clone()).unwrap_or_default();
+                self.restore(kept, index(r, "at"), text(r, "title"));
+                self.question()
+            }
             "go" => {
                 self.go(index(r, "at"));
                 self.question()
@@ -514,6 +519,9 @@ impl App {
             "pow" => e.open(Kind::Pow),
             "sci" => e.open(Kind::Sci),
             "abs" => e.open(Kind::Abs),
+            "close" => e.close(),
+            "endroot" => e.close_root(),
+            "|" => e.bar(),
             "exp" => {
                 e.token("e");
                 e.open(Kind::Pow);
@@ -749,6 +757,32 @@ mod tests {
 
     fn ask(v: Value) -> Value {
         handle(v.to_string().as_bytes())
+    }
+
+    /// Two buttons once shared a name, so clearing a drawing offered to delete the papers.
+    #[test]
+    fn every_button_has_one_action() {
+        let js = include_str!("../static/app.js").replace('\r', "");
+        let mut names: Vec<&str> = vec![];
+        for block in js.split("const ACT = {").skip(1).chain(js.split("Object.assign(ACT, {").skip(1)) {
+            let block = block.split("\n}").next().unwrap();
+            for start in [": () =>", ": b =>", ": async "] {
+                for (i, _) in block.match_indices(start) {
+                    let before = block[..i].trim_end_matches(|c: char| c.is_ascii_alphanumeric());
+                    if before.ends_with("\n  ") || before.ends_with(", ") {
+                        names.push(&block[before.len()..i]);
+                    }
+                }
+            }
+        }
+        names.sort();
+        assert!(names.len() > 35, "only found {names:?}");
+        for n in names.windows(2) {
+            assert_ne!(n[0], n[1], "two buttons do different things under one name");
+        }
+        for used in js.split("data-act=\"").skip(1).map(|s| s.split('"').next().unwrap()).filter(|s| s.chars().all(|c| c.is_ascii_alphanumeric())) {
+            assert!(names.contains(&used), "nothing happens for {used}");
+        }
     }
 
     /// Every question type draws, can be answered and is marked right.

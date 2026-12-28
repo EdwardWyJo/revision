@@ -153,6 +153,57 @@ impl Editor {
         self.at = 0;
     }
 
+    /// Leaves the innermost box of one kind, if the cursor is in one.
+    fn leave(&mut self, kind: Kind) -> bool {
+        let (mut r, mut found) = (&self.row, None);
+        for (depth, (i, s)) in self.path.iter().enumerate() {
+            let Item::Box(k, slots) = &r[*i] else { break };
+            if *k == kind {
+                found = Some(depth);
+            }
+            r = &slots[*s];
+        }
+        let Some(depth) = found else { return false };
+        self.at = self.path[depth].0 + 1;
+        self.path.truncate(depth);
+        true
+    }
+
+    /// A closing bracket from a real keyboard. It belongs to the bracket it matches,
+    /// so it first comes out of any fraction, power or root begun since.
+    pub fn close(&mut self) {
+        let (path, at) = (self.path.clone(), self.at);
+        loop {
+            let end = self.at;
+            let depth: i32 = self.cur()[..end].iter().map(|t| match t {
+                Item::Tok(t) => t.ends_with('(') as i32 - (t == ")") as i32,
+                Item::Box(..) => 0,
+            }).sum();
+            if depth > 0 {
+                break;
+            }
+            let Some((i, _)) = self.path.pop() else {
+                // it matches nothing, so it goes where it was typed
+                (self.path, self.at) = (path, at);
+                break;
+            };
+            self.at = i + 1;
+        }
+        self.token(")");
+    }
+
+    /// The bracket that ends a typed "sqrt(".
+    pub fn close_root(&mut self) {
+        self.leave(Kind::Sqrt);
+    }
+
+    /// The | key both opens and closes a modulus.
+    pub fn bar(&mut self) {
+        if !self.leave(Kind::Abs) {
+            self.open(Kind::Abs);
+        }
+    }
+
     pub fn right(&mut self) -> bool {
         let at = self.at;
         match self.cur().get(at) {
@@ -403,6 +454,25 @@ fn row_linear(r: &[Item]) -> String {
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_typed_bracket_closes_the_one_it_matches() {
+        for (keys, is) in [
+            ("(1/2)+3", "(((1)/(2)))+3"),
+            ("(x^2)+1", "(x^(2))+1"),
+            ("(1/(2+3))+4", "(((1)/((2+3))))+4"),
+            ("3^(1+2)", "3^((1+2))"),
+            ("r4R+5", "√(4)+5"),
+            ("r1/2R+3", "√(((1)/(2)))+3"),
+            ("r(1+2)4R+5", "√((1+2)4)+5"),
+            ("|3|+1", "abs(3)+1"),
+            ("|1/2|+1", "abs(((1)/(2)))+1"),
+            ("1/2)", "((1)/(2)))"),
+            ("2)", "2)"),
+        ] {
+            assert_eq!(typed(keys).linear(), is, "{keys}");
+        }
+    }
+
     fn typed(s: &str) -> Editor {
         let mut e = Editor::default();
         for c in s.chars() {
@@ -410,6 +480,9 @@ mod tests {
                 '/' => e.open(Kind::Frac),
                 'r' => e.open(Kind::Sqrt),
                 '^' => e.open(Kind::Pow),
+                ')' => e.close(),
+                'R' => e.close_root(),
+                '|' => e.bar(),
                 '>' => {
                     e.right();
                 }
