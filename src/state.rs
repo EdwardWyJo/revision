@@ -142,6 +142,8 @@ pub struct State {
     pub scores: Vec<Score>,
     pub cards: Vec<OwnCard>,
     pub dates: BTreeMap<String, NaiveDate>,
+    /// Sections of the books that are bookmarked (b:) and formulas that are pinned (f:).
+    pub marks: BTreeMap<String, NaiveDate>,
     pub settings: Settings,
 }
 

@@ -42,10 +42,10 @@ mod syllabus;
 mod tex;
 mod textbook;
 
+mod extras;
 use calc::apps::{Calc, KEYS, Row};
 use calc::edit::{Editor, Kind};
 use chrono::NaiveDate;
-use fsrs::Grade;
 use html::{inline, math, rich};
 use model::{Answer, Verdict};
 use serde::{Deserialize, Serialize};
@@ -67,6 +67,8 @@ struct App {
     /// Every maths entry on the page, by name: answers are f0, f1… and working is w0, w1…
     entries: BTreeMap<String, Editor>,
     cards: Option<CardRun>,
+    /// A quick session that's been planned: its cards, then its questions.
+    quick: (Vec<state::Card>, Vec<Attempt>),
     calc: Calc,
 }
 
@@ -282,6 +284,38 @@ impl App {
                 }
                 self.card()
             }
+            "ungrade" => {
+                if let Some(c) = &mut self.cards {
+                    c.undo(&mut self.st);
+                }
+                self.card()
+            }
+            "quick" => {
+                let seed = self.next_seed();
+                self.quick = extras::quick(&self.st, subject(r).unwrap_or(Subject::Maths), index(r, "minutes").clamp(5, 60) as u32, seed, self.today);
+                json!({"cards": self.quick.0.len(), "questions": self.quick.1.len()})
+            }
+            "quickcards" => {
+                self.cards = Some(CardRun::new(std::mem::take(&mut self.quick.0)));
+                self.card()
+            }
+            "quickgo" => {
+                self.title = "Quick session".into();
+                self.run = std::mem::take(&mut self.quick.1);
+                self.go(0);
+                self.question()
+            }
+            "week" => extras::week(&self.st, self.today),
+            "search" => extras::search(&self.st, text(r, "text")),
+            "bookmarks" => extras::bookmarks(&self.st),
+            "mark" => {
+                let k = text(r, "key").to_string();
+                if self.st.marks.remove(&k).is_none() && !k.is_empty() {
+                    self.st.marks.insert(k, self.today);
+                }
+                json!({})
+            }
+            "marks" => json!(self.st.marks.keys().collect::<Vec<_>>()),
             "calc" => {
                 if let Ok(c) = serde_json::from_value(r["saved"].clone()) {
                     self.calc = c;
@@ -601,10 +635,10 @@ impl App {
 
     fn card(&self) -> Value {
         let Some(r) = &self.cards else { return json!({"none": true}) };
-        let Some(c) = r.queue.get(r.at) else { return json!({"finished": true, "good": r.good, "total": r.total}) };
+        let Some(c) = r.queue.get(r.at) else { return json!({"finished": true, "good": r.good, "total": r.total, "undo": r.can_undo()}) };
         json!({
             "at": r.at, "of": r.queue.len(), "topic": c.topic.name, "subject": c.topic.subject.slot(),
-            "front": rich(&c.front), "back": if r.shown { rich(&c.back) } else { String::new() }, "shown": r.shown,
+            "front": rich(&c.front), "back": if r.shown { rich(&c.back) } else { String::new() }, "shown": r.shown, "undo": r.can_undo(),
             "grades": GRADES.iter().map(|(g, n)| json!({"name": n, "when": CardRun::next_review(&self.st, c, *g, self.today)})).collect::<Vec<_>>(),
         })
     }
@@ -746,8 +780,8 @@ fn book_file(name: &str) -> Option<String> {
     BOOKS.iter().find(|b| b.2.to_lowercase().contains(&format!("/{n}.pdf")) || n == b.0.trim_end_matches("-book")).map(|b| b.0.into())
 }
 
-fn book(subject: usize) -> Value {
-    let block = |b: &reference::Block| match b {
+fn block_html(b: &reference::Block) -> String {
+    match b {
         reference::Block::Formula(n, m) => format!("<div class=\"fm\">{}<div class=\"display\">{}</div></div>", if n.is_empty() { String::new() } else { format!("<b>{}</b>", inline(n)) }, content::split_wide(m).lines().map(|l| math(l.trim_matches('$'), true)).collect::<Vec<_>>().join("<br>")),
         reference::Block::Molecule(n, m) => format!("<div class=\"fm mols\"><b>{n}</b>{}</div>", mol::draw(m).unwrap_or_default()),
         reference::Block::Periodic => mol::periodic(),
@@ -757,9 +791,12 @@ fn book(subject: usize) -> Value {
             let title = if t.is_empty() { String::new() } else { format!("<b>{}</b>", inline(t)) };
             format!("<div class=\"fm\">{title}<div class=\"scroll\"><table>{}{}</table></div></div>", row(head, "th"), rows.iter().map(|r| row(r, "td")).collect::<String>())
         }
-    };
+    }
+}
+
+fn book(subject: usize) -> Value {
     // Computer Science has none: its formulae have to be learned
-    let pages: Vec<Value> = reference::booklet(subject).iter().map(|p| json!({"name": p.name, "topics": p.topics, "blocks": p.blocks.iter().map(block).collect::<Vec<_>>()})).collect();
+    let pages: Vec<Value> = reference::booklet(subject).iter().map(|p| json!({"name": p.name, "topics": p.topics, "blocks": p.blocks.iter().map(block_html).collect::<Vec<_>>(), "keys": p.blocks.iter().map(|b| extras::formula_key(p.name, b)).collect::<Vec<_>>()})).collect();
     json!({"pages": pages})
 }
 

@@ -338,13 +338,15 @@ pub struct CardRun {
     pub shown: bool,
     pub good: usize,
     pub total: usize,
+    /// Each card graded so far: its grade, and what was known about it before.
+    past: Vec<(Grade, Option<crate::state::Item>)>,
 }
 
 pub const GRADES: [(Grade, &str); 4] = [(Grade::Again, "Forgot"), (Grade::Hard, "Hard"), (Grade::Good, "Good"), (Grade::Easy, "Easy")];
 
 impl CardRun {
     pub fn new(queue: Vec<Card>) -> CardRun {
-        CardRun { total: queue.len(), queue, at: 0, shown: false, good: 0 }
+        CardRun { total: queue.len(), queue, at: 0, shown: false, good: 0, past: vec![] }
     }
 
     /// When the card would come back after this grade.
@@ -363,6 +365,7 @@ impl CardRun {
         let Some(card) = self.queue.get(self.at).cloned() else { return false };
         // a card shown again after being forgotten is only practice
         let repeat = self.at >= self.total;
+        self.past.push((g, st.items.get(&card_key(&card.id)).cloned()));
         self.at += 1;
         self.shown = false;
         if g == Grade::Again {
@@ -374,6 +377,34 @@ impl CardRun {
             st.record(&card_key(&card.id), card.topic, g, (g != Grade::Again) as u8 as f32, 1.0, secs.min(120), now);
         }
         !repeat
+    }
+
+    pub fn can_undo(&self) -> bool {
+        !self.past.is_empty()
+    }
+
+    /// Goes back to the last card as if it hadn't been graded, with its answer showing.
+    pub fn undo(&mut self, st: &mut State) -> bool {
+        let Some((g, old)) = self.past.pop() else { return false };
+        self.at -= 1;
+        self.shown = true;
+        let repeat = self.at >= self.total;
+        if g == Grade::Again {
+            self.queue.pop();
+        } else if !repeat {
+            self.good -= 1;
+        }
+        if !repeat {
+            let key = card_key(&self.queue[self.at].id);
+            if let Some(i) = st.log.iter().rposition(|e| e.key == key) {
+                st.log.remove(i);
+            }
+            match old {
+                Some(i) => st.items.insert(key, i),
+                None => st.items.remove(&key),
+            };
+        }
+        true
     }
 }
 

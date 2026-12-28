@@ -96,6 +96,7 @@ pub fn merge(mine: &State, theirs: &State, base: Option<&State>) -> State {
         scores,
         cards: map(&own(mine), &own(theirs), base.map(own).as_ref(), |m, t| if base.is_some() { m.clone() } else { t.clone() }).into_values().collect(),
         dates: map(&mine.dates, &theirs.dates, base.map(|b| &b.dates), |m, t| if base.is_some() { *m } else { *t }),
+        marks: map(&mine.marks, &theirs.marks, base.map(|b| &b.marks), |m, _| *m),
         settings,
     }
 }
@@ -103,6 +104,17 @@ pub fn merge(mine: &State, theirs: &State, base: Option<&State>) -> State {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bookmarks_join() {
+        let day = |s: &str| s.parse::<chrono::NaiveDate>().unwrap();
+        let with = |k: &[&str]| State { marks: k.iter().map(|k| (k.to_string(), day("2027-01-01"))).collect(), ..State::default() };
+        let names = |s: State| s.marks.into_keys().collect::<Vec<_>>();
+        // one added here and one there, and one taken off there
+        let base = with(&["b:a:1", "f:x"]);
+        assert_eq!(names(merge(&with(&["b:a:1", "b:a:2", "f:x"]), &with(&["b:a:3", "f:x"]), Some(&base))), ["b:a:2", "b:a:3", "f:x"]);
+        assert_eq!(names(merge(&with(&["f:x"]), &with(&["f:y"]), None)), ["f:x", "f:y"]);
+    }
     use crate::fsrs::Grade;
     use crate::state::{Level, Mistake, Score};
     use chrono::{Days, NaiveDate};

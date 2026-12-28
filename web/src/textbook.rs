@@ -306,7 +306,7 @@ fn head_at((x, y): (f64, f64), (ux, uy): (f64, f64)) -> String {
 }
 
 /// Letters and numbers only, so "chi squared" finds "Chi-squared".
-fn plain(s: &str) -> String {
+pub fn plain(s: &str) -> String {
     let s = s.to_lowercase().replace("\\lambda", "λ").replace("\\mu", "μ").replace("\\sigma", "σ").replace("\\chi", "χ");
     s.chars().map(|c| if c.is_alphanumeric() { c } else { ' ' }).collect::<String>().split_whitespace().fold(String::new(), |a, w| a + " " + w)
 }
