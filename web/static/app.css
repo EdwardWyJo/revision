@@ -559,3 +559,4 @@ main,.obody{font-size:calc(17px*var(--z,1))}
 .item.hit .fm{border:0;padding:0}.item.hit>span:nth-child(2){overflow-x:auto}.item.hit .use{padding:0;font-size:calc(15px*var(--z,1))}.ans{padding:0 0 14px 23px}summary .dot{align-self:center}
 .seg button{font-size:16px;min-width:0}.seg.wide button{padding-inline:4px}
 .step,.card.ask{overflow-x:auto;overflow-y:hidden}code{overflow-wrap:anywhere}
+:root.low:has(#over.calc:not([hidden])){background:#000!important}
