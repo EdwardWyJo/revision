@@ -68,6 +68,7 @@ const subs = (attr, at) => `<div class="subs">${['Maths', 'Further Maths', SCIEN
 // counts changes of screen, so something still loading for the last one gives up
 let turn = 0;
 function show(name) {
+  onPlan = false;
   turn++;
   if (q) { closeOver(); page.innerHTML = top_.innerHTML = ''; } // the calculator and booklet belong to the question
   tab = name; q = null; focus = null; moreAt = 'settings'; quickNext = 0; awake(); pad.hidden = true; tabs.hidden = false; bar(); page.scrollTop = 0; cover(); fit();
@@ -97,7 +98,7 @@ function practice() {
   cover(subject);
   top_.innerHTML = '<h1>Practice</h1>' + tools(subject) + subs('subject', subject);
   page.innerHTML = `${runs()[subject]?.run?.length ? '<button class="btn" data-act="resume" style="margin:12px 0 4px">Carry on where you left off</button>' : ''}
-  <div class="card">${row('data-act="quick"', 'Quick session', 'Cards, old mistakes and weak topics in 5, 10 or 20 minutes')}${row(`data-act="mixed" data-n="10" data-sub="${subject}"`, '10 mixed questions', 'From every topic you’ve been taught')}${row(`data-act="written" data-sub="${subject}"`, 'Written question', 'Explain or prove something, then mark it')}${row('data-act="tests"', 'Timed test', 'Against the clock, marked at the end')}${row('data-act="mistakes"', 'Questions you got wrong', wait.due ? `${wait.due} ready to try again` : wait.all ? `${wait.all} coming back in the next few days` : 'They come back here a few days later')}${row('data-act="week"', 'Your week', 'What you did in each subject, and what improved')}</div>
+  <div class="card">${row('data-act="plan"', 'Revision plan', planLine())}${row('data-act="quick"', 'Quick session', 'Cards, old mistakes and weak topics in 5, 10 or 20 minutes')}${row(`data-act="mixed" data-n="10" data-sub="${subject}"`, '10 mixed questions', 'From every topic you’ve been taught')}${row(`data-act="written" data-sub="${subject}"`, 'Written question', 'Explain or prove something, then mark it')}${row('data-act="tests"', 'Timed test', 'Against the clock, marked at the end')}${row('data-act="mistakes"', 'Questions you got wrong', wait.due ? `${wait.due} ready to try again` : wait.all ? `${wait.all} coming back in the next few days` : 'They come back here a few days later')}${row('data-act="whys"', 'Why you lose marks', 'What went wrong, and what to do about it')}${row('data-act="week"', 'Your week', 'What you did in each subject, and what improved')}</div>
   ${next.length ? `<h2>What to revise next</h2><div class="card">${next.map(t => `<details><summary><span>${t.name}<small class="why">${t.why}</small></span><b class="muted">›</b></summary>${topicLinks(t)}</details>`).join('')}</div>` : ''}
   <h2>Topics</h2><div class="card">${s[subject].topics.map(t => `<details data-t="${t.id}" ${t.id === openTopic ? 'open' : ''}><summary><span>${t.name}</span><div class="bar" title="How strong you are"><i style="width:${Math.round(t.strength * 100)}%"></i></div></summary>
   <p class="muted" style="font-size:calc(15px*var(--z,1))">${t.covers}</p>
@@ -160,6 +161,7 @@ function question() {
   <div class="work">${workHead()}<div id="workbody" ${work.open ? '' : 'hidden'}></div></div>
   ${f}
   ${q.done ? `<div class="verdict ${q.allRight ? 'right' : 'wrong'}">${q.allRight ? 'Correct' : 'Not this time'}: ${+q.got.toFixed(1)} of ${plural(q.marks, 'mark')}</div>` : ''}
+  ${q.done && !q.allRight && q.got < q.marks ? whyBox(`q:${q.id}`, q.marks - q.got, { topic: q.topicId }) : ''}
   ${q.steps.length ? `<h2>${q.done ? 'Worked solution' : 'Hint'}</h2><div class="card">${q.steps.map(s => `<div class="step">${s}</div>`).join('')}</div>` : ''}
   ${q.done && !q.allRight && chapters().some(c => c.id === q.topicId) ? `<button class="btn quiet" data-act="readup" style="margin-bottom:10px">Read about this</button>` : ''}
   ${T && !q.done ? `<div class="two"><button class="btn quiet" data-goto="${q.at - 1}" ${q.at ? "" : "disabled"}>Previous</button>${last ? "<button class=\"btn\" data-act=\"handin\">Hand in</button>" : `<button class="btn" data-goto="${q.at + 1}">Next</button>`}</div>` : q.done ? `<button class="btn" data-act="${last ? 'finish' : 'next'}">${last ? 'Finish' : 'Next question'}</button>`
@@ -314,10 +316,78 @@ function week() {
   page.innerHTML = `<p class="muted">${w.from} to ${w.to}. Minutes are for questions and cards.</p><div class="card">${w.now.map((x, i) => `<div class="item">${dot(i)}<span>${SUBJECTS[i]}<small>${say(x) || 'Nothing in the last seven days'}</small>${say(w.before[i]) ? `<small>The week before: ${say(w.before[i])}</small>` : ''}</span></div>`).join('')}</div>
   <h2>Getting better</h2><div class="card">${w.better.length ? w.better.map(t => `<div class="item">${dot(t.subject)}<span>${t.name}<small>${t.from}% of marks before, ${t.to}% this week</small></span></div>`).join('') : '<p class="muted">Topics appear here when your marks go up. Each needs at least three questions this week and three from before.</p>'}</div>`;
 }
+// ---- the revision plan
+let onPlan = false; // something from the plan is being done, so there's a way back to it
+const planBack = () => onPlan ? '<button class="btn" data-act="plan" style="margin-bottom:10px">Back to your plan</button>' : '';
+const long = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ''}`;
+function planLine() {
+  const b = ask('planbrief');
+  return b.setup ? 'What to do each day up to your exams' : !b.made ? 'See what’s on for today' : !b.of ? 'Nothing planned for today' : !b.left ? 'Finished for today' : `${b.left} left today, about ${long(b.minutes)}`;
+}
+async function shelf() {
+  const have = new Set(await haveFiles()), can = [], open = {};
+  for (let s = 0; s < 4; s++) for (const x of ask('papers', { subject: s }).flatMap(b => b.papers)) { const p = ask('paper', { id: x.id }); if (have.has(x.id + '-q') || fetchable(p.q)) can.push(x.id); }
+  for (const id of await db.keys('papers')) {
+    const r = await db.get('papers', id); if (!r || r.only || r.finished || !can.includes(id)) continue;
+    const m = ask('paper', { id }).minutes; open[id] = Math.ceil(m * .2 + (r.marking ? 0 : Math.max(0, r.left) / 60));
+  }
+  return { have: can, open };
+}
+async function plan(again) {
+  const now = ++turn, s = await shelf(); if (now !== turn) return;
+  const r = ask('plan', { ...s, again: !!again });
+  if (r.setup) return planTimes(true);
+  save(); if (again) page.scrollTop = 0; closeOver(); stopClock(); q = null; focus = null; pad.hidden = true; tabs.hidden = false; tab = 'practice'; bar(); onPlan = false; cover();
+  top_.innerHTML = '<button class="icon" data-tab="practice" aria-label="Back">‹</button><h1>Revision plan</h1>';
+  const [first, ...rest] = r.days, left = first.tasks.filter(t => !t.done);
+  const say = t => [`${SUBJECTS[t.subject]}, ${long(t.minutes)}`, t.kind === 'read' ? 'read the chapter' : t.kind === 'topic' ? plural(t.want, 'question') : ''].filter(Boolean).join(', ');
+  const exam = d => d.exams.map(e => `<div class="item">${dot(e.subject)}<span><b>Exam: ${e.name}</b><small>${e.am ? 'Morning' : 'Afternoon'}</small></span></div>`).join('');
+  const none = d => d.tasks.length || d.exams.length ? '' : '<p class="muted">Nothing planned.</p>';
+  page.innerHTML = `<h2>Today <small>${left.length ? `${long(left.reduce((a, t) => a + t.minutes, 0))} left` : first.tasks.length ? 'All done' : ''}</small></h2>
+  <div class="card plan">${exam(first)}${first.tasks.map(t => `<div class="todo ${t.done ? 'done' : ''}"><button class="box" data-tickoff="${t.kind}" data-of="${t.of}" data-s="${t.subject}" aria-pressed="${t.done}" aria-label="Done: ${t.title}" ${t.done && !t.ticked ? 'disabled' : ''}></button><button class="item" data-doplan="${t.kind}" data-of="${t.of}" data-s="${t.subject}">${dot(t.subject)}<span>${t.title}<small>${say(t)}${t.n && !t.done ? `, ${t.n} done` : ''}</small>${t.why && !t.done ? `<small>${t.why}</small>` : ''}</span><b class="muted">›</b></button></div>`).join('')}${none(first)}</div>
+  <h2>The next six days</h2><div class="card">${rest.map(d => `<details><summary><span>${d.name}<small class="why">${[d.date, ...d.exams.map(() => 'exam'), d.minutes ? long(d.minutes) : d.exams.length ? '' : 'day off'].filter(Boolean).join(', ')}</small></span><b class="muted">›</b></summary>${exam(d)}${d.tasks.map(t => `<div class="item">${dot(t.subject)}<span>${t.title}<small>${say(t)}</small></span></div>`).join('')}${none(d)}</details>`).join('')}</div>
+  <p class="muted">These days change as you go. If you miss something or a paper goes badly, they’re worked out again.</p>
+  <h2>So far</h2><div class="card"><p>You’ve tried ${r.tried} of ${plural(r.topics, 'topic')}.${r.by ? ` At this rate you’ll have tried them all by ${r.by}.${r.late ? ' That’s after your exams start, so add more time if you can.' : ''}` : ''}</p></div>
+  <button class="btn quiet" data-act="plantimes" style="margin-bottom:10px">Change how much time you have</button><button class="btn quiet" data-act="planagain">Work today out again</button>`;
+}
+function planTimes(first) {
+  const w = ask('settings').week, had = w.length === 7 ? w : [60, 60, 60, 60, 60, 120, 120], opts = [0, 15, 30, 45, 60, 90, 120, 150, 180, 240, 300, 360];
+  turn++; tab = 'practice'; page.scrollTop = 0; cover();
+  top_.innerHTML = `<button class="icon" ${first ? 'data-tab="practice"' : 'data-act="plan"'} aria-label="Back">‹</button><h1>${first ? 'Revision plan' : 'Your time'}</h1>`;
+  page.innerHTML = `<p class="muted">Choose how long you can revise each day. Your plan shares it between your subjects, using your exam dates, your weakest topics and the marks you lose.</p>
+  <div class="card">${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((n, i) => `<label class="item"><span></span><span>${n}</span><select class="entry daytime" data-day="${i}">${[...new Set([...opts, had[i]])].sort((a, b) => a - b).map(m => `<option value="${m}" ${m === had[i] ? 'selected' : ''}>${m ? long(m) : 'Day off'}</option>`).join('')}</select></label>`).join('')}</div>
+  <button class="btn" data-act="plansave">${first ? 'Make my plan' : 'Save'}</button><p class="muted" style="margin-top:14px">Topics you’ve marked as not taught are left out.</p>`;
+}
+async function doPlan(b) {
+  const { doplan: kind, of, s } = b.dataset; subject = +s; put('subject', subject);
+  if (kind === 'cards') startCards({ subject });
+  else if (kind === 'wrong') { localStorage.removeItem('test'); if (!ask('waiting', { subject }).due) return toast('None are left to try again today'); await begin(ask('pile', { subject })); }
+  else if (kind === 'topic') { localStorage.removeItem('test'); await begin(ask('begin', { topic: of })); }
+  else if (kind === 'read') openChapter(of, 0);
+  else if (kind === 'paper') await openPaper(of);
+  else { const v = ask('test', { paper: of, minutes: 20 }); if (v.error) return toast(v.error); put('test', { left: 1200, used: 0, of }); await begin(v); testClock(); }
+  onPlan = true;
+}
+// ---- why marks were lost
+const WHYS = [['know', 'Didn’t know it'], ['slip', 'Silly mistake'], ['read', 'Misread it'], ['detail', 'Not enough detail'], ['time', 'Ran out of time']];
+const whyBox = (key, lost, about, on = ask('whyof', { key })[key]) => `<div class="whybox"><p class="muted">What went wrong? <small>Optional</small></p><div>${WHYS.map(([k, n]) => `<button data-why="${k}" class="${on === k ? 'on' : ''}" aria-pressed="${on === k}" data-key="${key}" data-lost="${lost}" data-topicis="${about.topic ?? ''}" data-paperis="${about.paper ?? ''}" data-label="${about.label ?? ''}">${n}</button>`).join('')}</div></div>`;
+function giveWhy(b) {
+  const d = b.dataset, on = !b.classList.contains('on');
+  b.parentElement.querySelectorAll('button').forEach(o => { o.classList.toggle('on', on && o === b); o.ariaPressed = on && o === b; });
+  if (d.key === 'written') { q.why = on ? d.why : ''; return; }
+  ask('why', { key: d.key, reason: on ? d.why : '', lost: +d.lost, topic: d.topicis, paper: d.paperis, label: d.label }); save();
+}
+function whys() {
+  const r = ask('whys', { subject }); turn++; q = null; tab = 'practice'; tabs.hidden = false; bar(); page.scrollTop = 0; cover(subject);
+  top_.innerHTML = '<button class="icon" data-tab="practice" aria-label="Back">‹</button><h1>Why you lose marks</h1>' + subs('wsub', subject);
+  page.innerHTML = !r.total ? `<div class="card"><b>Nothing here yet</b><p class="muted">When you lose marks in ${SUBJECTS[subject]}, tap what went wrong. After a few papers you’ll see what costs you the most.</p></div>`
+    : `<div class="card"><span class="big">${r.list[0].name}</span><p class="muted">${r.list[0].share}% of the ${plural(r.total, 'mark')} you’ve given a reason for.${r.change == null || Math.abs(r.change) < 5 ? '' : r.change < 0 ? ' It’s costing you a smaller share than it was a few weeks ago.' : ' It’s costing you a bigger share than it was a few weeks ago.'}</p>${r.say ? `<div>${r.say}</div>` : '<p class="muted">Give a few more reasons and this will suggest what to do.</p>'}</div>
+  <h2>All your reasons</h2><div class="card">${r.list.map(x => `<details><summary><span>${x.name}<small class="why">${plural(x.lost, 'mark')}</small></span><div class="bar"><i style="width:${x.share}%"></i></div></summary>${x.topics.map(t => `<p style="margin:0 0 6px">${t.name}<small class="why">${plural(t.lost, 'mark')} lost</small></p>${topicLinks(t)}`).join('') || '<p class="muted">No single topic stands out.</p>'}</details>`).join('')}</div>`;
+}
 function cards(c) {
   cover(c.subject ?? cardSub);
   top_.innerHTML = `<button class="icon" ${cardSub == null ? 'data-tab="cards"' : `data-cardsub="${cardSub}"`} aria-label="Back">‹</button><h1>${SUBJECTS[c.subject ?? cardSub] ?? 'Cards'}</h1>${c.of ? `<small>${c.at + 1} of ${c.of}</small>` : ''}<button class="use" data-act="newcard">New card</button>`;
-  if (c.none || c.finished) { page.innerHTML = `<div class="card"><b>${c.total ? 'All done' : 'Nothing due today'}</b><p class="muted">${c.total ? `You remembered ${c.good} of ${c.total}.` : "Pick a topic for as many as you like."}</p></div>${quickNext ? `<button class="btn" data-act="quickq" style="margin-bottom:10px">Now ${plural(quickNext, 'question')}</button>` : ''}${c.undo ? '<button class="btn quiet" data-act="ungrade" style="margin-bottom:10px">Undo last card</button>' : ''}<button class="btn ${quickNext ? 'quiet' : ''}" ${cardSub == null ? 'data-tab="cards"' : `data-cardsub="${cardSub}"`}>Back to ${SUBJECTS[cardSub] ?? 'cards'}</button>`; return; }
+  if (c.none || c.finished) { page.innerHTML = `<div class="card"><b>${c.total ? 'All done' : 'Nothing due today'}</b><p class="muted">${c.total ? `You remembered ${c.good} of ${c.total}.` : "Pick a topic for as many as you like."}</p></div>${quickNext ? `<button class="btn" data-act="quickq" style="margin-bottom:10px">Now ${plural(quickNext, 'question')}</button>` : ''}${c.undo ? '<button class="btn quiet" data-act="ungrade" style="margin-bottom:10px">Undo last card</button>' : ''}${planBack()}<button class="btn ${quickNext || onPlan ? 'quiet' : ''}" ${cardSub == null ? 'data-tab="cards"' : `data-cardsub="${cardSub}"`}>Back to ${SUBJECTS[cardSub] ?? 'cards'}</button>`; return; }
   if (!c.shown) cardStart = Date.now();
   page.innerHTML = `<div class="card flash"><small style="margin-bottom:16px">${c.topic}</small>${c.front}${c.shown ? `<hr>${c.back}` : ''}</div>
   ${c.shown ? `<div class="grades">${c.grades.map((g, i) => `<button data-grade="${i}">${g.name}<small>${g.when}</small></button>`).join('')}</div>` : '<button class="btn" data-act="flip">Show answer</button>'}${c.undo ? '<button class="btn quiet" data-act="ungrade" style="margin-top:10px">Undo last card</button>' : ''}`;
@@ -334,7 +404,7 @@ const ACT = {
   leave: () => { if (P?.r.mock && !P.r.marking && q.paper && !confirm('The clock keeps going while you’re away. Leave the mock?')) return; keep(); const p = q?.paper; if (p) P = null; syncSoon(); stopClock(); show(p ? "papers" : "practice"); },
   check: () => mark('check'), solution: () => mark('show'), hint: () => mark('hint'),
   next: () => begin(ask('go', { at: q.at + 1 })),
-  finish: () => { const t = q.total; ask("end"); { const r = runs(); delete r[q.subject]; put('runs', r); } localStorage.removeItem("test"); closeOver(); stopClock(); q = null; focus = null; pad.hidden = true; tabs.hidden = false; tab = 'practice'; bar(); cover(subject); top_.innerHTML = '<h1>Finished</h1>'; page.innerHTML = `<div class="card"><span class="big">${+t.got.toFixed(1)} of ${t.outOf} marks</span></div><button class="btn" data-tab="practice">Back to Practice</button>`; },
+  finish: () => { const t = q.total; ask("end"); { const r = runs(); delete r[q.subject]; put('runs', r); } localStorage.removeItem("test"); closeOver(); stopClock(); q = null; focus = null; pad.hidden = true; tabs.hidden = false; tab = 'practice'; bar(); cover(subject); top_.innerHTML = '<h1>Finished</h1>'; page.innerHTML = `<div class="card"><span class="big">${+t.got.toFixed(1)} of ${t.outOf} marks</span></div>${planBack()}<button class="btn ${onPlan ? 'quiet' : ''}" data-tab="practice">Back to Practice</button>`; },
   work: () => { work.open = !work.open; if (!work.open && inLine()) focus = null; question(); if (work.open && !work.lines.length && work.mode === 'type') newLine(false); },
   line: () => newLine(false), copyline: () => newLine(true),
   dropline: () => { const id = inLine() ? focus : work.lines.at(-1).id; ask('drop', { entry: id }); work.lines = work.lines.filter(l => l.id !== id); focus = null; workBody(); keys(); keep(); },
@@ -959,10 +1029,14 @@ function answerBoxes(part, r, m) {
     ${how === 'words' || m && r.text[k] ? `<textarea class="entry" rows="3" data-written="${k}" ${m ? 'readonly' : ''} aria-label="Answer to ${k}" placeholder="${m ? 'Nothing written' : 'Type your answer'}">${esc(r.text[k] ?? '')}</textarea>` : ''}</div>`;
   }).join('')}${m ? markRow(part, bs, marks, r) : ''}</div>`).join('');
 }
-const markRow = (part, bs, marks, r) => { const g = part.label + bs.join('+'), got = r.part?.[g] ?? (part.boxes?.length ? null : r.got[part.label]); return `<p class="muted">Marks for ${bs.map(b => part.label + b).join(' and ')}</p>${marks ? `<div class="marks">${Array.from({ length: marks + 1 }, (_, i) => `<button data-got="${i}" data-g="${g}" class="${got === i ? 'on' : ''}">${i}</button>`).join('')}</div>` : `<input class="entry" type="number" inputmode="numeric" min="0" max="${P.p.marks}" data-gotn value="${got ?? ''}" placeholder="Marks">`}`; };
+const markRow = (part, bs, marks, r) => { const g = part.label + bs.join('+'), got = r.part?.[g] ?? (part.boxes?.length ? null : r.got[part.label]); return `<p class="muted">Marks for ${bs.map(b => part.label + b).join(' and ')}</p>${marks ? `<div class="marks">${Array.from({ length: marks + 1 }, (_, i) => `<button data-got="${i}" data-g="${g}" class="${got === i ? 'on' : ''}">${i}</button>`).join('')}</div>` : `<input class="entry" type="number" inputmode="numeric" min="0" max="${P.p.marks}" data-gotn value="${got ?? ''}" placeholder="Marks">`}${marks && !r.only ? `<div data-whyfor="${g}">${paperWhy(part, g, marks, got)}</div>` : ''}`; };
+const whyKey = g => `p:${P.p.id}:${P.r.began}:${g}`;
+const paperWhy = (part, g, marks, got) => got == null || got >= marks ? '' : whyBox(whyKey(g), marks - got, { paper: P.p.id, label: part.label });
 // a question has its mark once all of its parts have
 function giveMark(part, g, n) {
   const r = P.r, all = groups(part).map(x => part.label + x[0].join('+')); r.part ??= {}; r.part[g] = n;
+  const m = groups(part).find(x => part.label + x[0].join('+') === g)?.[1];
+  if (m && !r.only) { ask('why', { key: whyKey(g), lost: m - n }); const h = page.querySelector(`[data-whyfor="${g}"]`); if (h) h.innerHTML = paperWhy(part, g, m, n); save(); }
   if (all.every(x => r.part[x] != null)) r.got[part.label] = all.reduce((a, x) => a + r.part[x], 0); else delete r.got[part.label];
   keepPaper();
 }
@@ -1019,7 +1093,7 @@ function finishPaper() {
     return;
   }
   cover(p.subject); top_.innerHTML = `<h1>${r.mock ? 'Mock finished' : 'Paper finished'}</h1>`; page.scrollTop = 0;
-  page.innerHTML = `${resultCards(p.id)}${mc.length ? `<p class="muted">Multiple choice: ${mcr} of ${mc.length}, marked for you.</p>` : ''}${lost.length ? `<h2>Questions that lost marks</h2><div class="card"><div class="step">${lost.join(', ')}</div></div>` : ''}${redoSpot(p.id)}<button class="btn" data-tab="papers">Back to Papers</button>`;
+  page.innerHTML = `${resultCards(p.id)}${mc.length ? `<p class="muted">Multiple choice: ${mcr} of ${mc.length}, marked for you.</p>` : ''}${lost.length ? `<h2>Questions that lost marks</h2><div class="card"><div class="step">${lost.join(', ')}</div></div>` : ''}${redoSpot(p.id)}${ask('whys', { subject: p.subject }).total ? `<button class="btn quiet" data-act="whys" data-sub="${p.subject}" style="margin-bottom:10px">See why you lose marks</button>` : ''}${planBack()}<button class="btn ${onPlan ? 'quiet' : ''}" data-tab="papers">Back to Papers</button>`;
 }
 
 // ---- syncing: progress and started papers, through a private repository of the owner's
@@ -1143,7 +1217,7 @@ async function more() {
   ${syncCard()}
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it." : "Progress is kept on this device."} You can also save a copy yourself.</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
   ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}
-  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="deleteall">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<button class="muted" data-act="screen" style="margin-top:8px;min-height:44px">Version 0.11.4a</button>`;
+  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="deleteall">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<button class="muted" data-act="screen" style="margin-top:8px;min-height:44px">Version 0.12.0a</button>`;
 }
 // Physics and Chemistry are third in every list, so what's kept by place in the list changes over with them
 async function setAlfie(on, drop) {
@@ -1170,6 +1244,9 @@ Object.assign(ACT, {
     try { const l = await cloudList(k); put('storekey', k); navigator.storage?.persist?.(); toast(`Connected. ${l.filter(x => /-[qm]$/.test(x) && studied(x)).length} papers and mark schemes are ready`); papers(); }
     catch (e) { b.disabled = false; b.textContent = 'Connect'; toast(e instanceof TypeError ? 'Check you’re online, then try again' : e.message); }
   },
+  plan: () => plan(), planagain: () => { if (confirm('Work today’s list out again? What you’ve finished stays ticked.')) plan(true); }, plantimes: () => planTimes(),
+  plansave: () => { ask('settings', { week: [...page.querySelectorAll('[data-day]')].map(s => +s.value) }); save(); plan(true); },
+  whys: b => { if (b?.dataset.sub) { subject = +b.dataset.sub; put('subject', subject); } whys(); },
   readup: () => readBeside(q.topicId), mock: () => mock(),
   pile: () => { localStorage.removeItem('test'); begin(ask('pile', { subject })); },
   syncnow: async b => { b.disabled = true; const w = sync(); $('#synced').textContent = 'Syncing…'; await w; more(); },
@@ -1214,6 +1291,10 @@ const again = () => (over.hidden ? page.again : over.again)?.();
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.ct) calculator({ tap: d.ct });
+  else if (d.why) giveWhy(b);
+  else if (d.tickoff) { ask('plantick', { kind: d.tickoff, of: d.of, subject: +d.s, on: b.ariaPressed !== 'true' }); save(); const y = page.scrollTop; await plan(); page.scrollTop = y; }
+  else if (d.doplan) doPlan(b);
+  else if (d.wsub) { subject = +d.wsub; put('subject', subject); whys(); }
   else if (d.bsub) { bsub = +d.bsub; put('bsub', bsub); books(); }
   else if (d.chapter) openChapter(d.chapter, +(d.at ?? 0));
   else if (d.psub) { psub = +d.psub; put('psub', psub); papers(); }
@@ -1284,7 +1365,7 @@ function writtenScreen() {
   top_.innerHTML = `<button class="icon" data-act="leave" aria-label="Stop">✕</button><div class="mid"><b>Written question</b><small>${w.topic}, ${plural(w.marks, "mark")}</small></div>${aids(q)}`;
   page.innerHTML = `<div class="split"><div><div class="card">${w.text}</div></div><div><div class="work">${workHead()}<div id="workbody" ${work.open ? "" : "hidden"}></div></div>
   <label class="field"><span>Your answer</span><textarea class="entry" rows="6" data-wtext ${q.marking ? "readonly" : ""}></textarea></label>${q.marking ? "" : `<div class="syms">${SYMBOLS.map(s => `<button data-sym="${s}">${s}</button>`).join("")}</div>`}
-  ${q.marking ? `<h2>Tick what you got</h2><div class="card">${w.points.map((p, i) => `<label class="tick"><input type="checkbox" data-tick="${i}" ${q.ticks[i] ? "checked" : ""}><span>${p}</span></label>`).join("")}</div><button class="btn" data-act="wdone">Save ${Math.min(w.marks, q.ticks.filter(Boolean).length)} of ${plural(w.marks, "mark")}</button>` : `<button class="btn" data-act="wmark">Show mark scheme</button>`}</div></div>`;
+  ${q.marking ? `<h2>Tick what you got</h2><div class="card">${w.points.map((p, i) => `<label class="tick"><input type="checkbox" data-tick="${i}" ${q.ticks[i] ? "checked" : ""}><span>${p}</span></label>`).join("")}</div>${q.ticks.filter(Boolean).length < w.marks ? whyBox('written', 1, {}, q.why) : ''}<button class="btn" data-act="wdone">Save ${Math.min(w.marks, q.ticks.filter(Boolean).length)} of ${plural(w.marks, "mark")}</button>` : `<button class="btn" data-act="wmark">Show mark scheme</button>`}</div></div>`;
   page.querySelector("[data-wtext]").value = q.answer; workBody(); keys();
 }
 function tests() {
@@ -1314,15 +1395,15 @@ function newCard() {
 Object.assign(ACT, {
   written: b => written(b.dataset.sub), tests: () => tests(), mistakes: () => mistakes(), dates: () => dates(), newcard: b => newCard(b),
   wmark: () => { q.marking = true; focus = null; question(); page.querySelector("h2").scrollIntoView({ block: "start" }); },
-  wdone: () => { ask("logWritten", { id: q.wid, got: q.ticks.filter(Boolean).length, secs: Math.round(secs()) }); save(); db.del("working", q.id); draft(q.wid, ""); toast("Saved"); show("practice"); },
-  handin: () => { if (!confirm("Hand in your test?")) return; keep(); const t = get("test"); stopClock(); localStorage.removeItem("test"); const v = ask("handin", { secs: t?.used ?? 0 }); save(); begin(v).then(() => keep()).then(() => toast(`${+v.total.got.toFixed(1)} of ${v.total.outOf} marks. Go through them to see where you lost marks`)); },
+  wdone: () => { ask("logWritten", { id: q.wid, got: q.ticks.filter(Boolean).length, secs: Math.round(secs()) }); if (q.why) ask('why', { key: `w:${q.wid}:${day()}`, reason: q.why, lost: q.w.marks - q.ticks.filter(Boolean).length, topic: q.topicId }); save(); db.del("working", q.id); draft(q.wid, ""); toast("Saved"); show("practice"); },
+  handin: () => { if (!confirm("Hand in your test?")) return; keep(); const t = get("test"); stopClock(); localStorage.removeItem("test"); const v = ask("handin", { secs: t?.used ?? 0 }); if (t?.of) ask('plantick', { kind: 'test', of: t.of, subject: t.sub ?? q.subject, on: true }); save(); begin(v).then(() => keep()).then(() => toast(`${+v.total.got.toFixed(1)} of ${v.total.outOf} marks. Go through them to see where you lost marks`)); },
   addcard: () => { const r = ask("addCard", { topic: $("#ct").value, front: $("#cf").value, back: $("#cb").value }); if (r.error) return toast(r.error); save(); toast("Card added"); newCard(); },
 });
 document.addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
   if (d.mins) { put("mins", +d.mins); tests(); }
   else if (d.qmins) { put('quickmins', +d.qmins); quick(); }
-  else if (d.test) { const m = get("mins") ?? 20, v = ask("test", { paper: d.test, minutes: m }); if (v.error) return toast(v.error); put("test", { left: m * 60, used: 0 }); await begin(v); testClock(); }
+  else if (d.test) { const m = get("mins") ?? 20, v = ask("test", { paper: d.test, minutes: m }); if (v.error) return toast(v.error); put("test", { left: m * 60, used: 0, of: d.test }); await begin(v); testClock(); }
   else if (d.goto) { keep(); begin(ask("go", { at: +d.goto })); }
   else if (d.retry) { localStorage.removeItem("test"); begin(ask("retry", { skill: d.retry, seed: d.seed })); }
   else if (d.sym) { const t = page.querySelector("[data-wtext]"); t.setRangeText(d.sym, t.selectionStart, t.selectionEnd, "end"); q.answer = t.value; t.focus(); stash(); }

@@ -560,3 +560,10 @@ main,.obody{font-size:calc(17px*var(--z,1))}
 .seg button{font-size:16px;min-width:0}.seg.wide button{padding-inline:4px}
 .step,.card.ask{overflow-x:auto;overflow-y:hidden}code{overflow-wrap:anywhere}
 :root.low:has(#over.calc:not([hidden])){background:#000!important}
+/* 0.12: the revision plan, and why marks were lost */
+.todo{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line)}.todo:first-child{border:0}.todo .item{flex:1;min-width:0;border:0}
+.box{width:44px;height:44px;flex:none;display:grid;place-items:center;margin-left:-8px}.box::before{content:"";width:24px;height:24px;box-sizing:border-box;border:2px solid var(--muted);border-radius:6px}
+.box[aria-pressed=true]::before{content:"✓";background:var(--fill);border-color:var(--fill);color:var(--on-accent);font-weight:700;font-size:16px;line-height:20px;text-align:center}
+.todo.done .item span{color:var(--muted)}
+.daytime.entry{width:auto;min-width:132px;min-height:44px}
+.whybox{margin:0 0 14px}.whybox p{margin:0 0 8px}.whybox>div{display:flex;flex-wrap:wrap;gap:8px}.whybox button{min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);font-size:calc(15px*var(--z,1))}.whybox .on{background:var(--fill);color:var(--on-accent);border-color:var(--fill)}
