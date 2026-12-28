@@ -1,0 +1,386 @@
+# erl | OCR reference language |
+## What it’s for
+OCR writes its exam questions in the **Exam Reference Language**. You don’t have to answer in it: any clear pseudocode, or a language such as Python, is fine. But you do have to **read** it, and it’s the easiest to copy the style of.
+KEY The marks are for logic that works, not perfect punctuation. Indent your code, use sensible names, and be consistent.
+EXAM Read what you’re asked for: a **function** must return its answer, not print it. Use the names and parameters the question gives.
+## Variables and output
+```
+x = 3
+name = "Bob"
+const vat = 0.2
+print("Hello " + name)
+answer = input("Type a number")
+```
+- Use `=` to store a value, and `==` to compare two.
+- `input` always gives a **string**. Turn it into a number before you use it: `int(input("Age"))`.
+- Comments start with `//`.
+## Changing type
+| Write | Gives
+| `str(345)` | `"345"`
+| `int("3")` | `3`
+| `float("3.14")` | `3.14`
+| `bool("True")` | `True`
+SLIP You can’t join a string to a number. Write `"Total: " + str(total)`.
+## Operators
+| Arithmetic | Meaning | Example
+| `+  -  *  /` | Add, subtract, multiply, divide | `7 / 2` is 3.5
+| `^` | Power | `2 ^ 3` is 8
+| `MOD` | Remainder | `17 MOD 5` is 2
+| `DIV` | Whole number part of a division | `17 DIV 5` is 3
+| Comparison | Meaning
+| `==` | Equal to
+| `!=` | Not equal to
+| `<  <=` | Less than, less than or equal to
+| `>  >=` | Greater than, greater than or equal to
+Join conditions with `AND`, `OR` and `NOT`.
+SLIP Write out both sides each time: `x == 1 OR x == 2`, never `x == 1 OR 2`.
+`MOD` is useful in many answers: `n MOD 2 == 0` for even, `n MOD 10` for the last digit, and going back round to the start of a circular queue.
+## Selection
+```
+if entry == "a" then
+    print("You chose A")
+elseif entry == "b" then
+    print("You chose B")
+else
+    print("Not recognised")
+endif
+```
+```
+switch entry:
+    case "A":
+        print("You chose A")
+    case "B":
+        print("You chose B")
+    default:
+        print("Not recognised")
+endswitch
+```
+## Iteration
+| Loop | Use it when | Number of times
+| `for` | You know how many times | Counted. Includes **both** ends
+| `while` | You might not need it at all | 0 or more. Tests **before**
+| `do … until` | You need it at least once | 1 or more. Tests **after**
+```
+for i = 0 to 7
+    print("Hello")
+next i
+```
+```
+while answer != "computer"
+    answer = input("What’s the password?")
+endwhile
+```
+```
+do
+    answer = input("What’s the password?")
+until answer == "computer"
+```
+You can count in steps with `for i = 10 to 0 step -1`.
+SLIP `for i = 0 to 7` runs **8** times. For an array of `n` items, go from `0` to `n - 1`.
+SLIP `while` says when to **carry on**. `until` says when to **stop**.
+## Strings
+| Write | Gives, for `subject = "Computer Science"`
+| `subject.length` | `16`
+| `subject.subString(3, 5)` | `"puter"`: start at position 3, take 5
+| `subject.left(4)` | `"Comp"`
+| `subject.right(3)` | `"nce"`
+| `subject.upper` | `"COMPUTER SCIENCE"`
+| `subject.lower` | `"computer science"`
+| `ASC("A")` | `65`
+| `CHR(66)` | `"B"`
+Positions start at **0**. To go through a string one letter at a time:
+```
+for i = 0 to word.length - 1
+    letter = word.subString(i, 1)
+next i
+```
+## Arrays
+```
+array names[5]
+names[0] = "Ahmad"
+array board[8, 8]
+board[0, 0] = "rook"
+array scores = [3, 8, 5]
+```
+- Positions start at 0, so an array of 5 goes from 0 to 4.
+- An array has a **fixed size**, and all its items have the same type.
+- `scores.length` gives how many there are.
+- For a 2D array, use one loop inside another.
+## Functions and procedures
+```
+function triple(number)
+    return number * 3
+endfunction
+
+procedure greet(name)
+    print("Hello " + name)
+endprocedure
+
+y = triple(7)
+greet("Hamish")
+```
+KEY A **function** returns a value. A **procedure** doesn’t.
+Parameters are passed **by value** unless you say otherwise:
+```
+procedure update(x:byVal, y:byRef)
+```
+| Passed | What happens
+| By value | The subroutine gets a **copy**. The original doesn’t change
+| By reference | The subroutine gets the **address**. The original does change
+A variable made in a subroutine is **local**, so it disappears when the subroutine ends. Use `global` for one that every part of the program can change.
+## Files
+```
+file = openRead("sample.txt")
+while NOT file.endOfFile()
+    print(file.readLine())
+endwhile
+file.close()
+
+file = openWrite("new.txt")
+file.writeLine("Hello")
+file.close()
+```
+- `readLine` gives a string, and moves on to the next line.
+- `openWrite` replaces what was in the file.
+- Always close the file. Marks are often given for it.
+## Classes and objects
+```
+class Pet
+    private name
+    public procedure new(givenName)
+        name = givenName
+    endprocedure
+    public function getName()
+        return name
+    endfunction
+endclass
+
+class Dog inherits Pet
+    private breed
+    public procedure new(givenName, givenBreed)
+        super.new(givenName)
+        breed = givenBreed
+    endprocedure
+endclass
+
+myDog = new Dog("Fido", "Scottish Terrier")
+print(myDog.getName())
+```
+- The **constructor** is the procedure called `new`. It runs when an object is made.
+- `private` attributes can only be reached through the class’s methods. This is **encapsulation**.
+- `super` calls a method from the class it inherits from.
+- Writing a method with the same name in the subclass **overrides** the first one.
+## Code to know by heart
+These come up again and again. Each one is a task to try in **Practice**.
+| Topic | Learn
+| Searching | Linear search, binary search
+| Sorting | Bubble sort, insertion sort, the merge step of a merge sort
+| Structures | Push and pop for a stack, enqueue and dequeue for a circular queue
+| Recursion | Factorial, and tracing any recursive function
+| Classes | Constructor, get and set methods, inheritance
+EXAM For a stack or queue, check for **full** before adding and **empty** before removing. These are nearly always marks.
+## Reading and tracing code
+- Make a trace table with a column for each variable, and one for the output.
+- Write a new row each time something changes. Don’t work ahead in your head.
+- For a loop, check the condition again **every** time round.
+- For recursion, write out each call on its own line, then work back up from the base case.
+Press **Run** in the editor to see the trace table for any code you write.
+TRY What does `17 MOD 5 + 17 DIV 5` give? :: `MOD` and `DIV` are done first, giving 2 + 3 = 5.
+TRY How many times does `for i = 2 to 10 step 3` run? :: Three times, with i as 2, 5 and 8.
+TRY What does `"Science".subString(1, 3)` give? :: `"cie"`, as positions start at 0.
+TRY When does a `do … until` loop run zero times? :: Never. It tests at the end, so it always runs at least once.
+TRY Why must a recursive function have a base case? :: Without one it never stops calling itself, and it runs out of memory for the call stack: a stack overflow.
+
+# lmc | Little Man Computer |
+## What it is
+The **Little Man Computer** (LMC) is a simple model of a processor. It has 100 **mailboxes** of memory, numbered 0 to 99, which hold both the instructions and the data. That makes it a von Neumann computer.
+| Part | What it does in the LMC | In a real processor
+| Accumulator (calculator) | Holds the number being worked on | ACC
+| Program counter | Holds the address of the next instruction | PC
+| Mailboxes | Hold instructions and data | Memory
+| In-tray and out-tray | Input and output | I/O devices
+KEY Everything goes through the **accumulator**. You can’t add two mailboxes together: load one, then add the other.
+## The instructions
+| Mnemonic | Code | What it does
+| `LDA x` | 5xx | Load the value in mailbox x into the accumulator
+| `STA x` | 3xx | Store the accumulator in mailbox x
+| `ADD x` | 1xx | Add mailbox x to the accumulator
+| `SUB x` | 2xx | Subtract mailbox x from the accumulator
+| `INP` | 901 | Input a number into the accumulator
+| `OUT` | 902 | Output the accumulator
+| `BRA x` | 6xx | Always go to x
+| `BRZ x` | 7xx | Go to x if the accumulator is **zero**
+| `BRP x` | 8xx | Go to x if the accumulator is **zero or positive**
+| `HLT` | 000 | Stop
+| `DAT n` | | Set aside a mailbox for data, starting with n
+SLIP `BRP` also branches on **zero**. That catches many people out.
+SLIP `STA` copies the accumulator into memory. The accumulator keeps its value.
+## Writing a line
+```
+loop  LDA count
+```
+- First is an optional **label**, a name for this mailbox.
+- Next is the **mnemonic** (the opcode).
+- Last is the **operand**: a label or an address.
+Variables are labels on `DAT` lines. Put them after `HLT`, or the computer will try to run your data as instructions.
+## If statements
+There’s no `if`, so subtract and then branch. This outputs the larger of two numbers:
+```
+        INP
+        STA first
+        INP
+        STA second
+        SUB first
+        BRP bigger
+        LDA first
+        OUT
+        HLT
+bigger  LDA second
+        OUT
+        HLT
+first   DAT
+second  DAT
+```
+| You want | Do this
+| if a == b | `LDA a`, `SUB b`, `BRZ same`
+| if a >= b | `LDA a`, `SUB b`, `BRP yes`
+| if a < b | `LDA b`, `SUB a`, `SUB one`, `BRP yes`
+SLIP After the “no” part, remember to `BRA` past the “yes” part, or to `HLT`. Otherwise it carries straight on into it.
+## Loops
+This counts down from an input to 1:
+```
+      INP
+loop  OUT
+      SUB one
+      BRZ end
+      BRA loop
+end   HLT
+one   DAT 1
+```
+- Take away 1 each time round, and `BRZ` out of the loop at 0.
+- Constants such as 1 need their own `DAT`.
+- To add something up, keep a `total` with `LDA total`, `ADD n`, `STA total`.
+## Tricks for the exam
+- To **multiply** a by b, add a to a total b times.
+- To **divide** a by b, count how many times you can take b from a before it goes negative.
+- To find a **remainder**, keep subtracting, and stop just before it goes below 0.
+- If you need a value later, `STA` it before the accumulator is overwritten.
+## What happens inside
+Each instruction goes through the fetch–decode–execute cycle:
+- The PC is copied to the MAR, and the PC goes up by 1.
+- The instruction comes from memory into the MDR, then goes to the CIR.
+- The control unit splits it into opcode and operand, and carries it out.
+- A **branch** changes the PC, which is how the next instruction can be somewhere else.
+## Addressing modes
+| Mode | The operand is
+| Immediate | The value itself
+| Direct | The address of the value. This is what the LMC uses
+| Indirect | The address of a mailbox that holds the address of the value
+| Indexed | An address that’s added to the index register, useful for arrays
+## Quick questions
+TRY The accumulator holds 0. Which of `BRZ`, `BRP` and `BRA` branch? :: All three.
+TRY What does a program do if `HLT` is missing? :: It carries on into the next mailbox, and tries to run data as an instruction.
+TRY Mailbox 20 holds 7 and the accumulator holds 3. What do they hold after `STA 20`? :: Both hold 3. The 7 is overwritten.
+TRY Why does `SUB one` need a label rather than the number 1? :: The LMC uses direct addressing, so the operand is an address. `SUB 1` would take away whatever is in mailbox 1.
+TRY Which registers change when `BRA 5` runs? :: The PC becomes 5. The MAR, MDR and CIR also changed as the instruction was fetched, but the accumulator doesn’t.
+
+# logic | Logic gates |
+## The gates
+| Gate | Symbol | Output is 1 when
+| NOT | ¬A | A is 0
+| AND | A ∧ B | Both are 1
+| OR | A ∨ B | At least one is 1
+| XOR | A ⊻ B | They’re **different**
+| NAND | ¬(A ∧ B) | They aren’t both 1
+| NOR | ¬(A ∨ B) | Both are 0
+| A | B | AND | OR | XOR | NAND | NOR
+| 0 | 0 | 0 | 0 | 0 | 1 | 1
+| 0 | 1 | 0 | 1 | 1 | 1 | 0
+| 1 | 0 | 0 | 1 | 1 | 1 | 0
+| 1 | 1 | 1 | 1 | 0 | 0 | 0
+KEY **NAND** and **NOR** are universal: any circuit can be built from just one of them.
+## Recognising the shapes
+- **NOT** is a triangle with a small circle on its point.
+- **AND** has a flat back and a round front, like a D.
+- **OR** has a curved back and a pointed front.
+- **XOR** is an OR with a second curved line behind it.
+- A **small circle** on the output means NOT, so it turns AND into NAND and OR into NOR.
+Try each one in **Explore**, where you can switch the inputs on and off.
+## Expressions and brackets
+Work in this order: brackets, then NOT, then AND, then XOR, then OR. If you’re not sure, add brackets.
+To write an expression from a circuit, start at the inputs. Label the output of each gate, and work across to the end.
+EX A and B go into an AND gate. Its output and NOT C go into an OR gate. Write the expression.
+> The AND gate gives A ∧ B.
+> The NOT gate gives ¬C.
+> Q = (A ∧ B) ∨ ¬C
+OCR may also write Q ≡ …, where ≡ means “is always the same as”.
+## Truth tables
+- With $n$ inputs there are $2^n$ rows: 4 for two, 8 for three and 16 for four.
+- Fill in the inputs by counting up in binary.
+- Give each gate its own column, and work towards the output.
+TRY How many rows does a truth table with 5 inputs have? :: $2^5 = 32$.
+## The laws of Boolean algebra
+| Law | With AND | With OR
+| Identity | A ∧ 1 = A | A ∨ 0 = A
+| Null | A ∧ 0 = 0 | A ∨ 1 = 1
+| Same thing twice | A ∧ A = A | A ∨ A = A
+| Opposites | A ∧ ¬A = 0 | A ∨ ¬A = 1
+| Commutation | A ∧ B = B ∧ A | A ∨ B = B ∨ A
+| Association | (A ∧ B) ∧ C = A ∧ (B ∧ C) | (A ∨ B) ∨ C = A ∨ (B ∨ C)
+| Distribution | A ∧ (B ∨ C) = (A ∧ B) ∨ (A ∧ C) | A ∨ (B ∧ C) = (A ∨ B) ∧ (A ∨ C)
+| Absorption | A ∧ (A ∨ B) = A | A ∨ (A ∧ B) = A
+| De Morgan | ¬(A ∧ B) = ¬A ∨ ¬B | ¬(A ∨ B) = ¬A ∧ ¬B
+Double negation: ¬¬A = A.
+KEY De Morgan: **break the line, change the sign**. NOT goes on to each part, and AND and OR swap.
+EX Simplify ¬(¬A ∨ B) ∨ (A ∧ B).
+> De Morgan on the first part: (A ∧ ¬B) ∨ (A ∧ B)
+> Take out A: A ∧ (¬B ∨ B)
+> ¬B ∨ B = 1, so this is A ∧ 1 = A
+EX Simplify A ∨ (¬A ∧ B).
+> Distribute: (A ∨ ¬A) ∧ (A ∨ B)
+> A ∨ ¬A = 1, so this is A ∨ B
+EXAM Show **one law on each line**, and name it if you’re asked. Method marks are given for each step.
+## Karnaugh maps
+A Karnaugh map is a truth table arranged so that neighbours differ in only **one** input.
+- Label the rows and columns 00, 01, **11, 10**. This order matters.
+- Put in the 1s. Group them in rectangles of 1, 2, 4, 8 or 16.
+- Make each group as **big** as you can, and use as **few** groups as you can.
+- Groups can overlap, and can wrap round the edges. The four corners make a group of 4.
+- For each group, keep only the inputs that **stay the same**, and join them with AND.
+- Join the groups with OR.
+| Group of | In a map with 4 inputs, leaves
+| 1 | 4 letters
+| 2 | 3 letters
+| 4 | 2 letters
+| 8 | 1 letter
+SLIP Numbering the rows 00, 01, 10, 11 puts the wrong cells next to each other, and every group comes out wrong.
+SLIP Diagonal cells aren’t neighbours. Groups are always rectangles.
+## Adders
+A **half adder** adds two bits:
+| A | B | Sum | Carry
+| 0 | 0 | 0 | 0
+| 0 | 1 | 1 | 0
+| 1 | 0 | 1 | 0
+| 1 | 1 | 0 | 1
+- Sum = A ⊻ B
+- Carry = A ∧ B
+A **full adder** also adds a carry in, called C:
+- Sum = A ⊻ B ⊻ C
+- Carry out = (A ∧ B) ∨ (C ∧ (A ⊻ B))
+KEY A full adder is **two half adders and an OR gate**. Joining the carry out of each one to the carry in of the next adds numbers with many bits.
+## D-type flip-flops
+A **flip-flop** stores one bit. A D-type has two inputs, **D** (data) and a **clock**, and gives the output Q.
+- When the clock **rises** from 0 to 1, Q takes the value of D.
+- At every other moment Q stays the same, even if D changes.
+- That’s how it remembers. Registers and static RAM are built from flip-flops.
+| Clock | D | Q becomes
+| Rising edge | 0 | 0
+| Rising edge | 1 | 1
+| Anything else | Either | No change
+## Quick questions
+TRY Simplify A ∧ (A ∨ B). :: A, by absorption.
+TRY Write ¬(A ∧ ¬B) without brackets. :: ¬A ∨ B, by De Morgan and double negation.
+TRY Make a NOT gate from one NAND gate. :: Join both of its inputs to A. ¬(A ∧ A) = ¬A.
+TRY A group covers four cells of a map with four inputs. How many letters are in its term? :: Two.
+TRY What’s the difference between a half adder and a full adder? :: A full adder has a third input for the carry from the column before.
+TRY D changes from 0 to 1 while the clock stays at 1. What does Q do? :: Nothing. Q only changes on the rising edge.

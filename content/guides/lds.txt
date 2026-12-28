@@ -1,0 +1,118 @@
+# lds | The large data set |
+## What it is
+Edexcel’s large data set is a spreadsheet of real weather from the Met Office. It has one row for each day from May to October in **1987** and in **2015**, for eight weather stations.
+You need to know it for the **Statistics** part of Paper 3. You aren’t given it in the exam, and you don’t need to learn any values. But questions use it, and some marks are only for people who know what’s in it.
+KEY Learn the stations, the variables and their units, what “tr” and “n/a” mean, and what the data leaves out.
+EXAM Marks for knowing the data set are usually for one short reason: a station’s location, a unit, why data is missing, or why a sample isn’t typical.
+## The stations
+| Station | Where | What to expect
+| Leuchars | East coast of Scotland | The furthest north, and usually the coolest
+| Leeming | North Yorkshire, inland | Cool, and further from the sea
+| Heathrow | West of London, inland | The warmest of the five UK stations
+| Hurn | Dorset, near the south coast | Mild
+| Camborne | Cornwall, close to the sea | The furthest south and west. Windy, with temperatures that change least
+| Beijing | China, northern hemisphere | Hot summer, and cooler by October
+| Jacksonville | Florida, USA, northern hemisphere | Hot, and can have very heavy rain
+| Perth | Australia, **southern** hemisphere | Winter in June to August, so coolest in the middle of the data
+KEY North to south in the UK: **Leuchars, Leeming, Heathrow, Hurn, Camborne**. Three are near the coast: Leuchars, Hurn and Camborne.
+Being near the sea makes temperatures more even, because the sea warms and cools slowly. That’s a good reason to give for a small standard deviation.
+SLIP The seasons in Perth are the other way round. May to October is autumn, winter and spring there, not summer.
+## The variables
+| Variable | Unit | Remember
+| Daily mean temperature | °C, to 0.1 | An average over 24 hours, not the highest of the day
+| Daily total rainfall | mm, to 0.1 | Includes melted snow and hail. Can be “tr”
+| Daily total sunshine | hours, to 0.1 | UK only
+| Daily mean windspeed | knots (kn) | Also given as a Beaufort word
+| Daily maximum gust | knots (kn) | The highest speed in the day. UK only
+| Daily maximum relative humidity | % | Above 95% goes with mist and fog. UK only
+| Daily mean cloud cover | oktas | Eighths of the sky, 0 to 8. **Discrete**. UK only
+| Daily mean visibility | decametres (dam) | 1 dam is 10 m. UK only
+| Daily mean pressure | hectopascals (hPa) | Usually close to 1013
+| Wind and gust direction | degrees, and compass points | Measured from north, rounded to the nearest 10°. UK only
+KEY The overseas stations have only **temperature, rainfall, pressure and windspeed**.
+A knot is one nautical mile an hour, which is 1.15 miles an hour. Wind direction is where the wind comes **from**, so a westerly blows from the west.
+Rain and temperature run from 9 am to 9 am. Sunshine and wind run from midnight to midnight.
+## The Beaufort scale
+| Word in the data | Beaufort number | Speed in knots
+| Calm | 0 | Below 1
+| Light | 1 to 3 | 1 to 10
+| Moderate | 4 | 11 to 16
+| Fresh | 5 | 17 to 21
+The words are **ordered categories**, so you could draw a bar chart of them, but you can’t find their mean.
+## Cleaning the data
+- **tr** means a trace of rain, less than 0.05 mm. Count it as **0** in calculations, and still count the day.
+- **n/a** means not available. Leave that day out, and make $n$ smaller to match.
+- Never turn n/a into 0. A missing reading isn’t the same as none, and it would pull the mean down.
+KEY In 1987 there are no sunshine, windspeed or gust readings for the first part of May at the UK stations. Some gusts are missing later too.
+EX Rainfall on five days was 2.1, tr, 0, 4.4 and n/a. Find the mean.
+> Count tr as 0 and leave out n/a, so $n = 4$.
+> $\bar{x} = \frac{2.1 + 0 + 0 + 4.4}{4} = 1.625$ mm
+? (2.1+0+0+4.4)/4 = 1.625
+SLIP Dividing by 5 there, or by 2, are both common mistakes. The day with tr counts, and the one with n/a doesn’t.
+## What the values look like
+These are rough sizes from May to October, to help you spot an answer that can’t be right.
+| Variable | UK stations
+| Daily mean temperature | Mostly 8 to 20 °C, averaging about 12 to 15 °C
+| Rainfall | Most days have little or none, and a few have a lot
+| Sunshine | 0 to about 16 hours, averaging about 5
+| Windspeed | Mostly 3 to 15 kn
+| Cloud cover | Often 6, 7 or 8 oktas
+| Visibility | From almost 0 to more than 6000 dam
+| Pressure | About 980 to 1035 hPa
+- **Rainfall** is strongly positively skewed. The mean is well above the median, so the median and IQR describe it better.
+- **Temperature** is close to symmetrical, so a normal distribution can be a reasonable model.
+- Beijing and Jacksonville average more than 20 °C. Perth averages about 15 °C.
+- The most famous outliers are the gusts of 16 October 1987, when a great storm crossed southern England.
+SLIP A mean daily temperature of 30 °C in the UK would be very unusual, because it includes the night. Don’t confuse it with the day’s highest temperature.
+## Choosing a sample
+| Method | How to do it with this data
+| Simple random | Number the days 1 to 184. Use random numbers to choose, ignoring repeats
+| Systematic | Work out $k = \frac{184}{n}$. Choose a random start from 1 to $k$, then take every $k$th day
+| Stratified | Take the same proportion from each month or station, at random
+| Opportunity | Use the days that are easiest to get, such as the first ten
+| Quota | Choose set numbers from each group, but not at random
+EX How many days of May (31 days) go in a stratified sample of 30 from the 184 days?
+> $\frac{31}{184} \times 30 = 5.05$, so 5 days
+? 31/184*30 = 5.05
+EXAM For “describe how to take a systematic sample”, you need three things: the interval, a **random** start, and taking every $k$th day after it.
+TRY A sample is the first 10 days of May. Give one reason why it’s a poor sample of the summer’s temperatures. :: The days are all from the start, when it’s usually cooler. Days next to each other also have similar weather, so they don’t represent all six months.
+TRY Why might a systematic sample of every 5th day have fewer values than you expected? :: Some of the chosen days may be n/a for that variable.
+## Comparing two sets
+Always make **two** comparisons, using the numbers and in context:
+- An average: the mean, or the median if it’s skewed or has outliers.
+- The spread: the standard deviation, or the IQR. Match it to your average.
+EX Camborne’s temperatures have a mean of 13.6 °C and a standard deviation of 2.1 °C. Heathrow’s have 15.6 °C and 3.1 °C. Compare them.
+> Heathrow was warmer on average, by 2.0 °C.
+> Heathrow’s temperatures varied more. Camborne is by the sea, which keeps its temperature more even.
+? 15.6-13.6 = 2
+SLIP “The mean is higher” gets no context mark. Say what’s higher, where, and what that means.
+## Correlation and hypothesis tests
+- More sunshine tends to go with less cloud: a **negative** correlation.
+- Stronger mean winds go with stronger gusts: a clear **positive** correlation.
+- Low pressure tends to go with rain and wind, and high pressure with settled weather.
+- Correlation doesn’t show that one thing causes the other.
+- Only use a regression line inside the range of the data. May to October tells you nothing about January.
+To test for correlation, $H_0: \rho = 0$. Compare $|r|$ with the critical value for your sample size, and finish in context.
+TRY Why shouldn’t a regression line from this data be used to predict the temperature in December? :: The data covers only May to October, so December is extrapolation and the relationship may not hold.
+TRY A student uses 2015 data to describe the weather in 2025. Give a limitation. :: One year may not be typical, and the climate may have changed since. The data covers only 1987 and 2015.
+## Coding
+Pressure is often coded, for example $y = x - 1000$, to make the numbers smaller.
+| Coding $y = \frac{x - a}{b}$ | To get back to $x$
+| Mean | $\bar{x} = b\bar{y} + a$
+| Standard deviation | $\sigma_x = b\sigma_y$
+EX Pressure $x$ is coded as $y = \frac{x - 1010}{2}$. The coded mean is 3.2 and standard deviation 4.1. Find the originals.
+> $\bar{x} = 2 \times 3.2 + 1010 = 1016.4$ hPa
+> $\sigma_x = 2 \times 4.1 = 8.2$ hPa
+? 2*3.2+1010 = 1016.4
+? 2*4.1 = 8.2
+## Quick questions
+TRY Which UK station is furthest north? :: Leuchars, in Scotland.
+TRY What’s unusual about the seasons at Perth? :: It’s in the southern hemisphere, so June to August is winter.
+TRY A student says, “Cloud cover was 9 oktas.” What’s wrong? :: Oktas are eighths of the sky, so the most is 8.
+TRY What unit is windspeed in? :: Knots.
+TRY Convert a visibility of 2300 dam into kilometres. :: 1 dam is 10 m, so it’s 23 000 m, which is 23 km.
+TRY Can you compare sunshine in Heathrow and Beijing with this data? :: No. Sunshine was only recorded for the UK stations.
+TRY Why can’t you find the mean of the Beaufort words? :: They’re qualitative data, with no number for each.
+TRY A mean is worked out with n/a counted as 0. What does that do? :: It makes the mean too low, because it adds days with a made-up value of 0.
+TRY The highest gust at Camborne is far from the rest. Should you remove it? :: Only if it’s an error. It may be a real storm, so an outlier shouldn’t be removed just for being far away.
+TRY Which months are in the data? :: May, June, July, August, September and October.

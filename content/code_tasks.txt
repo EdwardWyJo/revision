@@ -1,0 +1,1005 @@
+# erl | e.hello | Greeting | Easy
+Ask for a name, then print `Hello` followed by a space and the name.
+TEST Ada -> Hello Ada
+TEST Alan -> Hello Alan
+START
+name = input("What's your name?")
+ANSWER
+name = input("What's your name?")
+print("Hello " + name)
+# erl | e.area | Area of a rectangle | Easy
+Ask for the width and then the height, as integers. Print the area.
+Remember that `input` always gives a string.
+TEST 3,4 -> 12
+TEST 10,7 -> 70
+START
+width = input("Width")
+ANSWER
+width = int(input("Width"))
+height = int(input("Height"))
+print(width * height)
+# erl | e.odd | Odd or even | Easy
+Ask for an integer. Print `Even` or `Odd`.
+TEST 4 -> Even
+TEST 7 -> Odd
+TEST 0 -> Even
+START
+n = int(input("Number"))
+ANSWER
+n = int(input("Number"))
+if n MOD 2 == 0 then
+    print("Even")
+else
+    print("Odd")
+endif
+# erl | e.grade | Grades | Easy
+Ask for a mark. Print `A` for 80 or more, `B` for 65 to 79, `C` for 50 to 64, and `U` below that.
+TEST 80 -> A
+TEST 79 -> B
+TEST 50 -> C
+TEST 12 -> U
+START
+mark = int(input("Mark"))
+ANSWER
+mark = int(input("Mark"))
+if mark >= 80 then
+    print("A")
+elseif mark >= 65 then
+    print("B")
+elseif mark >= 50 then
+    print("C")
+else
+    print("U")
+endif
+# erl | e.table | Times table | Easy
+Ask for an integer. Print its times table from 1 to 5, with one answer on each line.
+TEST 3 -> 3|6|9|12|15
+TEST 10 -> 10|20|30|40|50
+START
+n = int(input("Number"))
+ANSWER
+n = int(input("Number"))
+for i = 1 to 5
+    print(n * i)
+next i
+# erl | e.total | Add until zero | Easy
+Keep asking for integers until 0 is typed. Then print their total.
+TEST 5,3,0 -> 8
+TEST 0 -> 0
+TEST 10,-4,1,0 -> 7
+START
+total = 0
+ANSWER
+total = 0
+n = int(input("Number"))
+while n != 0
+    total = total + n
+    n = int(input("Number"))
+endwhile
+print(total)
+# erl | e.pass | Password check | Easy
+Keep asking for a password until `turing` is typed. After each wrong one, print `Try again`. At the end, print `Welcome`.
+TEST turing -> Welcome
+TEST abc,Turing,turing -> Try again|Try again|Welcome
+START
+do
+    guess = input("Password")
+until true
+ANSWER
+do
+    guess = input("Password")
+    if guess != "turing" then
+        print("Try again")
+    endif
+until guess == "turing"
+print("Welcome")
+# erl | e.switch | Menu with switch | Easy
+Ask for a letter. Use `switch` to print `New game` for N, `Load game` for L, `Goodbye` for Q, and `Unknown` for anything else.
+TEST N -> New game
+TEST Q -> Goodbye
+TEST L -> Load game
+TEST x -> Unknown
+START
+choice = input("Choice")
+switch choice:
+    default:
+        print("Unknown")
+endswitch
+ANSWER
+choice = input("Choice")
+switch choice:
+    case "N":
+        print("New game")
+    case "L":
+        print("Load game")
+    case "Q":
+        print("Goodbye")
+    default:
+        print("Unknown")
+endswitch
+# erl | e.max | Largest in an array | Medium
+Write a function `largest` that takes an array of integers and returns the biggest one. The program below uses it.
+TEST -> 9|-2
+START
+function largest(numbers)
+
+endfunction
+
+array a = [4, 9, 2, 7]
+array b = [-5, -2, -8]
+print(largest(a))
+print(largest(b))
+ANSWER
+function largest(numbers)
+    best = numbers[0]
+    for i = 1 to numbers.length - 1
+        if numbers[i] > best then
+            best = numbers[i]
+        endif
+    next i
+    return best
+endfunction
+
+array a = [4, 9, 2, 7]
+array b = [-5, -2, -8]
+print(largest(a))
+print(largest(b))
+# erl | e.vowels | Count the vowels | Medium
+Write a function `vowels` that returns how many vowels a string has. It should count capital letters too.
+TEST -> 3|2|0
+START
+function vowels(word)
+
+endfunction
+
+print(vowels("Computer"))
+print(vowels("Array"))
+print(vowels("Shh"))
+ANSWER
+function vowels(word)
+    count = 0
+    for i = 0 to word.length - 1
+        letter = word.subString(i, 1).lower
+        if letter == "a" OR letter == "e" OR letter == "i" OR letter == "o" OR letter == "u" then
+            count = count + 1
+        endif
+    next i
+    return count
+endfunction
+
+print(vowels("Computer"))
+print(vowels("Array"))
+print(vowels("Shh"))
+# erl | e.reverse | Reverse a string | Medium
+Ask for a word and print it backwards.
+TEST stack -> kcats
+TEST a -> a
+START
+word = input("Word")
+ANSWER
+word = input("Word")
+result = ""
+for i = word.length - 1 to 0 step -1
+    result = result + word.subString(i, 1)
+next i
+print(result)
+# erl | e.caesar | Caesar cipher | Medium
+Write a function `encrypt(text, shift)` for a string of capital letters. Move each letter forward by the shift, going from Z back round to A. Use `ASC` and `CHR`.
+TEST -> KHOOR|CDE
+START
+function encrypt(text, shift)
+
+endfunction
+
+print(encrypt("HELLO", 3))
+print(encrypt("XYZ", 5))
+ANSWER
+function encrypt(text, shift)
+    result = ""
+    for i = 0 to text.length - 1
+        code = ASC(text.subString(i, 1)) - 65
+        result = result + CHR((code + shift) MOD 26 + 65)
+    next i
+    return result
+endfunction
+
+print(encrypt("HELLO", 3))
+print(encrypt("XYZ", 5))
+# erl | e.linear | Linear search | Medium
+Write a function `find(list, target)` that returns the position of the target, or -1 if it isn’t there.
+TEST -> 2|-1|0
+START
+function find(list, target)
+
+endfunction
+
+array names = ["Ada", "Alan", "Grace", "Tim"]
+print(find(names, "Grace"))
+print(find(names, "Linus"))
+print(find(names, "Ada"))
+ANSWER
+function find(list, target)
+    for i = 0 to list.length - 1
+        if list[i] == target then
+            return i
+        endif
+    next i
+    return -1
+endfunction
+
+array names = ["Ada", "Alan", "Grace", "Tim"]
+print(find(names, "Grace"))
+print(find(names, "Linus"))
+print(find(names, "Ada"))
+# erl | e.binary | Binary search | Medium
+Write a function `binarySearch(list, target)` for a sorted array. Return the position, or -1 if it isn’t there. Use a loop, and halve the part left to search each time.
+TEST -> 5|0|-1|7
+START
+function binarySearch(list, target)
+
+endfunction
+
+array n = [2, 5, 8, 12, 16, 23, 38, 56]
+print(binarySearch(n, 23))
+print(binarySearch(n, 2))
+print(binarySearch(n, 13))
+print(binarySearch(n, 56))
+ANSWER
+function binarySearch(list, target)
+    low = 0
+    high = list.length - 1
+    while low <= high
+        mid = (low + high) DIV 2
+        if list[mid] == target then
+            return mid
+        elseif list[mid] < target then
+            low = mid + 1
+        else
+            high = mid - 1
+        endif
+    endwhile
+    return -1
+endfunction
+
+array n = [2, 5, 8, 12, 16, 23, 38, 56]
+print(binarySearch(n, 23))
+print(binarySearch(n, 2))
+print(binarySearch(n, 13))
+print(binarySearch(n, 56))
+# erl | e.bubble | Bubble sort | Medium
+Write a procedure `bubbleSort` that sorts an array into ascending order. It needs its parameter **by reference**, so that the original array changes.
+TEST -> [1, 3, 4, 7, 9]|[1, 2]
+START
+procedure bubbleSort(list:byRef)
+
+endprocedure
+
+array a = [7, 3, 9, 1, 4]
+bubbleSort(a)
+print(a)
+array b = [2, 1]
+bubbleSort(b)
+print(b)
+ANSWER
+procedure bubbleSort(list:byRef)
+    do
+        swapped = false
+        for i = 0 to list.length - 2
+            if list[i] > list[i + 1] then
+                temp = list[i]
+                list[i] = list[i + 1]
+                list[i + 1] = temp
+                swapped = true
+            endif
+        next i
+    until NOT swapped
+endprocedure
+
+array a = [7, 3, 9, 1, 4]
+bubbleSort(a)
+print(a)
+array b = [2, 1]
+bubbleSort(b)
+print(b)
+# erl | e.insertion | Insertion sort | Hard
+Write a procedure `insertionSort` that sorts an array into ascending order, with its parameter by reference. Use a `while` loop to move larger items along.
+TEST -> [1, 2, 5, 5, 8]
+START
+procedure insertionSort(list:byRef)
+
+endprocedure
+
+array a = [5, 2, 8, 1, 5]
+insertionSort(a)
+print(a)
+ANSWER
+procedure insertionSort(list:byRef)
+    for i = 1 to list.length - 1
+        item = list[i]
+        j = i - 1
+        placed = false
+        while j >= 0 AND NOT placed
+            if list[j] > item then
+                list[j + 1] = list[j]
+                j = j - 1
+            else
+                placed = true
+            endif
+        endwhile
+        list[j + 1] = item
+    next i
+endprocedure
+
+array a = [5, 2, 8, 1, 5]
+insertionSort(a)
+print(a)
+# erl | e.grid | Add up a 2D array | Medium
+The array `sales` has 3 rows and 4 columns. Print the total of each row, one on each line.
+TEST -> 10|26|42
+START
+array sales[3, 4]
+n = 1
+for r = 0 to 2
+    for c = 0 to 3
+        sales[r, c] = n
+        n = n + 1
+    next c
+next r
+ANSWER
+array sales[3, 4]
+n = 1
+for r = 0 to 2
+    for c = 0 to 3
+        sales[r, c] = n
+        n = n + 1
+    next c
+next r
+for r = 0 to 2
+    total = 0
+    for c = 0 to 3
+        total = total + sales[r, c]
+    next c
+    print(total)
+next r
+# erl | e.file | Read a file | Medium
+The file `scores.txt` has a name on one line and that person’s score on the next, and so on to the end. Print the names of everyone who scored more than 60.
+TEST -> Ada|Alan|Grace
+START
+file = openRead("scores.txt")
+
+file.close()
+ANSWER
+file = openRead("scores.txt")
+while NOT file.endOfFile()
+    name = file.readLine()
+    score = int(file.readLine())
+    if score > 60 then
+        print(name)
+    endif
+endwhile
+file.close()
+# erl | e.write | Write a file | Medium
+Write the even numbers from 2 to 10 to a new file called `evens.txt`, one on each line. Then open it, read it all back and print each line.
+TEST -> 2|4|6|8|10
+START
+file = openWrite("evens.txt")
+ANSWER
+file = openWrite("evens.txt")
+for i = 2 to 10 step 2
+    file.writeLine(i)
+next i
+file.close()
+file = openRead("evens.txt")
+while NOT file.endOfFile()
+    print(file.readLine())
+endwhile
+file.close()
+# erl | e.factorial | Recursion: factorial | Medium
+Write a **recursive** function `factorial(n)`. Its base case is that the factorial of 0 is 1.
+TEST -> 1|6|5040
+START
+function factorial(n)
+
+endfunction
+
+print(factorial(0))
+print(factorial(3))
+print(factorial(7))
+ANSWER
+function factorial(n)
+    if n == 0 then
+        return 1
+    else
+        return n * factorial(n - 1)
+    endif
+endfunction
+
+print(factorial(0))
+print(factorial(3))
+print(factorial(7))
+# erl | e.fib | Recursion: Fibonacci | Medium
+Write a recursive function `fib(n)`, where `fib(0)` is 0, `fib(1)` is 1, and each other number is the sum of the two before it.
+TEST -> 0|1|55
+START
+function fib(n)
+
+endfunction
+
+print(fib(0))
+print(fib(1))
+print(fib(10))
+ANSWER
+function fib(n)
+    if n <= 1 then
+        return n
+    endif
+    return fib(n - 1) + fib(n - 2)
+endfunction
+
+print(fib(0))
+print(fib(1))
+print(fib(10))
+# erl | e.stack | A stack | Hard
+Finish the `push` and `pop` subroutines. `top` holds the position of the top item, or -1 if the stack is empty. Pushing to a full stack should print `Overflow`, and popping an empty one should print `Underflow` and return -1.
+TEST -> Overflow|3|2|1|Underflow|-1
+START
+global stack = [0, 0, 0]
+global top = -1
+
+procedure push(item)
+
+endprocedure
+
+function pop()
+
+endfunction
+
+for i = 1 to 4
+    push(i)
+next i
+for i = 1 to 4
+    print(pop())
+next i
+ANSWER
+global stack = [0, 0, 0]
+global top = -1
+
+procedure push(item)
+    if top == stack.length - 1 then
+        print("Overflow")
+    else
+        top = top + 1
+        stack[top] = item
+    endif
+endprocedure
+
+function pop()
+    if top == -1 then
+        print("Underflow")
+        return -1
+    endif
+    item = stack[top]
+    top = top - 1
+    return item
+endfunction
+
+for i = 1 to 4
+    push(i)
+next i
+for i = 1 to 4
+    print(pop())
+next i
+# erl | e.queue | A circular queue | Hard
+The queue has 3 spaces. `front` is the position of the first item, and `count` is how many are in it. Finish `enqueue` and `dequeue`, using `MOD` to go round. A full queue should print `Full`. You can assume it’s never empty when `dequeue` is called.
+TEST -> Full|A|B|C|D
+START
+global queue = ["", "", ""]
+global front = 0
+global count = 0
+
+procedure enqueue(item)
+
+endprocedure
+
+function dequeue()
+
+endfunction
+
+enqueue("A")
+enqueue("B")
+enqueue("C")
+enqueue("X")
+print(dequeue())
+enqueue("D")
+print(dequeue())
+print(dequeue())
+print(dequeue())
+ANSWER
+global queue = ["", "", ""]
+global front = 0
+global count = 0
+
+procedure enqueue(item)
+    if count == queue.length then
+        print("Full")
+    else
+        queue[(front + count) MOD queue.length] = item
+        count = count + 1
+    endif
+endprocedure
+
+function dequeue()
+    item = queue[front]
+    front = (front + 1) MOD queue.length
+    count = count - 1
+    return item
+endfunction
+
+enqueue("A")
+enqueue("B")
+enqueue("C")
+enqueue("X")
+print(dequeue())
+enqueue("D")
+print(dequeue())
+print(dequeue())
+print(dequeue())
+# erl | e.class | A class | Medium
+Write a class `Account` with a private attribute `balance`. The constructor sets it to 0. Add a procedure `deposit(amount)`, and a function `getBalance()`.
+TEST -> 0|75
+START
+class Account
+
+endclass
+
+a = new Account()
+print(a.getBalance())
+a.deposit(50)
+a.deposit(25)
+print(a.getBalance())
+ANSWER
+class Account
+    private balance
+
+    public procedure new()
+        balance = 0
+    endprocedure
+
+    public procedure deposit(amount)
+        balance = balance + amount
+    endprocedure
+
+    public function getBalance()
+        return balance
+    endfunction
+endclass
+
+a = new Account()
+print(a.getBalance())
+a.deposit(50)
+a.deposit(25)
+print(a.getBalance())
+# erl | e.inherit | Inheritance | Hard
+Write a class `Car` that inherits from `Vehicle`. Its constructor takes a make and a number of doors, and uses `super.new` for the make. Its function `describe` should **override** the one in `Vehicle`, returning for example `Mini with 3 doors`.
+TEST -> Vespa|Mini with 3 doors
+START
+class Vehicle
+    private make
+    public procedure new(givenMake)
+        make = givenMake
+    endprocedure
+    public function getMake()
+        return make
+    endfunction
+    public function describe()
+        return make
+    endfunction
+endclass
+
+
+
+v = new Vehicle("Vespa")
+c = new Car("Mini", 3)
+print(v.describe())
+print(c.describe())
+ANSWER
+class Vehicle
+    private make
+    public procedure new(givenMake)
+        make = givenMake
+    endprocedure
+    public function getMake()
+        return make
+    endfunction
+    public function describe()
+        return make
+    endfunction
+endclass
+
+class Car inherits Vehicle
+    private doors
+    public procedure new(givenMake, givenDoors)
+        super.new(givenMake)
+        doors = givenDoors
+    endprocedure
+    public function describe()
+        return getMake() + " with " + str(doors) + " doors"
+    endfunction
+endclass
+
+v = new Vehicle("Vespa")
+c = new Car("Mini", 3)
+print(v.describe())
+print(c.describe())
+# erl | e.denary | Binary to denary | Medium
+Write a function `toDenary(bits)` that turns a string of 0s and 1s into a denary integer.
+TEST -> 13|255|0
+START
+function toDenary(bits)
+
+endfunction
+
+print(toDenary("1101"))
+print(toDenary("11111111"))
+print(toDenary("0"))
+ANSWER
+function toDenary(bits)
+    total = 0
+    for i = 0 to bits.length - 1
+        total = total * 2 + int(bits.subString(i, 1))
+    next i
+    return total
+endfunction
+
+print(toDenary("1101"))
+print(toDenary("11111111"))
+print(toDenary("0"))
+# erl | e.merge | Merge two sorted arrays | Hard
+Write a function `merge(a, b)` that joins two sorted arrays into one sorted array. This is the main part of a merge sort. Declare the result with `array result[a.length + b.length]`.
+TEST -> [1, 2, 3, 5, 8, 9]|[1, 4]
+START
+function merge(a, b)
+
+endfunction
+
+print(merge([1, 5, 9], [2, 3, 8]))
+print(merge([4], [1]))
+ANSWER
+function merge(a, b)
+    array result[a.length + b.length]
+    i = 0
+    j = 0
+    for k = 0 to result.length - 1
+        takeA = false
+        if j >= b.length then
+            takeA = true
+        elseif i < a.length then
+            if a[i] <= b[j] then
+                takeA = true
+            endif
+        endif
+        if takeA then
+            result[k] = a[i]
+            i = i + 1
+        else
+            result[k] = b[j]
+            j = j + 1
+        endif
+    next k
+    return result
+endfunction
+
+print(merge([1, 5, 9], [2, 3, 8]))
+print(merge([4], [1]))
+# erl | e.hash | Hash table | Hard
+Finish `insert`, which puts a key into a hash table with 7 spaces. The hash is the key `MOD 7`. If a space is taken, try the next one along, going back round to 0. Empty spaces hold -1.
+TEST -> [21, 15, 8, 3, 10, -1, 20]
+START
+global table = [-1, -1, -1, -1, -1, -1, -1]
+
+procedure insert(key)
+
+endprocedure
+
+array keys = [15, 8, 3, 10, 20, 21]
+for i = 0 to keys.length - 1
+    insert(keys[i])
+next i
+print(table)
+ANSWER
+global table = [-1, -1, -1, -1, -1, -1, -1]
+
+procedure insert(key)
+    position = key MOD 7
+    while table[position] != -1
+        position = (position + 1) MOD 7
+    endwhile
+    table[position] = key
+endprocedure
+
+array keys = [15, 8, 3, 10, 20, 21]
+for i = 0 to keys.length - 1
+    insert(keys[i])
+next i
+print(table)
+# lmc | l.echo | In and out | Easy
+Input a number and output it.
+TEST 5 -> 5
+TEST -3 -> -3
+START
+      INP
+ANSWER
+      INP
+      OUT
+      HLT
+# lmc | l.add | Add two numbers | Easy
+Input two numbers and output their total.
+TEST 5,3 -> 8
+TEST 0,-4 -> -4
+START
+      INP
+      STA first
+ANSWER
+      INP
+      STA first
+      INP
+      ADD first
+      OUT
+      HLT
+first DAT
+# lmc | l.sub | Take away | Easy
+Input two numbers. Output the first minus the second. Watch the order.
+TEST 9,4 -> 5
+TEST 3,8 -> -5
+START
+      INP
+ANSWER
+      INP
+      STA first
+      INP
+      STA second
+      LDA first
+      SUB second
+      OUT
+      HLT
+first DAT
+second DAT
+# lmc | l.double | Double it | Easy
+Input a number and output double it, using only one `INP`.
+TEST 6 -> 12
+TEST 0 -> 0
+START
+      INP
+ANSWER
+      INP
+      STA n
+      ADD n
+      OUT
+      HLT
+n     DAT
+# lmc | l.swap | Swap | Easy
+Input two numbers and output them in the opposite order.
+TEST 4,7 -> 7|4
+TEST 1,1 -> 1|1
+START
+      INP
+ANSWER
+      INP
+      STA first
+      INP
+      OUT
+      LDA first
+      OUT
+      HLT
+first DAT
+# lmc | l.max | The larger number | Medium
+Input two numbers and output the larger one.
+TEST 3,8 -> 8
+TEST 9,2 -> 9
+TEST 5,5 -> 5
+START
+      INP
+      STA first
+      INP
+      STA second
+ANSWER
+      INP
+      STA first
+      INP
+      STA second
+      SUB first
+      BRP big
+      LDA first
+      OUT
+      HLT
+big   LDA second
+      OUT
+      HLT
+first DAT
+second DAT
+# lmc | l.count | Count down | Medium
+Input a number. Output every number from it down to 1.
+TEST 3 -> 3|2|1
+TEST 1 -> 1
+START
+      INP
+loop  OUT
+ANSWER
+      INP
+loop  OUT
+      SUB one
+      BRZ end
+      BRA loop
+end   HLT
+one   DAT 1
+# lmc | l.up | Count up | Medium
+Input a number. Output every number from 1 up to it.
+TEST 4 -> 1|2|3|4
+TEST 1 -> 1
+START
+      INP
+      STA limit
+ANSWER
+      INP
+      STA limit
+loop  LDA count
+      ADD one
+      STA count
+      OUT
+      SUB limit
+      BRZ end
+      BRA loop
+end   HLT
+limit DAT
+count DAT 0
+one   DAT 1
+# lmc | l.sum | Add until zero | Medium
+Keep inputting numbers until 0 is entered, then output the total.
+TEST 5,3,0 -> 8
+TEST 0 -> 0
+TEST 10,-4,1,0 -> 7
+START
+loop  INP
+ANSWER
+loop  INP
+      BRZ end
+      ADD total
+      STA total
+      BRA loop
+end   LDA total
+      OUT
+      HLT
+total DAT 0
+# lmc | l.mult | Multiply | Medium
+Input two numbers, 0 or more, and output their product. There’s no multiply instruction, so add one of them again and again.
+TEST 4,3 -> 12
+TEST 7,0 -> 0
+TEST 0,5 -> 0
+START
+      INP
+      STA a
+      INP
+      STA b
+ANSWER
+      INP
+      STA a
+      INP
+      STA b
+loop  LDA b
+      BRZ end
+      SUB one
+      STA b
+      LDA total
+      ADD a
+      STA total
+      BRA loop
+end   LDA total
+      OUT
+      HLT
+a     DAT
+b     DAT
+total DAT 0
+one   DAT 1
+# lmc | l.divide | Divide with a remainder | Hard
+Input two positive numbers. Output how many times the second goes into the first, then the remainder.
+TEST 17,5 -> 3|2
+TEST 12,4 -> 3|0
+TEST 3,8 -> 0|3
+START
+      INP
+      STA left
+      INP
+      STA by
+ANSWER
+      INP
+      STA left
+      INP
+      STA by
+loop  LDA left
+      SUB by
+      BRP go
+      LDA count
+      OUT
+      LDA left
+      OUT
+      HLT
+go    STA left
+      LDA count
+      ADD one
+      STA count
+      BRA loop
+left  DAT
+by    DAT
+count DAT 0
+one   DAT 1
+# lmc | l.even | Odd or even | Hard
+Input a number that’s 0 or more. Output 0 if it’s even, or 1 if it’s odd.
+TEST 7 -> 1
+TEST 4 -> 0
+TEST 0 -> 0
+START
+      INP
+ANSWER
+      INP
+loop  STA n
+      SUB two
+      BRP loop
+      LDA n
+      OUT
+      HLT
+n     DAT
+two   DAT 2
+# lmc | l.three | The largest of three | Hard
+Input three numbers and output the largest.
+TEST 3,9,5 -> 9
+TEST 8,2,1 -> 8
+TEST 1,2,6 -> 6
+START
+      INP
+      STA best
+ANSWER
+      INP
+      STA best
+      INP
+      STA n
+      SUB best
+      BRP set1
+      BRA next
+set1  LDA n
+      STA best
+next  INP
+      STA n
+      SUB best
+      BRP set2
+      BRA end
+set2  LDA n
+      STA best
+end   LDA best
+      OUT
+      HLT
+best  DAT
+n     DAT
+# lmc | l.square | Square numbers | Hard
+Output the first five square numbers: 1, 4, 9, 16 and 25. Each one is the last plus the next odd number.
+TEST -> 1|4|9|16|25
+START
+one   DAT 1
+ANSWER
+loop  LDA square
+      ADD odd
+      STA square
+      OUT
+      LDA odd
+      ADD two
+      STA odd
+      LDA left
+      SUB one
+      STA left
+      BRZ end
+      BRA loop
+end   HLT
+square DAT 0
+odd   DAT 1
+two   DAT 2
+left  DAT 5
+one   DAT 1

@@ -79,6 +79,47 @@ pub fn chapter(topic: &str) -> Option<Chapter> {
     chapters().into_iter().find(|c| c.topic == topic)
 }
 
+/// The parts below the chapters: a full guide to each required practical, the large
+/// data set, and the things to practise in Computer Science. Written the same way,
+/// but headed "# id | name | simulations".
+pub struct Guide {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub labs: Vec<&'static str>,
+    pub sections: Vec<Section>,
+}
+impl Guide {
+    /// A required practical's number.
+    pub fn number(&self) -> usize { self.id.get(4..).filter(|_| self.id.starts_with("rp.")).and_then(|n| n.parse().ok()).unwrap_or(0) }
+    /// The subject it's in: 0 Maths, 2 the science studied, 3 Computer Science.
+    pub fn slot(&self) -> usize { match self.id { "lds" => 0, "erl" | "lmc" | "logic" => 3, _ => 2 } }
+    pub fn place(&self) -> String { match self.number() { 0 => ["Maths", "", "", "Computer Science"][self.slot()].into(), n => format!("Required practical {n}") } }
+}
+const GUIDES: &[&str] = &[include_str!("../../content/guides/physics_practicals.txt"), include_str!("../../content/guides/chemistry_practicals.txt"), include_str!("../../content/guides/lds.txt"), include_str!("../../content/guides/computing.txt")];
+fn every_guide() -> Vec<Guide> {
+    let mut out: Vec<Guide> = vec![];
+    let mut code = false;
+    for l in GUIDES.iter().flat_map(|t| t.lines()) {
+        code ^= l.starts_with("```");
+        if let Some(name) = l.strip_prefix("## ").filter(|_| !code) {
+            if let Some(g) = out.last_mut() { g.sections.push(Section { name, lines: vec![] }) }
+        } else if let Some(h) = l.strip_prefix("# ").filter(|_| !code) {
+            let mut p = h.split('|').map(str::trim);
+            let (id, name) = (p.next().unwrap_or(""), p.next().unwrap_or(""));
+            out.push(Guide { id, name, labs: p.next().unwrap_or("").split_whitespace().collect(), sections: vec![] });
+        } else if let Some(s) = out.last_mut().and_then(|g| g.sections.last_mut()) {
+            s.lines.push(l);
+        }
+    }
+    out
+}
+/// The ones for the subjects studied here.
+pub fn guides() -> Vec<Guide> {
+    let not = if crate::syllabus::alfie() { "rp.p" } else { "rp.c" };
+    every_guide().into_iter().filter(|g| !g.id.starts_with(not)).collect()
+}
+pub fn guide(id: &str) -> Option<Guide> { guides().into_iter().find(|g| g.id == id) }
+
 fn table(rows: &[&str]) -> String {
     let body: String = rows
         .iter()
@@ -319,9 +360,11 @@ pub fn find(typed: &str) -> Vec<(&'static str, usize, String)> {
         return vec![];
     }
     let mut hits = vec![];
-    for c in chapters().into_iter().filter(|c| crate::syllabus::topic(c.topic).is_some_and(|t| t.subject.studied())) {
-        let topic = plain(crate::syllabus::topic(c.topic).map_or("", |t| t.name));
-        for (i, s) in c.sections.iter().enumerate() {
+    let read = chapters().into_iter().filter_map(|c| crate::syllabus::topic(c.topic).filter(|t| t.subject.studied()).map(|t| (c.topic, t.name.to_string(), c.sections)));
+    let extra = guides().into_iter().map(|g| (g.id, format!("{} {}", g.name, if g.number() > 0 { "required practical" } else { "" }), g.sections));
+    for (id, topic, sections) in read.chain(extra) {
+        let topic = plain(&topic);
+        for (i, s) in sections.iter().enumerate() {
             let name = plain(s.name);
             let lines: Vec<(&str, String)> = s.lines.iter().filter(|l| !l.starts_with("? ") && !l.starts_with("MOL ") && !l.is_empty()).map(|l| (*l, plain(l))).collect();
             let all = lines.iter().fold(format!("{topic}{name}"), |a, l| a + &l.1);
@@ -341,7 +384,7 @@ pub fn find(typed: &str) -> Vec<(&'static str, usize, String)> {
             let shown = lines.iter().filter(|l| !["| ", "FIG", "$$", "xt ", "yt ", "bars", "curv", "area", "line", "text", "END", "> |", "bare", "node", "edge", "arcs", "arro", "circ", "dot ", "box ", "pola", "```"].iter().any(|p| l.0.starts_with(p))).max_by_key(|l| (count(&l.1), l.1.contains(&typed), std::cmp::Reverse(l.0.len())));
             let line = shown.map_or("", |l| l.0);
             let line = ["KEY ", "EXAM ", "SLIP ", "EX ", "TRY ", "> ", "- "].iter().fold(line, |l, p| l.strip_prefix(p).unwrap_or(l));
-            hits.push((score, c.topic, i, inline(line.split(" :: ").next().unwrap_or(""))));
+            hits.push((score, id, i, inline(line.split(" :: ").next().unwrap_or(""))));
         }
     }
     hits.sort_by_key(|h| std::cmp::Reverse(h.0));
@@ -424,6 +467,32 @@ mod tests {
             }
         }
         assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
+
+    #[test]
+    fn guides_read_properly() {
+        let g = every_guide();
+        for (p, n) in [("rp.p", 12), ("rp.c", 12)] { let l: Vec<usize> = g.iter().filter(|g| g.id.starts_with(p)).map(|g| g.number()).collect(); assert_eq!(l, (1..=n).collect::<Vec<_>>()) }
+        assert_eq!(g.len(), 28);
+        let mut wrong = vec![];
+        for g in &g {
+            assert!(g.sections.len() >= 6 && !g.name.is_empty(), "{}", g.id);
+            for l in &g.labs { if crate::lab::find(l).is_none() { wrong.push(format!("{}: no simulation called {l}", g.id)) } }
+            for s in &g.sections {
+                let text: String = s.lines.iter().filter(|l| !l.starts_with("? ")).map(|l| format!("{l}\n")).collect();
+                wrong.extend(crate::tex::problems(&text).into_iter().map(|p| format!("{} {}: {p}", g.id, s.name)));
+                let h = html(s);
+                for bad in ["KEY ", "EXAM ", "SLIP ", "<p>&gt;", "<p>? ", "<p>TRY", "**"] { if h.contains(bad) { wrong.push(format!("{} {}: shows {bad}", g.id, s.name)) } }
+                for l in s.lines.iter().filter_map(|l| l.strip_prefix("? ")) {
+                    let (sum, want) = l.rsplit_once(" = ").unwrap();
+                    let (got, w) = (value(sum), want.parse::<f64>().unwrap());
+                    if (got - w).abs() > w.abs() * 0.0051 { wrong.push(format!("{}: {sum} is {got}, not {want}", g.id)) }
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+        assert!(find("karnaugh wrap edges").iter().any(|h| h.0 == "logic"));
+        assert!(find("young modulus micrometer").iter().any(|h| h.0 == "rp.p4") && !find("titration burette").iter().any(|h| h.0.starts_with("rp.c")));
     }
 
     #[test]

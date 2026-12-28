@@ -396,6 +396,7 @@ function cards(c) {
 // ---- taps
 const secs = () => Math.min(3600, (Date.now() - started) / 1000);
 const ACT = {
+  sims: () => sims(), practicals: () => practicals(),
   cards: () => startCards({ subject: cardSub }), morecards: () => startCards({ subject: cardSub, more: 20 }), flip: () => cards(ask('flip')), ungrade: () => { cards(ask('ungrade')); save(); },
   quick: () => quick(), quickgo: b => { localStorage.removeItem('test'); const n = +b.dataset.questions; if (!+b.dataset.cards) return begin(ask('quickgo')); startCards({}, 'quickcards'); quickNext = n; },
   quickq: () => { quickNext = 0; begin(ask('quickgo')); }, week: () => week(), search: () => searchPage(), lookmore: b => { b.nextElementSibling.hidden = false; b.remove(); },
@@ -853,8 +854,9 @@ function found(text) {
   const r = ask('search', { text }), n = r.all ?? {}, more = l => l.length ? `<button class="btn quiet" data-act="lookmore">Show ${l.length} more</button><div class="card" hidden>${l.join('')}</div>` : '';
   // a few of each, so that every kind is near the top
   const part = (name, k, f) => { const l = r[k].map(f); return l.length ? `<h2>${name}</h2><div class="card">${l.slice(0, 4).join('')}</div>${more(l.slice(4))}${n[k] > l.length ? `<p class="muted" style="margin-top:8px">These are the best ${l.length} of ${n[k]}. Add another word to narrow it down.</p>` : ''}` : ''; };
-  return part('Books', 'books', h => `<button class="item hit" data-chapter="${h.id}" data-at="${h.at}">${dot(h.subject)}<span>${h.name}<small>${h.chapter}</small><small class="said">${h.line}</small></span></button>`)
+  return part('Books', 'books', h => `<button class="item hit" data-${h.guide ? 'guide' : 'chapter'}="${h.id}" data-at="${h.at}">${dot(h.subject)}<span>${h.name}<small>${h.chapter}</small><small class="said">${h.line}</small></span></button>`)
     + part('Formulas', 'formulas', f => `<div class="item hit">${dot(f.subject)}<span>${f.html}<button class="use" data-bookof="${f.book}" data-page="${f.page}">${f.page} ›</button></span></div>`)
+    + part('Simulations', 'labs', l => `<button class="item hit" data-lab="${l.id}">${dot(2)}<span>${l.name}<small>${l.about}</small></span></button>`)
     + part('Cards', 'cards', c => `<details><summary>${dot(c.subject)}<span>${c.front}<small>${c.topic}</small></span><b class="muted">›</b></summary><div class="ans">${c.back}</div></details>`)
     + part('Topics to practise', 'topics', t => `<details><summary>${dot(t.subject)}<span>${t.name}<small class="why">${t.line}</small></span><b class="muted">›</b></summary>${topicLinks(t)}</details>`)
     || (text.trim().length < 2 ? '' : '<p class="muted">Nothing found. Try fewer words.</p>');
@@ -876,14 +878,14 @@ function books() {
   const marked = ask('bookmarks').filter(b => b.subject === bsub), list = chapters().filter(c => c.subject === bsub), last = reading()[bsub], lc = last && chapters().find(c => c.id === last.id), groups = [...new Set(list.map(c => c.paper))];
   page.innerHTML = `<input class="entry" type="search" placeholder="Search everything" aria-label="Search everything" style="margin:12px 0"><div data-hits hidden></div><div data-shelf>
   ${lc ? `<button class="btn" data-chapter="${lc.id}" data-at="${last.at}" style="margin-bottom:4px">Carry on: ${lc.sections[last.at] ?? lc.name}</button>` : ''}
-  ${marked.length ? `<h2>Bookmarks</h2><div class="card">${marked.map(b => `<button class="item" data-chapter="${b.id}" data-at="${b.at}"><span></span><span>${b.name}<small>${b.chapter}</small></span><b class="muted">›</b></button>`).join('')}</div>` : ''}
-  ${groups.map(g => `<h2>${g}</h2><div class="card">${list.filter(c => c.paper === g).map(c => `<button class="item" data-chapter="${c.id}"><span></span><span>${c.name}<small>${c.covers}</small></span><b class="muted">›</b></button>`).join('')}</div>`).join('') || '<div class="card"><p class="muted">This book isn’t written yet.</p></div>'}</div>`;
+  ${marked.length ? `<h2>Bookmarks</h2><div class="card">${marked.map(b => `<button class="item" data-${b.guide ? 'guide' : 'chapter'}="${b.id}" data-at="${b.at}"><span></span><span>${b.name}<small>${b.chapter}</small></span><b class="muted">›</b></button>`).join('')}</div>` : ''}
+  ${groups.map(g => `<h2>${g}</h2><div class="card">${list.filter(c => c.paper === g).map(c => `<button class="item" data-chapter="${c.id}"><span></span><span>${c.name}<small>${c.covers}</small></span><b class="muted">›</b></button>`).join('')}</div>`).join('') || '<div class="card"><p class="muted">This book isn’t written yet.</p></div>'}${beyond(bsub)}</div>`;
   const hits = page.querySelector('[data-hits]'), shelf = page.querySelector('[data-shelf]'); lookIn(page.querySelector('input'), hits, on => { hits.hidden = !on; shelf.hidden = on; });
 }
 // one chapter, in the page or beside a question
-function chapterIn(host, id, at, keepPlace) {
-  const c = ask('chapter', { id }); if (!c) return; host.chapter = id;
-  host.innerHTML = `<div class="read"><details class="card toc"><summary>In this chapter</summary>${c.sections.map((s, i) => `<button class="item" data-sec="${i}"><span></span><span>${s.name}</span></button>`).join('')}</details>${c.sections.map((s, i) => `<section data-s="${i}"><h2>${s.name}<button class="mk" data-mk="${i}" aria-label="Bookmark this section">${MARK}</button></h2>${s.html}</section>`).join('')}</div>`;
+function chapterIn(host, id, at, keepPlace, given) {
+  const c = given ?? ask('chapter', { id }); if (!c) return; host.chapter = id;
+  host.innerHTML = `<div class="read"><details class="card toc"><summary>${given ? 'On this page' : 'In this chapter'}</summary>${c.sections.map((s, i) => `<button class="item" data-sec="${i}"><span></span><span>${s.name}</span></button>`).join('')}</details>${c.sections.map((s, i) => `<section data-s="${i}"><h2>${s.name}<button class="mk" data-mk="${i}" aria-label="Bookmark this section">${MARK}</button></h2>${s.html}</section>`).join('')}</div>`;
   const key = i => `b:${id}:${c.sections[i].name}`, has = new Set(ask('marks'));
   host.querySelectorAll('[data-mk]').forEach(b => { const on = v => { b.classList.toggle('on', v); b.ariaPressed = v; }; on(has.has(key(b.dataset.mk))); b.onclick = () => { const v = !b.classList.contains('on'); ask('mark', { key: key(b.dataset.mk) }); save(); on(v); toast(v ? 'Bookmarked' : 'Bookmark removed'); }; });
   const go = i => { const s = host.querySelector(`[data-s="${i}"]`); if (s) host.scrollTop += s.getBoundingClientRect().top - host.getBoundingClientRect().top - 4; };
@@ -902,11 +904,361 @@ function openChapter(id, at = 0) {
   chapterIn(page, id, at, true);
   const same = chapters().filter(x => x.paper === c.paper && x.subject === c.subject), next = same[same.indexOf(c) + 1], n = ask('topics')[c.subject].topics.find(t => t.id === id)?.questions;
   page.insertAdjacentHTML('beforeend', `<h2>Now try it</h2>${n ? `<button class="btn" data-topic="${id}">Practise this</button>` : ''}<button class="btn quiet" data-deck="${id}" style="margin-top:10px">Flashcards on this</button>${next ? `<button class="btn quiet" data-chapter="${next.id}" style="margin-top:10px">Next: ${next.name}</button>` : ''}`);
+  const sims = c.subject === 2 ? ask('labs').filter(l => l.topic === id || id === (alfie ? 'ch.prac' : 'p.prac') && l.rp) : [];
+  if (sims.length) page.insertAdjacentHTML('beforeend', `<h2>Simulations</h2><div class="card">${sims.map(simRow).join('')}</div>`);
 }
 function readBeside(id) {
   over.hidden = false; over.className = 'book';
   over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close book">✕</button><b>${chapters().find(c => c.id === id).name}</b></div><div class="obody pad16"></div>`;
   chapterIn(over.querySelector('.obody'), id, 0, false);
+}
+
+// ---- Simulations: physics experiments to run, measure and plot
+const labs = {}; // settings and readings, kept while the app is open
+const simRow = l => `<button class="item" data-lab="${l.id}"><span></span><span>${l.name}<small>${l.about}</small></span><b class="muted">›</b></button>`;
+function sims() {
+  turn++; page.scrollTop = 0; cover(2);
+  top_.innerHTML = '<button class="icon" data-tab="books" aria-label="Back">‹</button><h1>Simulations</h1>';
+  const all = ask('labs'), rest = all.filter(l => !l.rp);
+  page.innerHTML = `<h2>Required practicals</h2><div class="card">${all.filter(l => l.rp).sort((a, b) => a.rp - b.rp).map(l => `<button class="item" data-lab="${l.id}"><b class="rp">${l.rp}</b><span>${l.name}<small>${l.about}</small></span><b class="muted">›</b></button>`).join('')}</div>
+  ${[...new Set(rest.map(l => l.topicName))].map(t => `<h2>${t}</h2><div class="card">${rest.filter(l => l.topicName === t).map(simRow).join('')}</div>`).join('')}`;
+}
+function lab(id) {
+  const L = ask('lab', { id }); if (L.error) return;
+  if (tab !== 'books') { tab = 'books'; bar(); } bsub = 2; put('bsub', 2);
+  turn++; page.scrollTop = 0; cover(2);
+  const k = labs[id] ??= { v: L.set.map(s => s.start), rows: [], at: null };
+  const shown = (s, x) => L.id === 'vernier' && !s.names.length && !k.v[1] ? '' : `${x.toFixed((String(s.step).split('.')[1] ?? '').length).replace('-', '−')}${s.unit && !/^[°%]/.test(s.unit) ? ' ' : ''}${s.unit}`;
+  top_.innerHTML = `<button class="icon" data-act="sims" aria-label="Back">‹</button><div class="mid"><b>${L.name}</b><small>${L.rp ? `Required practical ${L.rp}` : L.topicName}</small></div>`;
+  page.innerHTML = `<div class="split lab"><div>
+    <p class="labsay">${L.about}</p>
+    <svg class="labpic" viewBox="0 0 360 220" role="img" aria-label="${L.name}"></svg>
+    <div class="labplay" hidden><button class="btn quiet" data-l="play">Play</button><button class="btn quiet" data-l="again">Start again</button></div>
+    <dl class="labout"></dl>
+    ${L.set.map((s, i) => s.names.length ? `<div class="labset"><span>${s.name}</span><div class="labpick">${s.names.map((n, j) => `<button data-l="pick" data-n="${i}" data-to="${j}">${n}</button>`).join('')}</div></div>`
+      : `<div class="labset"><label for="lab${i}">${s.name}</label><output data-out="${i}"></output><div class="labslide"><button data-l="step" data-n="${i}" data-to="-1" aria-label="Less">−</button><input id="lab${i}" type="range" data-set="${i}" min="${s.min}" max="${s.max}" step="${s.step}"><button data-l="step" data-n="${i}" data-to="1" aria-label="More">+</button></div></div>`).join('')}
+  </div><div>
+    ${L.cols.length ? `<h2>Your readings</h2><p class="muted">${L.vary == null ? 'Press play, and take readings as it runs.' : `Change the ${L.set[L.vary].name[0].toLowerCase() + L.set[L.vary].name.slice(1)} between readings, and keep everything else the same.`}</p>
+    <div class="labtake"><button class="btn" data-l="take">Take a reading</button>${L.vary == null ? '' : '<button class="btn quiet" data-l="all">Take a full set</button>'}</div><p class="muted" data-note hidden></p><div data-rows></div>` : ''}
+    <h2>What to do</h2><ol class="labsteps">${L.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    <h2>Check yourself</h2><div class="card">${L.asks.map(([a, b]) => `<details><summary><span>${a}</span><b class="muted">›</b></summary><div class="ans">${b}</div></details>`).join('')}</div>
+    ${ask('guides').filter(g => g.labs.includes(id)).map(g => `<button class="btn quiet" data-guide="${g.id}" style="margin-bottom:10px">Read the full practical</button>`).join('')}<button class="btn quiet" data-chapter="${L.topic}">Read the chapter</button>
+  </div></div>`;
+  const $l = s => page.querySelector(s), pic = $l('.labpic'), play = $l('[data-l=play]'), root = $l('.lab');
+  let t = 0, end = 0, on = false, last = 0;
+  const draw = () => {
+    const f = ask('labframe', { id, v: k.v, t }); end = f.end ?? Infinity; pic.innerHTML = f.svg;
+    $l('.labout').innerHTML = f.out.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+    $l('.labplay').hidden = end === 0; $l('[data-l=again]').hidden = end === Infinity;
+    play.textContent = on ? 'Pause' : t >= end ? 'Play again' : 'Play';
+  };
+  const tick = now => {
+    if (!pic.isConnected || !on) return;
+    requestAnimationFrame(tick);
+    if (now - last < 30) return;
+    t = Math.min(end, t + Math.min(.1, (now - last) / 1000)); last = now;
+    if (t >= end) on = false;
+    if (document.visibilityState === 'visible') draw();
+  };
+  const run = yes => { on = yes; if (yes) { if (t >= end) t = 0; last = performance.now(); requestAnimationFrame(tick); } draw(); };
+  const stale = () => k.rows.length > 0 && k.v.some((x, i) => i !== L.vary && x !== k.at[i]);
+  const note = say => { const n = $l('[data-note]'); if (n) { n.hidden = !say; n.textContent = say; } };
+  const settings = () => {
+    L.set.forEach((s, i) => { if (s.names.length) root.querySelectorAll(`[data-l=pick][data-n="${i}"]`).forEach(b => { const y = +b.dataset.to === k.v[i]; b.classList.toggle('on', y); b.ariaPressed = y; }); else { $l(`[data-set="${i}"]`).value = k.v[i]; $l(`[data-out="${i}"]`).textContent = shown(s, k.v[i]); } });
+    note(stale() ? 'You’ve changed the setup, so your next reading starts a new table.' : '');
+  };
+  const set = (i, x) => {
+    const s = L.set[i], to = Math.min(s.max, Math.max(s.min, s.min + Math.round((x - s.min) / s.step) * s.step));
+    k.v[i] = +to.toFixed(6); settings();
+    if (end !== Infinity) { t = 0; on = false; }
+    draw();
+  };
+  const table = () => {
+    const host = $l('[data-rows]'); if (!host) return;
+    if (!k.rows.length) return host.innerHTML = '';
+    const g = L.graph && ask('labgraph', { id, v: k.at, rows: k.rows }), open = host.querySelector('details')?.open;
+    host.innerHTML = `<div class="scroll"><table><tr>${L.cols.map(c => `<th>${c.name}${c.unit ? ` / ${c.unit}` : ''}</th>`).join('')}</tr>${k.rows.map(r => `<tr>${r.map((x, i) => `<td>${x.toFixed(L.cols[i].dp).replace('-', '−')}</td>`).join('')}</tr>`).join('')}</table></div>
+    <div class="labtake"><button class="btn quiet" data-l="undo">Undo last</button><button class="btn quiet" data-l="clear">Clear</button></div>
+    ${g ? `<h2>Your graph</h2><p class="labaxis">${g.y}</p><svg class="labpic" viewBox="0 0 360 212" role="img" aria-label="Graph of your readings">${g.svg}</svg><p class="labaxis x">${g.x}</p>
+    ${!g.line ? '' : g.gradient == null ? '<p class="muted">Take at least three different readings to draw a line of best fit.</p>' : `<dl class="labout"><div><dt>Gradient</dt><dd>${g.gradient}</dd></div><div><dt>Intercept</dt><dd>${g.intercept}</dd></div></dl>
+    ${g.results.length ? `<div class="card"><details${open ? ' open' : ''}><summary><span>What does that give?</span><b class="muted">›</b></summary><div class="ans">${g.results.map(r => `<p>${r.name}: <b>${r.value}</b><br><span class="muted">It should be ${r.want}, so you’re ${r.off}% out.</span></p>`).join('')}</div></details></div>` : ''}`}` : ''}`;
+  };
+  // back to an empty table if the setup isn't the one the last readings were for
+  const fresh = () => { if (stale()) k.rows = []; k.at = [...k.v]; };
+  const sort = () => k.rows.sort((a, b) => a[0] - b[0]);
+  root.addEventListener('input', e => { if (e.target.dataset.set) set(+e.target.dataset.set, +e.target.value); });
+  root.addEventListener('click', e => {
+    const b = e.target.closest('[data-l]'); if (!b) return; const { l, n, to } = b.dataset;
+    if (l === 'play') run(!on);
+    else if (l === 'again') { t = 0; run(true); }
+    else if (l === 'pick') set(+n, +to);
+    else if (l === 'step') set(+n, k.v[n] + L.set[n].step * to);
+    else if (l === 'take') { const r = ask('labread', { id, v: k.v, t }); if (r.error) return toast(r.error); fresh(); if (k.rows.length >= 30) return toast('That’s plenty of readings'); k.rows.push(r.row); sort(); settings(); table(); }
+    else if (l === 'all') {
+      const s = L.set[L.vary], got = [];
+      for (let i = 0; i < 8; i++) { const v = [...k.v]; v[L.vary] = +(s.min + Math.round((s.max - s.min) * i / 7 / s.step) * s.step).toFixed(6); const r = ask('labread', { id, v, t }); if (!r.error && !got.some(g => g[0] === r.row[0] && s.max - s.min < 8 * s.step)) got.push(r.row); }
+      if (!got.length) return toast('Nothing to measure with this setup'); k.rows = got; k.at = [...k.v]; sort(); settings(); table();
+    }
+    else if (l === 'undo') { k.rows.pop(); settings(); table(); }
+    else if (l === 'clear') { k.rows = []; settings(); table(); }
+  });
+  settings(); table(); draw();
+  if (end === Infinity && !matchMedia('(prefers-reduced-motion:reduce)').matches) run(true);
+}
+
+// ---- Practise and explore: the part below the chapters in each subject's book
+const lastly = (say, small, attr) => `<button class="item" ${attr}><span></span><span>${say}<small>${small}</small></span><b class="muted">›</b></button>`;
+function beyond(s) {
+  const rows = s === 0 ? lastly('The large data set', 'A full guide, the real weather data to explore, and questions', 'data-guide="lds"')
+    : s === 2 ? lastly('Required practicals', 'All 12, written up in full', 'data-act="practicals"') + lastly('Simulations', `${ask('labs').length} experiments to run, measure and plot`, 'data-act="sims"')
+    : s === 3 ? lastly('OCR reference language', 'A full guide, an editor that runs your code, and tasks', 'data-guide="erl"') + lastly('Little Man Computer', 'A full guide, a working LMC, and tasks', 'data-guide="lmc"') + lastly('Logic gates', 'A full guide, circuits to switch on and off, and questions', 'data-guide="logic"') : '';
+  return rows ? `<h2 class="beyond">Practise and explore</h2><div class="card">${rows}</div>` : '';
+}
+const inBooks = s => { if (tab !== 'books') { tab = 'books'; bar(); } bsub = s; put('bsub', s); turn++; page.onscroll = null; page.scrollTop = 0; cover(s); };
+const topBar = (back, name, small, s) => top_.innerHTML = `<button class="icon" ${back} aria-label="Back">‹</button><div class="mid"><b>${name}</b><small>${small}</small></div>${tools(s)}`;
+function practicals() {
+  inBooks(2); topBar('data-tab="books"', 'Required practicals', SCIENCE, 2);
+  page.innerHTML = `<p class="muted" style="margin:14px 0">Each one has the method, the graph, what goes wrong, and exam questions.</p><div class="card">${ask('guides').filter(g => g.number).map(g => `<button class="item" data-guide="${g.id}"><b class="rp">${g.number}</b><span>${g.name}${g.labs.length ? '<small>With a simulation</small>' : ''}</span><b class="muted">›</b></button>`).join('')}</div>`;
+}
+// what each one has beside its guide, and the one last open
+const PARTS = { lds: [['Explore', dataLook], ['Practice', dataAsk]], erl: [['Editor', h => coder(h, 'erl')], ['Tasks', h => taskList(h, 'erl')]], lmc: [['Editor', h => coder(h, 'lmc')], ['Tasks', h => taskList(h, 'lmc')]], logic: [['Explore', gates], ['Practice', gateAsk]] }, partAt = {};
+function guide(id, at, part) {
+  const G = ask('guide', { id }); if (!G) return;
+  const more = PARTS[id]; if (at != null) partAt[id] = 0; else if (part != null) partAt[id] = part;
+  const n = more ? partAt[id] ?? 0 : 0;
+  inBooks(G.subject); topBar(G.number ? 'data-act="practicals"' : 'data-tab="books"', G.name, G.place, G.subject);
+  const tabs = more ? `<div class="seg wideseg parts" role="tablist">${['Guide', ...more.map(m => m[0])].map((m, i) => `<button role="tab" aria-selected="${i === n}" class="${i === n ? 'on' : ''}" data-guide="${id}" data-part="${i}">${m}</button>`).join('')}</div>` : '';
+  if (n) { page.innerHTML = tabs + '<div data-host></div>'; more[n - 1][1](page.querySelector('[data-host]')); return; }
+  chapterIn(page, id, at ?? 0, false, G);
+  const runs = G.labs.map(l => `<button class="btn quiet" data-lab="${l.id}" style="margin-top:10px">Run it: ${l.name}</button>`).join('');
+  page.insertAdjacentHTML('afterbegin', tabs + (G.labs.length ? `<div class="runs">${runs}</div>` : ''));
+  if (at) page.querySelector(`[data-s="${at}"]`)?.scrollIntoView();
+  if (G.number) { const next = ask('guides').find(g => g.number === G.number + 1); page.insertAdjacentHTML('beforeend', `${next ? `<button class="btn quiet" data-guide="${next.id}" style="margin-top:14px">Next: ${next.name}</button>` : ''}`); }
+}
+
+// ---- Writing code
+const codes = () => get('codes') ?? {}, keepCode = (id, src) => put('codes', { ...codes(), [id]: src });
+const FIRST = { erl: 'total = 0\nfor i = 1 to 5\n    total = total + i\n    print("So far: " + str(total))\nnext i', lmc: '      INP\nloop  OUT\n      SUB one\n      BRZ end\n      BRA loop\nend   HLT\none   DAT 1' };
+const CODEKEYS = { erl: ['⇥', '=', '"', '(', ')', '[', ']', ',', '.', ':', '+', '-', '*', '/', '<', '>', '!', '^', '//'], lmc: ['⇥', 'LDA', 'STA', 'ADD', 'SUB', 'INP', 'OUT', 'BRA', 'BRZ', 'BRP', 'HLT', 'DAT'] };
+const safe = t => String(t).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+function coder(host, lang, task) {
+  const id = task?.id ?? lang, first = task ? task.start : FIRST[lang];
+  host.innerHTML = `${task ? `<div class="said">${task.brief}</div>${task.example?.in.length ? `<p class="muted">For example, entering ${task.example.in.map(safe).join(', then ')} gives ${task.example.out.map(safe).join(', then ')}.</p>` : ''}` : `<p class="muted" style="margin:12px 0">${lang === 'erl' ? 'Write a program and press Run. It can read the files scores.txt and words.txt.' : 'Write a program and press Run. Then step through it, or play it to the end.'}</p>`}
+  <div class="split"><div><div class="code"><div class="nums" aria-hidden="true"></div><textarea wrap="off" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Your code"></textarea></div>
+  <div class="ckeysrow">${CODEKEYS[lang].map(k => `<button data-k="${safe(k)}"${k === '⇥' ? ' aria-label="Indent"' : ''}>${safe(k)}</button>`).join('')}</div>
+  <div class="labtake"><button class="btn" data-c="run">Run</button>${task ? '<button class="btn" data-c="check">Check it</button>' : ''}<button class="btn quiet" data-c="reset">Start again</button></div><div data-say role="status"></div></div><div data-out></div></div>
+  ${task ? `<div class="card" style="margin-top:14px"><details><summary><span>Show an answer</span><b class="muted">›</b></summary><pre>${safe(task.answer)}</pre></details></div><button class="btn quiet" data-guide="${lang}" data-part="2" style="margin-top:12px">All the tasks</button>` : ''}`;
+  const box = host.querySelector('textarea'), nums = host.querySelector('.nums'), out = host.querySelector('[data-out]'), say = host.querySelector('[data-say]');
+  let wrong = 0;
+  const number = () => { const n = box.value.split('\n').length; nums.innerHTML = Array.from({ length: n }, (_, i) => `<span class="${i + 1 === wrong ? 'bad' : ''}">${i + 1}</span>`).join(''); box.rows = Math.min(22, Math.max(8, n + 1)); };
+  const fault = l => { wrong = l; number(); };
+  const edited = () => { keepCode(id, box.value); say.innerHTML = ''; wrong = 0; number(); };
+  const type = t => { box.focus(); if (!document.execCommand('insertText', false, t)) { box.setRangeText(t, box.selectionStart, box.selectionEnd, 'end'); edited(); } };
+  box.value = codes()[id] ?? first; number();
+  box.oninput = edited; box.onscroll = () => { nums.scrollTop = box.scrollTop; };
+  box.onkeydown = e => {
+    if (e.key === 'Escape') { box.blur(); e.stopPropagation(); return; }
+    if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); type('    '); }
+    else if (e.key === 'Enter' && !e.isComposing && !e.ctrlKey) {
+      e.preventDefault();
+      const line = box.value.slice(0, box.selectionStart).split('\n').pop(), pad = line.match(/^ */)[0];
+      type('\n' + (lang === 'lmc' ? '      ' : pad + (/^\s*(if|elseif|else|for|while|do|switch|case|default|function|procedure|public (function|procedure)|private (function|procedure)|class)\b/.test(line) && !/^\s*(do\w|for\w)/.test(line) ? '    ' : '')));
+    }
+  };
+  // a key mustn't take the cursor away from the code
+  host.querySelector('.ckeysrow').onpointerdown = e => { if (e.target.closest('button') && e.pointerType === 'mouse') e.preventDefault(); };
+  host.querySelector('.ckeysrow').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (k) type(k === '⇥' ? '    ' : lang === 'lmc' ? k + (/INP|OUT|HLT/.test(k) ? '' : ' ') : k); };
+  const run = lang === 'erl' ? () => runErl(out, box.value, fault) : () => runLmc(out, box.value, fault);
+  host.onclick = e => {
+    const c = e.target.closest('[data-c]')?.dataset.c; if (!c) return;
+    if (c === 'run') { say.innerHTML = ''; run(); if (innerWidth < 900) out.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    else if (c === 'reset') { if (box.value === first || confirm('Clear what you’ve written here?')) { box.value = first; edited(); out.innerHTML = ''; } }
+    else if (c === 'check') { const r = ask('taskcheck', { id, src: box.value }); if (r.ok) save(); say.innerHTML = `<div class="tb ${r.ok ? 'key' : 'slip'}"><b>${r.ok ? 'Correct' : `Passed ${r.passed} of ${r.of} tests`}</b><p>${safe(r.say)}</p></div>`; }
+  };
+}
+const asking = (host, label, then) => {
+  host.insertAdjacentHTML('beforeend', `<form class="give"><label>${safe(label || 'Input')}<input class="entry" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></label><button class="btn">Enter</button></form>`);
+  const f = host.querySelector('form'), i = f.querySelector('input'); i.focus({ preventScroll: true }); f.onsubmit = e => { e.preventDefault(); then(i.value); };
+};
+function runErl(host, src, fault) {
+  const given = [], seed = Date.now() % 1e9;
+  const go = () => {
+    const r = ask('erlrun', { src, in: given, seed }), names = [...new Set(r.trace.flatMap(t => t[1].map(s => s[0])))]; fault(r.bad?.line ?? 0);
+    const open = host.querySelector('details')?.open;
+    host.innerHTML = `<h2>Output</h2><div class="console">${r.out.map(l => `<div>${safe(l) || '&nbsp;'}</div>`).join('') || (r.asks == null && !r.bad ? '<span class="muted">Nothing was printed</span>' : '')}${r.bad ? `<div class="oops">Line ${r.bad.line}: ${safe(r.bad.say)}</div>` : ''}</div>`;
+    if (r.asks != null) asking(host, r.asks, v => { given.push(v); go(); });
+    if (r.trace.length) host.insertAdjacentHTML('beforeend', `<div class="card" style="margin-top:14px"><details${open ? ' open' : ''}><summary><span>Trace table</span><b class="muted">›</b></summary><div class="scroll"><table class="trace"><tr><th>Line</th>${names.map(n => `<th>${safe(n)}</th>`).join('')}<th>Output</th></tr>${r.trace.map(t => `<tr><td>${t[0]}</td>${names.map(n => `<td>${safe(t[1].find(s => s[0] === n)?.[1] ?? '')}</td>`).join('')}<td>${safe(t[2] ?? '')}</td></tr>`).join('')}</table></div>${r.trace.length >= 400 ? '<p class="muted">Only the first 400 rows are shown.</p>' : ''}</details></div>`);
+  };
+  go();
+}
+function runLmc(host, src, fault) {
+  const given = []; let r, at = 0, playing = 0;
+  const load = () => { r = ask('lmcrun', { src, in: given }); fault(r.bad?.line ?? 0); };
+  const draw = () => {
+    if (!r.lines.length) { host.innerHTML = r.bad ? `<div class="console"><div class="oops">Line ${r.bad.line}: ${safe(r.bad.say)}</div></div>` : '<p class="muted">There’s no program yet.</p>'; return; }
+    const done = r.steps.slice(0, at), mem = [...r.memory], last = done.at(-1), end = at >= r.steps.length, pc = last ? last.next : 0;
+    for (const s of done) if (s.store) mem[s.store[0]] = s.store[1];
+    const out = done.filter(s => s.out != null).map(s => s.out), took = done.filter(s => s.took != null).map(s => s.took), halted = end && !r.asks && !r.bad;
+    const used = Math.max(r.lines.length, ...mem.map((m, i) => m ? i + 1 : 0)), now = halted ? last?.at : pc;
+    host.innerHTML = `<div class="regs"><div><small>Program counter</small><b>${pc}</b></div><div><small>Accumulator</small><b>${last?.acc ?? 0}</b></div><div><small>Input</small><b>${took.join(', ') || '–'}</b></div><div><small>Output</small><b>${out.join(', ') || '–'}</b></div></div>
+    <div class="labtake"><button class="btn quiet" data-m="back" ${at ? '' : 'disabled'}>Back</button><button class="btn quiet" data-m="step" ${end ? 'disabled' : ''}>Step</button><button class="btn quiet" data-m="play" ${end && !playing ? 'disabled' : ''}>${playing ? 'Pause' : 'Play'}</button><button class="btn quiet" data-m="end" ${end ? 'disabled' : ''}>To the end</button></div>
+    <p class="muted" role="status">${halted ? `Stopped at HLT after ${plural(r.steps.length, 'instruction')}.` : r.bad && end ? `<span class="oops">Line ${r.bad.line}: ${safe(r.bad.say)}</span>` : end && r.asks ? 'It’s waiting for an input.' : `Instruction ${at + 1} is next.`}</p><div data-in></div>
+    <div class="mem">${Array.from({ length: Math.min(100, Math.ceil(used / 5) * 5) }, (_, i) => `<div class="${i === now ? 'on' : ''}${last?.store?.[0] === i ? ' hit' : ''}"><small>${i}${r.names[i] ? ` ${safe(r.names[i])}` : ''}</small><b>${r.lines[i] && r.lines[i].code !== 'DAT' ? safe(r.lines[i].code) + (r.lines[i].to != null ? ' ' + r.lines[i].to : '') : mem[i]}</b></div>`).join('')}</div>`;
+    if (end && r.asks) asking(host.querySelector('[data-in]'), 'Input a number', v => { if (!/^\s*[-−]?\d{1,3}\s*$/.test(v)) return toast('Type a whole number from −999 to 999'); given.push(+v.replace('−', '-')); load(); at++; draw(); });
+  };
+  const stop = () => { clearInterval(playing); playing = 0; };
+  host.onclick = e => {
+    const m = e.target.closest('[data-m]')?.dataset.m; if (!m) return;
+    if (m === 'play') { if (playing) stop(); else playing = setInterval(() => { if (!host.isConnected) return stop(); at++; if (at >= r.steps.length) { at = r.steps.length; stop(); } draw(); }, 600); }
+    else { stop(); at = m === 'back' ? at - 1 : m === 'step' ? at + 1 : r.steps.length; }
+    draw();
+  };
+  load(); draw();
+}
+function taskList(host, lang) {
+  const l = ask('tasks', { lang }), n = l.filter(t => t.done).length;
+  host.innerHTML = `<p class="muted" style="margin:12px 0">${n ? `${n} of ${l.length} done.` : `${l.length} to try.`} Each one is checked by running your code.</p>${['Easy', 'Medium', 'Hard'].map(k => `<h2>${k}</h2><div class="card">${l.filter(t => t.level === k).map(t => `<button class="item" data-task="${t.id}"><span class="tick">${t.done ? '✓' : ''}</span><span>${t.name}<small>${t.line}</small></span><b class="muted">›</b></button>`).join('')}</div>`).join('')}`;
+}
+function openTask(id) {
+  const t = ask('task', { id }); if (!t) return;
+  inBooks(3); partAt[t.lang] = 2; topBar(`data-guide="${t.lang}" data-part="2"`, t.name, t.lang === 'erl' ? 'OCR reference language' : 'Little Man Computer', 3);
+  page.innerHTML = '<div data-host style="padding-top:12px"></div>'; coder(page.firstElementChild, t.lang, t);
+}
+
+// ---- Logic gates
+const LOGICKEYS = ['A', 'B', 'C', 'D', '∧', '∨', '⊻', '¬', '(', ')'];
+const logicBox = (value, label) => `<div class="lbox"><input class="entry" value="${safe(value)}" aria-label="${label}" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><div class="ckeysrow">${LOGICKEYS.map(k => `<button data-k="${k}">${k}</button>`).join('')}<button data-k="del" aria-label="Delete">⌫</button></div></div>`;
+function logicKeys(host, changed) {
+  const box = host.querySelector('.lbox input'); box.oninput = changed;
+  host.querySelector('.ckeysrow').onpointerdown = e => { if (e.target.closest('button')) e.preventDefault(); };
+  host.querySelector('.ckeysrow').onclick = e => {
+    const k = e.target.closest('button')?.dataset.k; if (!k) return;
+    const at = document.activeElement === box ? [box.selectionStart, box.selectionEnd] : box.at ?? [box.value.length, box.value.length], [a, b] = at;
+    if (k === 'del') box.setRangeText('', a === b ? Math.max(0, a - 1) : a, b, 'end'); else box.setRangeText(k, a, b, 'end');
+    box.at = [box.selectionStart, box.selectionStart]; changed();
+  };
+  box.onblur = () => { box.at = [box.selectionStart, box.selectionEnd]; };
+  return box;
+}
+const bits = b => b ? '1' : '0';
+const truth = (vars, cells, now) => `<div class="scroll"><table class="truth"><tr>${vars.map(v => `<th>${v}</th>`).join('')}<th>Q</th></tr>${cells.map((c, i) => `<tr class="${i === now ? 'now' : ''}">${vars.map((_, k) => `<td>${i >> (vars.length - 1 - k) & 1}</td>`).join('')}<td>${c}</td></tr>`).join('')}</table></div>`;
+let logicText = '(A ∧ B) ∨ ¬C', logicOn = [];
+function gates(host) {
+  const READY = [['Half adder: sum', 'A ⊻ B'], ['Half adder: carry', 'A ∧ B'], ['Full adder: sum', 'A ⊻ B ⊻ C'], ['Full adder: carry', '(A ∧ B) ∨ (C ∧ (A ⊻ B))'], ['NAND', '¬(A ∧ B)'], ['NOR', '¬(A ∨ B)']];
+  host.innerHTML = `<p class="muted" style="margin:12px 0">Type any expression with up to four letters. Tap an input to switch it.</p>${logicBox(logicText, 'Expression')}<div class="labpick" style="margin-top:10px">${READY.map(r => `<button data-ready="${r[1]}">${r[0]}</button>`).join('')}</div><div data-view></div><h2>D-type flip-flop</h2><p class="muted">Change D, then pulse the clock. Q takes D’s value only when the clock rises.</p><div class="labpick"><button data-f="d"></button><button data-f="c"></button></div><div data-flip></div>`;
+  const view = host.querySelector('[data-view]');
+  const draw = () => {
+    logicText = box.value; const r = ask('logiclook', { text: logicText, on: logicOn });
+    if (r.error) { view.innerHTML = `<p class="muted" style="margin-top:12px">${r.error}.</p>`; return; }
+    logicOn = r.on; const open = [...view.querySelectorAll('details')].map(d => d.open), now = r.on.reduce((a, b) => a * 2 + +b, 0);
+    view.innerHTML = `<h2>Circuit</h2><div class="labpick">${r.vars.map((v, i) => `<button data-in="${i}" class="${r.on[i] ? 'on' : ''}" aria-pressed="${r.on[i]}">${v} = ${bits(r.on[i])}</button>`).join('')}<b class="q">Q = ${bits(r.q)}</b></div><div class="scroll">${r.circuit}</div>
+    <div class="split"><div><h2>Truth table</h2>${truth(r.vars, r.table.map(bits), now)}</div><div>${r.map ? `<h2>Karnaugh map</h2>${r.map}` : ''}</div></div>
+    <div class="card"><details${open[0] ? ' open' : ''}><summary><span>Show it simplified</span><b class="muted">›</b></summary><div class="ans"><p><b>Q = ${r.simple}</b></p>${r.groups.length > 1 ? `<p class="muted">The groups are ${r.groups.join(' and ')}.</p>` : ''}<p class="muted">${r.fewer < r.gates ? `That’s ${plural(r.fewer, 'gate')} in place of ${r.gates}.` : 'It doesn’t need fewer gates than yours.'}</p></div></details></div>`;
+  };
+  const box = logicKeys(host, draw);
+  const F = { d: 0, c: 0, q: 0, was: [] }, f = host.querySelector('[data-flip]');
+  const flip = () => {
+    F.was.push([F.d, F.c, F.q]); if (F.was.length > 16) F.was.shift();
+    host.querySelector('[data-f=d]').textContent = `D = ${F.d}`; host.querySelector('[data-f=c]').textContent = `Clock = ${F.c}`;
+    for (const k of ['d', 'c']) { const b = host.querySelector(`[data-f=${k}]`); b.classList.toggle('on', !!F[k]); b.ariaPressed = !!F[k]; }
+    const line = (i, y, c) => `<path d="M40 ${y - F.was[0][i] * 22}${F.was.map((w, n) => `V${y - w[i] * 22}H${40 + (n + 1) * 18}`).join('')}" fill="none" stroke="${c}" stroke-width="2.2"/>`;
+    f.innerHTML = `<svg class="gates" viewBox="0 0 340 120" style="max-width:520px" role="img" aria-label="Timing diagram. Q is ${F.q}">${[['D', 34, 0, 'var(--s0)'], ['Clock', 72, 1, 'var(--muted)'], ['Q', 110, 2, 'var(--good)']].map(([n, y, i, c]) => `<text x="0" y="${y - 6}" fill="var(--text)">${n}</text>${line(i, y, c)}`).join('')}</svg>`;
+  };
+  host.onclick = e => {
+    const { in: i, ready, f: k } = e.target.closest('button')?.dataset ?? {};
+    if (i != null) { logicOn[+i] = !logicOn[+i]; draw(); }
+    else if (ready) { box.value = ready; logicOn = []; draw(); }
+    else if (k) { F[k] ^= 1; if (k === 'c' && F.c) F.q = F.d; flip(); }
+  };
+  draw(); flip();
+}
+const LQ = { kind: 'table', level: 0 };
+function gateAsk(host) {
+  const KINDS = [['table', 'Truth tables'], ['circuit', 'Circuits'], ['simplify', 'Simplify'], ['map', 'Karnaugh maps']];
+  let Q, tries;
+  const fresh = () => {
+    Q = ask('logicask', LQ); tries = Q.key?.map(() => null);
+    host.innerHTML = `<div class="labpick" style="margin-top:12px">${KINDS.map(k => `<button data-kind2="${k[0]}" class="${k[0] === LQ.kind ? 'on' : ''}" aria-pressed="${k[0] === LQ.kind}">${k[1]}</button>`).join('')}</div><div class="labpick" style="margin-top:8px">${['Easy', 'Medium', 'Hard'].map((k, i) => `<button data-lev="${i}" class="${i === LQ.level ? 'on' : ''}" aria-pressed="${i === LQ.level}">${k}</button>`).join('')}</div>
+    <h2>${Q.say}</h2>${Q.text ? `<p class="expr">Q = ${Q.text}</p>` : ''}${Q.show ? `<div class="scroll">${Q.show}</div>` : ''}${LQ.kind === 'table' ? '<div data-tt></div>' : logicBox('', 'Your answer')}<div data-say role="status"></div><div class="labtake"><button class="btn" data-g="check">Check</button><button class="btn quiet" data-g="next">Another one</button></div>`;
+    if (LQ.kind === 'table') cells(); else logicKeys(host, () => {});
+  };
+  const cells = bad => host.querySelector('[data-tt]').innerHTML = truth(Q.vars, tries.map((t, i) => `<button data-cell="${i}" class="${bad?.[i] ? 'bad' : ''}" aria-label="Row ${i + 1}">${t == null ? '&nbsp;' : bits(t)}</button>`));
+  const tell = (good, head, text) => host.querySelector('[data-say]').innerHTML = `<div class="tb ${good ? 'key' : 'slip'}"><b>${head}</b><p>${text}</p></div>`;
+  host.onclick = e => {
+    const { kind2, lev, g, cell } = e.target.closest('button')?.dataset ?? {};
+    if (kind2) { LQ.kind = kind2; fresh(); } else if (lev) { LQ.level = +lev; fresh(); }
+    else if (cell) { tries[cell] = !tries[cell]; cells(); }
+    else if (g === 'next') fresh();
+    else if (g === 'check') {
+      if (LQ.kind === 'table') { if (tries.includes(null)) return toast('Fill in every row first'); const bad = tries.map((t, i) => t !== Q.key[i]), n = bad.filter(Boolean).length; cells(bad); return n ? tell(false, 'Not quite', `${plural(n, 'row')} ${n === 1 ? 'is' : 'are'} wrong. Check the ones marked.`) : tell(true, 'Correct', 'Every row is right.'); }
+      const box = host.querySelector('.lbox input'); if (!box.value.trim()) return toast('Write an answer first');
+      const r = ask('logicmark', { kind: LQ.kind, key: Q.key, vars: Q.vars, answer: box.value }); if (r.error) return toast(r.error);
+      tell(r.mark === 2, ['Not quite', 'Nearly', 'Correct'][r.mark], r.say + (r.mark < 2 ? ` <button class="linkish" data-g="show">Show an answer</button>` : '')); host.querySelector('[data-say]').best = Q.answer ?? r.best;
+    }
+    else if (g === 'show') { const s = host.querySelector('[data-say]'); tell(true, 'An answer', `Q = ${s.best}`); }
+  };
+  fresh();
+}
+
+// ---- The large data set: Pearson's file, from the owner's store or from Pearson
+let dataReady = false;
+async function dataFile() {
+  if (dataReady) return ask('ldsabout');
+  let b = await db.get('files', 'lds');
+  if (!b && native) { const r = await fetch('/local/paper/lds').catch(() => null); if (r?.ok) b = await r.arrayBuffer(); }
+  if (!b && get('storekey')) { b = await (await cloud('lds.xls', 'raw')).arrayBuffer(); }
+  if (!b) return null;
+  const u = new Uint8Array(b); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000));
+  const r = ask('ldsload', { file: btoa(s) }); if (r.error) { await db.del('files', 'lds'); throw Error(r.error); }
+  dataReady = true; if (!native) await db.put('files', 'lds', u).catch(() => {}); return r;
+}
+async function withData(host, then) {
+  host.innerHTML = '<p class="muted" style="margin-top:14px">Getting the data…</p>'; let a, why;
+  try { a = await dataFile(); } catch (e) { why = e instanceof TypeError ? 'You’re offline, and the data isn’t on this device yet.' : e.message + '.'; }
+  if (!host.isConnected) return;
+  if (a?.ready) return then(a);
+  host.innerHTML = `<div class="card" style="margin-top:14px"><p>${why ?? (native ? 'Pearson’s website didn’t send the data. Check you’re online, then try again.' : 'The data is Pearson’s, so it’s kept with your papers. Open Papers, connect with your key, and it appears here by itself.')}</p>${why || native ? '<button class="btn quiet" data-again>Try again</button>' : '<button class="btn quiet" data-tab="papers">Open Papers</button>'}</div>`;
+  const b = host.querySelector('[data-again]'); if (b) b.onclick = () => withData(host, then);
+}
+const DL = { kind: 'one', set: 0, other: 2, v: 0, w: 2, month: 0, how: 'simple', n: 10, seed: 1 };
+function dataLook(host) {
+  withData(host, a => {
+    const KINDS = [['one', 'One variable'], ['both', 'Compare two sets'], ['two', 'Correlation'], ['sample', 'Take a sample'], ['days', 'Every day']];
+    const pick = (k, label, list) => `<label class="pick">${label}<select class="entry" data-d="${k}">${list.map(([v, n]) => `<option value="${v}"${String(DL[k]) === String(v) ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`;
+    const facts = f => `<dl class="labout">${f.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+    const chart = (svg, h, x, y) => `<p class="labaxis">${y ?? ''}</p><svg class="labpic" viewBox="0 0 360 ${h}" role="img" aria-label="${y ? y + ' against ' : ''}${x}">${svg}</svg><p class="labaxis x">${x}</p>`;
+    const draw = () => {
+      const sets = a.sets.map((s, i) => [i, `${s.place} ${s.year}`]), vars = a.vars.map((v, i) => [i, v.name]).filter(([i]) => a.sets[DL.set].uk && (DL.kind !== 'both' || a.sets[DL.other].uk) || a.vars[i].abroad);
+      for (const k of ['v', 'w']) if (!vars.some(v => v[0] === DL[k])) DL[k] = vars[k === 'v' ? 0 : 1][0];
+      const r = ask('ldslook', DL), k = DL.kind;
+      host.innerHTML = `<div class="labpick" style="margin-top:12px">${KINDS.map(([v, n]) => `<button data-look="${v}" class="${v === k ? 'on' : ''}" aria-pressed="${v === k}">${n}</button>`).join('')}</div>
+      <div class="picks">${pick('set', k === 'both' ? 'First set' : 'Station and year', sets)}${k === 'both' ? pick('other', 'Second set', sets) : ''}${pick('v', k === 'two' ? 'Across' : 'Variable', vars)}${k === 'two' ? pick('w', 'Up', vars) : ''}${pick('month', 'Months', [[0, 'May to October'], ...['May', 'June', 'July', 'August', 'September', 'October'].map((m, i) => [i + 5, m])])}${k === 'sample' ? pick('how', 'Method', [['simple', 'Simple random'], ['systematic', 'Systematic'], ['stratified', 'Stratified by month'], ['opportunity', 'Opportunity']]) + pick('n', 'Sample size', [5, 10, 20, 30].map(n => [n, n])) : ''}</div>
+      ${r.error ? `<p class="muted">${r.error}</p>` : `<h2>${r.title}</h2>${r.svg ? chart(r.svg, r.h, r.x, r.y) : ''}${r.box ? chart(r.box, r.boxh, r.x) : ''}
+      ${r.pair ? `<div class="split">${r.pair.map(p => `<div><h3>${p.name}</h3>${facts(p.facts)}</div>`).join('')}</div>` : ''}${r.facts ? facts(r.facts) : ''}${r.say ? `<p class="${k === 'one' || k === 'days' ? 'muted' : ''}">${r.say}</p>` : ''}
+      ${k === 'sample' ? '<button class="btn quiet" data-newone>Take another sample</button>' : ''}${r.days ? `<div class="days">${r.days.map(d => `<div><small>${d[0]}</small><b>${d[1]}</b></div>`).join('')}</div>` : ''}${k === 'one' ? '<p class="muted">Quartiles are found from the list of values, and outliers are more than 1.5 × IQR beyond them.</p>' : ''}`}
+      <p class="muted small">Weather data: Met Office, © Crown Copyright, supplied by Pearson.</p>`;
+    };
+    host.onchange = e => { const k = e.target.dataset.d; if (!k) return; DL[k] = k === 'how' ? e.target.value : +e.target.value; const y = page.scrollTop; draw(); page.scrollTop = y; host.querySelector(`[data-d=${k}]`)?.focus({ preventScroll: true }); };
+    host.onclick = e => { const b = e.target.closest('button'); if (b?.dataset.look) { DL.kind = b.dataset.look; draw(); } else if (b?.hasAttribute('data-newone')) { DL.seed = Date.now() % 1e9; const y = page.scrollTop; draw(); page.scrollTop = y; } };
+    draw();
+  });
+}
+function dataAsk(host) {
+  withData(host, () => {
+    let Q, n = 0, right = 0, done;
+    const fresh = () => {
+      Q = ask('ldsask'); done = false;
+      host.innerHTML = `${n ? `<p class="muted" style="margin-top:12px">${right} right out of ${n}.</p>` : '<p class="muted" style="margin-top:12px">These use the real data. The calculator is at the top.</p>'}<div class="said" style="margin-top:8px">${Q.say}</div><form class="give"><label>Answer${Q.unit ? ` (${Q.unit})` : ''}<input class="entry" inputmode="text" autocomplete="off" autocorrect="off" enterkeyhint="done"></label><button class="btn">Check</button></form><div data-say role="status"></div><button class="btn quiet" data-next style="margin-top:10px">Another one</button>`;
+      host.querySelector('form').onsubmit = e => {
+        e.preventDefault(); const t = host.querySelector('input').value.replace('−', '-').replace(',', '.').trim(), f = t.match(/^(-?[\d.]+)\s*\/\s*([\d.]+)$/), x = f ? f[1] / f[2] : t === '' ? NaN : Number(t);
+        if (!Number.isFinite(x)) return toast('Type a number');
+        const ok = Math.abs(x - Q.key) <= Q.tol; if (!done) { n++; right += ok; done = true; }
+        host.querySelector('[data-say]').innerHTML = `<div class="tb ${ok ? 'key' : 'slip'}"><b>${ok ? 'Correct' : 'Not quite'}</b>${Q.why}</div>`;
+      };
+      host.querySelector('[data-next]').onclick = fresh;
+    };
+    host.onclick = null; host.onchange = null; fresh();
+  });
 }
 
 // ways to revise a topic: its chapter, its cards and its questions
@@ -1217,7 +1569,7 @@ async function more() {
   ${syncCard()}
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it." : "Progress is kept on this device."} You can also save a copy yourself.</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
   ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}
-  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="deleteall">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<button class="muted" data-act="screen" style="margin-top:8px;min-height:44px">Version 0.12.0a</button>`;
+  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="deleteall">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<button class="muted" data-act="screen" style="margin-top:8px;min-height:44px">Version 0.13.0a</button>`;
 }
 // Physics and Chemistry are third in every list, so what's kept by place in the list changes over with them
 async function setAlfie(on, drop) {
@@ -1296,6 +1648,9 @@ document.addEventListener('click', async e => {
   else if (d.doplan) doPlan(b);
   else if (d.wsub) { subject = +d.wsub; put('subject', subject); whys(); }
   else if (d.bsub) { bsub = +d.bsub; put('bsub', bsub); books(); }
+  else if (d.lab) lab(d.lab);
+  else if (d.guide) guide(d.guide, d.at ? +d.at : null, d.part ? +d.part : null);
+  else if (d.task) openTask(d.task);
   else if (d.chapter) openChapter(d.chapter, +(d.at ?? 0));
   else if (d.psub) { psub = +d.psub; put('psub', psub); papers(); }
   else if (d.paper) openPaper(d.paper);

@@ -1,0 +1,416 @@
+# rp.p1 | Stationary waves on a string | string
+## What it’s for
+You find out how the frequency of a stationary wave depends on the length, tension and mass per unit length of a string.
+KEY First harmonic: $f = \frac{1}{2l}\sqrt{\frac{T}{\mu}}$
+## Equipment
+- Signal generator and vibration generator
+- String or wire, a bridge, a pulley, and 100 g masses on a hanger
+- Metre ruler, and a balance to find the mass of the string
+## Method
+- Tie the string to the vibration generator. Run it over the bridge and pulley, and hang masses on the end. The tension is $T = mg$.
+- Weigh a measured length of the same string, and divide to find $\mu$ in kg m⁻¹.
+- Measure the length $l$ between the vibration generator and the bridge.
+- Raise the frequency from zero until the string vibrates in one large loop. This is the first harmonic.
+- Go slightly past it and come back, to find the frequency that gives the **greatest amplitude**. Repeat and take a mean.
+- Change **one** thing at a time: length at a fixed tension, then tension at a fixed length, then the type of string.
+## Results and graph
+| Change | Plot | Gradient
+| Length | $f$ against $\frac{1}{l}$ | $\frac{1}{2}\sqrt{\frac{T}{\mu}}$
+| Tension | $f$ against $\sqrt{T}$ | $\frac{1}{2l\sqrt{\mu}}$
+| String | $f$ against $\frac{1}{\sqrt{\mu}}$ | $\frac{\sqrt{T}}{2l}$
+All three should be straight lines through the origin.
+EX A string 0.80 m long with $\mu = 1.0 \times 10^{-3}$ kg m⁻¹ has a tension of 4.9 N. Find its first harmonic.
+> $f = \frac{1}{2 \times 0.80}\sqrt{\frac{4.9}{1.0 \times 10^{-3}}}$
+> $f = 0.625 \times 70 = 44$ Hz
+? sqrt(4.9/0.001)/1.6 = 43.75
+## Uncertainty and improvements
+- The hardest part is judging when the amplitude is greatest. A strobe light, or a paper rider that falls off at an antinode, helps.
+- Use an oscilloscope to measure the frequency if the generator’s dial isn’t accurate.
+- Use a longer string, so the percentage uncertainty in $l$ is smaller.
+- To measure a wavelength at a higher harmonic, measure across several loops. Each loop is **half** a wavelength.
+## Safety
+Wear eye protection, as a stretched wire can snap. Keep feet clear of the hanging masses, or put a soft box under them.
+## Exam questions
+TRY How do you know it’s the first harmonic? :: There’s one loop, with a node at each end and a single antinode in the middle. The length is half a wavelength.
+TRY The tension is made four times larger. What happens to the frequency? :: It doubles, because $f$ is proportional to $\sqrt{T}$.
+TRY Explain how the stationary wave forms. :: The wave reflects at the bridge and travels back. The two waves have the same frequency and similar amplitude, travel in opposite directions, and superpose. Nodes form where they always cancel, and antinodes where they reinforce.
+
+# rp.p2 | Interference: Young’s slits and the diffraction grating | slits grating
+## What it’s for
+You use interference to measure the wavelength of light in two ways, first with two slits and then with a diffraction grating.
+KEY Double slits: $w = \frac{\lambda D}{s}$. Grating: $d\sin\theta = n\lambda$.
+## Equipment
+- Laser, double slit of known separation, and a diffraction grating of known lines per mm
+- White screen, metre ruler or tape, and vernier callipers or a ruler with mm marks
+## Method: Young’s slits
+- Shine the laser through the slits onto a screen at least 1.5 m away, at right angles to the beam.
+- Measure $D$ from the **slits** to the screen.
+- Measure across many fringes, such as 10 gaps, and divide to get $w$.
+- Repeat for several values of $D$.
+## Method: grating
+- Put the grating at right angles to the beam, with the screen a measured distance $D$ away.
+- Measure the distance $h$ from the central spot to each order. Better still, measure between the two spots on either side and halve it.
+- Find each angle from $\tan\theta = \frac{h}{D}$.
+- Work out $d$ from the lines per mm: $d = \frac{1 \times 10^{-3}}{N}$ metres for $N$ lines per mm.
+## Results and graph
+| Part | Plot | Gradient
+| Young’s slits | $w$ against $D$ | $\frac{\lambda}{s}$
+| Grating | $\sin\theta$ against $n$ | $\frac{\lambda}{d}$
+EX Ten fringe gaps measure 32 mm across with $D = 2.0$ m and $s = 0.40$ mm. Find the wavelength.
+> $w = 3.2$ mm
+> $\lambda = \frac{ws}{D} = \frac{3.2 \times 10^{-3} \times 0.40 \times 10^{-3}}{2.0} = 6.4 \times 10^{-7}$ m
+? 3.2e-3*0.4e-3/2 = 6.4e-7
+EX A 300 lines per mm grating gives its second order at 22.4°. Find the wavelength.
+> $d = \frac{1 \times 10^{-3}}{300} = 3.33 \times 10^{-6}$ m
+> $\lambda = \frac{d\sin\theta}{n} = \frac{3.33 \times 10^{-6} \times \sin 22.4°}{2} = 6.35 \times 10^{-7}$ m
+? 1e-3/300*sin(22.4*pi/180)/2 = 6.351e-7
+## Uncertainty and improvements
+- Fringes are narrow and blurred, so $w$ has the largest percentage uncertainty. Use a bigger $D$ and more fringes.
+- Making $D$ bigger also makes the fringes dimmer, so darken the room a little.
+- A grating is more accurate than two slits, because its spots are sharp, bright and far apart.
+SLIP $\sin\theta$ isn’t $\frac{h}{D}$ unless the angle is very small. Use $\tan$ to find the angle.
+## Safety
+- Never look along the beam, and don’t point it at anyone.
+- Remove shiny objects that could reflect it, and stand behind the laser.
+- Put up a warning sign, and switch it off when it isn’t in use.
+## Exam questions
+TRY Why is a laser better than a lamp here? :: It’s monochromatic and coherent, so the fringes are clear. A lamp needs a filter and a single slit first.
+TRY What changes if a green laser replaces a red one? :: Green has a shorter wavelength, so the fringes are closer together and the grating’s orders are at smaller angles. There may also be more orders.
+TRY How would you check that the grating is at right angles to the beam? :: Compare the distances to the first order on each side. They should be equal.
+
+# rp.p3 | Finding g by free fall | freefall
+## What it’s for
+You measure the acceleration due to gravity by timing something that falls from rest.
+KEY From $s = ut + \frac{1}{2}at^2$ with $u = 0$: $h = \frac{1}{2}gt^2$
+## Equipment
+- Electromagnet, steel ball, trapdoor and electronic timer, **or** two light gates and a data logger with a card or ball
+- Clamp stand, metre ruler, and a set square or plumb line
+## Method: electromagnet and trapdoor
+- Hang the ball from the electromagnet, directly above the trapdoor.
+- Measure $h$ from the **bottom** of the ball to the trapdoor.
+- Switch the electromagnet off. This releases the ball and starts the timer together, and hitting the trapdoor stops it.
+- Repeat three times and take a mean. Then change the height, for at least six heights.
+## Method: light gates
+- Drop the object through two gates a distance $h$ apart. The first gate is always the same distance below the release point, so the speed $u$ there is always the same.
+- Record the time $t$ between the gates for different $h$.
+- Divide $h = ut + \frac{1}{2}gt^2$ by $t$: $\frac{h}{t} = u + \frac{1}{2}gt$. Plot $\frac{h}{t}$ against $t$. The gradient is $\frac{g}{2}$ and the intercept is $u$.
+## Results and graph
+Plot $h$ against $t^2$. It should be a straight line through the origin with gradient $\frac{g}{2}$.
+EX The gradient of $h$ against $t^2$ is 4.86 m s⁻². Find $g$ and its percentage difference from 9.81 m s⁻².
+> $g = 2 \times 4.86 = 9.72$ m s⁻²
+> $\frac{9.81 - 9.72}{9.81} \times 100 = 0.92\%$
+? (9.81-9.72)/9.81*100 = 0.917
+## Uncertainty and improvements
+- The electromagnet can stay slightly magnetised, so the ball leaves late. This is **systematic**: every time is too long. Use a smaller current that only just holds the ball.
+- Use a small, dense ball, so air resistance hardly matters.
+- Use larger heights, as the percentage uncertainty in both $h$ and $t$ is then smaller.
+- The uncertainty in $t$ counts **twice**, because it’s squared.
+## Safety
+Put a tray of sand or something soft underneath to catch the ball, and clamp the stand to the bench.
+## Exam questions
+TRY Why is timing by hand with a stopwatch unsuitable? :: A 1 m fall takes only about 0.45 s, while reaction time is about 0.2 s, so the percentage uncertainty would be huge.
+TRY The line has a small positive intercept on the $t^2$ axis. What does it suggest? :: There’s a delay between the timer starting and the ball being released. The gradient is then the better way to find $g$, not a single reading.
+TRY Why use a graph and not just one height? :: The line averages all the readings, shows up anomalies, and its gradient isn’t affected by a constant error in $h$.
+
+# rp.p4 | The Young modulus | young
+## What it’s for
+You find the Young modulus of a metal by stretching a long, thin wire and measuring its extension.
+KEY $E = \frac{\text{stress}}{\text{strain}} = \frac{FL}{A\Delta L}$
+## Equipment
+- Two long wires of the same metal hanging side by side from one support (Searle’s apparatus), or one long wire along a bench over a pulley
+- Micrometer, tape measure, masses, and a vernier scale or a marker with a ruler
+## Method
+- Measure the diameter with a **micrometer** in at least three places, and in two directions at right angles. Check it for a zero error. Find the area from $A = \frac{\pi d^2}{4}$.
+- Hang a small load on each wire to pull it straight.
+- Measure the original length $L$ from the support to the marker.
+- Add equal masses to the test wire, one at a time. Read the extension from the vernier each time.
+- Take the masses off again, one at a time, and read it again. If the readings match, the wire hasn’t passed its elastic limit.
+## Results and graph
+Plot force against extension. The straight part has gradient $\frac{EA}{L}$, so $E = \text{gradient} \times \frac{L}{A}$. A graph of stress against strain has gradient $E$.
+EX A wire is 2.00 m long with a diameter of 0.50 mm. The gradient of force against extension is $2.0 \times 10^4$ N m⁻¹. Find $E$.
+> $A = \frac{\pi \times (0.50 \times 10^{-3})^2}{4} = 1.96 \times 10^{-7}$ m²
+> $E = 2.0 \times 10^4 \times \frac{2.00}{1.96 \times 10^{-7}} = 2.0 \times 10^{11}$ Pa
+? 2e4*2/(pi*(0.5e-3)^2/4) = 2.037e11
+## Uncertainty and improvements
+| Quantity | Reading | Typical percentage uncertainty
+| Length | 2.000 ± 0.002 m | 0.1%
+| Diameter | 0.50 ± 0.01 mm | 2%, which counts twice: 4%
+| Extension | 2.0 ± 0.1 mm | 5%
+- A **longer** and **thinner** wire gives a bigger extension for the same load.
+- The second wire cancels out sagging of the support and changes in temperature.
+## Safety
+Wear eye protection, as a snapping wire whips back. Put a box of sand under the masses, and keep feet clear.
+## Exam questions
+TRY Why measure the diameter in several places? :: The wire may not be perfectly round or even. A mean reduces the random error, which matters because the diameter is squared.
+TRY How can you tell that the wire has passed its elastic limit? :: It doesn’t go back to its original length when the load is taken off, so the unloading readings are larger.
+TRY Someone uses the radius by mistake in place of the diameter in $\frac{\pi d^2}{4}$. What happens to their value of $E$? :: The area is four times too small, so $E$ is four times too large.
+
+# rp.p5 | Resistivity of a wire | resistivity
+## What it’s for
+You find the resistivity of a metal from the way a wire’s resistance changes with its length.
+KEY $R = \frac{\rho L}{A}$, so $\rho = \frac{RA}{L}$
+## Equipment
+- About 1 m of constantan or nichrome wire taped to a metre ruler
+- Micrometer, two crocodile clips, and leads
+- Ammeter and voltmeter with a low-voltage supply, or an ohmmeter
+## Method
+- Measure the diameter with a micrometer in several places and directions, then find the mean and the area.
+- Fix one clip at zero. Put the other at 10 cm and record $V$ and $I$ (or $R$).
+- Repeat every 10 cm up to 1 m. Keep the current small, and switch off between readings.
+- Repeat it all and take means.
+## Results and graph
+Plot $R$ against $L$. It should be a straight line through the origin with gradient $\frac{\rho}{A}$, so $\rho = \text{gradient} \times A$.
+EX The gradient is 7.9 Ω m⁻¹ for a wire of diameter 0.28 mm. Find the resistivity.
+> $A = \frac{\pi \times (0.28 \times 10^{-3})^2}{4} = 6.16 \times 10^{-8}$ m²
+> $\rho = 7.9 \times 6.16 \times 10^{-8} = 4.9 \times 10^{-7}$ Ω m
+? 7.9*pi*(0.28e-3)^2/4 = 4.864e-7
+## Uncertainty and improvements
+- **Heating** raises the resistance, so use a low current and switch off between readings. Constantan’s resistivity hardly changes with temperature.
+- A **contact resistance** at the clips adds the same amount to every reading. It moves the line up but doesn’t change its gradient, which is why a graph beats a single reading.
+- Pull the wire straight without kinks, so that the length is right.
+- The diameter has the largest percentage uncertainty, and it’s doubled.
+## Safety
+Short lengths have a low resistance, so the current can be large and the wire can get hot. Don’t go below about 10 cm.
+## Exam questions
+TRY The line crosses the resistance axis above zero. Explain. :: There’s contact resistance at the clips or resistance in the leads, or a zero error in the length. The gradient still gives the right resistivity.
+TRY Why use constantan and not copper? :: Copper’s resistivity is about 30 times smaller, so the resistance of 1 m would be too small to measure well. Constantan’s also stays nearly constant as it warms.
+TRY The wire is swapped for one with twice the diameter. What happens to the gradient? :: The area is four times as big, so the gradient is a quarter of what it was. The resistivity is the same.
+
+# rp.p6 | Emf and internal resistance | emf
+## What it’s for
+You find the emf and the internal resistance of a cell from the way its terminal pd falls as the current rises.
+KEY $\varepsilon = V + Ir$, so $V = -rI + \varepsilon$
+## Equipment
+- A cell, a variable resistor (or a set of resistors), an ammeter, a voltmeter and a switch
+## Method
+- Connect the cell, ammeter, variable resistor and switch in series.
+- Connect the voltmeter **across the cell**.
+- Record the voltmeter reading with the switch open. This is close to the emf, as almost no current flows.
+- Close the switch, record $V$ and $I$, and open it again straight away.
+- Change the resistance and repeat for at least seven currents, over as wide a range as you can.
+## Results and graph
+Plot $V$ on the vertical axis against $I$. The **intercept** is $\varepsilon$ and the **gradient** is $-r$.
+EX A line goes through (0.20 A, 1.38 V) and (1.00 A, 0.90 V). Find $r$ and $\varepsilon$.
+> Gradient $= \frac{0.90 - 1.38}{1.00 - 0.20} = -0.60$, so $r = 0.60$ Ω
+> $\varepsilon = V + Ir = 1.38 + 0.20 \times 0.60 = 1.50$ V
+? 1.38+0.2*0.6 = 1.5
+## Uncertainty and improvements
+- A large current runs the cell down and heats it, changing $\varepsilon$ and $r$. **Open the switch between readings.**
+- Use a fairly new cell, and check at the end that the first reading is still the same.
+- If the graph’s voltage axis doesn’t start at zero, the points spread out better. You can still read the intercept where $I = 0$.
+- Put a fixed resistor in series, so you can’t short-circuit the cell by accident.
+## Safety
+Don’t short-circuit a cell, and don’t use rechargeable cells. Their internal resistance is so low that the current could melt the leads.
+## Exam questions
+TRY Why does the terminal pd fall as the current rises? :: More volts are lost across the internal resistance, as the lost volts are $Ir$. Less is left for the rest of the circuit.
+TRY Two of the same cell are joined in series. What happens to the graph? :: Both the emf and the internal resistance double, so the intercept and the size of the gradient both double.
+TRY Why is a high-resistance voltmeter needed? :: It should draw almost no current. Otherwise the reading with the switch open would be below the emf.
+
+# rp.p7 | Simple harmonic motion: the pendulum and the spring | pendulum spring
+## What it’s for
+You check the formulas for the period of a pendulum and a mass on a spring, and use them to find $g$ and the spring constant $k$.
+KEY Pendulum: $T = 2\pi\sqrt{\frac{l}{g}}$. Spring: $T = 2\pi\sqrt{\frac{m}{k}}$.
+## Equipment
+- Small dense bob, thread, and two blocks of wood to clamp it
+- Spring, 100 g masses and a hanger
+- Clamp stand, ruler, stopwatch, and a pin or card as a **fiducial marker**
+## Method: pendulum
+- Clamp the thread between the blocks, so that it swings from one sharp point.
+- Measure $l$ from the clamp to the **centre** of the bob.
+- Put the marker at the middle of the swing. Pull the bob aside by less than 10° and let go.
+- Let a few swings go by, then time 20 whole swings as it passes the marker. Divide by 20. Repeat and take a mean.
+- Repeat for at least six lengths.
+## Method: spring
+- Hang a mass from the spring, pull it down a little and let go, so that it moves only up and down.
+- Time 20 oscillations using a marker at the equilibrium position. Repeat for at least six masses.
+## Results and graph
+| Part | Plot | Gradient
+| Pendulum | $T^2$ against $l$ | $\frac{4\pi^2}{g}$
+| Spring | $T^2$ against $m$ | $\frac{4\pi^2}{k}$
+EX $T^2$ against $m$ has a gradient of 1.58 s² kg⁻¹. Find $k$.
+> $k = \frac{4\pi^2}{1.58} = 25$ N m⁻¹
+? 4*pi^2/1.58 = 24.99
+## Uncertainty and improvements
+- Reaction time matters less when it’s shared across 20 swings.
+- The marker goes at the centre, where the bob is **fastest**, so the moment it passes is clearest.
+- A light gate and data logger remove the reaction time completely.
+- The spring has mass of its own, which gives the spring graph a small positive intercept. The gradient isn’t affected.
+EX 20 swings take 31.4 s, and the uncertainty in the timing is 0.2 s. Find $T$ and its percentage uncertainty.
+> $T = \frac{31.4}{20} = 1.57$ s
+> $\frac{0.2}{31.4} \times 100 = 0.64\%$, and $T^2$ has twice this: 1.3%
+? 0.2/31.4*100 = 0.637
+## Safety
+Clamp the stand to the bench so it can’t topple. Don’t overload the spring, and wear eye protection.
+## Exam questions
+TRY Why must the angle be small? :: The restoring force is proportional to $\sin\theta$. Only for small angles is $\sin\theta \approx \theta$, which makes the motion simple harmonic.
+TRY How do you show that the period doesn’t depend on the amplitude? :: Time the swings for several different small amplitudes with everything else the same. The periods should agree within their uncertainty.
+TRY The length is measured to the top of the bob by mistake. How does this change the graph? :: Every length is too short by the same amount, so the line moves sideways and misses the origin. The gradient, and so $g$, is still right.
+
+# rp.p8 | Boyle’s law and Charles’s law | boyle charles
+## What it’s for
+You see how the volume of a fixed mass of gas changes with pressure at constant temperature, and with temperature at constant pressure. The second part gives a value for absolute zero.
+KEY Boyle: $pV = \text{constant}$. Charles: $\frac{V}{T} = \text{constant}$, with $T$ in kelvin.
+## Equipment
+- Boyle: a sealed tube of air above oil, joined to a pump and pressure gauge, or a syringe with masses hung from it
+- Charles: a thin capillary tube, sealed at one end, with air trapped under a drop of concentrated sulfuric acid; a ruler, thermometer, beaker and kettle
+## Method: Boyle’s law
+- Raise the pressure with the pump. Wait for the oil to stop moving and the gas to cool back to room temperature.
+- Record the pressure and the volume.
+- Release the pressure in steps, waiting each time.
+- If you use a syringe with masses, the pressure is atmospheric pressure plus or minus $\frac{F}{A}$.
+## Method: Charles’s law
+- Fix the capillary tube to the ruler with its open end at the top, and stand it in hot water with the thermometer.
+- As the water cools, stir it. Record the length of the trapped air every 5 °C.
+- The tube is the same width all along, so length stands for volume. The open end keeps the pressure constant.
+## Results and graph
+| Law | Plot | Expect
+| Boyle | $p$ against $\frac{1}{V}$ | Straight line through the origin, gradient $nRT$
+| Charles | Length against temperature in °C | Straight line that reaches zero at −273 °C
+EX The air is 150 mm long at 0 °C and 194 mm at 80 °C. Estimate absolute zero.
+> Gradient $= \frac{194 - 150}{80} = 0.55$ mm °C⁻¹
+> $\theta = -\frac{150}{0.55} = -273$ °C
+? -150/((194-150)/80) = -272.7
+## Uncertainty and improvements
+- Changing the pressure quickly heats or cools the gas. Do it slowly, and wait.
+- Stir the water, and put the thermometer level with the trapped air.
+- The line is carried back a very long way to reach absolute zero, so a small error in gradient makes a big difference. Use the widest temperature range you can, down to 0 °C with ice.
+- For Boyle’s law, use small volumes too, as they give the largest $\frac{1}{V}$.
+## Safety
+- Wear eye protection. The acid is corrosive, and the glass is thin.
+- Use a safety screen for the high-pressure tube, and take care with hot water.
+## Exam questions
+TRY Why use sulfuric acid to trap the air? :: It absorbs water vapour, so the trapped air stays dry. Water vapour wouldn’t follow the gas laws.
+TRY How can you check Boyle’s law without a graph? :: Multiply $p$ by $V$ for each reading. The answers should be the same, within the uncertainty.
+TRY What must stay constant in each part? :: The mass of gas in both. For Boyle’s law, the temperature as well. For Charles’s law, the pressure.
+
+# rp.p9 | Charging and discharging a capacitor | capacitor
+## What it’s for
+You record how the pd across a capacitor changes as it charges and discharges, and find the time constant and the capacitance.
+KEY Discharging: $V = V_0 e^{-t/RC}$. Charging: $V = V_0(1 - e^{-t/RC})$.
+## Equipment
+- Capacitor (such as 470 µF) and a large resistor (such as 100 kΩ), giving a time constant of about 47 s
+- Battery, two-way switch, voltmeter, and a stopwatch or data logger
+## Method
+- Connect the two-way switch so that one side charges the capacitor from the battery through the resistor. The other side discharges it through the same resistor.
+- Connect the voltmeter across the capacitor.
+- Charge it fully. Flick the switch and start the stopwatch together.
+- Record $V$ every 5 s at first, then less often, for about three time constants.
+- Repeat, then do the same for charging.
+## Results and graph
+Taking logs: $\ln V = \ln V_0 - \frac{t}{RC}$. Plot $\ln V$ against $t$. The gradient is $-\frac{1}{RC}$ and the intercept is $\ln V_0$.
+On a graph of $V$ against $t$, the time constant is when $V$ has fallen to 37% of its starting value.
+EX $\ln V$ against $t$ has a gradient of −0.0200 s⁻¹, and $R = 100$ kΩ. Find $C$.
+> $RC = \frac{1}{0.0200} = 50.0$ s
+> $C = \frac{50.0}{100 \times 10^3} = 5.0 \times 10^{-4}$ F, or 500 µF
+? 1/0.02/1e5 = 5e-4
+EX The pd halves in 34.7 s. Find the time constant.
+> $T_{1/2} = 0.69RC$, so $RC = \frac{34.7}{0.69} = 50$ s
+? 34.7/0.693 = 50.07
+## Uncertainty and improvements
+- Reading a changing voltmeter and a stopwatch at once is hard. Film them both, or use a **data logger**.
+- The voltmeter needs a very high resistance. Otherwise the capacitor also discharges through it, and the time constant comes out too small.
+- Real electrolytic capacitors can be 20% away from their marked value.
+- Late readings have a large percentage uncertainty, so $\ln V$ is scattered there. Trust the earlier points more.
+## Safety
+Connect an electrolytic capacitor the **right way round**, and don’t go above its marked voltage, or it can burst. Discharge it before you touch it.
+## Exam questions
+TRY Why does the current fall as the capacitor charges? :: Its pd rises, so less is left across the resistor, and $I = \frac{V}{R}$.
+TRY Why plot $\ln V$? :: It turns an exponential curve into a straight line. That shows clearly that the decay is exponential, and the gradient uses all of the points.
+TRY About how long does it take to discharge fully? :: About five time constants. Less than 1% is left by then.
+
+# rp.p10 | The force on a wire in a magnetic field | balance
+## What it’s for
+You check that the force on a wire depends on the current, the length and the flux density, and find the flux density between two magnets.
+KEY $F = BIl$ when the wire is at right angles to the field
+## Equipment
+- Top-pan balance reading to 0.01 g
+- Two flat magnets on a steel yoke, with opposite poles facing
+- Stiff copper wire held by clamps, a variable dc supply and an ammeter
+## Method
+- Stand the magnets on the balance. Clamp the wire so that it passes between them, at right angles to the field and **not touching**.
+- Set the balance to zero with no current.
+- Switch on. Record the balance reading and the current, for at least six currents.
+- Turn each reading into a force: $F = mg$, with $m$ in kg.
+- To change $l$, put more pairs of magnets side by side. To change $B$, use different magnets.
+## Results and graph
+Plot $F$ against $I$. It should be a straight line through the origin with gradient $Bl$, so $B = \frac{\text{gradient}}{l}$.
+EX A 5.0 cm length carries 3.0 A, and the balance reading changes by 1.22 g. Find $B$.
+> $F = 1.22 \times 10^{-3} \times 9.81 = 1.20 \times 10^{-2}$ N
+> $B = \frac{F}{Il} = \frac{1.20 \times 10^{-2}}{3.0 \times 0.050} = 0.080$ T
+? 1.22e-3*9.81/(3*0.05) = 0.0798
+## Uncertainty and improvements
+- The field spreads out past the ends of the magnets, so the real length in the field isn’t exact. This is often the main uncertainty.
+- Reverse the current and repeat. The reading changes by the same amount the other way, and averaging the two cancels a zero error.
+- Keep other magnets and steel objects away, and shield the balance from draughts.
+## Safety
+The wire gets hot at high currents, so switch off between readings. Keep magnets away from phones, bank cards and pacemakers.
+## Exam questions
+TRY Why does the balance reading change when the wire isn’t on it? :: The field pushes on the wire. By Newton’s third law the wire pushes back on the magnets equally hard, in the opposite direction, and the balance is under the magnets.
+TRY How do you work out which way the force acts? :: Use Fleming’s left-hand rule: first finger for the field, second finger for conventional current, and thumb for the force on the wire. The force on the magnets is the opposite way.
+TRY The wire is turned until it’s along the field. What does the balance read? :: Zero, as there’s no force when the current is parallel to the field.
+
+# rp.p11 | Flux linkage with a search coil | search
+## What it’s for
+You see how the flux linkage through a small coil depends on the angle between the coil and a magnetic field.
+KEY $N\Phi = BAN\cos\theta$, where $\theta$ is between the field and the **normal** to the coil
+## Equipment
+- A large flat coil or solenoid connected to an ac supply, which makes the field
+- A search coil with many turns, a protractor, and an oscilloscope
+## Method
+- Put the search coil in the middle of the field coil, with its face at right angles to the field ($\theta = 0$).
+- Connect it to the oscilloscope with the time base **off**, so the trace is a vertical line.
+- Measure the whole length of the line. Halve it, then multiply by the volts per division, to find the peak emf.
+- Turn the search coil by 10° at a time up to 90°, and record the peak emf each time.
+- Keep the current and frequency of the supply constant. An ammeter in the field coil’s circuit lets you check.
+## Results and graph
+The peak emf is $\varepsilon_0 = 2\pi f B_0 A N \cos\theta$. Plot peak emf against $\cos\theta$. It should be a straight line through the origin, showing that flux linkage is proportional to $\cos\theta$.
+EX A 2000-turn coil of area 2.0 cm² is face on to a 50 Hz field. The peak emf is 0.63 V. Find the peak flux density.
+> $B_0 = \frac{\varepsilon_0}{2\pi fAN} = \frac{0.63}{2\pi \times 50 \times 2.0 \times 10^{-4} \times 2000}$
+> $B_0 = 5.0 \times 10^{-3}$ T
+? 0.63/(2*pi*50*2e-4*2000) = 5.013e-3
+## Uncertainty and improvements
+- The angle is hard to measure on a small coil. Fix it to a stand with a large protractor.
+- Measure from peak to peak and halve it, as the whole line is longer than half of it.
+- Change the volts per division so that the trace fills most of the screen.
+- Keep the search coil in the same place as it turns, since the field isn’t the same everywhere.
+## Safety
+Use a low-voltage ac supply, and don’t leave the field coil on for long, as it warms up.
+## Exam questions
+TRY Why is an alternating current needed? :: By Faraday’s law, an emf is only induced when the flux linkage changes. A steady current makes a steady field, which would give no emf in a coil that isn’t moving.
+TRY What is the emf at 90°, and why? :: Zero. The coil’s face is parallel to the field, so no flux passes through it at any moment.
+TRY The frequency is doubled with the same current. What happens to the peak emf? :: It doubles, because the flux changes twice as fast.
+
+# rp.p12 | The inverse-square law for gamma radiation | gamma
+## What it’s for
+You show that gamma radiation from a small source gets weaker with the square of the distance.
+KEY $I = \frac{k}{x^2}$
+## Equipment
+- Sealed gamma source, such as cobalt-60, in a holder
+- Geiger–Müller tube with a counter, a stopwatch and a metre ruler
+- Long-handled tongs
+## Method
+- With the source still in its lead box, far away, measure the **background** count for at least 5 minutes. Find the rate per second.
+- Put the source in its holder, pointing at the tube.
+- Measure the distance $d$ between the front of the holder and the front of the tube. Start at about 10 cm.
+- Count for long enough to get several hundred counts, and find the count rate. Repeat and take a mean.
+- Move the tube back in steps to about 60 cm, counting for longer as the rate falls.
+- Put the source away as soon as you’ve finished.
+## Results and graph
+Take the background off each rate, to get the corrected rate $C$. The source is a small distance $e$ inside its holder, and the rays are detected a little inside the tube. The true distance is $d + e$, so:
+$$\frac{1}{\sqrt{C}} = \frac{1}{\sqrt{k}}(d + e)$$
+Plot $\frac{1}{\sqrt{C}}$ against $d$. A straight line shows the inverse-square law, and where it crosses the distance axis gives $-e$.
+EX The corrected rate is 48 s⁻¹ at a true distance of 0.10 m. Find it at 0.40 m.
+> Four times the distance gives $\frac{1}{4^2}$ of the rate: $\frac{48}{16} = 3.0$ s⁻¹
+? 48/16 = 3
+## Uncertainty and improvements
+- Decay is random. The uncertainty in a count $N$ is about $\sqrt{N}$, so 100 counts has 10%, but 10 000 has only 1%. **Count for longer.**
+- At high rates the tube misses some counts, because it needs a moment to recover after each one. This is its **dead time**. Don’t start too close.
+- Cobalt-60 also emits beta particles. A thin sheet of aluminium in front of the source stops them.
+## Safety
+- Use tongs, and never point the source at anyone.
+- Stay as far away as you can, for as short a time as you can.
+- Keep it in its lead-lined box when it isn’t being used, and wash your hands afterwards.
+## Exam questions
+TRY Why must the background be taken off first? :: It’s there wherever the tube is, so it doesn’t follow the inverse-square law. Without correcting for it, the graph would curve at large distances.
+TRY Why doesn’t beta radiation follow this law in air? :: Air absorbs beta particles, so the count falls faster than the spreading out alone would give.
+TRY Two readings of the same count differ. Is something wrong? :: Not necessarily. Radioactive decay is random, so repeated counts naturally vary.

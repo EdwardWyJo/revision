@@ -116,6 +116,7 @@ pub fn merge(mine: &State, theirs: &State, base: Option<&State>) -> State {
         cards: map(&own(mine), &own(theirs), base.map(own).as_ref(), |m, t| if base.is_some() { m.clone() } else { t.clone() }).into_values().collect(),
         dates: map(&mine.dates, &theirs.dates, base.map(|b| &b.dates), |m, t| if base.is_some() { *m } else { *t }),
         marks: map(&mine.marks, &theirs.marks, base.map(|b| &b.marks), |m, _| *m),
+        tasks: mine.tasks.union(&theirs.tasks).cloned().collect(),
         why: map(&mine.why, &theirs.why, base.map(|b| &b.why), |m, t| if (m.day, text(m)) >= (t.day, text(t)) { m.clone() } else { t.clone() }),
         plan: plan(mine, theirs, base),
         settings,
@@ -145,6 +146,12 @@ mod tests {
         theirs.plan = Some(Planned { day: d(2), tasks: vec![] });
         assert_eq!(merge(&mine, &theirs, Some(&base)).plan.unwrap().day, d(2));
         assert_eq!(merge(&base, &mine, Some(&mine)).plan, base.plan);
+    }
+
+    #[test]
+    fn finished_tasks_join() {
+        let with = |k: &str| State { tasks: [k.to_string()].into(), ..State::default() };
+        assert_eq!(merge(&with("a"), &with("b"), None).tasks.len(), 2);
     }
 
     #[test]

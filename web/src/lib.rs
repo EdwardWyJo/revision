@@ -43,6 +43,9 @@ mod tex;
 mod textbook;
 
 mod extras;
+mod code;
+mod data;
+mod lab;
 mod plan;
 use calc::apps::{Calc, KEYS, Row};
 use calc::edit::{Editor, Kind};
@@ -315,6 +318,14 @@ impl App {
                 plan::tick(&mut self.st, text(r, "kind"), text(r, "of"), index(r, "subject"), r["on"] == true);
                 json!({})
             }
+            "labs" => lab::list(),
+            "lab" => lab::open(text(r, "id")),
+            "labframe" => lab::frame(text(r, "id"), &r["v"], r["t"].as_f64().unwrap_or(0.0)),
+            "labread" => {
+                let seed = self.next_seed();
+                lab::reading(text(r, "id"), &r["v"], r["t"].as_f64().unwrap_or(0.0), seed)
+            }
+            "labgraph" => lab::graph(text(r, "id"), &r["v"], &r["rows"]),
             "whys" => plan::reasons(&self.st, subject(r).unwrap_or(Subject::Maths), self.today),
             // the reasons given so far for the parts of one question or paper
             "whyof" => json!(self.st.why.range(text(r, "key").to_string()..).take_while(|(k, _)| k.starts_with(text(r, "key"))).map(|(k, w)| (k.clone(), w.reason.clone())).collect::<BTreeMap<_, _>>()),
@@ -523,7 +534,36 @@ impl App {
             "book" => book(index(r, "subject")),
             "chapters" => json!(textbook::chapters().iter().filter_map(|c| syllabus::topic(c.topic).filter(|t| t.subject.studied()).map(|t| json!({"id": t.id, "name": t.name, "covers": t.covers, "subject": t.subject.slot(), "paper": syllabus::paper(t.papers[0]).map(|p| p.name), "sections": c.sections.iter().map(|s| s.name).collect::<Vec<_>>()}))).collect::<Vec<_>>()),
             "chapter" => textbook::chapter(text(r, "id")).map_or(Value::Null, |c| json!({"id": c.topic, "name": syllabus::topic(c.topic).map(|t| t.name), "sections": c.sections.iter().map(|s| json!({"name": s.name, "html": textbook::html(s)})).collect::<Vec<_>>()})),
-            "find" => json!(textbook::find(text(r, "text")).iter().filter_map(|(id, n, line)| { let c = textbook::chapter(id)?; let t = syllabus::topic(id)?; Some(json!({"id": id, "at": n, "chapter": t.name, "subject": t.subject.slot(), "name": c.sections[*n].name, "line": line})) }).collect::<Vec<_>>()),
+            "find" => json!(textbook::find(text(r, "text")).iter().filter_map(|(id, n, line)| {
+                if let Some(g) = textbook::guide(id) { return Some(json!({"id": id, "at": n, "chapter": if g.number() > 0 { format!("{}: {}", g.place(), g.name) } else { g.name.into() }, "subject": g.slot(), "name": g.sections[*n].name, "line": line, "guide": true})) }
+                let c = textbook::chapter(id)?; let t = syllabus::topic(id)?; Some(json!({"id": id, "at": n, "chapter": t.name, "subject": t.subject.slot(), "name": c.sections[*n].name, "line": line})) }).collect::<Vec<_>>()),
+            "guides" => json!(textbook::guides().iter().map(|g| json!({"id": g.id, "name": g.name, "subject": g.slot(), "number": g.number(), "labs": g.labs})).collect::<Vec<_>>()),
+            "guide" => textbook::guide(text(r, "id")).map_or(Value::Null, |g| json!({"id": g.id, "name": g.name, "subject": g.slot(), "number": g.number(), "place": g.place(), "labs": g.labs.iter().filter_map(|l| lab::find(l)).map(|l| json!({"id": l.id, "name": l.name})).collect::<Vec<_>>(), "sections": g.sections.iter().map(|s| json!({"name": s.name, "html": textbook::html(s)})).collect::<Vec<_>>()})),
+            "ldsload" => data::load(text(r, "file")),
+            "ldsabout" => data::about(),
+            "ldslook" => data::look(r),
+            "ldsask" => { let q = data::ask(self.next_seed()); if q["say"].is_string() { json!({"say": html::rich(q["say"].as_str().unwrap_or("")), "why": html::rich(q["why"].as_str().unwrap_or("")), "key": q["key"], "tol": q["tol"], "unit": q["unit"]}) } else { q } }
+            "tasks" => code::tasks::list(text(r, "lang"), &|id| self.st.tasks.contains(id)),
+            "task" => code::tasks::open(text(r, "id")),
+            "taskcheck" => {
+                let c = code::tasks::check(text(r, "id"), text(r, "src"));
+                if c["ok"] == true { self.st.tasks.insert(text(r, "id").to_string()); }
+                c
+            }
+            "erlrun" => {
+                let i: Vec<String> = serde_json::from_value(r["in"].clone()).unwrap_or_default();
+                let o = code::erl::run(text(r, "src"), &i, r["seed"].as_u64().unwrap_or(1));
+                json!({"out": o.lines, "asks": o.asks, "bad": o.bad.map(|b| json!({"line": b.line, "say": b.say})), "files": o.files, "trace": o.trace.iter().map(|s| json!([s.line, s.set, s.out])).collect::<Vec<_>>()})
+            }
+            "lmcrun" => {
+                let i: Vec<i64> = serde_json::from_value(r["in"].clone()).unwrap_or_default();
+                let o = code::lmc::run(text(r, "src"), &i);
+                json!({"lines": o.lines.iter().map(|l| json!({"at": l.at, "label": l.label, "code": l.code, "value": l.value, "to": l.to})).collect::<Vec<_>>(), "memory": o.memory, "names": o.names, "asks": o.asks, "bad": o.bad.map(|b| json!({"line": b.0, "say": b.1})),
+                    "steps": o.steps.iter().map(|s| json!({"at": s.at, "acc": s.acc, "store": s.store, "out": s.out, "took": s.took, "next": s.next})).collect::<Vec<_>>()})
+            }
+            "logiclook" => code::logic::look(text(r, "text"), &serde_json::from_value::<Vec<bool>>(r["on"].clone()).unwrap_or_default()),
+            "logicask" => { let s = self.next_seed(); code::logic::ask(text(r, "kind"), r["level"].as_u64().unwrap_or(0).min(2) as usize, s) }
+            "logicmark" => code::logic::mark(text(r, "kind"), &serde_json::from_value::<Vec<bool>>(r["key"].clone()).unwrap_or_default(), &serde_json::from_value::<Vec<char>>(r["vars"].clone()).unwrap_or_default(), text(r, "answer")),
             "settings" => {
                 let s = &mut self.st.settings;
                 if let Some(m) = r["minutes"].as_u64() {

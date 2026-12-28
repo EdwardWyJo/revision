@@ -2,7 +2,8 @@
 # Builds the phone app into /site.
 set -e
 cd "$(dirname "$0")"
-RUSTFLAGS="--remap-path-prefix=$(cygpath -w "$HOME" 2>/dev/null || echo "$HOME")=home" cargo build --release --target wasm32-unknown-unknown
+# more room for functions that call themselves in the code runner
+RUSTFLAGS="--remap-path-prefix=$(cygpath -w "$HOME" 2>/dev/null || echo "$HOME")=home -C link-arg=-zstack-size=8388608" cargo build --release --target wasm32-unknown-unknown
 (cd pdf && RUSTFLAGS="--remap-path-prefix=$(cygpath -w "$HOME" 2>/dev/null || echo "$HOME")=home" cargo build --release --target wasm32-unknown-unknown)
 mkdir -p ../site
 cp static/* ../site/

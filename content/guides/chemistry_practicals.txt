@@ -1,0 +1,422 @@
+# rp.c1 | Making a standard solution and an acid–base titration | titrate
+## What it’s for
+You make a solution whose concentration you know accurately, then use it to find the concentration of another.
+KEY $c = \frac{n}{V}$, with $V$ in dm³
+## Method: the standard solution
+- Weigh the solid in a weighing bottle or boat on a balance reading to 0.001 g.
+- Tip it into a beaker, then weigh the empty bottle again. The **difference** is the mass you used.
+- Dissolve it in distilled water, stirring. Use less water than the final volume.
+- Pour it through a funnel into a **250 cm³ volumetric flask**. Rinse the beaker, rod and funnel into the flask.
+- Add water up to the line, with the last few drops from a pipette. The bottom of the meniscus should sit on the line at eye level.
+- Put the stopper in and turn it over several times to mix it.
+## Method: the titration
+- Rinse the pipette with the solution it will hold, and the burette with its own. Rinse the conical flask with **distilled water** only.
+- Pipette 25.0 cm³ of alkali into the flask, with 2 or 3 drops of indicator. Stand it on a white tile.
+- Fill the burette with acid. Remove the funnel, and make sure there’s no air bubble in the tip.
+- Do a rough titration first. Then repeat, adding drop by drop near the end point while swirling.
+- Carry on until you have two **concordant** titres, within 0.10 cm³ of each other. Average only those.
+## Indicators
+| Indicator | In acid | In alkali | Suits
+| Phenolphthalein | Colourless | Pink | Any acid with a strong base
+| Methyl orange | Red | Yellow | A strong acid with any base
+Universal indicator isn’t suitable, because its colour changes gradually.
+## Working it out
+EX 25.0 cm³ of NaOH needs a mean titre of 22.40 cm³ of 0.100 mol dm⁻³ HCl. Find the concentration of the NaOH.
+> Moles of HCl $= 0.100 \times \frac{22.40}{1000} = 2.24 \times 10^{-3}$
+> They react 1 : 1, so moles of NaOH $= 2.24 \times 10^{-3}$
+> $c = \frac{2.24 \times 10^{-3}}{0.0250} = 0.0896$ mol dm⁻³
+? 0.1*22.4/25 = 0.0896
+EX A burette reads to ±0.05 cm³. Find the percentage uncertainty in a titre of 22.40 cm³.
+> A titre uses two readings, so the uncertainty is ±0.10 cm³
+> $\frac{0.10}{22.40} \times 100 = 0.45\%$
+? 0.1/22.4*100 = 0.446
+## Uncertainty and improvements
+- Make the titre larger, by using a more dilute solution in the burette or a more concentrated one in the flask.
+- Weigh a larger mass, so the balance’s uncertainty is a smaller percentage.
+- Leaving the funnel in the burette can let drops fall, making the titre too **small**.
+## Safety
+Wear eye protection. Fill the burette below eye level, and use a pipette filler, never your mouth.
+## Exam questions
+TRY Why can you rinse the conical flask with water during the titration? :: Water doesn’t change the number of moles of alkali in the flask, so the titre isn’t affected.
+TRY The burette is rinsed with water but not with acid. What happens to the titre? :: The acid is diluted by the water left inside, so more is needed. The titre is too large.
+TRY Why weigh the empty bottle afterwards? :: Some solid may stick to it. The difference gives the mass that really went into the solution.
+
+# rp.c2 | Measuring an enthalpy change | calorimetry
+## What it’s for
+You measure the temperature change of a reaction in solution, or of water heated by burning fuel, and use it to find the enthalpy change.
+KEY $q = mc\Delta T$, then $\Delta H = -\frac{q}{n}$ (in kJ mol⁻¹, with $q$ in kJ)
+## Method: a reaction in solution
+- Stand a polystyrene cup in a beaker, for insulation and support. Pipette in a known volume of solution.
+- Record the temperature every minute for 3 minutes, while stirring.
+- At the 4th minute add the other reactant. Stir, but **don’t** record the temperature.
+- Record it every minute from the 5th to the 15th.
+## Method: combustion
+- Weigh a spirit burner of fuel. Put a known volume of water in a copper calorimeter above it.
+- Record the starting temperature, light it, and stir the water. Put it out after a rise of about 20 °C.
+- Record the highest temperature, and weigh the burner again.
+## Results and graph
+Plot temperature against time. Draw one line through the points before mixing and another through the points after the peak. Carry **both** on to the 4th minute. The gap between them there is $\Delta T$. This corrects for the heat lost while the reaction was happening.
+EX 50.0 cm³ of 0.200 mol dm⁻³ CuSO₄ reacts with excess zinc, and the temperature rises by 10.2 °C. Find $\Delta H$.
+> $q = 50.0 \times 4.18 \times 10.2 = 2130$ J $= 2.13$ kJ
+> $n = 0.200 \times 0.0500 = 0.0100$ mol
+> $\Delta H = -\frac{2.13}{0.0100} = -213$ kJ mol⁻¹
+? 50*4.18*10.2/1000/0.01 = 213.2
+SLIP $m$ is the mass of **solution** being heated, not the solid you added. And give the sign: minus if the temperature rises.
+## Uncertainty and improvements
+- Heat is lost to the surroundings, so add a **lid** and more insulation.
+- In combustion, much of the heat misses the water, and burning may be incomplete, leaving soot. Fuel can also evaporate. All of these make the result less exothermic than it should be.
+- Use a thermometer that reads to 0.1 °C. Two readings make each change, so its uncertainty counts twice.
+- Use more concentrated solutions for a bigger temperature change.
+## Safety
+Copper sulfate harms the eyes and water life. Fuels are flammable, so keep the bottle away from the flame.
+## Exam questions
+TRY Why not just use the highest temperature recorded? :: The mixture was already losing heat before it got there, so that would be too low. Carrying the cooling line back corrects for it.
+TRY Which assumptions does the calculation make? :: That the solution has the same density and specific heat capacity as water, and that the cup takes in no heat.
+TRY Why use powdered zinc, in excess? :: Powder reacts faster, so less heat is lost during the reaction. The excess makes sure all the copper sulfate reacts.
+
+# rp.c3 | How temperature changes the rate of reaction | clocktemp
+## What it’s for
+You time the reaction of sodium thiosulfate with acid at different temperatures.
+KEY Na₂S₂O₃ + 2HCl → 2NaCl + S + SO₂ + H₂O. The sulfur makes the mixture cloudy.
+## Method
+- Draw a black cross on paper.
+- Put measured volumes of sodium thiosulfate solution and dilute hydrochloric acid in separate tubes, in a water bath. Let both reach the same temperature.
+- Stand the reaction tube on the cross. Add the acid, start the clock and swirl once.
+- Look straight down, and stop the clock when the cross **disappears**.
+- Record the temperature at the start and end, and use the mean.
+- Repeat at about five temperatures between 10 °C and 55 °C.
+## Results and graph
+The same amount of sulfur hides the cross each time, so $\text{rate} \propto \frac{1}{t}$. Plot $\frac{1}{t}$ against temperature. It’s a curve that gets steeper.
+KEY In year 2, plot $\ln\frac{1}{t}$ against $\frac{1}{T}$ with $T$ in kelvin. The gradient is $-\frac{E_a}{R}$.
+EX The gradient of $\ln\frac{1}{t}$ against $\frac{1}{T}$ is −6000 K. Find the activation energy.
+> $E_a = 6000 \times 8.31 = 49\,900$ J mol⁻¹, or 49.9 kJ mol⁻¹
+? 6000*8.31 = 49860
+## Uncertainty and improvements
+- Deciding when the cross has gone is a judgement. The same person should do it, or use a light sensor.
+- The mixture cools during slow or hot runs. Keep it in the water bath.
+- Fast reactions have the largest percentage uncertainty in time, as reaction time is a bigger share.
+- Keep the volumes, the concentrations, the tube’s width and the cross the same.
+## Safety
+**Sulfur dioxide** is toxic and can set off asthma. Don’t go above 55 °C, work somewhere well ventilated, and tip the finished mixture into sodium carbonate solution to stop it.
+## Exam questions
+TRY Why does a small rise in temperature make such a difference? :: Many more molecules then have at least the activation energy, so there are many more successful collisions each second. They also collide slightly more often.
+TRY Why does the depth of the liquid matter? :: A deeper liquid hides the cross with less sulfur per cm³, so the time would be shorter. The total volume and the tube must stay the same.
+
+# rp.c4 | Testing for ions |
+## What it’s for
+You use simple test-tube reactions to identify positive ions (cations) and negative ions (anions).
+KEY Test for anions in this order: **carbonate**, then **sulfate**, then **halide**. This stops one giving a false result for another.
+## Cations
+| Ion | Test | Result
+| Mg²⁺ | Add NaOH | Slight white precipitate, and thicker with excess
+| Ca²⁺ | Add NaOH | White precipitate if concentrated. Brick-red flame
+| Sr²⁺ | Add NaOH | Very slight precipitate. Red flame
+| Ba²⁺ | Add dilute H₂SO₄ | White precipitate of BaSO₄. Pale green flame
+| NH₄⁺ | Warm with NaOH | Ammonia, which turns **damp red litmus blue**
+## Anions
+| Ion | Test | Result
+| CO₃²⁻ | Add dilute HCl or HNO₃ | Fizzes. The gas turns limewater cloudy
+| SO₄²⁻ | Add HCl, then BaCl₂ | White precipitate of BaSO₄
+| OH⁻ | Red litmus or pH paper | Litmus turns blue
+| Cl⁻ | Add HNO₃, then AgNO₃ | White precipitate that dissolves in dilute ammonia
+| Br⁻ | Add HNO₃, then AgNO₃ | Cream precipitate that dissolves only in concentrated ammonia
+| I⁻ | Add HNO₃, then AgNO₃ | Yellow precipitate that doesn’t dissolve in ammonia
+## Halides with concentrated sulfuric acid
+| Solid | What you see | Why
+| NaCl | Steamy fumes of HCl | Cl⁻ can’t reduce the acid
+| NaBr | Steamy fumes and brown Br₂ | Br⁻ reduces H₂SO₄ to SO₂
+| NaI | Purple fumes or black solid, yellow solid, smell of bad eggs | I⁻ reduces it to SO₂, S and H₂S
+## Equations
+- Ba²⁺(aq) + SO₄²⁻(aq) → BaSO₄(s)
+- Ag⁺(aq) + Cl⁻(aq) → AgCl(s)
+- CO₃²⁻(aq) + 2H⁺(aq) → CO₂(g) + H₂O(l)
+- NH₄⁺(aq) + OH⁻(aq) → NH₃(g) + H₂O(l)
+## Getting it right
+- Add the test solution **drop by drop**, then add excess, noting both.
+- Use clean tubes and distilled water. Tap water contains chloride and sulfate ions.
+- Write what you **see**: “fizzes”, not “gives off carbon dioxide”. A clear solution isn’t the same as a colourless one.
+## Safety
+Barium chloride is toxic, silver nitrate stains skin, and sodium hydroxide is corrosive. Use a fume cupboard for ammonia and concentrated sulfuric acid.
+## Exam questions
+TRY Why is nitric acid added before silver nitrate? :: It removes carbonate and hydroxide ions, which would also make precipitates with silver ions.
+TRY Why not acidify with hydrochloric acid when testing for halides? :: It adds chloride ions, so you’d always get a white precipitate.
+TRY Why not use sulfuric acid in the sulfate test? :: It adds sulfate ions, so you’d always get a positive result.
+
+# rp.c5 | Distilling a product from a reaction |
+## What it’s for
+You make an organic liquid and remove it from the mixture by distillation. Two common choices are ethanal from ethanol, and cyclohexene from cyclohexanol.
+KEY Distillation separates liquids by their **boiling points**. The lowest boils off first.
+## Distilling or refluxing
+| Set-up | Used to | Ethanol gives
+| Distil straight away | Remove the product as it forms | Ethanal, before it’s oxidised further
+| Reflux, then distil | Heat for a long time without losing vapour | Ethanoic acid
+## Method: cyclohexene
+- Put cyclohexanol in a pear-shaped flask. Add concentrated phosphoric acid carefully, a little at a time, with **anti-bumping granules**.
+- Set up for distillation, with the thermometer bulb **level with the side arm** to the condenser.
+- Heat gently. Collect what comes over below 100 °C in a cooled flask. Cyclohexene boils at 83 °C.
+- Put it in a separating funnel with saturated sodium chloride solution. Shake it, let the pressure out, and run off the lower, watery layer.
+- Add **anhydrous calcium chloride** to dry it. It’s dry when the liquid goes from cloudy to clear.
+- Pour it off the solid, and distil it again. Collect it between 81 and 85 °C.
+- Test it with bromine water. It turns from orange to colourless, showing a C=C bond.
+## Why each part is there
+| Part | Reason
+| Anti-bumping granules | Small bubbles form, so it boils smoothly
+| Water enters the condenser at the **bottom** | It stays full of cold water
+| Open to the air somewhere | A sealed apparatus could burst as it heats
+| Electric heater or water bath | The vapours are flammable
+| Salt solution | Removes acid, and makes the organic layer separate better
+## Working it out
+EX 10.0 g of cyclohexanol ($M_r$ 100) gives 4.92 g of cyclohexene ($M_r$ 82). Find the percentage yield.
+> Moles of cyclohexanol $= \frac{10.0}{100} = 0.100$
+> Greatest mass $= 0.100 \times 82 = 8.20$ g
+> Yield $= \frac{4.92}{8.20} \times 100 = 60.0\%$
+? 4.92/8.2*100 = 60
+## Safety
+Cyclohexene and ethanol are flammable, and phosphoric acid is corrosive. Wear eye protection and gloves, and use no naked flames.
+## Exam questions
+TRY Why is ethanal easy to distil off from the reaction mixture? :: Its boiling point is much lower than ethanol’s, because it has no hydrogen bonds between its molecules.
+TRY Give two reasons why the yield is below 100%. :: The reaction may not be complete, some product is lost when it’s moved between containers, and side reactions can happen.
+TRY The thermometer bulb is too low, in the liquid. Why does it matter? :: It then measures the boiling mixture and not the vapour going over, so you’d collect the wrong fraction.
+
+# rp.c6 | Testing for organic functional groups |
+## What it’s for
+You identify an alcohol, aldehyde, alkene and carboxylic acid with test-tube reactions.
+## The tests
+| Group | Test | Positive result
+| Alkene | Shake with bromine water | Orange to colourless
+| Aldehyde | Warm with Tollens’ reagent | Silver mirror
+| Aldehyde | Warm with Fehling’s solution | Blue solution to **brick-red** precipitate
+| Primary or secondary alcohol, or aldehyde | Warm with acidified potassium dichromate(VI) | Orange to green
+| Carboxylic acid | Add sodium hydrogencarbonate or carbonate | Fizzes. The gas turns limewater cloudy
+| Any alcohol | Warm with ethanoic acid and concentrated sulfuric acid, then pour into water | Sweet, fruity smell of an ester
+| Halogenoalkane | Warm with NaOH, acidify with HNO₃, add AgNO₃ | White, cream or yellow precipitate
+Ketones and tertiary alcohols don’t react with acidified dichromate, and ketones don’t react with Tollens’ or Fehling’s.
+## Making Tollens’ reagent
+- Add a few drops of sodium hydroxide to silver nitrate solution. A **brown** precipitate of silver oxide forms.
+- Add dilute ammonia drop by drop, until the precipitate **just** dissolves.
+- Make it fresh, and use it straight away.
+## Working out an unknown
+KEY Plan the order. Rule out one group at a time, and use a fresh sample for each test.
+EX A, B, C and D are ethanol, ethanal, cyclohexene and ethanoic acid. How can you tell them apart?
+> Add sodium hydrogencarbonate to each: only ethanoic acid fizzes.
+> Add bromine water to the rest: only cyclohexene turns it colourless.
+> Warm the last two with Fehling’s: only ethanal gives a brick-red precipitate. The other is ethanol.
+## Getting it right
+- Warm in a **water bath**, not over a flame. The liquids are flammable, and strong heating can spoil the result.
+- Use a very clean tube for Tollens’, or the silver forms as a grey solid and not a mirror.
+## Safety
+Potassium dichromate(VI) is toxic and may cause cancer. Wear gloves. Wash Tollens’ reagent away with plenty of water, as it can become explosive if kept.
+## Exam questions
+TRY Why does Tollens’ reagent tell an aldehyde from a ketone? :: Aldehydes are oxidised to carboxylic acids, reducing Ag⁺ to silver. Ketones aren’t easily oxidised, because the C=O carbon has no hydrogen on it.
+TRY Which ion is responsible for the green colour with dichromate? :: Cr³⁺, made when Cr₂O₇²⁻ is reduced.
+
+# rp.c7 | Measuring the rate of a reaction | initialrate monitor
+## What it’s for
+You find how the rate depends on concentration in two ways: an **initial rate** method (an iodine clock) and a **continuous monitoring** method.
+KEY $\text{rate} = k[A]^m[B]^n$
+## Method: the iodine clock
+H₂O₂ + 2H⁺ + 2I⁻ → I₂ + 2H₂O
+- Mix sulfuric acid, water, starch, potassium iodide and a small fixed amount of sodium thiosulfate in a beaker.
+- Add the hydrogen peroxide, start the clock and stir.
+- The thiosulfate removes the iodine as it’s made. When it runs out, iodine stays and turns the starch **blue-black**. Stop the clock.
+- Repeat with different volumes of potassium iodide. Change the **water** too, so that the total volume stays the same.
+## Method: continuous monitoring
+Mg + 2HCl → MgCl₂ + H₂
+- Put acid in a conical flask joined to a gas syringe.
+- Drop in the magnesium, put the stopper in and start the clock.
+- Record the volume of gas every 15 s until it stops rising.
+- Other things to follow: loss of mass, colour with a **colorimeter**, pH, or small samples that are **quenched** and titrated.
+## Results and graph
+- Clock: the initial rate is proportional to $\frac{1}{t}$. Plot $\ln\frac{1}{t}$ (or log) against $\ln[I^-]$. The **gradient is the order**.
+- Monitoring: plot volume against time. The gradient of the tangent at $t = 0$ is the initial rate.
+| Order | Rate against concentration | Concentration against time
+| 0 | Flat line | Straight line down
+| 1 | Straight line through the origin | Curve with a **constant half-life**
+| 2 | Curve getting steeper | Curve with half-lives that get longer
+EX The time falls from 84 s to 42 s when [I⁻] doubles. Find the order.
+> $\frac{1}{t}$ doubles when the concentration doubles, so it’s first order.
+? ln(84/42)/ln(2) = 1
+## Uncertainty and improvements
+- In the clock, only a small part of the reactants should have been used when it changes colour. Otherwise it isn’t really the *initial* rate.
+- Some gas escapes before the stopper goes in. Hang the magnesium above the acid and drop it in with the flask sealed.
+- Drawing a tangent by eye is uncertain. Draw it long, and take readings far apart.
+- Use a water bath to keep the temperature constant, as the rate depends on it strongly.
+## Safety
+Hydrogen peroxide irritates skin and eyes. Hydrogen is flammable, so keep flames away.
+## Exam questions
+TRY What does the thiosulfate do? :: It reacts with the iodine as it forms, so the colour appears only after a fixed amount of iodine has been made. That makes $\frac{1}{t}$ a fair measure of the rate.
+TRY Why keep the total volume the same? :: Then the concentration of each reactant is proportional to the volume of it used, and the others stay constant.
+TRY What does quenching mean? :: Stopping the reaction in a sample, by cooling it, diluting it or removing a catalyst or reactant, so its concentration doesn’t change while you measure it.
+
+# rp.c8 | Measuring the emf of a cell | cell
+## What it’s for
+You build electrochemical cells from two half-cells and measure the emf.
+KEY $E_{cell} = E_{right} - E_{left}$, which is the more positive minus the more negative when the reaction happens by itself
+## Method
+- Clean strips of copper and zinc with sandpaper, and remove grease with propanone.
+- Stand the copper in 1.0 mol dm⁻³ CuSO₄, and the zinc in 1.0 mol dm⁻³ ZnSO₄, in separate beakers.
+- Join the solutions with a **salt bridge**: filter paper soaked in saturated potassium nitrate solution.
+- Connect a high-resistance voltmeter between the metals and record the emf.
+- Swap the zinc half-cell for others, such as iron, silver or an unknown metal.
+- Then dilute the copper solution and see how the emf changes.
+## Standard conditions
+- 298 K, 100 kPa, and all ions at 1.00 mol dm⁻³
+- The standard hydrogen electrode is defined as 0 V. It uses H₂ gas at 100 kPa, 1.00 mol dm⁻³ H⁺ and a platinum electrode.
+## Working it out
+| Half-equation | E° / V
+| Zn²⁺ + 2e⁻ ⇌ Zn | −0.76
+| Fe²⁺ + 2e⁻ ⇌ Fe | −0.44
+| Cu²⁺ + 2e⁻ ⇌ Cu | +0.34
+| Ag⁺ + e⁻ ⇌ Ag | +0.80
+EX Find the emf of a zinc–copper cell, and write its cell notation.
+> $E_{cell} = 0.34 - (-0.76) = 1.10$ V
+> Zn | Zn²⁺ || Cu²⁺ | Cu
+? 0.34+0.76 = 1.1
+A more dilute copper solution moves Cu²⁺ + 2e⁻ ⇌ Cu to the left, so copper’s potential is less positive and the emf **falls**.
+## Uncertainty and improvements
+- An oxide layer on a metal changes the reading, so clean it just before use.
+- A voltmeter with a very high resistance draws almost no current. The concentrations then stay the same, and you read the full emf.
+- Use fresh filter paper for each cell, so the solutions aren’t contaminated.
+## Safety
+Copper sulfate harms the eyes and water life, zinc sulfate damages eyes, and propanone is flammable.
+## Exam questions
+TRY What does the salt bridge do? :: It completes the circuit by letting ions move between the solutions, without the solutions mixing. Its ions mustn’t react with either half-cell.
+TRY Why not use potassium chloride with a silver half-cell? :: Chloride ions would form a precipitate of silver chloride with Ag⁺, changing its concentration.
+TRY Which way do electrons flow in the zinc–copper cell? :: From zinc to copper through the wire, as zinc is oxidised.
+
+# rp.c9 | pH curves for acids and bases | phcurve
+## What it’s for
+You add base to acid a little at a time, record the pH, and plot a curve. You do it for a weak acid with a strong base, and a strong acid with a weak base.
+## Method
+- **Calibrate** the pH meter. Rinse the probe with distilled water, put it in buffers of known pH (such as 4.00 and 9.20), and adjust it to match, or plot a calibration graph.
+- Pipette 25.0 cm³ of 0.100 mol dm⁻³ ethanoic acid into a beaker, and record its pH.
+- Add 0.100 mol dm⁻³ sodium hydroxide from a burette, 1 or 2 cm³ at a time. Stir, wait for a steady reading and record it.
+- Near the equivalence point, add only about 0.2 cm³ at a time.
+- Carry on well past the end. Rinse the probe, and repeat with ammonia and hydrochloric acid.
+## Results and graph
+| Titration | Starts near | Equivalence point | Indicator
+| Strong acid, strong base | pH 1 | 7 | Either
+| Weak acid, strong base | pH 3 | Above 7 | Phenolphthalein
+| Strong acid, weak base | pH 1 | Below 7 | Methyl orange
+| Weak acid, weak base | pH 3 | About 7 | None, as no part is steep
+KEY At the **half-equivalence point**, half of the acid has been neutralised, so [HA] = [A⁻] and $pH = pK_a$.
+EX The pH of ethanoic acid is 4.76 at half-equivalence. Find $K_a$.
+> $K_a = 10^{-4.76} = 1.74 \times 10^{-5}$ mol dm⁻³
+? 10^(-4.76) = 1.738e-5
+The flat part before the steep one is where the mixture acts as a **buffer**.
+## Uncertainty and improvements
+- Calibrate at two or three pH values that cover the range you’ll use.
+- Rinse the probe between solutions, and wait for each reading to settle.
+- Keep the temperature constant, as pH depends on it.
+- Take readings closest together where the pH changes fastest.
+## Safety
+Wear eye protection. The solutions are irritants, and pH probes are fragile, so don’t stir with them.
+## Exam questions
+TRY Why is the pH above 7 at the equivalence point of a weak acid with a strong base? :: The solution contains the acid’s salt. Its A⁻ ions take H⁺ from water, leaving extra OH⁻.
+TRY Why can’t an indicator be used for a weak acid and weak base? :: The pH doesn’t change quickly at any point, so the colour would change gradually with no clear end point.
+
+# rp.c10 | Preparing a pure organic solid and liquid |
+## What it’s for
+You make and purify an organic solid, such as aspirin, and an organic liquid, such as an ester, and check how pure they are.
+## Method: an organic solid
+- Aspirin: warm 2-hydroxybenzoic acid with ethanoic anhydride and a few drops of concentrated phosphoric or sulfuric acid at about 60 °C for 15 minutes.
+- Pour into cold water, cool in ice, and collect the solid by **filtration under reduced pressure**, with a Buchner funnel.
+- **Recrystallise** it, following the steps below, then dry it and measure its melting point.
+## Recrystallisation, step by step
+| Step | Why
+| Dissolve in the **minimum** volume of **hot** solvent | A saturated solution gives the most crystals when it cools
+| Filter while hot | Removes impurities that don’t dissolve
+| Cool slowly, then in ice | Crystals form, while soluble impurities stay dissolved
+| Filter under reduced pressure | Fast, and leaves the crystals nearly dry
+| Wash with a little **ice-cold** solvent | Rinses off impurities without dissolving the crystals
+| Dry in a warm oven or desiccator | Solvent left behind lowers the melting point and adds mass
+## Checking purity
+KEY A pure solid melts **sharply at the right temperature**. An impure one melts **lower**, and over a **range**.
+- Pack a little dry solid into a capillary tube that’s sealed at one end.
+- Heat it slowly in melting point apparatus, especially near the expected value. Record when melting starts and finishes.
+- Compare with a data book. Aspirin melts at about 135 °C.
+## Method: an organic liquid
+- Ethyl ethanoate: reflux ethanol and ethanoic acid with a little concentrated sulfuric acid, then distil.
+- Shake with sodium carbonate solution in a separating funnel, to remove acid. **Release the pressure** often, because carbon dioxide forms.
+- Shake with calcium chloride solution to remove ethanol. Run off the lower layer each time.
+- Dry it with an anhydrous salt, such as calcium chloride or sodium sulfate, then filter.
+- Distil it again, and collect only what boils at 74 to 79 °C.
+## Working it out
+EX 2.00 g of 2-hydroxybenzoic acid ($M_r$ 138) gives 1.80 g of aspirin ($M_r$ 180). Find the percentage yield.
+> Moles $= \frac{2.00}{138} = 0.01449$
+> Greatest mass $= 0.01449 \times 180 = 2.61$ g
+> Yield $= \frac{1.80}{2.61} \times 100 = 69.0\%$
+? 1.8/(2/138*180)*100 = 69
+## Safety
+Ethanoic anhydride and concentrated acids are corrosive. Esters and ethanol are flammable, so heat with a water bath or electric mantle.
+## Exam questions
+TRY Why use the minimum volume of hot solvent? :: So that the solution is saturated as it cools. With too much, more product stays dissolved and the yield falls.
+TRY The yield comes out above 100%. Suggest why. :: The product is still damp with solvent, or still impure.
+TRY How do you know which layer is which in a separating funnel? :: The denser one is at the bottom. If you aren’t sure, add a little water and see which layer grows.
+
+# rp.c11 | Identifying transition metal ions |
+## What it’s for
+You identify metal ions in solution from the precipitates they make with sodium hydroxide, ammonia and sodium carbonate.
+## Results to learn
+| Ion | Solution | NaOH | Excess NaOH
+| Fe²⁺ | Pale green | Green precipitate, browning in air | No change
+| Cu²⁺ | Blue | Blue precipitate | No change
+| Fe³⁺ | Yellow or brown | Brown precipitate | No change
+| Al³⁺ | Colourless | White precipitate | **Dissolves**, colourless
+| Ion | Ammonia | Excess ammonia | Sodium carbonate
+| Fe²⁺ | Green precipitate | No change | Green precipitate of FeCO₃
+| Cu²⁺ | Blue precipitate | **Deep blue solution** | Blue-green precipitate of CuCO₃
+| Fe³⁺ | Brown precipitate | No change | Brown precipitate, and **fizzes**
+| Al³⁺ | White precipitate | No change | White precipitate, and **fizzes**
+## Formulas
+- With OH⁻ or a little NH₃: [Cu(H₂O)₆]²⁺ + 2OH⁻ → Cu(H₂O)₄(OH)₂ + 2H₂O
+- 3+ ions: [Fe(H₂O)₆]³⁺ + 3OH⁻ → Fe(H₂O)₃(OH)₃ + 3H₂O
+- Aluminium in excess NaOH: Al(H₂O)₃(OH)₃ + OH⁻ → [Al(OH)₄]⁻ + 3H₂O
+- Copper in excess ammonia: Cu(H₂O)₄(OH)₂ + 4NH₃ → [Cu(NH₃)₄(H₂O)₂]²⁺ + 2H₂O + 2OH⁻
+- 3+ ions with carbonate: 2[Fe(H₂O)₆]³⁺ + 3CO₃²⁻ → 2Fe(H₂O)₃(OH)₃ + 3CO₂ + 3H₂O
+KEY 3+ ions are more acidic than 2+ ions, as their small size and high charge weaken the O–H bonds in the water around them. They fizz with carbonate, while 2+ ions just make the carbonate as a precipitate.
+## Method
+- Put about 1 cm³ of the unknown in each of three tubes.
+- Add sodium hydroxide drop by drop to the first and record what you see. Add excess, and record again. Then leave it to stand.
+- Do the same with ammonia, and then sodium carbonate.
+- Test for the negative ion too, with silver nitrate or barium chloride.
+## Getting it right
+- Add slowly. If you add excess at once, you’ll miss the first precipitate.
+- Iron(II) turns brown at the surface as air oxidises it to iron(III), so use it fresh.
+- Record both the colour **and** whether it’s a solution or a precipitate.
+## Safety
+Sodium hydroxide is corrosive, and ammonia is an irritant, so work in a fume cupboard or a well-ventilated room.
+## Exam questions
+TRY Aluminium hydroxide is amphoteric. What does this mean? :: It reacts with both acids and bases. It dissolves in excess sodium hydroxide and also in acid.
+TRY How can you tell Fe²⁺ from Fe³⁺ with one reagent? :: Add sodium hydroxide: Fe²⁺ gives green and Fe³⁺ gives brown. Sodium carbonate also works, as only Fe³⁺ fizzes.
+
+# rp.c12 | Thin-layer chromatography | tlc
+## What it’s for
+You separate a mixture by thin-layer chromatography (TLC), and identify the parts from how far they move.
+KEY $R_f = \frac{\text{distance moved by the spot}}{\text{distance moved by the solvent}}$
+## Method
+- Wear gloves, and hold the plate by its edges. Draw a line in **pencil** about 1.5 cm from the bottom.
+- Use a capillary tube to put a **small** spot of each sample on the line. Let it dry, and repeat to make it stronger.
+- Pour solvent into a beaker to less than 1 cm deep, so it’s **below the line**. Stand the plate in it and put a lid on.
+- Leave it until the solvent has nearly reached the top. Take it out and mark the **solvent front** in pencil straight away.
+- Dry it in a fume cupboard. Show colourless spots under **UV light**, with **iodine** vapour, or with **ninhydrin** for amino acids. Draw round them.
+- Measure to the **centre** of each spot.
+## Why it works
+- The **stationary phase** is silica or alumina on the plate. The **mobile phase** is the solvent.
+- Each substance is attracted to both. One that is held more strongly by the plate moves less, and one that is more soluble in the solvent moves further.
+- Silica is polar, so polar substances usually have a smaller $R_f$.
+## Working it out
+EX A spot moves 3.6 cm while the solvent moves 8.0 cm. Find $R_f$.
+> $R_f = \frac{3.6}{8.0} = 0.45$
+? 3.6/8 = 0.45
+Compare it with a data book value for the **same** solvent and plate, or run a known sample next to it.
+## Uncertainty and improvements
+- Large spots spread into each other. Keep them small.
+- Let the solvent run as far as you can, so the percentage uncertainty in the distances is smaller.
+- If two substances have the same $R_f$, try a different solvent.
+## Safety
+Solvents are often flammable and harmful to breathe, so use a fume cupboard. Don’t look at UV light directly. Ninhydrin stains skin.
+## Exam questions
+TRY Why use pencil and not pen? :: Ink would dissolve in the solvent and run up the plate, but graphite doesn’t.
+TRY Why put a lid on the beaker? :: It keeps the air inside full of solvent vapour, so the solvent doesn’t evaporate from the plate and change how far it goes.
+TRY Why must the spots start above the solvent? :: Otherwise they’d dissolve into the solvent in the beaker and never travel up the plate.

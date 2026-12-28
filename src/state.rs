@@ -194,6 +194,9 @@ pub struct State {
     pub dates: BTreeMap<String, NaiveDate>,
     /// Sections of the books that are bookmarked (b:) and formulas that are pinned (f:).
     pub marks: BTreeMap<String, NaiveDate>,
+    /// Programming tasks whose tests have been passed.
+    #[serde(default)]
+    pub tasks: std::collections::BTreeSet<String>,
     /// Why marks were lost, by question.
     pub why: BTreeMap<String, Why>,
     pub plan: Option<Planned>,

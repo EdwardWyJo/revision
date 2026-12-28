@@ -27,6 +27,10 @@ pub fn formula_key(page: &str, b: &reference::Block) -> Option<String> {
 pub fn bookmarks(st: &State) -> Value {
     let mut out: Vec<(usize, usize, Value)> = st.marks.keys().filter_map(|k| {
         let (id, name) = k.strip_prefix("b:")?.split_once(':')?;
+        if let Some((n, g)) = textbook::guides().into_iter().enumerate().find(|g| g.1.id == id) {
+            let at = g.sections.iter().position(|s| s.name == name)?;
+            return Some((TOPICS.len() + n, at, json!({"id": id, "at": at, "name": name, "chapter": if g.number() > 0 { format!("{}: {}", g.place(), g.name) } else { g.name.into() }, "subject": g.slot(), "guide": true})));
+        }
         let order = TOPICS.iter().position(|t| t.id == id && t.subject.studied())?;
         let at = textbook::chapter(id)?.sections.iter().position(|s| s.name == name)?;
         Some((order, at, json!({"id": id, "at": at, "name": name, "chapter": TOPICS[order].name, "subject": TOPICS[order].subject.slot()})))
@@ -40,7 +44,7 @@ pub fn bookmarks(st: &State) -> Value {
 pub fn search(st: &State, typed: &str) -> Value {
     let words: Vec<String> = plain(typed).split_whitespace().map(|w| format!(" {w}")).collect();
     if words.is_empty() || typed.trim().chars().count() < 2 {
-        return json!({"books": [], "formulas": [], "cards": [], "topics": [], "more": {}});
+        return json!({"labs": [], "books": [], "formulas": [], "cards": [], "topics": [], "more": {}});
     }
     let has = |t: &str| words.iter().all(|w| t.contains(w.as_str()));
 
@@ -86,9 +90,12 @@ pub fn search(st: &State, typed: &str) -> Value {
     }).collect();
     topics.sort_by_key(|t| t.0);
 
-    let n = json!({"books": books.len(), "formulas": formulas.len(), "cards": cards.len(), "topics": topics.len()});
+    let mut labs: Vec<(bool, Value)> = crate::lab::mine().filter(|l| has(&plain(&format!("{} {} simulation experiment{}", l.name, l.about, if l.rp > 0 { " required practical" } else { "" })))).map(|l| (!has(&plain(l.name)), json!({"id": l.id, "name": l.name, "about": crate::html::inline(l.about)}))).collect();
+    labs.sort_by_key(|l| l.0);
+
+    let n = json!({"books": books.len(), "labs": labs.len(), "formulas": formulas.len(), "cards": cards.len(), "topics": topics.len()});
     let first = |v: Vec<(bool, Value)>, n: usize| v.into_iter().take(n).map(|x| x.1).collect::<Vec<_>>();
-    json!({"books": books.into_iter().take(12).collect::<Vec<_>>(), "formulas": first(formulas, 8), "cards": first(cards, 10), "topics": first(topics, 6), "all": n})
+    json!({"labs": first(labs, 8), "books": books.into_iter().take(12).collect::<Vec<_>>(), "formulas": first(formulas, 8), "cards": first(cards, 10), "topics": first(topics, 6), "all": n})
 }
 
 /// Something useful for a few spare minutes: cards for up to 40% of the time, then

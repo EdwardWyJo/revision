@@ -67,8 +67,14 @@ pub fn save(dir: &Path, text: &str) -> Res<()> {
     Ok(fs::rename(tmp, file)?)
 }
 
+/// Edexcel's large data set, on Pearson's site.
+const LDS: &str = "https://qualifications.pearson.com/content/dam/pdf/A%20Level/Mathematics/2017/specification-and-sample-assesment/Pearson%20Edexcel%20GCE%20AS%20and%20AL%20Mathematics%20data%20set%20-%20Issue%201%20(1).xls";
+
 /// Where a paper is kept, for a name such as ma1-2306-q.
 pub fn paper(key: &str) -> Option<(PathBuf, Option<String>)> {
+    if key == "lds" {
+        return Some((root().join("booklets").join("lds.xls"), Some(LDS.into())));
+    }
     if let Some(b) = crate::books::BOOKS.iter().find(|b| b.0 == key) {
         return Some((root().join("booklets").join(key.replace("-book", ".pdf")), Some(b.2.into())));
     }
@@ -93,14 +99,15 @@ pub fn read_paper(key: &str) -> Res<Vec<u8>> {
     Ok(fs::read(path)?)
 }
 
-/// Downloads a file, keeping it only if it really is a PDF.
+/// Downloads a file, keeping it only if it really is a PDF, or a spreadsheet for the data set.
 fn fetch(url: &str, path: &Path) -> Res<()> {
     if let Some(d) = path.parent() {
         fs::create_dir_all(d)?;
     }
     let part = path.with_extension(format!("{:?}.part", std::thread::current().id()).replace(['(', ')'], ""));
     let got = unsafe { URLDownloadToFileW(None, &HSTRING::from(url), &HSTRING::from(part.as_path()), 0, None) };
-    let ok = got.is_ok() && fs::read(&part).is_ok_and(|b| b.starts_with(b"%PDF"));
+    let start: &[u8] = if path.extension().is_some_and(|e| e == "xls") { &[0xd0, 0xcf, 0x11, 0xe0] } else { b"%PDF" };
+    let ok = got.is_ok() && fs::read(&part).is_ok_and(|b| b.starts_with(start));
     if !ok {
         let _ = fs::remove_file(&part);
         return Err("the website didn’t send a PDF".into());

@@ -567,3 +567,32 @@ main,.obody{font-size:calc(17px*var(--z,1))}
 .todo.done .item span{color:var(--muted)}
 .daytime.entry{width:auto;min-width:132px;min-height:44px}
 .whybox{margin:0 0 14px}.whybox p{margin:0 0 8px}.whybox>div{display:flex;flex-wrap:wrap;gap:8px}.whybox button{min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);font-size:calc(15px*var(--z,1))}.whybox .on{background:var(--fill);color:var(--on-accent);border-color:var(--fill)}
+/* 0.13: simulations */
+.labsay{margin:12px 0 10px;line-height:1.5}.labsay p{margin:0}
+.labpic{display:block;width:100%;max-width:640px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:8px}.labpic text{font-size:11px;font-family:inherit}
+.labplay,.labtake{display:flex;gap:10px;margin:10px 0}.labplay[hidden]{display:none}.labplay .btn,.labtake .btn{flex:1;margin:0;padding-inline:8px}
+.labout{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 16px;margin:12px 0}.labout dt{font-size:calc(14px*var(--z,1));color:var(--muted)}.labout dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.labset{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:12px 0}.labset output{font-weight:600;font-variant-numeric:tabular-nums}.labslide,.labpick{grid-column:1/-1;display:flex;gap:8px;align-items:center}.labpick{flex-wrap:wrap}
+.labslide input{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--fill);touch-action:pan-y}
+.labslide button,.labpick button{min-width:44px;min-height:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);font-size:calc(16px*var(--z,1))}.labpick .on{background:var(--fill);color:var(--on-accent);border-color:var(--fill)}
+.labsteps{padding-left:22px;line-height:1.5}.labsteps li{margin-bottom:8px}.labaxis{margin:4px 0;font-size:calc(14px*var(--z,1));color:var(--muted)}.labaxis.x{text-align:right}
+.item .rp{min-width:26px;text-align:center;color:var(--accent)}
+/* 0.13: practise and explore */
+.beyond{margin-top:34px;padding-top:18px;border-top:2px solid var(--line)}
+.parts{margin:14px 0 4px}.runs{margin:4px 0 14px}.q{margin-left:auto;font-size:calc(18px*var(--z,1))}
+.code{display:flex;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace}.code:focus-within{border-color:var(--accent)}
+.code .nums{flex:none;padding:10px 8px;text-align:right;color:var(--muted);background:var(--side);overflow:hidden;user-select:none;-webkit-user-select:none}.code .nums span{display:block;min-width:20px}.code .nums .bad{background:var(--bad);color:var(--bg);border-radius:3px}
+.code textarea{flex:1;min-width:0;border:0;outline:0;resize:none;background:none;color:inherit;font:inherit!important;padding:10px;margin:0;overflow:auto;white-space:pre;tab-size:4}
+.ckeysrow{display:flex;gap:6px;overflow-x:auto;padding:8px 0;scrollbar-width:none}.ckeysrow button{flex:none;min-width:42px;min-height:44px;padding:4px 9px;border:1.5px solid var(--line);border-radius:7px;background:var(--surface);font:600 17px ui-monospace,Menlo,Consolas,monospace}
+.console{border:1px solid var(--line);border-radius:8px;background:var(--side);padding:10px 12px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:46vh;overflow:auto;overflow-wrap:anywhere}.oops{color:var(--bad);font-family:inherit}
+.give{display:flex;gap:10px;align-items:flex-end;margin:12px 0}.give label{flex:1;min-width:0;font-weight:600}.give .entry{width:100%;margin-top:4px}.give .btn{width:auto;margin:0;padding-inline:20px}
+.trace td,.trace th{text-align:left;font-size:14px;white-space:nowrap}
+.regs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}.regs div{border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--surface);min-width:0}.regs small,.mem small,.days small{display:block;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.regs b{font-size:19px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.mem{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:12px}.mem div{border:1.5px solid var(--line);border-radius:6px;padding:4px 6px;min-width:0;background:var(--surface)}.mem b{font:600 14px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}.mem .on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.mem .hit{background:var(--side)}
+.tick{min-width:18px;color:var(--good);font-weight:700}
+.gates{display:block;width:100%;margin:8px auto}.gates text{font-size:13px;font-family:inherit}.expr{font-size:calc(21px*var(--z,1));margin:10px 0}
+.lbox .entry{width:100%;font-size:calc(20px*var(--z,1))}.truth td,.truth th{min-width:48px}.truth .now td{background:var(--side);font-weight:700}.truth td:has(button){padding:0}.truth td button{width:100%;min-width:56px;min-height:44px;font:inherit;font-weight:700}.truth .bad{background:var(--bad);color:var(--bg)}
+.linkish{display:inline;min-height:44px;text-decoration:underline;font:inherit}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 14px;margin:12px 0}.pick{font-size:calc(14px*var(--z,1));color:var(--muted);min-width:0}.pick select{width:100%;min-height:44px;font-size:16px;color:var(--text)}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;margin:14px 0}.days div{border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:var(--surface);font-variant-numeric:tabular-nums}
+.lbox .ckeysrow{flex-wrap:wrap}
