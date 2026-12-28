@@ -498,6 +498,42 @@ async function questionOnly(host, p, part, r) {
   host.onclick = e => { const v = e.target.closest('[data-v]')?.dataset.v; if (!v) return; if (v === 'big') { big = !big; e.target.closest('button').classList.toggle('on', big); paint(); } else if (v === "answer" || v === "page") { host.onclick = null; viewer(host, key, v === "answer" ? part.book : from, { inks: r.inks, back: () => questionOnly(host, p, part, r) }); } else { from = Math.max(1, Math.min(doc.n, from + +v)); r.pages[part.label] = from; keepPaper(); questionOnly(host, p, part, r); } };
   let was = 0; new ResizeObserver(() => { const n = sheet.clientWidth; if (n && Math.abs(n - was) > 1) { was = n; paint(); } }).observe(sheet); seeEntry();
 }
+// Turning an iPhone on its side and back can leave iOS saying there's no Dynamic Island and that the screen is
+// shorter than it is, with the app still drawn from the very top. So remember the real gap and use that instead.
+const edge = document.createElement('i'); edge.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none'; document.body.append(edge);
+let notch = 0; try { notch = +sessionStorage.notch || 0; } catch {}
+function fit() {
+  const r = document.documentElement, top = edge.offsetHeight, tall = innerHeight > innerWidth;
+  if (tall && top && top !== notch) { notch = top; try { sessionStorage.notch = top; } catch {} }
+  const wrong = tall && !top && notch, set = (k, v) => v ? r.style.setProperty(k, v) : r.style.removeProperty(k);
+  set('--st', wrong && `${notch}px`);
+  // the lost strip is at the bottom, below the app, so there's no need to leave room for the home bar as well
+  set('--sb', wrong && screen.height - innerHeight >= notch - 1 && '0px');
+  if (scrollY && document.activeElement === document.body) scrollTo(0, 0);
+}
+const fits = () => { fit(); for (const t of [100, 400, 1000]) setTimeout(fit, t); };
+for (const e of ['resize', 'orientationchange', 'pageshow']) addEventListener(e, fits);
+document.addEventListener('visibilitychange', fits); new ResizeObserver(fit).observe(edge); fits();
+// text wraps differently when the width changes, so go back to what was at the top of the screen
+const places = new Map(), wide = box => { const s = getComputedStyle(box); return box.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight); };
+let turned = 0;
+document.addEventListener('scroll', e => {
+  const box = e.target; if (box !== page && !box.classList?.contains('obody') || Date.now() - turned < 1100) return; // for a second after turning, it's settling and not a finger
+  if (box.scrollTop < 4) return places.delete(box);
+  const was = places.get(box); if (was && Math.abs(was.set - box.scrollTop) < 2) return; // still where keepPlace put it
+  const top = box.getBoundingClientRect().top; let el = box, r;
+  for (let i = 0; i < 9; i++) { const n = [...el.children].find(c => { const b = c.getBoundingClientRect(); return b.height && b.bottom > top + 1; }); if (!n || i && getComputedStyle(n).display.startsWith('inline')) break; el = n; r = n.getBoundingClientRect(); if (r.height < 60) break; }
+  if (r) places.set(box, { el, w: wide(box), at: r.top < top ? (r.top - top) / r.height : null, px: r.top - top });
+}, { capture: true, passive: true });
+function keepPlace() {
+  for (const [box, p] of places) {
+    if (!box.isConnected || !box.contains(p.el)) { places.delete(box); continue; }
+    const now = wide(box); if (Math.abs(p.w - now) < 1) continue;
+    const r = p.el.getBoundingClientRect(); box.scrollTop += r.top - box.getBoundingClientRect().top - (p.at == null ? Math.min(p.px, 60) : p.at * r.height);
+    p.w = now; p.set = box.scrollTop;
+  }
+}
+addEventListener('resize', () => { turned = Date.now(); keepPlace(); for (const t of [100, 400, 1000]) setTimeout(keepPlace, t); });
 let resized; addEventListener('resize', () => { clearTimeout(resized); resized = setTimeout(() => { document.querySelectorAll('.vhost').forEach(h => h.redraw?.()); if ($('#workbody canvas')) workBody(); }, 150); });
 
 // a real keyboard types into the same boxes
@@ -1105,7 +1141,7 @@ async function more() {
   ${syncCard()}
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it." : "Progress is kept on this device."} You can also save a copy yourself.</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
   ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}
-  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="deleteall">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<p class="muted" style="margin-top:16px">Version 0.11.2a</p>`;
+  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="deleteall">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<p class="muted" style="margin-top:16px">Version 0.11.3a</p>`;
 }
 // Physics and Chemistry are third in every list, so what's kept by place in the list changes over with them
 async function setAlfie(on, drop) {
