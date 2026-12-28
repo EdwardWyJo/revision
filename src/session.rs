@@ -471,13 +471,15 @@ mod tests {
     #[test]
     fn sets_and_plan() {
         let mut st = State::default();
-        for s in Subject::ALL {
+        for s in Subject::all() {
             assert_eq!(mixed(&st, 20, Some(s), 3, now()).len(), 20);
         }
         for p in syllabus::PAPERS {
+            syllabus::set_alfie(p.subject == Subject::Chemistry);
             let v = test_set(&st, p.id, 30, 7).unwrap();
             assert!(v.iter().all(|s| syllabus::topic(questions::skill(s).unwrap().topic).unwrap().papers.contains(&p.id)));
         }
+        syllabus::set_alfie(false);
         let p = plan(&st, now());
         assert!(p.cards.len() == 40 && p.questions >= 3 && p.written.is_some() && !p.did_questions);
         for t in TOPICS {

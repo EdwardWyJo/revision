@@ -260,7 +260,7 @@ impl App {
         subject_chips(ui, &mut self.subject);
         ui.add_space(6.0);
         let mut open = None;
-        for s in Subject::ALL.into_iter().filter(|s| self.subject.is_none_or(|x| x == *s)) {
+        for s in Subject::all().into_iter().filter(|s| self.subject.is_none_or(|x| x == *s)) {
             heading(ui, s.name());
             panel(ui, |ui| {
                 for (i, w) in content::written().iter().filter(|w| w.topic.subject == s).enumerate() {

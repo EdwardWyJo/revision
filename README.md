@@ -4,7 +4,7 @@ A revision program for Windows and iPhone, written in Rust. It is an early alpha
 
 - Pearson Edexcel A-Level Maths (9MA0)
 - Pearson Edexcel A-Level Further Maths (9FM0), with Further Statistics 1 and Decision 1
-- AQA A-Level Physics (7408), with Astrophysics
+- AQA A-Level Physics (7408), with Astrophysics, or AQA A-Level Chemistry (7405) in its place: turn on Alfie Mode in Settings
 - OCR A-Level Computer Science (H446)
 
 ## On an iPhone
@@ -36,7 +36,7 @@ Each question is shown on its own, without the answer lines, with space for work
 
 This has everything the phone version has, and keeps your progress, daily backups and papers as files in its own folder. It works offline. It only goes online for papers it does not have yet, and to sync if you turn that on.
 
-1. Download `Revision.zip` from [v0.9.2a](https://github.com/EdwardWyJo/revision/releases/tag/v0.9.2a).
+1. Download `Revision.zip` from [v0.10.0a](https://github.com/EdwardWyJo/revision/releases/tag/v0.10.0a).
 2. Right-click it, choose **Extract All**, and put the `Revision` folder somewhere you will keep it, such as Documents.
 3. Open `Revision.exe`.
 
@@ -57,7 +57,7 @@ It needs 64-bit Windows 11, or Windows 10 with Microsoft Edge WebView2. It is no
 | Written questions | Proofs and explanations that you mark against a mark scheme |
 | Timed test | A test on one paper's topics, at that paper's pace |
 | Formula booklet | Built in and open beside your work, with search. Switch between the typed version and the official booklet |
-| Formulae | Which Maths and Physics formulae are in the booklet and which you must learn |
+| Formulae | Which Maths, Physics and Chemistry formulae are in the booklet and which you must learn |
 
 To change how it looks, open **More**, then **Themes**. The page and the tab bar are chosen separately, so you can mix them.
 

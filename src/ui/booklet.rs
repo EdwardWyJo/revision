@@ -16,6 +16,7 @@ fn book_of(s: Subject) -> Option<usize> {
     match s {
         Subject::Maths | Subject::Further => Some(MATHS),
         Subject::Physics => Some(PHYSICS),
+        Subject::Chemistry => Some(PHYSICS),
         Subject::Computing => None,
     }
 }
@@ -177,7 +178,8 @@ impl Booklet {
 /// The words a block can be found by.
 fn label(b: &Block) -> String {
     match b {
-        Block::Formula(n, _) | Block::Note(n) => n.to_lowercase(),
+        Block::Periodic => "periodic table".into(),
+        Block::Formula(n, _) | Block::Note(n) | Block::Molecule(n, _) => n.to_lowercase(),
         Block::Table(t, head, rows) => std::iter::once(t).chain(head).chain(rows.iter().filter_map(|r| r.first())).cloned().collect::<Vec<_>>().join(" ").to_lowercase(),
     }
 }
@@ -193,6 +195,8 @@ fn block(ui: &mut Ui, b: &Block, id: usize) {
             let wide = Rich::new(&all).measure(ui.ctx(), 4000.0).x > ui.available_width();
             Rich::new(&if wide { content::split_wide(&all) } else { all }).show(ui);
         }
+        // the old screens can't draw these
+        Block::Molecule(..) | Block::Periodic => {}
         Block::Note(n) => {
             let col = pal(ui).muted;
             Rich::new(n).size(14.5).color(col).show(ui);

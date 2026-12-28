@@ -20,7 +20,8 @@ pub struct Part {
     /// Answered by choosing A, B, C or D.
     pub choice: bool,
     /// The right one of them.
-    pub answer: Option<char>,
+    /// Now and then the board accepts either of two, such as "BC".
+    pub answer: String,
     /// Its parts, such as (a) and (b)(i). Those marked together share a row.
     pub boxes: Vec<(Vec<&'static str>, u32)>,
 }
@@ -51,6 +52,9 @@ pub const BOOKLETS: &[(&str, &str, &str, u32, u32)] = &[
     ("ph2", "ph2", "Paper 2", 85, 120),
     ("ph3a", "ph3", "Paper 3A: practical skills", 45, 70),
     ("ph3b", "ph3", "Paper 3B: astrophysics", 35, 50),
+    ("ch1", "ch1", "Paper 1: inorganic and physical", 105, 120),
+    ("ch2", "ch2", "Paper 2: organic and physical", 105, 120),
+    ("ch3", "ch3", "Paper 3: any topic and practical skills", 90, 120),
     ("cs1", "cs1", "Computer Systems", 140, 150),
     ("cs2", "cs2", "Algorithms and Programming", 140, 150),
 ];
@@ -84,16 +88,16 @@ pub fn all() -> &'static [Past] {
                         let (page, book) = page.split_once('+').unwrap_or((page, "0"));
                         let (page, last) = page.split_once('-').unwrap_or((page, page.split('~').next()?));
                         let (page, top) = page.split_once('~').unwrap_or((page, "0"));
-                        Some(Part { label, marks: marks.parse().ok()?, page: page.parse().ok()?, top: top.parse::<f32>().ok()? / 100.0, last: last.parse().ok()?, book: book.parse().ok()?, choice: false, answer: None, boxes: vec![] })
+                        Some(Part { label, marks: marks.parse().ok()?, page: page.parse().ok()?, top: top.parse::<f32>().ok()? / 100.0, last: last.parse().ok()?, book: book.parse().ok()?, choice: false, answer: String::new(), boxes: vec![] })
                     })
                     .collect();
-                if paper == "ph1" || paper == "ph2" {
-                    // section B is 25 multiple choice questions
-                    let n = parts.len().saturating_sub(25);
+                if let Some(many) = match paper { "ph1" | "ph2" => Some(25), "ch3" => Some(30), _ => None } {
+                    // the last section is all multiple choice
+                    let n = parts.len().saturating_sub(many);
                     let key = include_str!("../content/choices.txt").lines().filter_map(|l| l.split_once(" | ")).find(|l| l.0.split_once(' ') == Some((paper, series)));
-                    let mut key = key.map_or("", |k| k.1.trim()).chars();
+                    let mut key = key.map_or("", |k| k.1.trim()).split_whitespace();
                     for p in &mut parts[n..] {
-                        (p.choice, p.answer) = (true, key.next());
+                        (p.choice, p.answer) = (true, key.next().unwrap_or("").to_string());
                     }
                 }
                 if let Some(l) = include_str!("../content/parts.txt").lines().find(|l| l.split('|').next().is_some_and(|i| i.trim().split_once(' ') == Some((paper, series)))) {
@@ -200,7 +204,7 @@ mod tests {
         for p in all() {
             for q in &p.parts {
                 let t = p.topics(q.label);
-                assert!(!t.is_empty() && t.iter().all(|t| crate::syllabus::topic(t).is_some_and(|t| t.papers.contains(&p.exam()) || p.exam() == "cs2")), "{} {}: {t:?}", p.id(), q.label);
+                assert!(!t.is_empty() && t.iter().all(|t| crate::syllabus::topic(t).is_some_and(|t| t.papers.contains(&p.exam()) || ["cs2", "ch1", "ch2", "ch3"].contains(&p.exam()))), "{} {}: {t:?}", p.id(), q.label);
             }
         }
         let mut seen = HashSet::new();
@@ -229,8 +233,8 @@ mod tests {
     #[test]
     fn choices_have_answers() {
         let c: Vec<_> = all().iter().flat_map(|p| p.parts.iter().map(move |q| (p, q))).filter(|(_, q)| q.choice).collect();
-        assert_eq!(c.len(), 18 * 25);
-        assert!(c.iter().all(|(_, q)| q.marks == 1 && matches!(q.answer, Some('A'..='D'))));
+        assert_eq!(c.len(), 18 * 25 + 9 * 30);
+        assert!(c.iter().all(|(_, q)| q.marks == 1 && !q.answer.is_empty() && q.answer.chars().all(|c| matches!(c, 'A'..='D'))));
     }
     #[test]
     fn files_are_recognised() {

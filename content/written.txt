@@ -369,3 +369,271 @@ Compare a recursive and an iterative way of working out factorials.
 * Each recursive call puts a new frame on the call stack, using more memory
 * A large input could cause stack overflow in the recursive version
 * The recursive version is close to the mathematical definition and may be easier to read; the iterative one is usually faster
+
+? ch.atom 5
+Describe how a time of flight mass spectrometer ionises a sample by electron impact, separates the ions and detects them.
+* An electron gun fires high-energy electrons at the gaseous sample
+* These knock one electron off each particle, giving 1+ ions
+* The ions are accelerated by an electric field so that they all have the same kinetic energy
+* They drift along a flight tube, and lighter ions travel faster and arrive first
+* At the detector each ion gains an electron, and the current made is proportional to the abundance
+
+? ch.atom 4
+Explain why the first ionisation energy of aluminium is lower than that of magnesium, and why sulfur's is lower than phosphorus's.
+* Aluminium's outer electron is in a 3p sub-shell, but magnesium's is in 3s
+* 3p is higher in energy than 3s (further out and slightly shielded), so its electron is easier to remove
+* Sulfur has a pair of electrons in one 3p orbital, but phosphorus has only single ones
+* The paired electrons repel, so one is easier to remove
+
+? ch.bond 6
+Compare the melting points of iodine, sodium chloride and diamond in terms of structure and bonding.
+* Iodine is simple molecular
+* Only weak van der Waals forces between molecules are overcome, so its melting point is low
+* Sodium chloride is a giant ionic lattice
+* The strong attraction between Na⁺ and Cl⁻ ions needs a lot of energy to overcome, so its melting point is high
+* Diamond is macromolecular, with each carbon joined to four others
+* Many strong covalent bonds have to be broken, so its melting point is very high
+
+? ch.bond 4
+Predict the shape of an ammonia molecule and explain its bond angle.
+* Nitrogen has four pairs of electrons round it: three bonding pairs and one lone pair
+* The pairs repel and move as far apart as possible
+* The lone pair repels more strongly than the bonding pairs
+* So the shape is trigonal pyramidal with an angle of about 107°, less than the tetrahedral 109.5°
+
+? ch.energy 6
+Describe an experiment to find the enthalpy change when anhydrous copper(II) sulfate dissolves in water, making allowance for heat lost.
+* Measure a known volume of water into a polystyrene cup standing in a beaker, with a lid
+* Record the temperature every minute for a few minutes before adding the solid
+* Add a known mass of the solid (weighed by difference) and stir
+* Carry on recording the temperature for several minutes
+* Plot temperature against time and extend the lines back to the time of mixing to find the temperature change
+* Use $q = mc\Delta T$ and divide by the number of moles, giving a negative sign if the temperature rose
+
+? ch.kin 4
+Explain, using a Maxwell–Boltzmann distribution, why a small rise in temperature greatly increases the rate of a reaction.
+* The curve's peak moves lower and to the right, with the same area
+* So many more molecules have energy equal to or more than the activation energy
+* A greater proportion of collisions are successful
+* So there are more successful collisions each second
+
+? ch.equil 6
+Ammonia is made by N₂ + 3H₂ ⇌ 2NH₃, which is exothermic. Explain the choice of about 450 °C, 200 atmospheres and an iron catalyst.
+* A low temperature would give a higher yield, as the equilibrium moves in the exothermic direction
+* But the rate would be too slow, so 450 °C is a compromise
+* High pressure gives a higher yield, because there are fewer gas molecules on the right
+* It also makes the rate faster
+* But very high pressure is expensive (pumps, strong pipes, energy) and risky, so 200 atmospheres is a compromise
+* The catalyst speeds up the reaction without changing the yield, so a lower temperature can be used
+
+? ch.thermo 4
+The Born–Haber lattice enthalpy of silver chloride is larger than the value from the perfect ionic model, but for sodium chloride the two are almost equal. Explain why.
+* The perfect ionic model assumes that ions are spheres with only electrostatic attraction between them
+* Sodium chloride fits this, so its bonding is almost purely ionic
+* In silver chloride the chloride ion is polarised (its electron cloud is distorted)
+* So the bonding has some covalent character, which makes it stronger
+
+? ch.thermo 4
+Calcium carbonate doesn't break down at room temperature but does at about 1100 K. Explain this using $\Delta G = \Delta H - T\Delta S$.
+* The reaction is endothermic, so $\Delta H$ is positive
+* A gas is made, so entropy increases and $\Delta S$ is positive
+* At low temperature $T\Delta S$ is smaller than $\Delta H$, so $\Delta G$ is positive and the reaction isn't feasible
+* At high enough temperature $T\Delta S$ is at least as big as $\Delta H$, so $\Delta G$ is zero or negative and it becomes feasible
+
+? ch.rate 6
+Describe how to use the iodine clock reaction between hydrogen peroxide and iodide ions to find the order with respect to iodide.
+* Mix measured volumes of acid, starch, potassium iodide, water and a small fixed amount of sodium thiosulfate
+* Add hydrogen peroxide and start a timer
+* Stop the timer when the mixture suddenly turns blue-black
+* Repeat with different volumes of potassium iodide, changing the water so that the total volume is constant
+* Initial rate is proportional to $\frac{1}{t}$
+* Plot $\frac{1}{t}$ against iodide concentration (or log against log); a straight line through the origin means first order
+
+? ch.cell 5
+Describe how to measure the standard electrode potential of the Fe³⁺/Fe²⁺ half-cell.
+* Use a standard hydrogen electrode: hydrogen at 100 kPa over platinum in 1.00 mol dm⁻³ H⁺ ions
+* The other half-cell has a platinum electrode
+* It is in a solution with both Fe²⁺ and Fe³⁺ at 1.00 mol dm⁻³
+* Work at 298 K, with a salt bridge joining the solutions
+* Join the electrodes to a high-resistance voltmeter and read the EMF
+
+? ch.acid 4
+Explain how a mixture of ethanoic acid and sodium ethanoate keeps its pH almost constant when small amounts of acid or alkali are added.
+* The equilibrium is CH₃COOH ⇌ CH₃COO⁻ + H⁺, with plenty of both CH₃COOH and CH₃COO⁻
+* Added H⁺ ions react with CH₃COO⁻, moving the equilibrium left
+* Added OH⁻ ions react with H⁺, and more CH₃COOH dissociates to replace it
+* The ratio of acid to salt hardly changes, so $[H^+]$ stays almost the same
+
+? ch.acid 5
+Describe how to record a pH curve for adding sodium hydroxide to 25.0 cm³ of ethanoic acid.
+* Calibrate the pH meter with buffer solutions of known pH, rinsing the probe in between
+* Pipette 25.0 cm³ of the acid into a beaker and record its pH
+* Add sodium hydroxide from a burette in small measured amounts, stirring each time
+* Record the pH after each addition, and use smaller amounts near the end point
+* Carry on until the alkali is in excess, then plot pH against volume added
+
+? ch.period 6
+Compare what happens when sodium oxide, silicon dioxide and phosphorus(V) oxide are each added to water, and explain the differences.
+* Sodium oxide is ionic, and contains O²⁻ ions
+* These react with water to make hydroxide ions, so the pH is about 14
+* Silicon dioxide doesn't dissolve or react, so the pH stays at 7
+* It is macromolecular, and its strong covalent bonds can't be broken by water
+* Phosphorus(V) oxide is simple molecular and reacts to make phosphoric acid
+* P₄O₁₀ + 6H₂O → 4H₃PO₄, giving a pH of about 0
+
+? ch.group 6
+You have solutions of sodium chloride, sodium bromide and sodium iodide without labels. Describe how to identify each, with observations.
+* Add dilute nitric acid and then silver nitrate solution to a sample of each
+* Chloride gives a white precipitate
+* Bromide gives a cream precipitate
+* Iodide gives a yellow precipitate
+* Add dilute ammonia: only the chloride's precipitate dissolves
+* Add concentrated ammonia: the bromide's dissolves too, but the iodide's doesn't
+
+? ch.group 5
+Compare the reactions of solid sodium chloride and solid sodium iodide with concentrated sulfuric acid.
+* Both first react to give the hydrogen halide, seen as steamy fumes
+* Sodium chloride does nothing more, as chloride ions are too weak a reducing agent
+* Iodide ions are bigger, so they lose an outer electron more easily and are stronger reducing agents
+* Iodide reduces sulfur from +6 to SO₂, S (a yellow solid) and H₂S (bad egg smell)
+* The iodide is oxidised to iodine, seen as a black solid or purple vapour
+
+? ch.metal 4
+Explain why aqueous copper(II) ions are blue but copper(I) compounds are usually white.
+* Ligands split the 3d orbitals of Cu²⁺ into different energies
+* An electron absorbs red light as it moves from a lower to a higher d orbital, and the light left over looks blue
+* Cu⁺ has a full 3d sub-shell (3d¹⁰)
+* So no electron can move between d orbitals, and no visible light is absorbed
+
+? ch.metal 4
+Explain why ethane-1,2-diamine replaces water ligands round a cobalt(II) ion almost completely.
+* [Co(H₂O)₆]²⁺ + 3H₂NCH₂CH₂NH₂ → [Co(H₂NCH₂CH₂NH₂)₃]²⁺ + 6H₂O
+* Four particles become seven, so entropy increases
+* The same number of similar co-ordinate bonds are broken and made, so the enthalpy change is small
+* So $\Delta G$ is negative (the chelate effect)
+
+? ch.metal 5
+Explain how iron catalyses the Haber process, and why it has to be kept free from sulfur.
+* Iron is a heterogeneous catalyst: it is a solid and the reactants are gases
+* Nitrogen and hydrogen are adsorbed onto active sites on its surface
+* Their bonds weaken, and the reaction happens with a lower activation energy
+* The ammonia leaves (desorbs), freeing the active sites
+* Sulfur would stay adsorbed and block the active sites, poisoning the catalyst
+
+? ch.ions 5
+Describe how to tell apart solutions containing Fe²⁺, Cu²⁺ and Al³⁺ using sodium carbonate solution and ammonia solution.
+* With sodium carbonate Fe²⁺ gives a green precipitate
+* Cu²⁺ gives a blue-green precipitate, with no gas from either 2+ ion
+* Al³⁺ gives a white precipitate and bubbles of carbon dioxide
+* With ammonia Cu²⁺ gives a blue precipitate that dissolves in excess to a deep blue solution
+* With ammonia Fe²⁺ gives a green precipitate and Al³⁺ a white one, and neither dissolves in excess
+
+? ch.org 5
+Explain how fractional distillation separates crude oil.
+* The crude oil is heated so that most of it vaporises, and it goes into the bottom of a column
+* The column is hottest at the bottom and cooler towards the top
+* Vapours rise and condense when they reach a part that is just below their boiling point
+* Long molecules have stronger van der Waals forces and higher boiling points, so they condense lower down
+* Short molecules condense near the top or leave as gases
+
+? ch.halo 4
+Describe how to compare the rates of hydrolysis of 1-chlorobutane, 1-bromobutane and 1-iodobutane, and explain the result.
+* Warm equal amounts of each in ethanol with aqueous silver nitrate in a water bath
+* Time how long each takes to give a precipitate of silver halide
+* The iodoalkane is fastest and the chloroalkane slowest
+* The C–I bond has the lowest bond enthalpy, so it is the easiest to break
+
+? ch.halo 4
+Explain, with equations, how CFCs cause ozone to break down in the upper atmosphere.
+* Ultraviolet light breaks a C–Cl bond, giving chlorine atoms (free radicals)
+* Cl• + O₃ → ClO• + O₂
+* ClO• + O₃ → Cl• + 2O₂
+* The chlorine atom is reformed, so it is a catalyst and one can destroy many ozone molecules
+
+? ch.alkene 4
+Explain why 2-bromopropane is the main product when propene reacts with hydrogen bromide.
+* It is electrophilic addition, going through a carbocation
+* The carbocation with the charge on the middle carbon is secondary, and the other is primary
+* The secondary one is more stable, as two alkyl groups release electrons towards the positive charge
+* So it forms more, and Br⁻ joins the middle carbon
+
+? ch.alcohol 6
+Compare making ethanol by fermentation of glucose and by hydration of ethene.
+* Fermentation uses a renewable raw material, but ethene comes from crude oil, which is running out
+* Fermentation needs only about 35 °C and normal pressure, but hydration needs about 300 °C and high pressure, so more energy
+* Fermentation is slow, but hydration is fast
+* Fermentation is a batch process, but hydration is continuous
+* Fermentation gives a dilute mixture that needs distilling, but hydration gives nearly pure ethanol
+* Hydration has 100% atom economy, but fermentation also makes carbon dioxide
+
+? ch.alcohol 5
+Describe how to prepare a sample of ethanal from ethanol, and how to show that it is an aldehyde.
+* Add acidified potassium dichromate(VI) slowly to excess ethanol and warm it
+* Distil off the ethanal as it forms, so that it isn't oxidised to ethanoic acid
+* Cool the receiver in ice, as ethanal boils at a low temperature
+* Warm the distillate with Tollens' reagent in a water bath
+* A silver mirror shows an aldehyde
+
+? ch.carb 4
+Explain why the reaction of ethanal with KCN and dilute acid gives a product that doesn't rotate plane-polarised light.
+* The product, 2-hydroxypropanenitrile, has a carbon with four different groups
+* The C=O group in ethanal is planar
+* So CN⁻ can attack from either side with equal chance
+* This gives equal amounts of the two enantiomers, a racemic mixture, whose effects cancel
+
+? ch.arom 5
+Give the evidence that benzene has delocalised electrons rather than three separate double bonds.
+* All its carbon–carbon bonds are the same length, between a single and a double bond
+* The enthalpy of hydrogenation of cyclohexene is about −120 kJ mol⁻¹, so three double bonds should give −360
+* Benzene's is only about −208 kJ mol⁻¹
+* So it is about 152 kJ mol⁻¹ more stable than expected, because of delocalisation
+* It doesn't decolourise bromine water, and it reacts by substitution rather than addition
+
+? ch.amine 4
+Explain why ethylamine is a stronger base than ammonia, but phenylamine is weaker.
+* A base accepts a proton using the lone pair on nitrogen
+* The ethyl group releases electrons towards nitrogen, so its lone pair is more available
+* In phenylamine the lone pair is partly delocalised into the benzene ring
+* So it is less available to accept a proton
+
+? ch.poly 6
+Describe the primary, secondary and tertiary structure of a protein, and the forces that hold them together.
+* Primary: the sequence of amino acids
+* It is held by covalent peptide links
+* Secondary: the chain coils into an α-helix or folds into a β-pleated sheet
+* It is held by hydrogen bonds between the C=O and N–H groups of peptide links
+* Tertiary: the overall three-dimensional fold of the chain
+* It is held by forces between side groups: hydrogen bonds, ionic attractions and disulfide bonds
+
+? ch.poly 4
+Explain how cisplatin stops cancer cells from multiplying, and why it has side effects.
+* A chloride ligand in cisplatin is replaced by water, and then by a nitrogen atom of guanine in DNA
+* The platinum forms bonds to two guanines, which changes the shape of the DNA
+* This stops the DNA strands from being copied, so cells can't divide
+* It also affects healthy cells that divide quickly, such as those in hair and the gut
+
+? ch.anal 6
+Describe how to use thin-layer chromatography to identify the amino acids in a hydrolysed protein.
+* Draw a pencil line near the bottom of the plate, handling it only by the edges
+* Put small concentrated spots of the mixture and of known amino acids on the line
+* Stand the plate in a beaker of solvent, with the solvent below the line, and put a lid on
+* Take it out when the solvent is near the top, and mark the solvent front straight away
+* Spray with ninhydrin and heat (or use ultraviolet light) to see the spots
+* Work out Rf values and compare them with those of the known amino acids
+
+? ch.prac 6
+Describe how to purify a solid organic compound by recrystallisation, and how to check its purity.
+* Dissolve it in the smallest possible amount of hot solvent
+* Filter the hot solution to remove insoluble impurities
+* Let it cool so that crystals form, leaving soluble impurities in solution
+* Filter under reduced pressure
+* Wash with a little cold solvent and leave to dry
+* Measure the melting point: a pure solid melts sharply at the data book value
+
+? ch.prac 5
+A reaction gives an impure organic liquid that contains some acid and water. Describe how to purify it.
+* Shake it in a separating funnel with sodium hydrogencarbonate solution to remove acid
+* Open the tap now and then to let out carbon dioxide
+* Let the layers separate and run off the aqueous layer
+* Add an anhydrous salt such as magnesium sulfate to remove water, then filter
+* Distil it, and collect the liquid that boils at the product's boiling point

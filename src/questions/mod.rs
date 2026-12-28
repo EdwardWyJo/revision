@@ -1,5 +1,6 @@
 //! The question bank. Every skill builds a fresh question from a seed.
 
+mod chemistry;
 mod computing;
 mod core_pure;
 mod decision;
@@ -31,7 +32,7 @@ impl Skill {
 }
 
 static ALL: LazyLock<Vec<&'static Skill>> = LazyLock::new(|| {
-    [pure::SKILLS, stats_mech::SKILLS, core_pure::SKILLS, further_stats::SKILLS, decision::SKILLS, physics::SKILLS, computing::SKILLS]
+    [pure::SKILLS, stats_mech::SKILLS, core_pure::SKILLS, further_stats::SKILLS, decision::SKILLS, physics::SKILLS, chemistry::SKILLS, computing::SKILLS]
         .into_iter()
         .flatten()
         .collect()

@@ -20,6 +20,8 @@ mod html;
 mod merge;
 #[path = "../../src/model.rs"]
 mod model;
+#[path = "../../src/mol.rs"]
+mod mol;
 #[path = "../../src/books.rs"]
 mod books;
 #[path = "../../src/papers.rs"]
@@ -53,8 +55,6 @@ use state::{Level, State};
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use syllabus::{PAPERS, Subject, TOPICS};
-
-const SUBJECTS: [Subject; 4] = [Subject::Maths, Subject::Further, Subject::Physics, Subject::Computing];
 
 #[derive(Default)]
 struct App {
@@ -125,7 +125,7 @@ fn index(r: &Value, k: &str) -> usize {
     r[k].as_u64().unwrap_or(0) as usize
 }
 fn subject(r: &Value) -> Option<Subject> {
-    r["subject"].as_u64().and_then(|i| SUBJECTS.get(i as usize)).copied()
+    r["subject"].as_u64().and_then(|i| Subject::all().get(i as usize).copied())
 }
 
 impl App {
@@ -261,12 +261,12 @@ impl App {
                     e.1 += self.st.items.contains_key(&state::card_key(&c.id)) as usize;
                 }
                 json!({
-                    "daily": Subject::ALL.iter().map(|s| {
+                    "daily": Subject::all().iter().map(|s| {
                         let q = self.st.card_queue(Some(*s), self.today);
                         let due = q.iter().filter(|c| self.st.items.contains_key(&state::card_key(&c.id))).count();
                         json!({"due": due, "new": q.len() - due})
                     }).collect::<Vec<_>>(),
-                    "topics": TOPICS.iter().filter_map(|t| n.get(t.id).map(|(a, b)| json!({"id": t.id, "name": t.name, "subject": t.subject as usize, "n": a, "seen": b}))).collect::<Vec<_>>(),
+                    "topics": TOPICS.iter().filter(|t| t.subject.studied()).filter_map(|t| n.get(t.id).map(|(a, b)| json!({"id": t.id, "name": t.name, "subject": t.subject.slot(), "n": a, "seen": b}))).collect::<Vec<_>>(),
                 })
             }
             "flip" => {
@@ -302,11 +302,20 @@ impl App {
                 }
                 self.key(text(r, "entry"), "")
             }
+            // swaps Physics for Chemistry, or back
+            "alfie" => {
+                syllabus::set_alfie(r["on"] == true);
+                json!({})
+            }
             "papers" => self.papers_page(subject(r)),
             "paper" => paper(text(r, "id")),
             "official" => {
-                let (key, sections) = if subject(r) == Some(Subject::Physics) { (BOOKS[1].0, books::PHYSICS) } else { (BOOKS[0].0, books::MATHS) };
-                json!({"key": key, "pages": books::pages(key == BOOKS[0].0), "sections": sections.iter().map(|s| json!({"name": s.0, "page": s.1, "topics": s.2})).collect::<Vec<_>>()})
+                let (key, sections) = match subject(r) {
+                    Some(Subject::Physics) => (BOOKS[1].0, books::PHYSICS),
+                    Some(Subject::Chemistry) => (BOOKS[2].0, books::CHEMISTRY),
+                    _ => (BOOKS[0].0, books::MATHS),
+                };
+                json!({"key": key, "pages": books::pages(key), "sections": sections.iter().map(|s| json!({"name": s.0, "page": s.1, "topics": s.2})).collect::<Vec<_>>()})
             }
             "which" => json!(papers::recognise(text(r, "name")).or_else(|| book_file(text(r, "name")))),
             "score" => {
@@ -350,7 +359,7 @@ impl App {
             })).collect::<Vec<_>>()),
             "waiting" => json!({
                 "due": session::come_back(&self.st, subject(r), self.today).len(),
-                "all": self.st.mistakes.iter().filter(|m| !m.fixed && questions::skill(&m.skill).and_then(|s| syllabus::topic(s.topic)).is_some_and(|t| subject(r).is_none_or(|s| s == t.subject))).count(),
+                "all": self.st.mistakes.iter().filter(|m| !m.fixed && questions::skill(&m.skill).and_then(|s| syllabus::topic(s.topic)).is_some_and(|t| subject(r).map_or(t.subject.studied(), |s| s == t.subject))).count(),
             }),
             "pile" => {
                 self.title = "Mistakes".into();
@@ -369,7 +378,7 @@ impl App {
                 self.st = new;
                 out
             }
-            "tests" => json!(PAPERS.iter().map(|p| json!({"id": p.id, "name": p.name, "subject": p.subject as usize, "marks": p.marks, "minutes": p.minutes})).collect::<Vec<_>>()),
+            "tests" => json!(PAPERS.iter().filter(|p| p.subject.studied()).map(|p| json!({"id": p.id, "name": p.name, "subject": p.subject.slot(), "marks": p.marks, "minutes": p.minutes})).collect::<Vec<_>>()),
             "test" => {
                 let seed = self.next_seed();
                 let minutes = index(r, "minutes").clamp(10, 180) as u32;
@@ -397,7 +406,7 @@ impl App {
                 let id = text(r, "id");
                 let w = if id.is_empty() { session::next_written(&self.st, subject(r), self.today) } else { content::written().iter().find(|w| w.id == id) };
                 let Some(w) = w else { return json!({"none": true}) };
-                json!({"id": w.id, "topic": w.topic.name, "topicId": w.topic.id, "subject": w.topic.subject as usize, "calculator": w.topic.subject.calculator(),
+                json!({"id": w.id, "topic": w.topic.name, "topicId": w.topic.id, "subject": w.topic.subject.slot(), "calculator": w.topic.subject.calculator(),
                     "marks": w.marks, "text": rich(&w.text), "points": w.points.iter().map(|p| rich(p)).collect::<Vec<_>>()})
             }
             "logWritten" => {
@@ -417,7 +426,7 @@ impl App {
                         1 => "Back tomorrow".into(),
                         n => format!("Back in {n} days"),
                     };
-                    subject(r).is_none_or(|s| s == t.subject).then(|| json!({"skill": a.skill, "seed": m.seed.to_string(), "name": a.name(), "subject": t.subject as usize, "when": when, "day": m.day.format("%-d %B").to_string(), "note": m.note}))
+                    subject(r).is_none_or(|s| s == t.subject).then(|| json!({"skill": a.skill, "seed": m.seed.to_string(), "name": a.name(), "subject": t.subject.slot(), "when": when, "day": m.day.format("%-d %B").to_string(), "note": m.note}))
                 }).take(40).collect::<Vec<_>>())
             }
             "note" => {
@@ -436,7 +445,7 @@ impl App {
                 if let Ok(d) = text(r, "date").parse() {
                     self.st.dates.insert(text(r, "id").into(), d);
                 }
-                json!(PAPERS.iter().map(|p| json!({"id": p.id, "name": p.name, "subject": p.subject as usize, "date": self.st.exam(p.id).to_string()})).collect::<Vec<_>>())
+                json!(PAPERS.iter().filter(|p| p.subject.studied()).map(|p| json!({"id": p.id, "name": p.name, "subject": p.subject.slot(), "date": self.st.exam(p.id).to_string()})).collect::<Vec<_>>())
             }
             "addCard" => {
                 let (front, back) = (text(r, "front").trim(), text(r, "back").trim());
@@ -448,9 +457,9 @@ impl App {
                 json!({})
             }
             "book" => book(index(r, "subject")),
-            "chapters" => json!(textbook::chapters().iter().filter_map(|c| syllabus::topic(c.topic).map(|t| json!({"id": t.id, "name": t.name, "covers": t.covers, "subject": t.subject as usize, "paper": syllabus::paper(t.papers[0]).map(|p| p.name), "sections": c.sections.iter().map(|s| s.name).collect::<Vec<_>>()}))).collect::<Vec<_>>()),
+            "chapters" => json!(textbook::chapters().iter().filter_map(|c| syllabus::topic(c.topic).filter(|t| t.subject.studied()).map(|t| json!({"id": t.id, "name": t.name, "covers": t.covers, "subject": t.subject.slot(), "paper": syllabus::paper(t.papers[0]).map(|p| p.name), "sections": c.sections.iter().map(|s| s.name).collect::<Vec<_>>()}))).collect::<Vec<_>>()),
             "chapter" => textbook::chapter(text(r, "id")).map_or(Value::Null, |c| json!({"id": c.topic, "name": syllabus::topic(c.topic).map(|t| t.name), "sections": c.sections.iter().map(|s| json!({"name": s.name, "html": textbook::html(s)})).collect::<Vec<_>>()})),
-            "find" => json!(textbook::find(text(r, "text")).iter().filter_map(|(id, n, line)| { let c = textbook::chapter(id)?; let t = syllabus::topic(id)?; Some(json!({"id": id, "at": n, "chapter": t.name, "subject": t.subject as usize, "name": c.sections[*n].name, "line": line})) }).collect::<Vec<_>>()),
+            "find" => json!(textbook::find(text(r, "text")).iter().filter_map(|(id, n, line)| { let c = textbook::chapter(id)?; let t = syllabus::topic(id)?; Some(json!({"id": id, "at": n, "chapter": t.name, "subject": t.subject.slot(), "name": c.sections[*n].name, "line": line})) }).collect::<Vec<_>>()),
             "settings" => {
                 let s = &mut self.st.settings;
                 if let Some(m) = r["minutes"].as_u64() {
@@ -579,7 +588,7 @@ impl App {
             .collect();
         json!({
             "id": format!("{}:{}", a.skill, a.seed), "title": self.title, "name": a.name(), "topic": topic.name,
-            "topicId": topic.id, "subject": topic.subject as usize, "calculator": topic.subject.calculator(),
+            "topicId": topic.id, "subject": topic.subject.slot(), "calculator": topic.subject.calculator(),
             "at": self.at, "of": self.run.len(), "marks": a.q.marks, "got": a.got, "tries": a.tries, "done": a.done, "allRight": a.all_right(),
             "text": rich(&a.q.text), "figures": a.q.figures.iter().map(html::figure).collect::<String>(),
             "fields": fields, "canHint": a.more_hints(), "secs": a.secs,
@@ -594,7 +603,7 @@ impl App {
         let Some(r) = &self.cards else { return json!({"none": true}) };
         let Some(c) = r.queue.get(r.at) else { return json!({"finished": true, "good": r.good, "total": r.total}) };
         json!({
-            "at": r.at, "of": r.queue.len(), "topic": c.topic.name, "subject": c.topic.subject as usize,
+            "at": r.at, "of": r.queue.len(), "topic": c.topic.name, "subject": c.topic.subject.slot(),
             "front": rich(&c.front), "back": if r.shown { rich(&c.back) } else { String::new() }, "shown": r.shown,
             "grades": GRADES.iter().map(|(g, n)| json!({"name": n, "when": CardRun::next_review(&self.st, c, *g, self.today)})).collect::<Vec<_>>(),
         })
@@ -603,12 +612,13 @@ impl App {
     fn today_page(&self) -> Value {
         let mut exams: Vec<_> = PAPERS
             .iter()
+            .filter(|p| p.subject.studied())
             .map(|p| (self.st.exam(p.id), p))
             .filter(|(d, _)| *d >= self.today)
             .collect();
         exams.sort_by_key(|(d, p)| (*d, !p.am));
         json!({
-            "exams": exams.iter().map(|(d, p)| json!({"name": p.name, "subject": p.subject as usize, "days": (*d - self.today).num_days(), "date": d.format("%A %-d %B").to_string(), "am": p.am})).collect::<Vec<_>>(),
+            "exams": exams.iter().map(|(d, p)| json!({"name": p.name, "subject": p.subject.slot(), "days": (*d - self.today).num_days(), "date": d.format("%A %-d %B").to_string(), "am": p.am})).collect::<Vec<_>>(),
         })
     }
 
@@ -670,7 +680,7 @@ impl App {
         let mut lost: Vec<_> = by.into_iter().filter(|(_, v)| v.1 - v.0 >= 0.5).collect();
         lost.sort_by(|a, b| (b.1.1 - b.1.0).total_cmp(&(a.1.1 - a.1.0)));
         json!({
-            "marks": s.marks, "outOf": s.out_of, "mock": s.mock, "subject": p.subject() as usize,
+            "marks": s.marks, "outOf": s.out_of, "mock": s.mock, "subject": p.subject().slot(),
             "grade": e.as_ref().map(|e| json!({"grade": e.grade, "from": e.from, "own": e.own, "next": e.next.map(|n| json!({"grade": n.0, "marks": n.1}))})),
             "topics": lost.iter().filter_map(|(id, v)| Some(json!({"id": id, "name": syllabus::topic(id)?.name, "got": v.0.round(), "of": v.1.round()}))).collect::<Vec<_>>(),
         })
@@ -679,7 +689,7 @@ impl App {
     /// The scores in one subject, and what they add up to.
     fn scores(&self, only: Option<Subject>) -> Value {
         let of = |s: &state::Score| syllabus::paper(&s.paper).map_or(Subject::Maths, |p| p.subject);
-        let list: Vec<&state::Score> = self.st.scores.iter().rev().filter(|s| only.is_none_or(|x| x == of(s))).collect();
+        let list: Vec<&state::Score> = self.st.scores.iter().rev().filter(|s| only.map_or(of(s).studied(), |x| x == of(s))).collect();
         let points: Vec<f32> = list.iter().filter_map(|s| s.sat().map(|p| grades::points(p.subject(), p.series, s.marks as f32, s.out_of as f32))).collect();
         let mean = |v: &[f32]| v.iter().sum::<f32>() / v.len().max(1) as f32;
         let now = points.len().min(3);
@@ -697,13 +707,13 @@ impl App {
             "list": list.iter().take(12).map(|s| json!({
                 "name": s.sat().map_or(syllabus::paper(&s.paper).map_or("", |p| p.name), |p| p.name()), "series": s.sat().map_or(s.series.clone(), |p| p.when()), "id": s.sat().map(|p| p.id()),
                 "marks": s.marks, "outOf": s.out_of, "lost": s.lost_on, "mock": s.mock, "day": s.day.format("%-d %B").to_string(),
-                "subject": of(s) as usize, "grade": s.sat().and_then(|p| grades::estimate(p.subject(), p.series, s.marks as f32, s.out_of as f32)).map(|e| e.grade),
+                "subject": of(s).slot(), "grade": s.sat().and_then(|p| grades::estimate(p.subject(), p.series, s.marks as f32, s.out_of as f32)).map(|e| e.grade),
             })).collect::<Vec<_>>(),
         })
     }
 
     fn topics_page(&self) -> Value {
-        json!(SUBJECTS.iter().map(|s| json!({
+        json!(Subject::all().iter().map(|s| json!({
             "name": s.name(), "spec": s.spec(),
             "topics": TOPICS.iter().filter(|t| t.subject == *s).map(|t| json!({
                 "id": t.id, "name": t.name, "covers": t.covers,
@@ -719,8 +729,8 @@ fn paper(id: &str) -> Value {
     let Some(p) = papers::find(id) else { return json!({"error": "That paper isn’t in the list"}) };
     let s = p.subject();
     json!({
-        "id": p.id(), "name": p.name(), "when": p.when(), "marks": p.marks(), "minutes": p.minutes(), "subject": s as usize, "calculator": s.calculator(),
-        "board": match s { Subject::Physics => "AQA", Subject::Computing => "OCR", _ => "Pearson" },
+        "id": p.id(), "name": p.name(), "when": p.when(), "marks": p.marks(), "minutes": p.minutes(), "subject": s.slot(), "calculator": s.calculator(),
+        "board": match s { Subject::Physics | Subject::Chemistry => "AQA", Subject::Computing => "OCR", _ => "Pearson" },
         // none of the boards let a web app fetch its files, so they are saved by hand
         "fetches": false,
         "q": p.question, "m": p.scheme,
@@ -739,6 +749,8 @@ fn book_file(name: &str) -> Option<String> {
 fn book(subject: usize) -> Value {
     let block = |b: &reference::Block| match b {
         reference::Block::Formula(n, m) => format!("<div class=\"fm\">{}<div class=\"display\">{}</div></div>", if n.is_empty() { String::new() } else { format!("<b>{}</b>", inline(n)) }, content::split_wide(m).lines().map(|l| math(l.trim_matches('$'), true)).collect::<Vec<_>>().join("<br>")),
+        reference::Block::Molecule(n, m) => format!("<div class=\"fm mols\"><b>{n}</b>{}</div>", mol::draw(m).unwrap_or_default()),
+        reference::Block::Periodic => mol::periodic(),
         reference::Block::Note(n) => format!("<p class=\"muted\">{}</p>", inline(n)),
         reference::Block::Table(t, head, rows) => {
             let row = |r: &[String], c: &str| format!("<tr>{}</tr>", r.iter().map(|x| format!("<{c}>{}</{c}>", inline(x))).collect::<String>());

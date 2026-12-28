@@ -25,10 +25,11 @@ pub struct Written {
     pub points: Vec<&'static str>,
 }
 
-const CARDS: [&str; 5] = [
+const CARDS: [&str; 6] = [
     include_str!("../content/cards_maths.txt"),
     include_str!("../content/cards_further.txt"),
     include_str!("../content/cards_physics.txt"),
+    include_str!("../content/cards_chemistry.txt"),
     include_str!("../content/cards_computing.txt"),
     include_str!("../content/cards_more.txt"),
 ];

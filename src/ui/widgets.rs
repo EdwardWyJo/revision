@@ -66,7 +66,7 @@ pub fn subject_color(ui: &Ui, s: Subject) -> Color32 {
     let (l, d) = match s {
         Subject::Maths => (0x257de0, 0x338ced),
         Subject::Further => (0xf47230, 0xe76624),
-        Subject::Physics => (0x00b894, 0x00a888),
+        Subject::Physics | Subject::Chemistry => (0x00b894, 0x00a888),
         Subject::Computing => (0x6a4ce2, 0x9887ef),
     };
     c(if ui.visuals().dark_mode { d } else { l })

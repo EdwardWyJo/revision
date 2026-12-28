@@ -68,6 +68,10 @@ fn answer(r: Request<Vec<u8>>) -> Response<Cow<'static, [u8]>> {
             Ok(()) => reply(200, "text/plain", Vec::new()),
             Err(e) => failed(e.to_string()),
         },
+        (&Method::POST, "local/alfie/on" | "local/alfie/off") => match files::set_alfie(path.ends_with("on")) {
+            Ok(()) => reply(200, "text/plain", Vec::new()),
+            Err(e) => failed(e.to_string()),
+        },
         (&Method::POST, "local/collect") => match files::collect_again() {
             Ok(()) => reply(200, "text/plain", Vec::new()),
             Err(e) => failed(e.to_string()),

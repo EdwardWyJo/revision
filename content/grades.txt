@@ -1,7 +1,7 @@
 # Lowest marks for A* A B C D E over the whole A-Level, by subject and series.
 # Maths and Further Maths: Pearson. Further Maths is for the route with Further
 # Statistics 1 and Decision 1. Physics: AQA, with the Astrophysics option.
-# Computer Science: OCR, including the project.
+# Computer Science: OCR, including the project. Chemistry (h): AQA.
 m 300 1806 229 184 155 126 98 70
 m 300 1906 217 165 134 103 73 43
 m 300 2010 214 162 130 99 68 37
@@ -27,3 +27,13 @@ p 250 2506 182 152 126 100 75 50
 p 250 2606 191 162 136 111 86 61
 c 350 2506 291 256 218 180 142 105
 c 350 2606 289 254 216 178 141 104
+h 300 1706 246 204 169 134 99 64
+h 300 1806 241 198 163 128 94 60
+h 300 1906 246 206 170 135 100 65
+h 300 2010 235 192 157 123 89 55
+h 300 2110 236 192 158 124 90 56
+h 300 2206 237 196 158 121 84 47
+h 300 2306 250 210 173 136 99 62
+h 300 2406 239 198 162 126 90 55
+h 300 2506 239 197 162 127 93 59
+h 300 2606 255 220 181 142 104 66

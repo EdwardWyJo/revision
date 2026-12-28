@@ -213,7 +213,7 @@ impl App {
         subject_chips(ui, &mut self.subject);
         let mut go = None;
         let mut changed = false;
-        for s in Subject::ALL.into_iter().filter(|s| self.subject.is_none_or(|x| x == *s)) {
+        for s in Subject::all().into_iter().filter(|s| self.subject.is_none_or(|x| x == *s)) {
             heading(ui, s.name());
             muted(ui, s.spec());
             ui.add_space(2.0);
@@ -440,7 +440,7 @@ impl App {
             return;
         }
         heading(ui, "Scores");
-        for s in Subject::ALL {
+        for s in Subject::all() {
             let v: Vec<&Score> = self.store.state.scores.iter().filter(|x| syllabus::paper(&x.paper).is_some_and(|p| p.subject == s)).collect();
             if v.len() > 1 {
                 panel(ui, |ui| {

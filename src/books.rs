@@ -29,6 +29,11 @@ pub const MATHS: &[Section] = &[
     ("Table: t", 43, &[]),
     ("Table: F", 44, &[]),
 ];
+pub const CHEMISTRY: &[Section] = &[
+    ("Periodic table", 2, &["ch.atom", "ch.mole", "ch.period"]),
+    ("Infrared and NMR", 3, &["ch.anal"]),
+    ("Sugars, bases, amino acids, haem", 4, &["ch.poly", "ch.metal"]),
+];
 pub const PHYSICS: &[Section] = &[
     ("Constants and geometry", 1, &["p.meas"]),
     ("Particles, quantum, waves, mechanics, materials", 2, &["p.part", "p.quant", "p.wave", "p.mech", "p.mat"]),
@@ -38,12 +43,17 @@ pub const PHYSICS: &[Section] = &[
 ];
 
 /// The booklet's pages that are worth showing: no covers, notices or blank pages.
-pub fn pages(maths: bool) -> Vec<usize> {
-    if maths { (7..=44).filter(|p| ![20, 32].contains(p)).collect() } else { (1..=5).collect() }
+pub fn pages(key: &str) -> Vec<usize> {
+    match key {
+        "maths-book" => (7..=44).filter(|p| ![20, 32].contains(p)).collect(),
+        "chemistry-book" => (2..=4).collect(),
+        _ => (1..=5).collect(),
+    }
 }
 
 /// Each booklet's name here, its board and where the board keeps it.
-pub const BOOKS: [(&str, &str, &str); 2] = [
+pub const BOOKS: [(&str, &str, &str); 3] = [
     ("maths-book", "Pearson", "https://qualifications.pearson.com/content/dam/pdf/A%20Level/Mathematics/2017/specification-and-sample-assesment/pearson-edexcel-a-level-gce-in-mathematics-formulae-book.pdf"),
     ("physics-book", "AQA", "https://www.aqa.org.uk/files/fHDU1dLPgDwvQhfFoKkMzz/ed28d77381e7a4fb02c252226c5fd628639400d8.pdf"),
+    ("chemistry-book", "AQA", "https://cdn.sanity.io/files/p28bar15/green/c377382dce3e6e48f76466560b6d28246da8f824.pdf"),
 ];

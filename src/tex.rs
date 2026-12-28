@@ -61,7 +61,7 @@ const BIN: &[(&str, &str)] = &[
 ];
 const REL: &[(&str, &str)] = &[
     ("le", "≤"), ("leq", "≤"), ("ge", "≥"), ("geq", "≥"), ("ne", "≠"), ("neq", "≠"), ("approx", "≈"),
-    ("equiv", "≡"), ("to", "→"), ("rightarrow", "→"), ("Rightarrow", "⇒"), ("Leftrightarrow", "⇔"),
+    ("equiv", "≡"), ("to", "→"), ("rightleftharpoons", "⇌"), ("rightarrow", "→"), ("Rightarrow", "⇒"), ("Leftrightarrow", "⇔"),
     ("in", "∈"), ("propto", "∝"), ("sim", "~"), ("ll", "≪"), ("gg", "≫"), ("mid", "|"), ("mapsto", "↦"),
     ("iff", "⇔"), ("subset", "⊂"), ("notin", "∉"),
 ];

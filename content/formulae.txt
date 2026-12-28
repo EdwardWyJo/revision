@@ -189,3 +189,51 @@ Half adder :: S = A \oplus B \qquad C = A \land B :: learn
 PageRank :: PR(A) = (1 - d) + d\left(\frac{PR(T_1)}{C(T_1)} + \cdots + \frac{PR(T_n)}{C(T_n)}\right) :: learn :: $C(T)$ is the number of links out of page $T$ and $d$ is usually 0.85.
 # c.algo
 A* search :: f(n) = g(n) + h(n) :: learn :: $g$ is the distance so far and $h$ the estimate of the distance left.
+# ch.atom
+Relative atomic mass :: A_r = \frac{\sum(\text{abundance} \times \text{mass number})}{\text{total abundance}} :: learn
+Kinetic energy of an ion :: KE = \frac{1}{2}mv^2 \qquad v = \sqrt{\frac{2KE}{m}} :: learn :: $m$ is the mass of one ion in kg.
+Time of flight :: t = \frac{d}{v} = d\sqrt{\frac{m}{2KE}} :: learn
+Mass of one ion in kg :: m = \frac{\text{mass number} \times 10^{-3}}{L} :: learn
+# ch.mole
+Moles from mass :: n = \frac{\text{mass in g}}{M_r} :: learn
+Moles in a solution :: n = \text{concentration} \times \text{volume in dm}^3 :: learn
+Ideal gas equation :: pV = nRT :: learn :: Pa, m³, mol and K.
+Percentage yield :: \frac{\text{mass made}}{\text{most that could be made}} \times 100 :: learn
+Percentage atom economy :: \frac{M_r\text{ of wanted product}}{\text{total } M_r\text{ of reactants}} \times 100 :: learn
+Number of particles :: \text{moles} \times L :: learn
+# ch.energy
+Heat given out or taken in :: q = mc\Delta T :: learn :: $m$ is the mass of the water or solution.
+Enthalpy change from heat :: \Delta H = \frac{\mp q}{n} :: learn :: Negative if the temperature rose.
+From enthalpies of formation :: \Delta H = \sum\Delta_fH(\text{products}) - \sum\Delta_fH(\text{reactants}) :: learn
+From enthalpies of combustion :: \Delta H = \sum\Delta_cH(\text{reactants}) - \sum\Delta_cH(\text{products}) :: learn
+From bond enthalpies :: \Delta H = \sum(\text{bonds broken}) - \sum(\text{bonds made}) :: learn
+# ch.equil
+Equilibrium constant for $aA + bB \rightleftharpoons cC + dD$ :: K_c = \frac{[C]^c[D]^d}{[A]^a[B]^b} :: learn
+Mole fraction :: \frac{\text{moles of that gas}}{\text{total moles of gas}} :: learn
+Partial pressure :: p_A = \text{mole fraction of A} \times \text{total pressure} :: learn
+$K_p$ for $aA + bB \rightleftharpoons cC + dD$ :: K_p = \frac{(p_C)^c(p_D)^d}{(p_A)^a(p_B)^b} :: learn
+# ch.thermo
+Entropy change :: \Delta S = \sum S(\text{products}) - \sum S(\text{reactants}) :: learn
+Gibbs free energy change :: \Delta G = \Delta H - T\Delta S :: learn :: Divide $\Delta S$ by 1000 so that it is in kJ.
+Temperature at which a reaction becomes feasible :: T = \frac{\Delta H}{\Delta S} :: learn
+Enthalpy of solution :: \Delta_{sol}H = \Delta_{L}H(\text{dissociation}) + \sum\Delta_{hyd}H :: learn
+# ch.rate
+Rate equation :: \text{rate} = k[A]^m[B]^n :: learn
+Arrhenius equation :: k = Ae^{-\frac{E_a}{RT}} :: given :: The question gives it when you need it.
+Arrhenius equation with logs :: \ln k = -\frac{E_a}{RT} + \ln A :: given :: The gradient against $\frac{1}{T}$ is $-\frac{E_a}{R}$.
+# ch.cell
+EMF of a cell :: E_{cell} = E_{right} - E_{left} :: learn
+# ch.acid
+pH :: pH = -\log_{10}[H^+] \qquad [H^+] = 10^{-pH} :: learn
+Ionic product of water :: K_w = [H^+][OH^-] :: learn
+Acid dissociation constant :: K_a = \frac{[H^+][A^-]}{[HA]} :: learn
+Weak acid on its own :: [H^+] = \sqrt{K_a[HA]} :: learn
+pKa :: pK_a = -\log_{10}K_a \qquad K_a = 10^{-pK_a} :: learn
+Acidic buffer :: [H^+] = K_a\frac{[HA]}{[A^-]} :: learn
+# ch.metal
+Energy of the light absorbed :: \Delta E = h\nu = \frac{hc}{\lambda} :: learn
+# ch.anal
+Rf value :: R_f = \frac{\text{distance moved by spot}}{\text{distance moved by solvent}} :: learn
+Peaks from splitting :: \text{number of peaks} = n + 1 :: learn :: $n$ is the number of protons on the neighbouring carbon.
+# ch.prac
+Percentage uncertainty :: \frac{\text{total uncertainty}}{\text{value}} \times 100 :: learn :: Two readings mean twice the uncertainty.

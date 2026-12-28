@@ -9,6 +9,7 @@ mod fsrs;
 mod grades;
 mod merge;
 mod model;
+mod mol;
 mod papers;
 mod pdf;
 mod questions;

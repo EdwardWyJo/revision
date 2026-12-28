@@ -9,7 +9,7 @@
 use crate::expr;
 use crate::html::{esc, math};
 
-const TEXT: &[&str] = &[include_str!("../../content/book/further_stats.txt"), include_str!("../../content/book/decision.txt"), include_str!("../../content/book/core_pure.txt"), include_str!("../../content/book/pure.txt"), include_str!("../../content/book/applied.txt"), include_str!("../../content/book/physics1.txt"), include_str!("../../content/book/physics2.txt"), include_str!("../../content/book/astro.txt"), include_str!("../../content/book/computing1.txt"), include_str!("../../content/book/computing2.txt")];
+const TEXT: &[&str] = &[include_str!("../../content/book/further_stats.txt"), include_str!("../../content/book/decision.txt"), include_str!("../../content/book/core_pure.txt"), include_str!("../../content/book/pure.txt"), include_str!("../../content/book/applied.txt"), include_str!("../../content/book/physics1.txt"), include_str!("../../content/book/physics2.txt"), include_str!("../../content/book/chemistry1.txt"), include_str!("../../content/book/chemistry2.txt"), include_str!("../../content/book/chemistry3.txt"), include_str!("../../content/book/astro.txt"), include_str!("../../content/book/computing1.txt"), include_str!("../../content/book/computing2.txt")];
 
 /// Long maths is cut before each "=" and after each "+", so that it can wrap.
 fn breaks(line: &str) -> String {
@@ -122,6 +122,13 @@ pub fn html(s: &Section) -> String {
             let n = l[i..].iter().position(|x| *x == "END").unwrap_or(l.len() - i - 1);
             out += &figure(f, &l[i + 1..i + n]);
             i += n + 1;
+            continue;
+        }
+        if line.starts_with("MOL ") {
+            let n = run(i, "MOL ");
+            let one = |m: &&str| m[4..].split_once(" :: ").map(|(name, m)| format!("<figure>{}<figcaption>{}</figcaption></figure>", crate::mol::draw(m).unwrap_or_default(), inline(name)));
+            out += &format!("<div class=\"mols\">{}</div>", l[i..i + n].iter().filter_map(one).collect::<String>());
+            i += n;
             continue;
         }
         i += 1;
@@ -312,11 +319,11 @@ pub fn find(typed: &str) -> Vec<(&'static str, usize, String)> {
         return vec![];
     }
     let mut hits = vec![];
-    for c in chapters() {
+    for c in chapters().into_iter().filter(|c| crate::syllabus::topic(c.topic).is_some_and(|t| t.subject.studied())) {
         let topic = plain(crate::syllabus::topic(c.topic).map_or("", |t| t.name));
         for (i, s) in c.sections.iter().enumerate() {
             let name = plain(s.name);
-            let lines: Vec<(&str, String)> = s.lines.iter().filter(|l| !l.starts_with("? ") && !l.is_empty()).map(|l| (*l, plain(l))).collect();
+            let lines: Vec<(&str, String)> = s.lines.iter().filter(|l| !l.starts_with("? ") && !l.starts_with("MOL ") && !l.is_empty()).map(|l| (*l, plain(l))).collect();
             let all = lines.iter().fold(format!("{topic}{name}"), |a, l| a + &l.1);
             if !words.iter().all(|w| all.contains(w.as_str())) {
                 continue;
@@ -403,10 +410,13 @@ mod tests {
         for c in chapters() {
             assert!(c.sections.len() >= 4, "{}", c.topic);
             for s in &c.sections {
-                let text: String = s.lines.iter().filter(|l| !l.starts_with("? ")).map(|l| format!("{l}\n")).collect();
+                for (name, m) in s.lines.iter().filter_map(|l| l.strip_prefix("MOL ")?.split_once(" :: ")) {
+                    wrong.extend(crate::mol::draw(m).err().map(|e| format!("{} {name}: {e}", c.topic)));
+                }
+                let text: String = s.lines.iter().filter(|l| !l.starts_with("? ") && !l.starts_with("MOL ")).map(|l| format!("{l}\n")).collect();
                 wrong.extend(crate::tex::problems(&text).into_iter().map(|p| format!("{} {}: {p}", c.topic, s.name)));
                 let h = html(s);
-                for bad in ["KEY ", "EXAM ", "SLIP ", "<p>FIG", "<p>END", "<p>&gt;", "<p>? ", "<p>TRY", "points=\"\""] {
+                for bad in ["KEY ", "EXAM ", "SLIP ", "<p>FIG", "<p>END", "<p>MOL", "<p>&gt;", "<p>? ", "<p>TRY", "points=\"\""] {
                     if h.contains(bad) {
                         wrong.push(format!("{} {}: shows {bad}", c.topic, s.name));
                     }

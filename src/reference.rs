@@ -9,6 +9,9 @@ pub enum Block {
     Note(&'static str),
     /// A title, headings and rows. The first column names the row.
     Table(String, Vec<String>, Vec<Vec<String>>),
+    /// A name and a structural formula for `mol::draw`.
+    Molecule(&'static str, &'static str),
+    Periodic,
 }
 
 pub struct Page {
@@ -19,11 +22,13 @@ pub struct Page {
 
 const TEXT: &str = include_str!("../content/reference.txt");
 
-/// The booklet for a subject: 0 Maths, 1 Further Maths, 2 Physics. Others have none.
+/// The booklet for a subject: 0 Maths, 1 Further Maths, 2 the science being studied.
+/// Computer Science has none.
 pub fn booklet(subject: usize) -> Vec<Page> {
     let parts: &[&str] = match subject {
         0 => &["m"],
         1 => &["f", "m"],
+        2 if crate::syllabus::alfie() => &["c"],
         2 => &["p"],
         _ => return vec![],
     };
@@ -47,6 +52,10 @@ pub fn booklet(subject: usize) -> Vec<Page> {
                     }
                 } else if let Some(n) = l.strip_prefix("> ") {
                     page.blocks.push(Block::Note(n));
+                } else if l == "PERIODIC" {
+                    page.blocks.push(Block::Periodic);
+                } else if let Some((a, b)) = l.strip_prefix("MOL ").and_then(|m| m.split_once(" :: ")) {
+                    page.blocks.push(Block::Molecule(a, b));
                 } else if let Some((a, b)) = l.split_once(" :: ") {
                     page.blocks.push(Block::Formula(a.trim(), b));
                 }
@@ -58,7 +67,7 @@ pub fn booklet(subject: usize) -> Vec<Page> {
     }
     pages
 }
-const HEADS: &[&str] = &["$f(x)$", "Body", "Quark", "Leptons", "Class", "Distribution", "Unit", "Quantity"];
+const HEADS: &[&str] = &["$f(x)$", "Body", "Quark", "Leptons", "Class", "Distribution", "Unit", "Quantity", "Bond", "Type of proton", "Type of carbon", "Amino acid"];
 
 /// Where the real booklet prints a last digit that differs from the exact value.
 /// Mark schemes use the printed one.
@@ -187,7 +196,8 @@ mod tests {
 
     #[test]
     fn everything_can_be_drawn() {
-        for s in 0..3 {
+        for (s, alfie) in [(0, false), (1, false), (2, false), (2, true)] {
+            crate::syllabus::set_alfie(alfie);
             for p in booklet(s) {
                 for t in p.topics.iter().filter(|t| !t.is_empty()) {
                     assert!(crate::syllabus::TOPICS.iter().any(|x| x.id == *t), "{} {t}", p.name);
@@ -206,7 +216,8 @@ mod tests {
                                 }
                             }
                         }
-                        Block::Note(_) => {}
+                        Block::Molecule(n, m) => assert!(crate::mol::draw(m).is_ok(), "{n}: {:?}", crate::mol::draw(m)),
+                        Block::Note(_) | Block::Periodic => {}
                     }
                 }
             }

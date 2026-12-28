@@ -192,3 +192,48 @@ mod sheet {
         }
     }
 }
+
+#[cfg(test)]
+mod rows {
+    use hayro::hayro_interpret::InterpreterSettings;
+    use hayro::hayro_syntax::Pdf;
+    use hayro::vello_cpu::color::palette::css::WHITE;
+    use hayro::{PixmapSettings, RenderCache, RenderSettings};
+
+    /// Prints how far down each page there is ink in the strip where AQA prints question numbers.
+    #[test]
+    #[ignore]
+    fn number_rows() {
+        let set = InterpreterSettings::default();
+        let want = std::env::var("ROWS").unwrap_or_default();
+        let mut files: Vec<_> = std::fs::read_dir("papers").unwrap().flatten().map(|f| f.path()).filter(|p| {
+            let n = p.file_name().unwrap().to_string_lossy().to_string();
+            n.starts_with(&want) && n.ends_with("-q.pdf")
+        }).collect();
+        files.sort();
+        std::thread::scope(|s| {
+            for part in files.chunks(files.len().div_ceil(6).max(1)) {
+                let set = &set;
+                s.spawn(move || for f in part {
+                    let pdf = Pdf::new(std::fs::read(f).unwrap()).unwrap();
+                    let cache = RenderCache::new();
+                    for (i, g) in pdf.pages().iter().enumerate().skip(1) {
+                        let k = 600.0 / g.render_dimensions().0;
+                        let m = hayro::render(g, &cache, set, &RenderSettings::default(), &PixmapSettings { x_scale: k, y_scale: k, bg_color: WHITE });
+                        let (w, h, px) = (m.width() as usize, m.height() as usize, m.data_as_u8_slice());
+                        let ink = |y: usize| (w * 78 / 1000..w * 118 / 1000).any(|x| px[(y * w + x) * 4] < 110);
+                        let (mut out, mut from) = (vec![], None);
+                        for y in h * 4 / 100..h * 94 / 100 {
+                            match (ink(y), from) {
+                                (true, None) => from = Some(y),
+                                (false, Some(a)) => { out.push(format!("{:.1}-{:.1}", a as f32 * 100.0 / h as f32, y as f32 * 100.0 / h as f32)); from = None }
+                                _ => {}
+                            }
+                        }
+                        println!("ROW {} {} {}", f.file_stem().unwrap().to_string_lossy(), i + 1, out.join(" "));
+                    }
+                });
+            }
+        });
+    }
+}

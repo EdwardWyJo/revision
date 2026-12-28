@@ -168,6 +168,38 @@ pub fn by_hand(key: &str) -> Res<()> {
     Ok(())
 }
 
+/// Whether a paper or booklet is for the science not being studied. The name
+/// starts with its subject, and `alfie.txt` is there when that's Chemistry.
+fn unstudied(dir: &Path, key: &str) -> bool {
+    key.starts_with(if dir.join("alfie.txt").is_file() { "ph" } else { "ch" })
+}
+
+/// Swaps Physics for Chemistry, or back, and collects the papers for it.
+pub fn set_alfie(on: bool) -> Res<()> {
+    let dir = data();
+    if switch(&dir, on)? {
+        std::thread::spawn(collect);
+    }
+    Ok(())
+}
+
+/// Returns whether anything changed.
+fn switch(dir: &Path, on: bool) -> Res<bool> {
+    let flag = dir.join("alfie.txt");
+    if flag.is_file() == on {
+        return Ok(false);
+    }
+    if on {
+        fs::create_dir_all(dir)?;
+        fs::write(&flag, "Alfie Mode is on: Chemistry in place of Physics.")?;
+    } else {
+        fs::remove_file(&flag)?;
+    }
+    // papers cleared the last time it was changed are wanted again
+    mark(dir, |gone| gone.retain(|k| !k.starts_with(if on { "ch" } else { "ph" })))?;
+    Ok(true)
+}
+
 /// The papers deleted on purpose, which `collect` must not bring back.
 fn deleted(dir: &Path) -> Vec<String> {
     fs::read_to_string(dir.join("deleted-papers.txt")).unwrap_or_default().lines().map(String::from).collect()
@@ -226,13 +258,16 @@ pub fn collect() {
     static ONE: Mutex<()> = Mutex::new(());
     let _one = ONE.lock();
     for b in crate::books::BOOKS {
-        let _ = read_paper(b.0);
+        if !unstudied(&data(), b.0) {
+            let _ = read_paper(b.0);
+        }
     }
     for p in crate::papers::all() {
         for end in ["q", "m"] {
             let key = format!("{}-{end}", p.id());
             if let Some((path, Some(url))) = paper(&key)
                 && !path.is_file()
+                && !unstudied(&data(), &key)
                 && !url.contains("ocr.org.uk")
                 && !deleted(&data()).contains(&key)
             {
@@ -326,12 +361,25 @@ mod tests {
         fs::remove_dir_all(d).unwrap();
     }
 
+    #[test]
+    fn only_one_science_is_collected() {
+        let d = scratch("alfie");
+        assert!(unstudied(&d, "ch1-2306-q") && unstudied(&d, "chemistry-book"));
+        assert!(!unstudied(&d, "ph1-2306-q") && !unstudied(&d, "physics-book") && !unstudied(&d, "cs1-2306-q"));
+        mark(&d, |gone| gone.extend(["ch1-2306-q".into(), "ma1-2306-q".into()])).unwrap();
+        assert!(switch(&d, true).unwrap() && !switch(&d, true).unwrap());
+        assert!(!unstudied(&d, "ch1-2306-q") && unstudied(&d, "ph1-2306-q") && !unstudied(&d, "ma1-2306-q"));
+        assert_eq!(deleted(&d), ["ma1-2306-q"]);
+        assert!(switch(&d, false).unwrap() && unstudied(&d, "ch1-2306-q"));
+        fs::remove_dir_all(d).unwrap();
+    }
+
     /// Goes online: run with `cargo test fetches -- --ignored`.
     #[test]
     #[ignore]
     fn fetches_from_each_board() {
         let d = scratch("fetch");
-        for key in ["ma1-2206-q", "ph1-2306-q", "ph1-2506-q", "maths-book", "physics-book"] {
+        for key in ["ma1-2206-q", "ph1-2306-q", "ph1-2506-q", "maths-book", "physics-book", "ch1-2306-q", "ch3-2506-m", "chemistry-book"] {
             let to = d.join(key);
             fetch(&paper(key).unwrap().1.unwrap(), &to).unwrap_or_else(|e| panic!("{key}: {e}"));
             assert!(fs::metadata(&to).unwrap().len() > 100_000);

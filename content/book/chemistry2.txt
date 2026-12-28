@@ -1,0 +1,185 @@
+# ch.period
+## The blocks
+An element is in the s, p, d or f block according to the sub-shell of its highest-energy electron.
+## Trends across Period 3
+| Property | Trend from Na to Ar | Why
+| Atomic radius | Falls | More protons attract the same shells more strongly
+| First ionisation energy | Rises, with dips at Al and S | More protons, similar shielding
+| Melting point | Rises to Si, then falls | The structure changes
+KEY Melting points: Na < Mg < Al (metallic, with more delocalised electrons and higher charges), then Si (macromolecular) is the highest. P₄, S₈, Cl₂ and Ar are held by van der Waals forces, so S₈ > P₄ > Cl₂ > Ar, in order of size.
+## Reactions of the elements
+- Sodium reacts vigorously with cold water: 2Na + 2H₂O → 2NaOH + H₂
+- Magnesium reacts very slowly with cold water, but burns brightly in steam: Mg + H₂O → MgO + H₂
+| Element | In oxygen | What you see
+| Na | 4Na + O₂ → 2Na₂O | Yellow flame, white solid
+| Mg | 2Mg + O₂ → 2MgO | Bright white light, white solid
+| Al | 4Al + 3O₂ → 2Al₂O₃ | White sparks with powder, white solid
+| Si | Si + O₂ → SiO₂ | White sparks with powder, white solid
+| P | P₄ + 5O₂ → P₄O₁₀ | Bright white flame, white smoke
+| S | S + O₂ → SO₂ | Blue flame, choking gas
+## The oxides and water
+| Oxide | Structure | With water | pH
+| Na₂O | Ionic | Na₂O + H₂O → 2NaOH | 14
+| MgO | Ionic | MgO + H₂O → Mg(OH)₂ | About 10
+| Al₂O₃ | Ionic, partly covalent | No reaction | 7
+| SiO₂ | Macromolecular | No reaction | 7
+| P₄O₁₀ | Molecular | P₄O₁₀ + 6H₂O → 4H₃PO₄ | About 0
+| SO₂ | Molecular | SO₂ + H₂O → H₂SO₃ | About 3
+| SO₃ | Molecular | SO₃ + H₂O → H₂SO₄ | About 0
+KEY The oxides go from **basic** (ionic, with O²⁻ ions that accept H⁺) through **amphoteric** (Al₂O₃) to **acidic** (covalent).
+EXAM Magnesium oxide's pH is lower than sodium oxide's because magnesium hydroxide is only slightly soluble, so there are fewer OH⁻ ions.
+## The oxides with acids and bases
+- MgO + 2HCl → MgCl₂ + H₂O
+- Al₂O₃ + 6HCl → 2AlCl₃ + 3H₂O and Al₂O₃ + 2NaOH + 3H₂O → 2NaAl(OH)₄
+- SiO₂ + 2NaOH → Na₂SiO₃ + H₂O
+- P₄O₁₀ + 12NaOH → 4Na₃PO₄ + 6H₂O
+- SO₂ + 2NaOH → Na₂SO₃ + H₂O
+SLIP Silicon dioxide is acidic even though it doesn't react with water. It shows this by reacting with bases.
+TRY Write the equation for phosphorus(V) oxide reacting with magnesium oxide. :: 6MgO + P₄O₁₀ → 2Mg₃(PO₄)₂
+
+# ch.group
+## Group 2 trends
+Down the group:
+- Atomic radius rises, with an extra shell each time.
+- First ionisation energy falls: more shielding, further away.
+- Melting point generally falls: the ions are bigger, so they attract the delocalised electrons less.
+- Reaction with water gets faster: Ca + 2H₂O → Ca(OH)₂ + H₂
+KEY Going down, the **hydroxides get more soluble** and the **sulfates get less soluble**. Mg(OH)₂ is only slightly soluble and BaSO₄ is insoluble.
+## Using Group 2
+- Mg(OH)₂ neutralises stomach acid, and Ca(OH)₂ neutralises acidic soil.
+- BaSO₄ is swallowed before X-rays. Barium ions are toxic, but it's insoluble, so it's safe.
+- Magnesium extracts titanium: TiCl₄ + 2Mg → Ti + 2MgCl₂
+- CaO or CaCO₃ removes SO₂ from flue gases: CaO + SO₂ → CaSO₃
+KEY **Test for sulfate:** add dilute HCl, then BaCl₂. A white precipitate forms: Ba²⁺ + SO₄²⁻ → BaSO₄. The acid removes carbonate, which would also give a white precipitate.
+## Group 7 trends
+Down the group, **electronegativity falls** because the atoms are bigger with more shielding. **Boiling point rises** because more electrons give stronger van der Waals forces.
+Oxidising power falls. So a halogen displaces any halide **below** it.
+| Add to | Cl⁻ | Br⁻ | I⁻
+| Cl₂ | – | Orange Br₂ | Brown I₂
+| Br₂ | No reaction | – | Brown I₂
+| I₂ | No reaction | No reaction | –
+EX Write the ionic equation for chlorine with potassium bromide.
+> Cl₂ + 2Br⁻ → 2Cl⁻ + Br₂
+## Halide ions as reducing agents
+Reducing power **rises** down the group, because bigger ions lose an outer electron more easily. Concentrated sulfuric acid shows it.
+| Solid | Products | What you see
+| NaF, NaCl | HF, HCl | Steamy fumes
+| NaBr | HBr, Br₂, SO₂ | Steamy fumes, brown fumes
+| NaI | HI, I₂, SO₂, S, H₂S | Purple vapour or black solid, yellow solid, bad egg smell
+Every one starts with an acid–base reaction, such as NaCl + H₂SO₄ → NaHSO₄ + HCl. Bromide and iodide then reduce the acid.
+EXAM Learn the reductions of H₂SO₄: to SO₂ with 2e⁻, to S with 6e⁻ and to H₂S with 8e⁻.
+SO₂: H₂SO₄ + 2H⁺ + 2e⁻ → SO₂ + 2H₂O
+? 6-4 = 2
+? 6-0 = 6
+? 6+2 = 8
+## Testing for halides
+Add dilute **nitric acid** to remove carbonates, then silver nitrate.
+| Ion | Precipitate | In dilute NH₃ | In concentrated NH₃
+| Cl⁻ | White AgCl | Dissolves | Dissolves
+| Br⁻ | Cream AgBr | No change | Dissolves
+| I⁻ | Yellow AgI | No change | No change
+SLIP Don't use hydrochloric acid here. It would add chloride ions. Fluoride gives no precipitate, as AgF is soluble.
+## Chlorine and water
+- Cl₂ + H₂O ⇌ HCl + HClO, a disproportionation. It kills bacteria, so it's used in drinking water.
+- In sunlight: 2Cl₂ + 2H₂O → 4HCl + O₂
+- With cold dilute alkali: Cl₂ + 2NaOH → NaCl + NaClO + H₂O, which makes bleach.
+Chlorine is toxic, but the amount in water is tiny, and the benefit to health is far bigger than the risk.
+## Testing for other ions
+| Ion | Test | Result
+| NH₄⁺ | Warm with NaOH | Gas turns damp red litmus blue
+| OH⁻ | Red litmus | Turns blue
+| CO₃²⁻ | Add dilute acid | Fizzes; gas turns limewater cloudy
+| Group 2 ions | Add NaOH, or H₂SO₄ | Mg²⁺ gives a white ppt with NaOH; Ba²⁺ gives one with H₂SO₄
+TRY A solution gives a white precipitate with BaCl₂ and HCl, and its gas on warming with NaOH turns damp red litmus blue. What is it? :: Ammonium sulfate
+
+# ch.metal
+## What makes a transition metal
+KEY A **transition metal** forms at least one ion with a **partly filled d sub-shell**. That rules out Sc and Zn, whose only ions are 3d⁰ and 3d¹⁰.
+It gives them four properties: complexes, coloured ions, variable oxidation states and catalysis.
+## Ligands and complexes
+A **ligand** donates a lone pair to a metal ion, making a co-ordinate bond. The **co-ordination number** counts these bonds.
+| Ligand | Bonds each | Examples
+| Monodentate | 1 | H₂O, NH₃, Cl⁻
+| Bidentate | 2 | H₂NCH₂CH₂NH₂, C₂O₄²⁻
+| Multidentate | Several | EDTA⁴⁻ (6), haem (4)
+## Swapping ligands
+H₂O and NH₃ are similar in size and uncharged, so the co-ordination number stays at 6:
+[Co(H₂O)₆]²⁺ + 6NH₃ → [Co(NH₃)₆]²⁺ + 6H₂O
+Copper swaps only four, giving deep blue [Cu(NH₃)₄(H₂O)₂]²⁺. Chloride is bigger and charged, so only four fit:
+[Cu(H₂O)₆]²⁺ + 4Cl⁻ → [CuCl₄]²⁻ + 6H₂O, blue to yellow
+KEY **The chelate effect:** bidentate and multidentate ligands replace monodentate ones because the number of particles, and so the entropy, goes up. $\Delta H$ is small, so $\Delta G$ is negative.
+**Haem** is an iron(II) complex. Oxygen bonds to its Fe²⁺ and is carried in blood. Carbon monoxide bonds more strongly, so it's toxic.
+## Shapes and isomers
+| Shape | Example | Angle
+| Octahedral | [Cu(H₂O)₆]²⁺ | 90°
+| Tetrahedral | [CuCl₄]²⁻ | 109.5°
+| Square planar | Cisplatin, Pt(NH₃)₂Cl₂ | 90°
+| Linear | [Ag(NH₃)₂]⁺ | 180°
+MOL Cisplatin :: 0,0:Pt 1,1:NH₃ 1,-1:NH₃ -1,1:Cl -1,-1:Cl ; 0-1 0-2 0-3 0-4
+MOL Transplatin :: 0,0:Pt 1,1:NH₃ -1,-1:H₃N -1,1:Cl 1,-1:Cl ; 0-1 0-2 0-3 0-4
+- **Cis–trans**: identical ligands are next to each other (cis) or opposite (trans).
+- **Optical**: octahedral complexes with two or three bidentate ligands have mirror images that don't match.
+## Colour
+KEY Ligands split the d orbitals into two energies. An electron absorbs light to jump the gap: $\Delta E = h\nu = \frac{hc}{\lambda}$. You see the light that **isn't** absorbed.
+EX A complex absorbs light of wavelength 640 nm. Find $\Delta E$. ($h = 6.63 \times 10^{-34}$ J s, $c = 3.00 \times 10^8\text{ m s}^{-1}$)
+> $\frac{6.63 \times 10^{-34} \times 3.00 \times 10^8}{640 \times 10^{-9}} = 3.11 \times 10^{-19}$ J
+? 6.63*3/6.4 = 3.11
+Changing the ligand, oxidation state or co-ordination number changes $\Delta E$, and so the colour. A **colorimeter** measures how much light is absorbed. Plot a calibration graph with known concentrations and read off the unknown.
+## Variable oxidation states
+| Vanadium | Ion | Colour
+| +5 | VO₂⁺ | Yellow
+| +4 | VO²⁺ | Blue
+| +3 | V³⁺ | Green
+| +2 | V²⁺ | Violet
+Zinc in acid takes vanadium all the way down. [Ag(NH₃)₂]⁺ in **Tollens' reagent** is reduced to silver by aldehydes.
+## Redox titrations
+KEY MnO₄⁻ + 8H⁺ + 5Fe²⁺ → Mn²⁺ + 4H₂O + 5Fe³⁺ and 2MnO₄⁻ + 16H⁺ + 5C₂O₄²⁻ → 2Mn²⁺ + 8H₂O + 10CO₂
+EX 25.0 cm³ of an iron(II) solution needs 21.6 cm³ of 0.0200 mol dm⁻³ KMnO₄. Find the concentration of Fe²⁺.
+> $n(MnO_4^-) = 0.0200 \times 0.0216 = 4.32 \times 10^{-4}$ mol
+> $n(Fe^{2+}) = 5 \times 4.32 \times 10^{-4} = 2.16 \times 10^{-3}$ mol
+> $\frac{2.16 \times 10^{-3}}{0.0250} = 0.0864\text{ mol dm}^{-3}$
+? 0.02*21.6 = 0.432
+? 5*0.432/25 = 0.0864
+No indicator is needed: the end point is the first permanent pale pink. Use dilute **sulfuric** acid, as manganate(VII) would oxidise the chloride in HCl.
+## Catalysts
+- **Heterogeneous** catalysts are in a different phase. Reactants adsorb onto **active sites**, react, and desorb. Examples: Fe in the Haber process, and V₂O₅ in the Contact process.
+- **Homogeneous** catalysts are in the same phase, and work through an intermediate.
+V₂O₅ changes oxidation state and changes back: SO₂ + V₂O₅ → SO₃ + V₂O₄, then 2V₂O₄ + O₂ → 2V₂O₅.
+Fe²⁺ catalyses S₂O₈²⁻ + 2I⁻ → 2SO₄²⁻ + I₂. Both reactants are negative and repel, but each can react with a positive iron ion.
+KEY In **autocatalysis** a product is the catalyst. Mn²⁺ catalyses MnO₄⁻ with C₂O₄²⁻, so the reaction starts slowly, speeds up, then slows as the reactants run out.
+Impurities can **poison** a catalyst by blocking its active sites. Spreading it on a ceramic honeycomb gives a big surface for less metal.
+TRY Why can iron(III) also catalyse the reaction of iodide with peroxodisulfate? :: The two steps can go in either order. Fe³⁺ first oxidises I⁻, and the Fe²⁺ made is then oxidised back.
+
+# ch.ions
+## Metal ions in water
+| Ion | Colour in solution
+| [Fe(H₂O)₆]²⁺ | Pale green
+| [Cu(H₂O)₆]²⁺ | Blue
+| [Al(H₂O)₆]³⁺ | Colourless
+| [Fe(H₂O)₆]³⁺ | Yellow-brown (really pale violet)
+## Why 3+ ions are acidic
+KEY A 3+ ion is smaller with a higher charge, so it polarises its water ligands more. The O–H bonds weaken and H⁺ is released: [Fe(H₂O)₆]³⁺ + H₂O ⇌ [Fe(H₂O)₅(OH)]²⁺ + H₃O⁺
+2+ ions do this only a little, so their solutions are less acidic.
+## With hydroxide and ammonia
+Both take H⁺ from the water ligands until an uncharged hydroxide is left, which is the precipitate.
+| Ion | A little NaOH or NH₃ | Excess NaOH | Excess NH₃
+| Fe²⁺ | Green ppt | No change | No change
+| Cu²⁺ | Blue ppt | No change | Deep blue solution
+| Al³⁺ | White ppt | Colourless solution | No change
+| Fe³⁺ | Brown ppt | No change | No change
+EX Write equations for copper(II) with a little ammonia, and then excess.
+> [Cu(H₂O)₆]²⁺ + 2NH₃ → Cu(H₂O)₄(OH)₂ + 2NH₄⁺
+> Cu(H₂O)₄(OH)₂ + 4NH₃ → [Cu(NH₃)₄(H₂O)₂]²⁺ + 2OH⁻ + 2H₂O
+Aluminium hydroxide is **amphoteric**. It dissolves in acid to give [Al(H₂O)₆]³⁺ and in alkali to give [Al(OH)₄]⁻.
+## With carbonate
+KEY 2+ ions give a **carbonate** and no gas. 3+ ions give a **hydroxide** and **carbon dioxide**, because they are acidic enough to react with carbonate.
+| Ion | Precipitate | Gas?
+| Fe²⁺ | Green FeCO₃ | No
+| Cu²⁺ | Blue-green CuCO₃ | No
+| Al³⁺ | White Al(H₂O)₃(OH)₃ | Yes
+| Fe³⁺ | Brown Fe(H₂O)₃(OH)₃ | Yes
+2[Al(H₂O)₆]³⁺ + 3CO₃²⁻ → 2Al(H₂O)₃(OH)₃ + 3CO₂ + 3H₂O
+SLIP Don't write Al₂(CO₃)₃ or Fe₂(CO₃)₃. They don't form in water.
+## Working out an unknown
+Start with the colour, add NaOH drop by drop and then in excess, then try ammonia on a fresh sample. Carbonate separates 2+ from 3+.
+TRY A colourless solution gives a white precipitate with NaOH that dissolves in excess, and fizzes with Na₂CO₃. Which ion is it? :: Al³⁺

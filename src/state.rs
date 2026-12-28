@@ -205,7 +205,7 @@ impl State {
     }
 
     pub fn taught(&self, topic: &str) -> bool {
-        self.levels.get(topic) != Some(&Level::NotTaught)
+        self.levels.get(topic) != Some(&Level::NotTaught) && syllabus::topic(topic).is_none_or(|t| t.subject.studied())
     }
 
     pub fn record(&mut self, key: &str, topic: &Topic, grade: Grade, marks: f32, out_of: f32, secs: u32, now: NaiveDate) {
@@ -243,7 +243,7 @@ impl State {
     /// The same, with this many new ones on top of the daily limit.
     pub fn queue(&self, subject: Option<Subject>, now: NaiveDate, extra: usize) -> Vec<Card> {
         let Some(subject) = subject else {
-            return Subject::ALL.iter().flat_map(|s| self.queue(Some(*s), now, extra)).collect();
+            return Subject::all().iter().flat_map(|s| self.queue(Some(*s), now, extra)).collect();
         };
         let cards: Vec<Card> = self
             .all_cards()
@@ -408,7 +408,7 @@ mod tests {
         let mut s = State::default();
         let q = s.card_queue(None, now);
         assert_eq!(q.len(), 40);
-        for sub in Subject::ALL {
+        for sub in Subject::all() {
             assert_eq!(q.iter().filter(|c| c.topic.subject == sub).count(), 10);
         }
         let set = s.practice_set(12, None, now);
@@ -443,7 +443,7 @@ mod tests {
     fn each_subject_has_its_own_cards() {
         let mut s = State::default();
         let now = "2027-01-10".parse().unwrap();
-        for sub in Subject::ALL {
+        for sub in Subject::all() {
             let q = s.card_queue(Some(sub), now);
             assert!(q.len() == 10 && q.iter().all(|c| c.topic.subject == sub));
         }

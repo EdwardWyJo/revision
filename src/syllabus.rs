@@ -1,20 +1,46 @@
 //! Subjects, papers and specification topics.
 
+thread_local! {
+    static ALFIE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+/// Alfie Mode: Chemistry instead of Physics.
+pub fn alfie() -> bool {
+    ALFIE.get()
+}
+pub fn set_alfie(on: bool) {
+    ALFIE.set(on);
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
 pub enum Subject {
     Maths,
     Further,
     Physics,
     Computing,
+    Chemistry,
 }
 
 impl Subject {
-    pub const ALL: [Subject; 4] = [Subject::Maths, Subject::Further, Subject::Physics, Subject::Computing];
+    /// The four being studied. Alfie Mode has Chemistry where Physics would be.
+    pub fn all() -> [Subject; 4] {
+        [Subject::Maths, Subject::Further, if alfie() { Subject::Chemistry } else { Subject::Physics }, Subject::Computing]
+    }
+    /// Its place among the four, from 0. The sciences share one, as only one is studied.
+    pub fn slot(self) -> usize {
+        match self {
+            Subject::Chemistry => 2,
+            s => s as usize,
+        }
+    }
+    pub fn studied(self) -> bool {
+        Subject::all().contains(&self)
+    }
     pub fn name(self) -> &'static str {
         match self {
             Subject::Maths => "Maths",
             Subject::Further => "Further Maths",
             Subject::Physics => "Physics",
+            Subject::Chemistry => "Chemistry",
             Subject::Computing => "Computer Science",
         }
     }
@@ -28,6 +54,7 @@ impl Subject {
             Subject::Maths => "Pearson Edexcel 9MA0",
             Subject::Further => "Pearson Edexcel 9FM0, with Further Statistics 1 and Decision Mathematics 1",
             Subject::Physics => "AQA 7408, with Astrophysics",
+            Subject::Chemistry => "AQA 7405",
             Subject::Computing => "OCR H446",
         }
     }
@@ -58,6 +85,9 @@ pub const PAPERS: &[Paper] = &[
     Paper { id: "ph1", subject: Physics, name: "Physics Paper 1", code: "7408/1", marks: 85, minutes: 120, date: "2027-05-21", am: true },
     Paper { id: "ph2", subject: Physics, name: "Physics Paper 2", code: "7408/2", marks: 85, minutes: 120, date: "2027-05-27", am: false },
     Paper { id: "ph3", subject: Physics, name: "Physics Paper 3 (practical and astrophysics)", code: "7408/3", marks: 80, minutes: 120, date: "2027-06-08", am: true },
+    Paper { id: "ch1", subject: Chemistry, name: "Inorganic and Physical Chemistry", code: "7405/1", marks: 105, minutes: 120, date: "2027-05-28", am: true },
+    Paper { id: "ch2", subject: Chemistry, name: "Organic and Physical Chemistry", code: "7405/2", marks: 105, minutes: 120, date: "2027-06-10", am: true },
+    Paper { id: "ch3", subject: Chemistry, name: "Chemistry Paper 3 (any topic, and practical skills)", code: "7405/3", marks: 90, minutes: 120, date: "2027-06-17", am: true },
     Paper { id: "cs1", subject: Computing, name: "Computer Systems", code: "H446/01", marks: 140, minutes: 150, date: "2027-06-07", am: false },
     Paper { id: "cs2", subject: Computing, name: "Algorithms and Programming", code: "H446/02", marks: 140, minutes: 150, date: "2027-06-15", am: true },
 ];
@@ -83,6 +113,10 @@ const D: &[&str] = &["d1"];
 const P1: &[&str] = &["ph1"];
 const P2: &[&str] = &["ph2"];
 const P3: &[&str] = &["ph3"];
+const H1: &[&str] = &["ch1", "ch3"];
+const H2: &[&str] = &["ch2", "ch3"];
+const H12: &[&str] = &["ch1", "ch2", "ch3"];
+const H3: &[&str] = &["ch3"];
 const C1: &[&str] = &["cs1"];
 const C2: &[&str] = &["cs2"];
 
@@ -147,6 +181,32 @@ pub const TOPICS: &[Topic] = &[
     t("a.tel", Physics, P3, "Telescopes", "Refractors, Cassegrain, resolution, CCDs"),
     t("a.star", Physics, P3, "Classification of stars", "Magnitudes, spectra, HR diagram, black holes, supernovae"),
     t("a.cos", Physics, P3, "Cosmology", "Doppler effect, Hubble's law, quasars, exoplanets"),
+    t("ch.atom", Chemistry, H1, "Atomic structure", "3.1.1: isotopes, mass spectrometry, electron configuration, ionisation energies"),
+    t("ch.mole", Chemistry, H12, "Amount of substance", "3.1.2: moles, ideal gases, empirical formulae, yield, titrations"),
+    t("ch.bond", Chemistry, H12, "Bonding", "3.1.3: structures, shapes, polarity, forces between molecules"),
+    t("ch.energy", Chemistry, H12, "Energetics", "3.1.4: calorimetry, Hess's law, bond enthalpies"),
+    t("ch.kin", Chemistry, H2, "Kinetics", "3.1.5: collision theory, Maxwell-Boltzmann, catalysts"),
+    t("ch.equil", Chemistry, H12, "Equilibria", "3.1.6 and 3.1.10: Le Chatelier, Kc and Kp"),
+    t("ch.redox", Chemistry, H1, "Oxidation and reduction", "3.1.7: oxidation states, half-equations"),
+    t("ch.thermo", Chemistry, H1, "Thermodynamics", "3.1.8: Born-Haber cycles, entropy, Gibbs free energy"),
+    t("ch.rate", Chemistry, H2, "Rate equations", "3.1.9: orders, rate constants, Arrhenius, mechanisms"),
+    t("ch.cell", Chemistry, H1, "Electrode potentials", "3.1.11: standard electrodes, cells, fuel cells"),
+    t("ch.acid", Chemistry, H1, "Acids and bases", "3.1.12: pH, Kw, Ka, titration curves, buffers"),
+    t("ch.period", Chemistry, H1, "Periodicity and Period 3", "3.2.1 and 3.2.4: trends, Period 3 elements and their oxides"),
+    t("ch.group", Chemistry, H1, "Groups 2 and 7", "3.2.2-3.2.3: solubility, halogens, halide ions, chlorine"),
+    t("ch.metal", Chemistry, H1, "Transition metals", "3.2.5: complexes, shapes, colour, oxidation states, catalysts"),
+    t("ch.ions", Chemistry, H1, "Metal ions in solution", "3.2.6: hexaaqua ions, their acidity, reactions with bases"),
+    t("ch.org", Chemistry, H2, "Organic basics, isomers and alkanes", "3.3.1, 3.3.2 and 3.3.7: naming, isomerism, cracking, optical isomers"),
+    t("ch.halo", Chemistry, H2, "Halogenoalkanes", "3.3.3: nucleophilic substitution, elimination, ozone"),
+    t("ch.alkene", Chemistry, H2, "Alkenes", "3.3.4: electrophilic addition, addition polymers"),
+    t("ch.alcohol", Chemistry, H2, "Alcohols", "3.3.5: fermentation, hydration, oxidation, elimination"),
+    t("ch.carb", Chemistry, H2, "Carbonyls, acids and esters", "3.3.8-3.3.9: aldehydes, ketones, carboxylic acids, acylation"),
+    t("ch.arom", Chemistry, H2, "Aromatic chemistry", "3.3.10: benzene's structure, nitration, acylation"),
+    t("ch.amine", Chemistry, H2, "Amines", "3.3.11: preparation, basicity, nucleophilic reactions"),
+    t("ch.poly", Chemistry, H2, "Polymers, proteins and DNA", "3.3.12-3.3.13: condensation polymers, amino acids, enzymes, cisplatin"),
+    t("ch.synth", Chemistry, H2, "Organic synthesis", "3.3.14: planning routes between functional groups"),
+    t("ch.anal", Chemistry, H2, "Analysis", "3.3.6 and 3.3.15-3.3.16: tests, IR, mass spectra, NMR, chromatography"),
+    t("ch.prac", Chemistry, H3, "Practical skills", "Required practicals 1-12, uncertainty, improving methods"),
     t("c.cpu", Computing, C1, "Processors and hardware", "1.1: registers, fetch-decode-execute, pipelining, GPUs, storage"),
     t("c.os", Computing, C1, "Systems software", "1.2.1: memory management, interrupts, scheduling, virtual machines"),
     t("c.dev", Computing, C1, "Software and translators", "1.2.2-1.2.3: compilers, linkers, methodologies"),

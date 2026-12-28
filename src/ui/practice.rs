@@ -342,7 +342,7 @@ impl App {
         ui.add_space(4.0);
         ui.add(TextEdit::singleline(&mut self.search).hint_text("Find a topic or skill").desired_width(300.0).margin(vec2(10.0, 8.0)));
         let find = self.search.to_lowercase();
-        for sub in Subject::ALL.into_iter().filter(|s| self.subject.is_none_or(|x| x == *s)) {
+        for sub in Subject::all().into_iter().filter(|s| self.subject.is_none_or(|x| x == *s)) {
             let mut first = true;
             for t in syllabus::TOPICS.iter().filter(|t| t.subject == sub) {
                 let hit = t.name.to_lowercase().contains(&find);

@@ -1,0 +1,413 @@
+# ch.atom
+What are the relative masses and charges of a proton, neutron and electron? :: Proton: 1, +1. Neutron: 1, 0. Electron: about $\frac{1}{1836}$ (usually written 1/1840), −1.
+Define mass number and atomic number. :: Mass number: protons + neutrons in the nucleus. Atomic number: protons in the nucleus.
+What are isotopes, and why do they react in the same way? :: Atoms with the same number of protons but different numbers of neutrons. They have the same electron configuration, so the same chemistry.
+Define relative atomic mass. :: The average mass of an atom of an element ÷ $\frac{1}{12}$ of the mass of an atom of carbon-12.
+Define relative molecular mass. :: The average mass of a molecule ÷ $\frac{1}{12}$ of the mass of an atom of carbon-12.
+How did the model of the atom change? :: Dalton: solid spheres. // Thomson: a positive "plum pudding" with electrons in it. // Rutherford: a tiny positive nucleus, with electrons round it. // Bohr: electrons in fixed shells. // Later: sub-shells, and neutrons in the nucleus.
+What happens in electron impact ionisation? :: High-energy electrons from an electron gun knock one electron off each particle: X(g) → X⁺(g) + e⁻. Molecules can break into fragments.
+What happens in electrospray ionisation? :: The sample is dissolved in a volatile solvent and pushed through a fine needle at a high positive voltage. Each molecule gains a proton: X(g) + H⁺ → XH⁺(g). It rarely fragments, so it suits large molecules.
+Why must a sample be ionised in a mass spectrometer? :: So that the particles can be accelerated by an electric field, and make a current when they hit the detector.
+What are the four stages in a time of flight mass spectrometer? :: Ionisation. Acceleration, giving every ion the same kinetic energy. Ion drift, where lighter ions travel faster. Detection.
+How does the detector find the abundance of an ion? :: Each ion that hits the plate gains an electron, which makes a current. The size of the current is proportional to the number of ions.
+What $\frac{m}{z}$ value does a molecule of mass $M_r$ show after electrospray ionisation? :: $M_r + 1$, because it has gained a proton.
+Which electrons does an iron atom lose first when it forms an ion? :: The 4s electrons, before the 3d electrons.
+Which two Period 4 atoms don't follow the usual pattern of electron configuration? :: Chromium: [Ar] 3d⁵ 4s¹. Copper: [Ar] 3d¹⁰ 4s¹.
+Define first ionisation energy. :: The energy needed to remove one electron from each atom in one mole of gaseous atoms, forming one mole of gaseous 1+ ions.
+Write the equation for the second ionisation energy of magnesium. :: Mg⁺(g) → Mg²⁺(g) + e⁻
+Why does first ionisation energy fall down a group? :: The outer electron is further from the nucleus and there is more shielding, so it is attracted less strongly.
+Why does first ionisation energy generally rise across a period? :: More protons, similar shielding and a smaller radius, so the outer electron is attracted more strongly.
+Why is aluminium's first ionisation energy lower than magnesium's? :: Aluminium's outer electron is in 3p, which is higher in energy than 3s and slightly shielded by it.
+Why is sulfur's first ionisation energy lower than phosphorus's? :: In sulfur, two electrons share a 3p orbital and repel, so one is easier to remove.
+What does a very large jump between successive ionisation energies show? :: The next electron is being taken from a shell closer to the nucleus. The number before the jump is the number of outer electrons.
+
+# ch.mole
+What is a mole? :: The amount of substance that contains $6.022 \times 10^{23}$ particles (the Avogadro constant).
+What is the difference between an empirical and a molecular formula? :: Empirical: the simplest whole-number ratio of atoms of each element. Molecular: the actual number of atoms of each element in a molecule.
+What units go in $pV = nRT$? :: p in Pa, V in m³, n in mol, T in K. R = 8.31 J K⁻¹ mol⁻¹.
+How do you change cm³ to m³, and dm³ to m³? :: cm³ ÷ 10⁶. dm³ ÷ 10³.
+Define percentage atom economy. :: $\frac{M_r \text{ of the wanted product}}{\text{total } M_r \text{ of all the reactants}} \times 100$
+Why does a high atom economy matter? :: Less waste, more of the raw materials used, lower cost and better for the environment.
+How do atom economy and percentage yield differ? :: Atom economy comes from the equation and shows how much of the mass is useful. Yield compares what you actually got with the most you could get.
+What is a standard solution? :: One whose concentration is accurately known.
+How do you make 250 cm³ of a standard solution? :: Weigh the solid by difference. Dissolve it in a beaker with less than 250 cm³ of distilled water. Pour it through a funnel into a 250 cm³ volumetric flask, with the washings from the beaker, rod and funnel. Fill to the mark, with the bottom of the meniscus on the line. Invert several times.
+What are concordant titres? :: Titres within 0.10 cm³ of each other. Only these go into the mean.
+Why is a conical flask rinsed with water and not with the solution? :: Extra solution would add moles. Water doesn't change the number of moles there.
+What is the colour change for phenolphthalein with acid in the burette and alkali in the flask? :: Pink to colourless.
+What is the colour change for methyl orange with acid in the burette and alkali in the flask? :: Yellow to orange (red if you go too far).
+What does "heat to constant mass" mean, and why do it? :: Heat, cool and weigh again until the mass stops changing, so you know that all the water has gone.
+
+# ch.bond
+What is ionic bonding? :: Electrostatic attraction between oppositely charged ions in a lattice.
+What is a covalent bond? :: A shared pair of electrons, attracted by both nuclei.
+What is a co-ordinate (dative covalent) bond? :: A shared pair in which both electrons came from the same atom.
+What is metallic bonding? :: Attraction between a lattice of positive ions and delocalised electrons.
+Give the formulas of the sulfate, hydroxide, nitrate, carbonate and ammonium ions. :: SO₄²⁻, OH⁻, NO₃⁻, CO₃²⁻, NH₄⁺
+What are the four types of crystal structure, with an example of each? :: Ionic: sodium chloride. Metallic: magnesium. Macromolecular: diamond, graphite. Molecular: iodine, ice.
+Why does magnesium melt at a higher temperature than sodium? :: Mg²⁺ has a higher charge and is smaller than Na⁺, and there are more delocalised electrons, so the attraction is stronger.
+Why does graphite conduct electricity? :: Each carbon makes three bonds, and the fourth electron is delocalised between the layers, so it can move.
+Why does an ionic solid only conduct when molten or dissolved? :: Its ions are fixed in place in the solid. They can move when it is melted or dissolved.
+Why do electron pairs decide the shape of a molecule? :: Pairs repel each other and move as far apart as they can. Lone pairs repel more than bonding pairs.
+Give the order of repulsion between electron pairs. :: lone–lone > lone–bonding > bonding–bonding
+What are the bond angles in tetrahedral, pyramidal and bent molecules? :: Four bonding pairs: 109.5°. Three and one lone pair: 107°. Two and two lone pairs: 104.5°.
+Which shapes do five and six bonding pairs give? :: Five: trigonal bipyramidal, 90° and 120°. Six: octahedral, 90°.
+How do you find the number of electron pairs round a central atom? :: Its outer electrons, + 1 for each single bond, + 1 for each negative charge or − 1 for each positive charge. Divide by 2.
+Define electronegativity. :: The power of an atom to attract the pair of electrons in a covalent bond.
+Why can a molecule with polar bonds have no overall dipole? :: If it is symmetrical, the dipoles cancel, as in CO₂ and CCl₄.
+How do van der Waals forces form? :: Electrons move, making a temporary dipole. This induces a dipole in a neighbouring molecule, and the two attract.
+What makes van der Waals forces stronger? :: More electrons, and a shape that lets molecules get closer together over a larger area.
+What is needed for a hydrogen bond? :: Hydrogen bonded to N, O or F in one molecule, and a lone pair on N, O or F in another.
+How do you draw a hydrogen bond for full marks? :: Show the δ+ and δ− charges and all the lone pairs, with a dotted line from a lone pair to the δ+ hydrogen in a straight line with its bond.
+Why is ice less dense than water? :: Hydrogen bonds hold the molecules in an open lattice, further apart than in the liquid.
+
+# ch.energy
+What is enthalpy change? :: Heat energy change at constant pressure.
+What are standard conditions for enthalpy changes? :: 100 kPa and a stated temperature, usually 298 K, with every substance in its standard state.
+Define standard enthalpy of formation. :: The enthalpy change when one mole of a compound forms from its elements, with everything in its standard state under standard conditions.
+Define standard enthalpy of combustion. :: The enthalpy change when one mole of a substance burns completely in oxygen, with everything in its standard state under standard conditions.
+Define mean bond enthalpy. :: The enthalpy needed to break one mole of a particular covalent bond in the gas state, averaged over a range of compounds.
+State Hess's law. :: The enthalpy change of a reaction depends only on the starting and finishing states, not on the route.
+How do you find $\Delta H$ from formation data, and from combustion data? :: Formation: products − reactants. Combustion: reactants − products.
+How do you find $\Delta H$ from bond enthalpies? :: Total for the bonds broken − total for the bonds made.
+Why do mean bond enthalpies give only an approximate answer? :: They are averages over many compounds, and they only apply to gases.
+Why is a combustion value from simple calorimetry less exothermic than the data book's? :: Heat is lost to the air and the apparatus, combustion may be incomplete, and some fuel evaporates.
+Why plot temperature against time in a calorimetry experiment? :: Extending the cooling line back to the time of mixing corrects for heat lost while the reaction happened.
+In $q = mc\Delta T$, what is $m$? :: The mass of the water or solution that changes temperature, not the mass of the fuel or solid.
+What is the enthalpy of formation of an element in its standard state? :: Zero.
+
+# ch.kin
+What two things must happen for particles to react when they collide? :: They need at least the activation energy, and the right orientation.
+Define activation energy. :: The minimum energy that particles need for a collision to cause a reaction.
+What do the axes and area of a Maxwell–Boltzmann graph show? :: Energy along the bottom, number of molecules up the side. The area is the total number of molecules.
+Why does the curve start at the origin and never touch the axis at high energy? :: No molecule has zero energy, and there is no upper limit to the energy a molecule can have.
+Why does a small rise in temperature make a large difference to rate? :: Many more molecules have at least the activation energy. (They also collide a little more often, but that matters much less.)
+Why does a higher concentration or pressure increase the rate? :: There are more particles in the same volume, so there are more collisions each second.
+How does a catalyst work? :: It provides a different route with a lower activation energy, and it isn't used up.
+How can you follow the rate when sodium thiosulfate reacts with acid? :: Time how long the sulfur takes to hide a cross. Rate is proportional to $\frac{1}{t}$.
+What does the gradient of a concentration–time graph give? :: The rate at that moment. The gradient at $t = 0$ is the initial rate.
+
+# ch.equil
+What are the two features of a dynamic equilibrium? :: The forward and reverse reactions go at the same rate, and the concentrations stay constant. It happens in a closed system.
+State Le Chatelier's principle. :: If the conditions of a system at equilibrium change, the position of equilibrium moves to oppose the change.
+How does temperature affect an equilibrium? :: Raising it moves the equilibrium in the endothermic direction. Lowering it moves it in the exothermic direction.
+How does pressure affect a gas equilibrium? :: Raising it moves the equilibrium to the side with fewer gas molecules.
+Why are compromise conditions used in industry? :: For an exothermic reaction, a low temperature gives a better yield but a slower rate. High pressure costs more and is riskier.
+What effect does a catalyst have on yield? :: None. It speeds up both directions equally, so equilibrium is reached sooner.
+What is the only thing that changes $K_c$ or $K_p$? :: Temperature.
+If a reaction is exothermic, what happens to $K$ when temperature rises? :: It gets smaller, because there is less product at equilibrium.
+What is a mole fraction? :: Moles of that gas ÷ total moles of gas.
+What is a partial pressure? :: The pressure a gas would have on its own: mole fraction × total pressure.
+What is left out of $K_c$ and $K_p$ expressions? :: Solids (and, for $K_p$, liquids too) in a heterogeneous equilibrium. Water is left out when it is the solvent.
+How do you find the units of $K_c$? :: Put mol dm⁻³ in place of each concentration in the expression and cancel.
+How can you find $K_c$ for an ester reaction by experiment? :: Leave known amounts of acid, alcohol and acid catalyst for about a week in a sealed flask. Titrate with sodium hydroxide to find the total acid, take off the catalyst's share, and work out the other amounts.
+
+# ch.redox
+Define oxidation and reduction. :: Oxidation is loss of electrons. Reduction is gain of electrons.
+What are oxidising and reducing agents? :: An oxidising agent accepts electrons and is reduced. A reducing agent donates electrons and is oxidised.
+What are the oxidation states of oxygen and hydrogen, with exceptions? :: Oxygen −2, but −1 in peroxides and positive with fluorine. Hydrogen +1, but −1 in metal hydrides.
+What do the oxidation states in an ion add up to? :: The charge on the ion. In a neutral compound they add up to 0.
+What are the steps for balancing a half-equation in acid? :: Balance the element, add H₂O to balance oxygen, add H⁺ to balance hydrogen, add electrons to balance charge.
+How do you join two half-equations? :: Multiply them so that the electrons are equal, add them, and cancel anything on both sides.
+What is disproportionation? :: A reaction in which the same element is both oxidised and reduced.
+What does a Roman numeral in a name mean? :: The oxidation state of the element before it, as in iron(III) or chlorate(V).
+
+# ch.thermo
+Define enthalpy of lattice formation and lattice dissociation. :: Formation: one mole of a solid ionic compound forms from its gaseous ions (exothermic). Dissociation: one mole of the solid separates into gaseous ions (endothermic).
+Define enthalpy of atomisation. :: The enthalpy change when one mole of gaseous atoms forms from the element in its standard state.
+Define first electron affinity. :: The enthalpy change when one mole of gaseous atoms each gains one electron, forming one mole of gaseous 1− ions.
+Why is oxygen's second electron affinity endothermic? :: The electron is being added to a negative ion, which repels it.
+Define enthalpy of hydration. :: The enthalpy change when one mole of gaseous ions becomes one mole of aqueous ions.
+Define enthalpy of solution. :: The enthalpy change when one mole of an ionic solid dissolves in enough water that the ions are separated and don't affect each other.
+How is enthalpy of solution found from other values? :: Lattice dissociation + the hydration enthalpies of all the ions.
+What does a big difference between a perfect ionic model value and a Born–Haber value show? :: The bonding has some covalent character, because the negative ion is polarised.
+What does the perfect ionic model assume? :: The ions are perfect spheres, with their charge spread evenly, and there is only electrostatic attraction.
+What makes a lattice enthalpy larger? :: Smaller ions and higher charges.
+Why does hydration get less exothermic down a group? :: The ions are bigger, so their charge is less concentrated and they attract water less strongly.
+What is entropy? :: A measure of disorder. Gases have much more than liquids, and liquids more than solids.
+How do you calculate an entropy change? :: Total entropy of the products − total entropy of the reactants.
+Why is the entropy of every substance zero at 0 K? :: The particles don't move and are perfectly ordered.
+When is a reaction feasible? :: When $\Delta G$ is zero or negative.
+What do you get from a graph of $\Delta G$ against $T$? :: The gradient is $-\Delta S$ and the intercept is $\Delta H$.
+Which reactions are feasible at every temperature? :: Exothermic ones with an increase in entropy.
+Why might a feasible reaction not be seen to happen? :: Its activation energy may be so high that it is extremely slow.
+What is $\Delta G$ at a change of state, and why does it help? :: Zero, so $\Delta S = \frac{\Delta H}{T}$ at the melting or boiling point.
+
+# ch.rate
+What is the order of reaction with respect to a reactant? :: The power that its concentration is raised to in the rate equation.
+What happens to the rate if you double a reactant with order 0, 1 or 2? :: Order 0: no change. Order 1: doubles. Order 2: four times as fast.
+What does a rate–concentration graph look like for orders 0, 1 and 2? :: Order 0: horizontal line. Order 1: straight line through the origin. Order 2: a curve that gets steeper.
+What does a concentration–time graph look like for order 0 and order 1? :: Order 0: straight line going down. Order 1: a curve with a constant half-life.
+What is the rate-determining step? :: The slowest step in the mechanism. The species in the rate equation are the ones involved up to and including that step.
+What affects the value of the rate constant $k$? :: Temperature (and a catalyst). Concentration doesn't.
+How do you find the activation energy from a graph? :: Plot $\ln k$ against $\frac{1}{T}$. The gradient is $-\frac{E_a}{R}$, so multiply by −8.31 to get J mol⁻¹.
+What is the intercept of a graph of $\ln k$ against $\frac{1}{T}$? :: $\ln A$, where $A$ is the Arrhenius constant.
+Why use one reactant in large excess? :: Its concentration hardly changes, so it seems zero order and the effect of the other reactant can be seen.
+How do you find an initial rate with a clock reaction? :: Time how long a fixed small amount of product takes to form, shown by a sudden colour change. Initial rate is proportional to $\frac{1}{t}$.
+Name two ways to follow a rate continuously. :: Collect gas in a syringe and record its volume; or take samples at intervals, quench them and titrate. (Colorimetry works if something is coloured.)
+
+# ch.cell
+What does a half-cell need when neither species is a metal? :: An inert platinum electrode that conducts and lets the reaction happen on its surface.
+What are the conditions for the standard hydrogen electrode? :: Hydrogen gas at 100 kPa, 1.00 mol dm⁻³ H⁺ ions, 298 K, and a platinum electrode. Its potential is defined as 0.00 V.
+What is the salt bridge for? :: It lets ions move between the solutions to complete the circuit, without mixing them.
+How do you work out a cell's EMF? :: $E^\circ_{right} - E^\circ_{left}$, which for a cell that works is the more positive − the less positive.
+What are the rules for a conventional cell representation? :: The most oxidised species go next to the salt bridge, shown by ||. A single line | shows a change of phase. Commas separate species in the same phase. The positive electrode goes on the right.
+Write the cell representation for zinc and copper. :: Zn(s) | Zn²⁺(aq) || Cu²⁺(aq) | Cu(s)
+How do electrode potentials show that a reaction is feasible? :: The species with the more positive E° is reduced by the one with the less positive E°. The EMF comes out positive.
+Why use a high-resistance voltmeter? :: So that no current flows and the reading is the full EMF.
+Why might the EMF differ from the calculated value? :: Conditions weren't standard: the concentration, temperature or pressure was different.
+What are the electrode reactions in an alkaline hydrogen–oxygen fuel cell? :: Negative: H₂ + 2OH⁻ → 2H₂O + 2e⁻. // Positive: O₂ + 2H₂O + 4e⁻ → 4OH⁻. // Overall: 2H₂ + O₂ → 2H₂O.
+What are the electrode reactions in an acidic hydrogen–oxygen fuel cell? :: Negative: H₂ → 2H⁺ + 2e⁻. // Positive: O₂ + 4H⁺ + 4e⁻ → 2H₂O.
+Why doesn't a fuel cell's voltage fall, or need recharging? :: Fuel and oxygen are supplied all the time, so the concentrations stay constant.
+What are the electrode reactions in a lithium cell giving current? :: Negative: Li → Li⁺ + e⁻. // Positive: Li⁺ + CoO₂ + e⁻ → Li⁺[CoO₂]⁻.
+Why can some cells be recharged? :: Their reactions can be reversed by a current driven the other way. In others the product escapes or the electrode breaks down.
+Give one benefit and one drawback of hydrogen fuel cells. :: Benefit: the only product is water, and they are more efficient than burning hydrogen. Drawback: making hydrogen usually uses fossil fuels, and it is hard to store.
+
+# ch.acid
+What are a Brønsted–Lowry acid and base? :: Acid: proton donor. Base: proton acceptor.
+Define pH. :: $pH = -\log_{10}[H^+]$
+What are strong and weak acids? :: Strong: completely dissociated in water. Weak: only slightly dissociated.
+What is $K_w$, and what is its value at 298 K? :: $K_w = [H^+][OH^-] = 1.00 \times 10^{-14}$ mol² dm⁻⁶
+Why isn't water in the $K_w$ expression? :: It is only slightly dissociated, so its concentration is almost constant and is included in $K_w$.
+Why does the pH of pure water fall when it is heated, and is it still neutral? :: Dissociation is endothermic, so $K_w$ and $[H^+]$ rise. It is still neutral because $[H^+] = [OH^-]$.
+Write $K_a$ for a weak acid HA. :: $K_a = \frac{[H^+][A^-]}{[HA]}$, in mol dm⁻³
+What is $pK_a$, and what does a small value mean? :: $pK_a = -\log_{10}K_a$. A smaller value means a stronger acid.
+What is the pH when half of a weak acid has been neutralised? :: $pH = pK_a$, because $[HA] = [A^-]$.
+What is a buffer solution? :: One that keeps its pH almost constant when small amounts of acid or alkali are added, or when it is diluted.
+What is in an acidic buffer, and in a basic one? :: Acidic: a weak acid and its salt (ethanoic acid and sodium ethanoate). Basic: a weak base and its salt (ammonia and ammonium chloride).
+How does an acidic buffer deal with added acid and alkali? :: Added H⁺ reacts with A⁻ to make HA. Added OH⁻ reacts with H⁺, and more HA dissociates to replace it. The ratio $\frac{[HA]}{[A^-]}$ hardly changes.
+Give three uses of buffers. :: Keeping blood at a steady pH, in shampoos and washing powders, and in reactions with enzymes.
+How do you choose an indicator? :: Its colour change must lie completely within the steep part of the pH curve.
+Which indicators suit strong acid–weak base and weak acid–strong base titrations? :: Strong acid–weak base: methyl orange. Weak acid–strong base: phenolphthalein. // Weak acid–weak base: neither, as there is no steep part.
+How is a pH meter calibrated? :: Rinse the probe with distilled water, put it in buffers of known pH, and either set the meter or plot a calibration graph.
+Why is a solution of a weak acid's $[HA]$ taken as its starting concentration? :: So little dissociates that the change is too small to matter.
+How does diluting a strong acid 10 times change its pH? :: It goes up by 1.
+
+# ch.period
+How are elements put into s, p, d and f blocks? :: By the sub-shell that holds their highest-energy electron.
+Why does atomic radius fall from sodium to chlorine? :: More protons attract the same number of shells more strongly, with similar shielding.
+How do melting points change across Period 3? :: They rise from Na to Al (metallic), peak at Si (macromolecular), then are low for P, S, Cl and Ar. S₈ is higher than P₄, then Cl₂, then Ar.
+How do sodium and magnesium react with water? :: Sodium reacts vigorously with cold water: 2Na + 2H₂O → 2NaOH + H₂. Magnesium is very slow with cold water, but reacts fast with steam: Mg + H₂O → MgO + H₂.
+What do you see when sodium, magnesium, phosphorus and sulfur burn in oxygen? :: Sodium: yellow flame, white solid. Magnesium: bright white light, white solid. Phosphorus: bright white flame, white smoke. Sulfur: blue flame, choking gas.
+Write the equations for phosphorus and sulfur burning. :: P₄ + 5O₂ → P₄O₁₀. S + O₂ → SO₂.
+What type of bonding do the Period 3 oxides have? :: Na₂O, MgO and Al₂O₃: ionic (Al₂O₃ has some covalent character). SiO₂: macromolecular covalent. P₄O₁₀, SO₂ and SO₃: simple molecular.
+Why does MgO have a higher melting point than Na₂O? :: Mg²⁺ is smaller with a higher charge than Na⁺, so it attracts O²⁻ more strongly.
+What pH do the Period 3 oxides give in water? :: Na₂O about 14, MgO about 10, Al₂O₃ and SiO₂ 7 (insoluble), P₄O₁₀ about 0, SO₂ about 3, SO₃ about 0.
+Why does aluminium oxide not react with water? :: The attraction between its ions is too strong, with some covalent character.
+What does amphoteric mean? Show it for Al₂O₃. :: It reacts with acids and bases. // Al₂O₃ + 6HCl → 2AlCl₃ + 3H₂O // Al₂O₃ + 2NaOH + 3H₂O → 2NaAl(OH)₄
+How does silicon dioxide show it is acidic? :: It reacts with a hot concentrated base: SiO₂ + 2NaOH → Na₂SiO₃ + H₂O.
+Write the equation for P₄O₁₀ with magnesium oxide. :: 6MgO + P₄O₁₀ → 2Mg₃(PO₄)₂
+What shape are the phosphoric acid and sulfuric acid molecules built on? :: Four groups round P or S, so roughly tetrahedral. H₃PO₄ has one P=O and three P–OH; H₂SO₄ has two S=O and two S–OH.
+
+# ch.group
+How do atomic radius, ionisation energy and melting point change down Group 2? :: Radius rises. First ionisation energy falls. Melting point generally falls, as the ions get bigger and attract the delocalised electrons less.
+How does reactivity with water change down Group 2? :: It increases, because the outer electrons are lost more easily. Ca + 2H₂O → Ca(OH)₂ + H₂.
+How does the solubility of hydroxides and sulfates change down Group 2? :: Hydroxides get **more** soluble. Sulfates get **less** soluble.
+How do you test for sulfate ions? :: Add dilute hydrochloric acid, then barium chloride solution. A white precipitate of BaSO₄ shows sulfate.
+Why must the acid in a sulfate test not be sulfuric acid? :: It contains sulfate ions, so it would always give a precipitate.
+How is titanium extracted? :: TiO₂ is changed to TiCl₄ with chlorine and carbon, then TiCl₄ + 2Mg → Ti + 2MgCl₂ in argon.
+How do calcium compounds clean flue gases? :: CaO or CaCO₃ reacts with sulfur dioxide: CaO + SO₂ → CaSO₃.
+How do electronegativity and boiling point change down Group 7? :: Electronegativity falls (bigger atoms, more shielding). Boiling point rises (more electrons, stronger van der Waals forces).
+Which halogens displace which halide ions? :: A halogen displaces any halide below it. Chlorine displaces bromide and iodide; bromine displaces iodide only.
+What colours show that bromine or iodine has been displaced? :: Bromine: orange (yellow when dilute). Iodine: brown.
+How does the reducing power of halide ions change down the group? :: It increases. The ions get bigger, so the outer electron is lost more easily.
+What do you see when sodium bromide reacts with concentrated sulfuric acid? :: Steamy fumes of HBr, and brown fumes of Br₂. Colourless SO₂ also forms.
+What do you see when sodium iodide reacts with concentrated sulfuric acid? :: Steamy fumes of HI, purple vapour or black solid (I₂), yellow solid (S), and a smell of bad eggs (H₂S).
+Why add nitric acid before silver nitrate? :: To remove carbonate or hydroxide ions, which would also give a precipitate. Hydrochloric acid would add chloride ions.
+What colours are AgCl, AgBr and AgI, and which dissolve in ammonia? :: AgCl: white, dissolves in dilute ammonia. AgBr: cream, dissolves only in concentrated. AgI: yellow, doesn't dissolve in either.
+How does chlorine react with water, and with water in sunlight? :: Cl₂ + H₂O ⇌ HCl + HClO. In sunlight: 2Cl₂ + 2H₂O → 4HCl + O₂.
+Why is chlorine added to drinking water even though it is toxic? :: It kills harmful bacteria. The benefit outweighs the risk, because the amount used is so small.
+How does chlorine react with cold dilute sodium hydroxide, and what is it used for? :: Cl₂ + 2NaOH → NaCl + NaClO + H₂O. The solution is used as bleach.
+How do you test for ammonium, carbonate and hydroxide ions? :: Ammonium: warm with NaOH; the gas turns damp red litmus blue. // Carbonate: add acid; the gas turns limewater cloudy. // Hydroxide: turns red litmus blue.
+
+# ch.metal
+What is a transition metal? :: An element that forms at least one ion with a partly filled d sub-shell.
+Why are scandium and zinc not transition metals? :: Their only ions, Sc³⁺ (3d⁰) and Zn²⁺ (3d¹⁰), don't have a partly filled d sub-shell.
+Give the four typical properties of transition metals. :: They form complexes, form coloured ions, have variable oxidation states, and act as catalysts.
+What is a ligand? :: A molecule or ion that forms a co-ordinate bond to a transition metal by donating a pair of electrons.
+What is a co-ordination number? :: The number of co-ordinate bonds to the central metal ion.
+Give examples of monodentate, bidentate and multidentate ligands. :: Monodentate: H₂O, NH₃, Cl⁻. Bidentate: H₂NCH₂CH₂NH₂, C₂O₄²⁻. Multidentate: EDTA⁴⁻.
+What is the chelate effect? :: Bidentate or multidentate ligands replace monodentate ones because more particles are made, so entropy increases. The enthalpy change is small, so $\Delta G$ is negative.
+Why does swapping water for chloride change the co-ordination number? :: Chloride ions are bigger and charged, so only four fit round the metal ion.
+How does haemoglobin carry oxygen, and why is carbon monoxide toxic? :: Oxygen forms a co-ordinate bond to Fe²⁺ in haem. Carbon monoxide bonds more strongly to the Fe²⁺, so oxygen can't be carried.
+Which complexes show cis–trans and which show optical isomerism? :: Cis–trans: square planar MX₂Y₂ and octahedral MX₄Y₂. Optical: octahedral with bidentate ligands, such as [Co(en)₃]²⁺ (en is H₂NCH₂CH₂NH₂).
+Why are transition metal complexes coloured? :: Ligands split the d orbitals. Electrons absorb some wavelengths of visible light and move to a higher d orbital. The wavelengths that are left are the colour seen.
+What changes the colour of a complex? :: Changing the oxidation state, the ligand or the co-ordination number, because each changes the energy gap $\Delta E$.
+Why is Cu⁺ colourless in its compounds? :: Its 3d sub-shell is full (3d¹⁰), so no electron can move between d orbitals.
+How does a colorimeter find a concentration? :: Add a ligand to strengthen the colour, choose a suitable filter, measure the absorbance of known solutions, plot a calibration graph, and read off the unknown.
+What are the colours of vanadium's oxidation states from +5 to +2? :: VO₂⁺ yellow, VO²⁺ blue, V³⁺ green, V²⁺ violet. Zinc in acid reduces them in turn.
+What is the self-indicating end point in a manganate(VII) titration? :: Colourless to the first permanent pale pink.
+Why use dilute sulfuric acid, not hydrochloric or ethanoic, in manganate(VII) titrations? :: Manganate(VII) would oxidise chloride ions. Ethanoic acid is too weak to supply enough H⁺.
+What are heterogeneous and homogeneous catalysts? :: Heterogeneous: in a different phase from the reactants, usually a solid with gases. Homogeneous: in the same phase.
+How does a heterogeneous catalyst work? :: Reactants are adsorbed on active sites, bonds weaken and the reaction happens, then the products desorb.
+Why are catalysts spread thinly on a support, and what is poisoning? :: To give a large surface area for less metal. Poisoning: an impurity blocks the active sites, such as sulfur in the Haber process.
+How does V₂O₅ catalyse the Contact process? :: SO₂ + V₂O₅ → SO₃ + V₂O₄, then V₂O₄ + ½O₂ → V₂O₅.
+How do Fe²⁺ ions catalyse the reaction between S₂O₈²⁻ and I⁻? :: S₂O₈²⁻ + 2Fe²⁺ → 2SO₄²⁻ + 2Fe³⁺, then 2Fe³⁺ + 2I⁻ → 2Fe²⁺ + I₂. Without them two negative ions have to meet, and they repel.
+What is autocatalysis? Give an example. :: A product catalyses the reaction, so it speeds up after a slow start. Mn²⁺ does this when MnO₄⁻ reacts with C₂O₄²⁻.
+What is Tollens' reagent made of? :: [Ag(NH₃)₂]⁺, a linear complex, made from silver nitrate and ammonia.
+
+# ch.ions
+What colours are Fe²⁺, Cu²⁺, Al³⁺ and Fe³⁺ in water? :: [Fe(H₂O)₆]²⁺ pale green, [Cu(H₂O)₆]²⁺ blue, [Al(H₂O)₆]³⁺ colourless, [Fe(H₂O)₆]³⁺ is pale violet, but looks yellow-brown in solution.
+Why are solutions of 3+ ions more acidic than 2+ ions? :: A 3+ ion is smaller with a higher charge, so it polarises its water ligands more. This weakens the O–H bonds and releases H⁺.
+Write the equation that shows why aluminium salts are acidic. :: [Al(H₂O)₆]³⁺ + H₂O ⇌ [Al(H₂O)₅(OH)]²⁺ + H₃O⁺
+What happens when hydroxide is added to each ion? :: Fe²⁺: green ppt. Cu²⁺: blue ppt. Fe³⁺: brown ppt. Al³⁺: white ppt that dissolves in excess to a colourless solution.
+What happens when a little ammonia is added, then excess? :: It gives the same hydroxide precipitates at first. In excess only the copper one dissolves, to deep blue [Cu(NH₃)₄(H₂O)₂]²⁺.
+What happens when sodium carbonate is added to 2+ ions? :: A carbonate precipitate and no gas: FeCO₃ green, CuCO₃ blue-green.
+What happens when sodium carbonate is added to 3+ ions? :: A hydroxide precipitate and bubbles of carbon dioxide: Fe(H₂O)₃(OH)₃ brown, Al(H₂O)₃(OH)₃ white.
+Write the equation for carbonate ions with [Fe(H₂O)₆]³⁺. :: 2[Fe(H₂O)₆]³⁺ + 3CO₃²⁻ → 2Fe(H₂O)₃(OH)₃ + 3CO₂ + 3H₂O
+Show that aluminium hydroxide is amphoteric. :: With acid: Al(H₂O)₃(OH)₃ + 3H⁺ → [Al(H₂O)₆]³⁺. // With alkali: Al(H₂O)₃(OH)₃ + OH⁻ → [Al(OH)₄]⁻ + 3H₂O.
+How would you tell Fe²⁺ from Fe³⁺ in solution? :: Add sodium hydroxide: green precipitate for Fe²⁺, brown for Fe³⁺.
+Why does green iron(II) hydroxide turn brown? :: Oxygen in the air oxidises it to iron(III) hydroxide.
+
+# ch.org
+What is a homologous series? :: Compounds with the same functional group and general formula, similar chemistry, and each one CH₂ longer than the last.
+Name the three kinds of structural isomer. :: Chain: a different carbon skeleton. Position: the functional group is on a different carbon. Functional group: a different functional group.
+What is stereoisomerism? :: The same structural formula but a different arrangement of atoms in space.
+Why does E–Z isomerism happen? :: A C=C bond can't rotate, and each of its carbons has two different groups.
+How do you decide between E and Z? :: On each carbon the atom with the higher atomic number has priority. Priority groups on the same side: Z. On opposite sides: E.
+What is optical isomerism? :: A chiral carbon with four different groups gives two mirror images that can't be placed on top of each other (enantiomers).
+How do you tell two enantiomers apart? :: They rotate plane-polarised light by the same angle in opposite directions.
+What is a racemic mixture, and why is it optically inactive? :: Equal amounts of two enantiomers. Their rotations cancel.
+Why does adding HCN to an aldehyde give a racemic mixture? :: The C=O group is planar, so CN⁻ can attack from either side with equal chance.
+How does fractional distillation separate crude oil? :: It is vaporised and rises up a column that is cooler at the top. Fractions condense at different heights depending on boiling point, which depends on chain length.
+Compare thermal and catalytic cracking. :: Thermal: high temperature and high pressure, gives many alkenes. // Catalytic: high temperature, slight pressure and a zeolite, gives aromatic hydrocarbons and motor fuels.
+Why are long alkanes cracked? :: Shorter ones are in more demand and worth more, and alkenes are needed to make polymers and other chemicals.
+Why does burning in a car engine make NO, and how is it removed? :: Nitrogen and oxygen from the air react at the high temperature. A catalytic converter: 2CO + 2NO → 2CO₂ + N₂.
+How do greenhouse gases warm the Earth? :: Bonds such as C=O, C–H and O–H absorb infrared radiation given out by the Earth, so less escapes to space.
+Write the steps for the reaction of methane with chlorine. :: Initiation: Cl₂ → 2Cl•. // Propagation: Cl• + CH₄ → •CH₃ + HCl, then •CH₃ + Cl₂ → CH₃Cl + Cl•. // Termination: •CH₃ + •CH₃ → C₂H₆.
+What condition does free-radical substitution need, and why does it give a mixture? :: Ultraviolet light. Further substitution makes CH₂Cl₂, CHCl₃ and CCl₄. Excess methane limits this.
+
+# ch.halo
+Why are halogenoalkanes attacked by nucleophiles? :: The C–X bond is polar, so the carbon is δ+.
+What is a nucleophile? :: An electron pair donor, such as OH⁻, CN⁻ or NH₃.
+Which halogenoalkane hydrolyses fastest, and why? :: The iodoalkane. The C–I bond has the lowest bond enthalpy, so it breaks most easily. Bond polarity matters less.
+Describe the mechanism of hydroxide with bromoethane. :: A curly arrow from the lone pair on OH⁻ to the δ+ carbon, and one from the C–Br bond to Br. Nucleophilic substitution.
+How do you make hydroxide substitute or eliminate? :: Substitution: warm, aqueous. Elimination: hot, ethanolic.
+How does hydroxide act in elimination? :: As a base. It takes H⁺ from the carbon next to the one with the halogen, a C=C forms and the halide ion leaves.
+Why is KCN useful in synthesis? :: It adds one carbon to the chain, giving a nitrile.
+How do you make a primary amine from a halogenoalkane? :: Heat with excess ammonia in ethanol under pressure. RX + 2NH₃ → RNH₂ + NH₄X.
+Why does ozone matter? :: It absorbs harmful ultraviolet radiation in the upper atmosphere.
+How do CFCs damage the ozone layer? :: Ultraviolet light breaks a C–Cl bond to give Cl•. // Cl• + O₃ → ClO• + O₂ // ClO• + O₃ → Cl• + 2O₂ // The Cl• is reformed, so it is a catalyst.
+What replaced CFCs, and why are they safer for ozone? :: Compounds without chlorine, such as hydrofluorocarbons. The C–F bond is too strong for ultraviolet light to break.
+
+# ch.alkene
+Why do alkenes react with electrophiles? :: The C=C double bond is a region of high electron density.
+What is an electrophile? :: An electron pair acceptor.
+Describe the mechanism of HBr with ethene. :: An arrow from the C=C to the δ+ H, and one from the H–Br bond to Br. A carbocation forms. Then an arrow from the lone pair on Br⁻ to the C⁺. Electrophilic addition.
+How does Br₂ react with an alkene if it isn't polar? :: The electrons in the C=C induce a dipole in Br₂, and the δ+ bromine is attacked.
+What is the test for an alkene? :: Shake with bromine water: orange to colourless.
+Why is there a major product when HBr adds to propene? :: The secondary carbocation is more stable than the primary, because more alkyl groups release electrons towards it. So 2-bromopropane forms more.
+Give the order of carbocation stability. :: Tertiary > secondary > primary
+How does an alkene react with cold concentrated sulfuric acid? :: Electrophilic addition gives an alkyl hydrogensulfate. Adding water and warming turns it into an alcohol.
+What is addition polymerisation? :: Many alkene molecules join by opening their C=C bonds. Nothing else is made.
+How do you draw a repeating unit from an alkene? :: Change C=C to C–C, keep the four groups, and draw a bond out of each end through brackets.
+Why are polyalkenes unreactive? :: They are saturated with strong, non-polar C–C and C–H bonds.
+What does a plasticiser do to PVC? :: It gets between the chains and weakens the forces, so they can slide and the plastic bends.
+
+# ch.alcohol
+Compare fermentation and hydration of ethene. :: Fermentation: glucose, yeast, about 35 °C, no air; renewable but slow, a batch process, and needs distilling. // Hydration: steam, H₃PO₄ catalyst, 300 °C, 60 atm; fast, continuous and pure, but uses crude oil.
+Why is ethanol from fermentation called carbon neutral, and why isn't it quite? :: The crop takes in 6CO₂ and fermentation and burning release 6CO₂. But fuel is burned to plant, harvest and process it.
+Describe the mechanism for hydration of ethene. :: The C=C attacks H⁺ from the acid to give a carbocation. A lone pair on water attacks the C⁺. Then H⁺ is lost, reforming the catalyst.
+How do you tell primary, secondary and tertiary alcohols apart by structure? :: By the number of carbons joined to the carbon that has the OH: one, two or three.
+What oxidises alcohols, and what do you see? :: Acidified potassium dichromate(VI), orange to green (Cr³⁺).
+What do primary, secondary and tertiary alcohols oxidise to? :: Primary: aldehyde, then carboxylic acid. Secondary: ketone. Tertiary: not oxidised.
+How do you get the aldehyde and not the acid? :: Distil it off as it forms. For the acid, reflux with excess oxidising agent.
+How do you tell an aldehyde from a ketone? :: Tollens': silver mirror with an aldehyde. Fehling's: blue to a red precipitate with an aldehyde. Nothing with a ketone.
+How is an alcohol turned into an alkene? :: Heat with concentrated sulfuric or phosphoric acid. Water is eliminated.
+Describe the mechanism for dehydration of an alcohol. :: The OH oxygen gains H⁺, water leaves to give a carbocation, and H⁺ is lost from the next carbon to form C=C.
+Write equations for ethanol being oxidised, using [O]. :: CH₃CH₂OH + [O] → CH₃CHO + H₂O // CH₃CHO + [O] → CH₃COOH
+
+# ch.carb
+What reduces aldehydes and ketones, and what is the mechanism? :: NaBH₄ in aqueous solution, giving H⁻. Nucleophilic addition: H⁻ attacks the δ+ carbon, then the O⁻ gains H⁺.
+How is a hydroxynitrile made? :: Aldehyde or ketone with KCN, then dilute acid. Nucleophilic addition.
+Why use KCN and acid, not HCN? :: HCN is a very toxic gas and a weak acid, so it gives few CN⁻ ions. KCN is toxic too.
+How do carboxylic acids react with carbonates? :: They release carbon dioxide, although they are weak acids: 2RCOOH + Na₂CO₃ → 2RCOONa + H₂O + CO₂.
+How is an ester made from an acid? :: Warm the carboxylic acid and alcohol with concentrated sulfuric acid as a catalyst. It is reversible.
+What are esters used for? :: Solvents, plasticisers, perfumes and food flavourings.
+How are esters hydrolysed by acid and by alkali? :: Acid: reflux with dilute acid, reversible, gives acid + alcohol. // Alkali: reflux with NaOH, goes to completion, gives the salt + alcohol.
+What are vegetable oils and animal fats? :: Triesters of propane-1,2,3-triol (glycerol) and long-chain carboxylic acids.
+How is soap made? :: Boil a fat or oil with sodium hydroxide. This gives glycerol and sodium salts of the long-chain acids, which are soap.
+How is biodiesel made? :: Vegetable oil with methanol and an alkali catalyst gives methyl esters and glycerol.
+What do acyl chlorides give with water, alcohols, ammonia and amines? :: Carboxylic acid, ester, amide, N-substituted amide. HCl forms each time.
+What is the mechanism for an acyl chloride with a nucleophile? :: Nucleophilic addition–elimination. The nucleophile attacks the δ+ carbon and C=O opens; C=O reforms and Cl⁻ leaves; then H⁺ is lost.
+Why is ethanoic anhydride used to make aspirin, not ethanoyl chloride? :: It is cheaper, less corrosive, reacts more safely, isn't hydrolysed so easily, and doesn't make toxic HCl fumes.
+
+# ch.arom
+Describe the bonding in benzene. :: A flat hexagon of carbons, each with three covalent bonds. The spare p electron of each overlaps sideways, giving a ring of delocalised electrons above and below. All C–C bonds are the same length.
+What is the evidence that benzene is more stable than cyclohexa-1,3,5-triene? :: Its enthalpy of hydrogenation is −208 kJ mol⁻¹, not 3 × −120 = −360, so it is about 152 kJ mol⁻¹ more stable.
+Why does benzene substitute and not add? :: Addition would break up the stable ring of delocalised electrons.
+How is benzene nitrated? :: Concentrated nitric and sulfuric acids at about 50 °C. HNO₃ + 2H₂SO₄ → NO₂⁺ + 2HSO₄⁻ + H₃O⁺.
+Describe the mechanism for electrophilic substitution. :: An arrow from the ring to the electrophile. The intermediate has a broken ring with a + charge, open towards the carbon attacked. An arrow from that C–H bond back into the ring, and H⁺ leaves.
+Why is nitration important? :: It is a step in making explosives such as TNT, and amines for dyes.
+How is an acyl group put on benzene? :: An acyl chloride (or anhydride) with AlCl₃. RCOCl + AlCl₃ → RCO⁺ + AlCl₄⁻.
+How is the AlCl₃ catalyst reformed? :: AlCl₄⁻ + H⁺ → AlCl₃ + HCl
+What does sulfuric acid do in nitration? :: It is a catalyst. It is a stronger acid, so it gives H⁺ to HNO₃, which then splits to NO₂⁺.
+
+# ch.amine
+How are aliphatic and aromatic amines made? :: Aliphatic: ammonia with a halogenoalkane, or reduction of a nitrile. // Aromatic: reduction of a nitro compound with tin and concentrated HCl.
+Why does reducing a nitrile give a purer amine than using ammonia? :: Only the primary amine can form. With a halogenoalkane, the amine reacts again.
+Why can amines act as bases? :: The lone pair on nitrogen can accept a proton.
+Put ammonia, ethylamine and phenylamine in order of base strength, with reasons. :: Ethylamine > ammonia > phenylamine. An alkyl group pushes electrons towards N. In phenylamine the lone pair is delocalised into the ring.
+What forms when a halogenoalkane reacts repeatedly with ammonia? :: Primary, secondary and tertiary amines, then a quaternary ammonium salt.
+How do you favour the primary amine, or the quaternary salt? :: Primary: excess ammonia. Quaternary: excess halogenoalkane.
+What are quaternary ammonium salts used for? :: Cationic surfactants, in fabric softeners and hair conditioner.
+What do you get from an amine and an acyl chloride? :: An N-substituted amide, by nucleophilic addition–elimination.
+Write the equation for reducing nitrobenzene. :: C₆H₅NO₂ + 6[H] → C₆H₅NH₂ + 2H₂O
+
+# ch.poly
+What is condensation polymerisation? :: Monomers with two functional groups join, losing a small molecule such as water or HCl each time.
+How are polyesters and polyamides made? :: Polyester: dicarboxylic acid + diol. Polyamide: dicarboxylic acid + diamine. (Or one molecule with both groups.)
+What are Terylene, nylon-6,6 and Kevlar made from? :: Terylene: benzene-1,4-dicarboxylic acid + ethane-1,2-diol. Nylon-6,6: hexanedioic acid + 1,6-diaminohexane. Kevlar: benzene-1,4-dicarboxylic acid + benzene-1,4-diamine.
+Why are polyamides stronger than polyalkenes? :: Hydrogen bonds form between N–H and C=O groups on neighbouring chains. Polyalkenes have only van der Waals forces.
+Why are polyesters and polyamides biodegradable but polyalkenes aren't? :: Their polar ester and amide links can be hydrolysed. Polyalkenes have only strong non-polar bonds.
+Compare landfill, burning and recycling of plastics. :: Landfill: cheap, but takes space and lasts for years. Burning: gives energy, but CO₂ and toxic gases such as HCl. Recycling: saves crude oil, but sorting costs a lot and quality falls.
+What is a zwitterion? :: A molecule with both a + and a − charge: H₃N⁺CHRCOO⁻ in an amino acid.
+What form does an amino acid take in acid, and in alkali? :: Acid: H₃N⁺CHRCOOH. Alkali: H₂NCHRCOO⁻.
+What are the primary, secondary and tertiary structures of a protein? :: Primary: the order of amino acids. Secondary: α-helix or β-pleated sheet, held by hydrogen bonds between C=O and N–H. Tertiary: the overall fold, held by hydrogen bonds, ionic attractions and disulfide (S–S) bonds.
+How are proteins broken down and their amino acids identified? :: Hydrolyse with hot 6 mol dm⁻³ HCl, separate by TLC, show the spots with ninhydrin or ultraviolet light, and compare Rf values.
+Why are enzymes so specific? :: The substrate must fit the active site, which is stereospecific. Often only one enantiomer fits.
+How does a drug act as an enzyme inhibitor? :: It fits and blocks the active site, so the substrate can't bind.
+What makes up a nucleotide? :: A phosphate, the sugar 2-deoxyribose, and a base (A, C, G or T).
+How are the two strands of DNA held together? :: Hydrogen bonds between bases: two between A and T, three between C and G. The strands are complementary.
+How does cisplatin work, and what is the risk? :: Its Cl⁻ ligands are replaced and Pt bonds to nitrogen in guanine, which stops DNA copying. Healthy cells that divide quickly are harmed too, so hair falls out.
+
+# ch.synth
+What makes a good synthesis? :: Few steps, high yield and atom economy, no solvent if possible, and starting materials that aren't hazardous.
+Which reactions make a carbon chain longer? :: Halogenoalkane + KCN (nitrile), and aldehyde or ketone + KCN then acid (hydroxynitrile). On a ring: acylation.
+How do you go from an alkene to an amine? :: Alkene + HBr → bromoalkane, then excess ethanolic ammonia. To add a carbon, use KCN then H₂ with nickel.
+How do you go from an alkene to a carboxylic acid with the same number of carbons? :: Make the alcohol (via H₂SO₄ then water, or HBr then NaOH), then reflux a primary alcohol with acidified dichromate(VI).
+How do you go from benzene to an N-phenyl amide? :: Nitrate it, reduce with tin and HCl then NaOH, then react the phenylamine with an acyl chloride.
+What turns a nitrile into an acid, and into an amine? :: Acid: reflux with dilute HCl. Amine: H₂ with nickel (or LiAlH₄ in dry ether).
+How is an ester made quickly and completely? :: Use an acyl chloride or acid anhydride with the alcohol.
+Which mechanisms go with halogenoalkanes, alkenes, carbonyls, acyl chlorides and benzene? :: Nucleophilic substitution (or elimination), electrophilic addition, nucleophilic addition, nucleophilic addition–elimination, electrophilic substitution.
+
+# ch.anal
+What does the molecular ion peak show? :: The peak with the highest $\frac{m}{z}$ (ignoring small isotope peaks) gives the relative molecular mass.
+Why use high-resolution mass spectrometry? :: Precise masses tell apart compounds with the same whole-number Mr, which gives the molecular formula.
+Which infrared peaks show an alcohol, an acid and a carbonyl? :: Alcohol O–H: 3230–3550 cm⁻¹, broad. Acid O–H: 2500–3000, very broad. C=O: 1680–1750, strong.
+What is the fingerprint region? :: Below 1500 cm⁻¹. It is unique to each compound, so it is compared with a database.
+How can infrared show an impurity? :: There are extra absorptions that the pure compound doesn't have.
+What does the number of peaks in a ¹³C or ¹H NMR spectrum show? :: The number of different carbon, or hydrogen, environments.
+What do the integration and splitting in ¹H NMR show? :: Integration: the ratio of protons in each environment. Splitting: n + 1 peaks for n protons on the neighbouring carbon.
+What does a triplet with a quartet usually show? :: An ethyl group, CH₃CH₂–.
+Why is TMS used as the standard? :: Si(CH₃)₄ gives one strong signal away from most others, set at δ = 0. It is unreactive, not toxic, and has a low boiling point so it is easy to remove.
+Why use CDCl₃ or CCl₄ as the solvent for ¹H NMR? :: It has no ¹H atoms, so it gives no signal.
+How does chromatography separate a mixture? :: By the balance between solubility in the moving (mobile) phase and attraction to the stationary phase.
+What do $R_f$ value and retention time mean? :: $R_f$: distance moved by the spot ÷ distance moved by the solvent. Retention time: time from injection to detection in gas chromatography.
+Why join gas chromatography to a mass spectrometer? :: Compounds can have similar retention times. The mass spectrum identifies each one, even in tiny amounts.
+What are the stationary phases in TLC, column and gas chromatography? :: TLC: a plate coated with silica. Column: a tube packed with a solid. Gas: a column with a solid or a solid coated with liquid.
+
+# ch.prac
+How do you find a percentage uncertainty? :: $\frac{\text{total uncertainty}}{\text{value}} \times 100$. For a difference between two readings, double the uncertainty of one.
+How can you reduce a percentage uncertainty? :: Measure a larger amount, or use apparatus with a smaller uncertainty.
+Describe distillation to collect a product. :: Heat in a flask with a still head and thermometer, water flowing in at the bottom of the condenser. Collect what boils near the product's boiling point.
+Describe how to purify an organic liquid. :: Shake with sodium hydrogencarbonate in a separating funnel, releasing the gas. Run off the lower layer. Dry with anhydrous calcium chloride or magnesium sulfate, filter, then redistil.
+Describe recrystallisation. :: Dissolve in the least hot solvent. Filter hot to remove insoluble impurities. Cool so that crystals form. Filter under reduced pressure. Wash with a little cold solvent and dry.
+How do you measure a melting point? :: Put the dry solid in a thin tube sealed at one end, heat it slowly in melting point apparatus, and note the range over which it melts.
+Why is filtering under reduced pressure better? :: It is faster and leaves the solid drier. It uses a Büchner funnel and flask.
+How do you use a pipette properly? :: Rinse it with the solution, use a filler, set the bottom of the meniscus on the line, let it drain, and touch the tip on the surface.
+What must you do with a burette before titrating? :: Rinse it with the solution, fill it, remove the funnel, and make sure the jet is full with no air bubble.
+How do you run a TLC plate? :: Draw a pencil line 1 cm from the bottom, add small spots, stand it in solvent below the line with a lid on. Take it out before the solvent reaches the top and mark the front at once.
+Why handle a TLC plate by its edges and use pencil? :: Fingers leave amino acids on the plate, and ink would dissolve and run.
+How do you record a pH curve? :: Add alkali in small measured portions, stir, and read a calibrated pH meter each time. Use smaller portions near the end point.
+What is the difference between reflux and distillation apparatus? :: Reflux: the condenser stands upright so that vapour returns. Never put a stopper in the top. Distillation: the condenser slopes away to a collecting flask.
+Why heat flammable liquids with a water bath or electric heater? :: There is no naked flame to set light to the vapour.

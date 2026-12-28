@@ -20,6 +20,7 @@ pub fn all() -> impl Iterator<Item = Boundary> {
             "m" => Subject::Maths,
             "f" => Subject::Further,
             "p" => Subject::Physics,
+            "h" => Subject::Chemistry,
             _ => Subject::Computing,
         };
         Some(Boundary { subject, out_of: w.get(1)?.parse().ok()?, series: w.get(2)?, marks: w[3..].iter().filter_map(|m| m.parse().ok()).collect() })
@@ -84,7 +85,7 @@ mod tests {
 
     #[test]
     fn boundaries_make_sense() {
-        assert_eq!(all().count(), 25);
+        assert_eq!(all().count(), 35);
         for b in all() {
             assert!(b.marks.len() == 6 && b.marks.windows(2).all(|w| w[0] > w[1]) && b.marks[0] < b.out_of, "{}", b.series);
         }

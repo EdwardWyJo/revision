@@ -541,3 +541,11 @@ summary>span:has(.why){flex:1}
 .est{margin-bottom:6px}
 details[open]>summary>b.muted{transform:rotate(90deg)}
 main .card p a{color:inherit}
+/* a switch in Settings */
+.switch{flex:none;width:50px;height:30px;border-radius:15px;background:var(--muted);position:relative;transition:background .15s}.switch::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}[aria-checked=true] .switch{background:var(--good)}[aria-checked=true] .switch::after{transform:translateX(20px)}
+/* structural formulae and the periodic table */
+.mol{display:block;max-width:100%;height:auto;margin:6px 0}.mol path,.mol circle{stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round}.mol .solid{fill:currentColor;stroke-width:1}.mol text{font:16px Arial,Helvetica,sans-serif;fill:currentColor}
+.mols{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:flex-end}.fm.mols{display:block}.mols figure{margin:4px 0 12px}
+.ptable{display:grid;grid-template-columns:repeat(18,56px);gap:3px;width:max-content;padding-bottom:8px}.ptable>b{text-align:center;align-self:end}
+.el{display:flex;flex-direction:column;align-items:center;padding:3px 0;border:1px solid var(--line);border-radius:4px;line-height:1.2;color:var(--text)}.el i{font-style:normal;font-size:11.5px;font-variant-numeric:tabular-nums}.el strong{font-size:18px}.el small{font-size:8.5px;letter-spacing:-.02em;color:var(--muted)}
+.el.s{border-top:3px solid var(--s0)}.el.p{border-top:3px solid var(--s2)}.el.d{border-top:3px solid var(--s1)}.el.f{border-top:3px solid var(--s3)}
