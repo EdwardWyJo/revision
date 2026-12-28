@@ -1,6 +1,6 @@
 [package]
 name = "revision-pdf"
-version = "0.11.2"
+version = "0.11.3"
 edition = "2024"
 description = "Draws PDF pages for the phone app"
 
