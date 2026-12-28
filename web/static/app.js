@@ -868,12 +868,12 @@ async function lostIn(id) {
   const old = await db.get('papers', id + '.again'), re = old?.from === main.began ? old : null; if (re && !re.finished) return { on: true };
   const lost = r => p.parts.filter(x => (!r.only || r.only.includes(x.label)) && (r.got[x.label] ?? 0) < x.marks).map(x => x.label);
   const still = re ? lost(re) : [], only = still.length ? still : lost(main);
-  return { only, still: still.length > 0, from: main.began, was: only.reduce((a, l) => a + (main.got[l] ?? 0), 0) };
+  return { only, still: still.length > 0, won: !!re && !still.length, from: main.began, was: only.reduce((a, l) => a + (main.got[l] ?? 0), 0) };
 }
 const redoSpot = id => `<div data-redohere="${id}"></div>`;
 async function fillRedo() {
   const h = page.querySelector('[data-redohere]'); if (!h) return; const id = h.dataset.redohere, l = await lostIn(id); if (!h.isConnected || !l || !l.on && !l.only.length) return;
-  h.innerHTML = `<button class="btn quiet" data-redo="${id}" style="margin:10px 0">${l.on ? 'Carry on trying the ones you lost marks on' : l.only.length === 1 ? `Try the question you ${l.still ? 'still ' : ''}lost marks on` : `Try the ${l.only.length} questions you ${l.still ? 'still ' : ''}lost marks on`}</button>`;
+  h.innerHTML = `<button class="btn quiet" data-redo="${id}" style="margin:10px 0">${l.on ? 'Carry on trying the ones you lost marks on' : l.won ? 'Go over the ones you lost marks on once more' : l.only.length === 1 ? `Try the question you ${l.still ? 'still ' : ''}lost marks on` : `Try the ${l.only.length} questions you ${l.still ? 'still ' : ''}lost marks on`}</button>`;
 }
 async function redo(id) { const l = await lostIn(id); if (l) startPaper(id + '.again', !l.on, false, l.on ? null : l); }
 async function startPaper(id, fresh, asMock, again) {
@@ -954,7 +954,7 @@ function paperList() {
 // before a paper is finished: what's flagged, and what has nothing written for it
 async function checkPaper() {
   keep(); const { id, p, r } = P, blank = [], flagged = p.parts.filter(x => r.flags?.[x.label]);
-  for (const x of p.parts) if (!answered(r, x)) { const w = await db.get('working', `p:${id}:${x.label}`); if (!w?.ink?.length && !w?.order?.length) blank.push(x); }
+  for (const x of p.parts) if (!answered(r, x)) { const w = await db.get('working', `p:${id}:${x.label}`); if (!w?.ink?.length && !Object.values(w?.lines ?? {}).some(l => l.row?.length)) blank.push(x); }
   if (P?.r !== r || r.marking) return;
   const list = (name, l) => l.length ? `<h2>${name}</h2><div class="marks">${l.map(x => `<button data-part="${p.parts.indexOf(x)}">${x.label}</button>`).join('')}</div>` : '';
   over.hidden = false; over.className = 'book';
@@ -972,7 +972,7 @@ function finishPaper() {
   const mc = p.parts.filter(x => x.answer), mcr = mc.filter(x => picked(x, r)).length;
   if (r.only) {
     cover(p.subject); top_.innerHTML = '<h1>Second try finished</h1>'; page.scrollTop = 0;
-    page.innerHTML = `<div class="card"><span class="big">${got} of ${p.marks} marks</span><p class="muted">You got ${r.was} on ${p.parts.length === 1 ? 'this question' : 'these questions'} the first time. Your score for the whole paper stays as it was.</p></div>${lost.length ? `<h2>Still losing marks</h2><div class="card"><div class="step">${lost.join(', ')}</div></div>` : ''}${redoSpot(p.id)}<button class="btn" data-tab="papers">Back to Papers</button>`;
+    page.innerHTML = `<div class="card"><span class="big">${got} of ${p.marks} marks</span><p class="muted">You got ${r.was} on ${p.parts.length === 1 ? 'this question' : 'these questions'} the first time. Your score for the whole paper stays as it was.${lost.length ? '' : ' There’s nothing left to win back here.'}</p></div>${lost.length ? `<h2>Still losing marks</h2><div class="card"><div class="step">${lost.join(', ')}</div></div>` : ''}${redoSpot(p.id)}<button class="btn" data-tab="papers">Back to Papers</button>`;
     return;
   }
   cover(p.subject); top_.innerHTML = `<h1>${r.mock ? 'Mock finished' : 'Paper finished'}</h1>`; page.scrollTop = 0;
@@ -1100,7 +1100,7 @@ async function more() {
   ${syncCard()}
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it." : "Progress is kept on this device."} You can also save a copy yourself.</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
   ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}
-  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="deleteall">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<p class="muted" style="margin-top:16px">Version 0.11.0a</p>`;
+  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="deleteall">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<p class="muted" style="margin-top:16px">Version 0.11.1a</p>`;
 }
 // Physics and Chemistry are third in every list, so what's kept by place in the list changes over with them
 async function setAlfie(on, drop) {
