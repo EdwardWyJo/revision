@@ -10,6 +10,11 @@ function ask(op, more = {}) {
   return JSON.parse(dec.decode(new Uint8Array(X.memory.buffer, r, X.reply_len())));
 }
 const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+// Alfie Mode has Chemistry in place of Physics. It's kept on this device only, and the page reloads when it changes
+const alfie = !!get('alfie'), SCIENCE = alfie ? 'Chemistry' : 'Physics', OTHER = alfie ? 'Physics' : 'Chemistry';
+const studied = key => !key.startsWith(alfie ? 'ph' : 'ch'); // the start of a file's name says its subject
+const bookName = s => s === 2 && alfie ? 'Data booklet' : 'Formula booklet';
+ask('alfie', { on: alfie });
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 const day = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 // inside the Windows program, progress and papers are files in its own folder
@@ -21,7 +26,7 @@ const save = () => {
   sent = sent.then(() => fetch('/local/progress', { method: 'POST', body: s })).then(r => { if (!r.ok) throw 0; }).catch(() => toast('Your progress couldn’t be saved. Check the Revision folder isn’t read-only'));
 };
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-const SUBJECTS = ['Maths', 'Further Maths', 'Physics', 'Computer Science'];
+const SUBJECTS = ['Maths', 'Further Maths', SCIENCE, 'Computer Science'];
 const dot = s => `<i class="dot" style="--c:var(--s${s})"></i>`;
 
 // ---- tabs
@@ -55,7 +60,7 @@ function cover(s, band = true) {
   b.classList.toggle('band', s != null && band);
   const c = getComputedStyle($('#cap')).backgroundColor; document.querySelectorAll('meta[name=theme-color]').forEach(m => m.content = c);
 }
-const subs = (attr, at) => `<div class="subs">${['Maths', 'Further Maths', 'Physics', 'Comp Sci'].map((n, i) => `<button data-${attr}="${i}" class="${i === at ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+const subs = (attr, at) => `<div class="subs">${['Maths', 'Further Maths', SCIENCE, 'Comp Sci'].map((n, i) => `<button data-${attr}="${i}" class="${i === at ? 'on' : ''}">${n}</button>`).join('')}</div>`;
 // counts changes of screen, so something still loading for the last one gives up
 let turn = 0;
 function show(name) {
@@ -370,7 +375,7 @@ async function paperBytes(key) {
   catch (e) { toast(e instanceof TypeError ? 'You’re offline, and this one isn’t on this device yet' : e.message); return null; }
 }
 const KEYPAGE = 'https://github.com/settings/personal-access-tokens/new?name=Revision+papers&description=Lets+the+Revision+app+open+my+papers+and+sync+my+progress&expires_in=366&contents=write';
-const connect = () => `<h2>Get your papers</h2><div class="card"><p>Do this once on this device. After that, every paper opens with nothing to import.</p><ol class="steps"><li><a href="${KEYPAGE}" target="_blank" rel="noopener">Make a key on GitHub</a>, signed in as yourself</li><li>Under Repository access, choose <b>Only select repositories</b>, then <b>revision-papers</b> and <b>revision-progress</b></li><li>Check Contents says <b>Read and write</b>, generate the key and copy it</li><li>Paste it here:</li></ol><input class="entry" type="password" data-key placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Key"><button class="btn" data-act="connect" style="margin-top:10px">Connect</button><p class="muted" style="margin-top:10px">The key stays on this device and only works on those two private repositories. The second is for syncing your progress, which you can turn on under More.</p></div>`;
+const connect = () => alfie ? `<h2>Get your papers</h2><div class="card"><p>Do this once on this device. After that, every paper opens with nothing to import.</p><p>Paste the key you’ve been given:</p><input class="entry" type="password" data-key placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Key"><button class="btn" data-act="connect" style="margin-top:10px">Connect</button><p class="muted" style="margin-top:10px">Keep it to yourself: it opens the owner’s private pages too. It stays on this device.</p></div>` : `<h2>Get your papers</h2><div class="card"><p>Do this once on this device. After that, every paper opens with nothing to import.</p><ol class="steps"><li><a href="${KEYPAGE}" target="_blank" rel="noopener">Make a key on GitHub</a>, signed in as yourself</li><li>Under Repository access, choose <b>Only select repositories</b>, then <b>revision-papers</b> and <b>revision-progress</b></li><li>Check Contents says <b>Read and write</b>, generate the key and copy it</li><li>Paste it here:</li></ol><input class="entry" type="password" data-key placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Key"><button class="btn" data-act="connect" style="margin-top:10px">Connect</button><p class="muted" style="margin-top:10px">The key stays on this device and only works on those two private repositories. The second is for syncing your progress, which you can turn on under More.</p></div>`;
 let pdfCode; const docs = new Map();
 async function openDoc(key) {
   if (docs.has(key)) return docs.get(key);
@@ -493,7 +498,7 @@ document.addEventListener('pointerdown', e => { calculator.active = over.contain
 
 // ---- panels over the question: calculator and booklet
 const over = $('#over');
-const aids = x => `${x.calculator ? '<button class="icon" data-act="calc" aria-label="Calculator"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg></button>' : ''}${x.subject === 3 ? "" : `<button class="icon" data-act="book" aria-label="Formula booklet"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-1.8V19c3-.2 6 .2 8 1.8 2-1.6 5-2 8-1.8V4.200c-3-.2-6 .2-8 1.800zM12 6v14.500"/></svg></button>`}`;
+const aids = x => `${x.calculator ? '<button class="icon" data-act="calc" aria-label="Calculator"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg></button>' : ''}${x.subject === 3 ? "" : `<button class="icon" data-act="book" aria-label="${bookName(x.subject)}"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-1.8V19c3-.2 6 .2 8 1.8 2-1.6 5-2 8-1.8V4.200c-3-.2-6 .2-8 1.800zM12 6v14.500"/></svg></button>`}`;
 function closeOver() { over.hidden = true; over.innerHTML = ''; }
 let calcKeys;
 const CI = {
@@ -640,7 +645,7 @@ document.addEventListener('keydown', e => {
 async function officialBook(subject) {
   const { key, sections, pages } = ask('official', { subject }), topic = q?.topicId, here = sections.find(s => topic && s.topics.includes(topic));
   over.hidden = false; over.className = 'book';
-  over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close booklet">✕</button><b>Formula booklet</b><small class="count muted"></small><button class="zoom" hidden>Zoom</button></div>${kinds(true)}
+  over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close booklet">✕</button><b>${bookName(subject)}</b><small class="count muted"></small><button class="zoom" hidden>Zoom</button></div>${kinds(true)}
   <div class="turn"><button class="icon" data-step="-1" aria-label="Previous page">‹</button><select class="entry" aria-label="Section">${sections.map(s => `<option value="${s.page}">${s.name}</option>`).join('')}</select><button class="icon" data-step="1" aria-label="Next page">›</button></div><div class="obody leaves"><p class="muted pad16">Opening…</p></div>`;
   over.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { put('bookkind', b.dataset.kind); booklet(subject); });
   const host = over.querySelector('.leaves'), sel = over.querySelector('select'), z = over.querySelector('.zoom'), steps = over.querySelectorAll('[data-step]');
@@ -658,7 +663,7 @@ function booklet(subject) {
   over.hidden = false; over.className = 'book';
   const topic = q?.topicId, here = pages.findIndex(p => topic && p.topics.includes(topic));
   let i = here >= 0 ? here : Math.max(0, pages.findIndex(p => p.name === get('bookat' + subject)));
-  over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close booklet">✕</button><b>Formula booklet</b></div>${kinds(false)}
+  over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close booklet">✕</button><b>${bookName(subject)}</b></div>${kinds(false)}
   <div class="turn"><button class="icon" data-turn="-1" aria-label="Previous page">‹</button><select class="entry" aria-label="Page">${pages.map((p, n) => `<option value="${n}">${p.name}</option>`).join('')}</select><button class="icon" data-turn="1" aria-label="Next page">›</button></div>
   <div class="turn"><input class="entry" type="search" placeholder="Search the booklet" aria-label="Search the booklet"></div><div class="obody pad16"></div>`;
   const body = over.querySelector('.obody'), sel = over.querySelector('select'), find = over.querySelector('input');
@@ -772,7 +777,7 @@ async function mockIntro(id) {
   tabs.hidden = true; page.scrollTop = 0; cover(p.subject);
   top_.innerHTML = `<button class="icon" data-tab="papers" aria-label="Back">‹</button><div class="mid"><b>Mock exam</b><small>${SUBJECTS[p.subject]}</small></div>`;
   page.innerHTML = `<div class="card"><span class="big">${p.name}, ${p.when}</span><p class="muted">${p.marks} marks in ${p.minutes} minutes</p></div>
-  <div class="card"><div class="step">The clock starts straight away and keeps going, even if you close the app.</div><div class="step">When time runs out, your answers are locked and you go on to marking.</div><div class="step">${p.calculator ? 'You can use the calculator and the formula booklet.' : 'No calculator is allowed in this paper.'}</div><div class="step">The mark scheme stays shut until you’ve finished.</div></div>
+  <div class="card"><div class="step">The clock starts straight away and keeps going, even if you close the app.</div><div class="step">When time runs out, your answers are locked and you go on to marking.</div><div class="step">${p.calculator ? `You can use the calculator and the ${bookName(p.subject).toLowerCase()}.` : 'No calculator is allowed in this paper.'}</div><div class="step">The mark scheme stays shut until you’ve finished.</div></div>
   ${old ? '<p class="muted">You’ve already started this paper. Your earlier answers will be deleted, but any score you were given stays.</p>' : ''}<button class="btn" data-mock="${id}">Start the clock</button>`;
 }
 async function openPaper(id) {
@@ -782,7 +787,7 @@ async function openPaper(id) {
   tabs.hidden = true; page.scrollTop = 0; q = null; cover(p.subject);
   top_.innerHTML = `<button class="icon" data-tab="papers" aria-label="Back">‹</button><div class="mid"><b>${p.name}</b><small>${p.when}</small></div>`;
   const hasQ = have.has(id + '-q') || fetchable(p.q), hasM = have.has(id + '-m') || fetchable(p.m);
-  page.innerHTML = `<div class="card"><span class="big">${p.marks} marks, ${p.minutes} minutes</span><p class="muted">${p.calculator ? 'You can use a calculator and the formula booklet.' : 'No calculator is allowed in this paper, so there isn’t one here.'}</p></div>
+  page.innerHTML = `<div class="card"><span class="big">${p.marks} marks, ${p.minutes} minutes</span><p class="muted">${p.calculator ? `You can use a calculator and the ${bookName(p.subject).toLowerCase()}.` : 'No calculator is allowed in this paper, so there isn’t one here.'}</p></div>
   ${hasQ ? `<button class="btn" data-start="${id}">${!rec ? 'Start' : rec.finished ? 'See your answers and marks' : rec.marking ? 'Carry on marking' : 'Carry on'}</button>${rec ? `<button class="btn quiet" data-restart="${id}" style="margin-top:10px">Start again</button>` : ''}${rec?.mock && !rec.marking ? '' : `<button class="btn quiet" data-mockof="${id}" style="margin-top:10px">Sit it as a mock exam</button>`}${rec?.finished && !ask('result', { id }).error ? `<button class="btn quiet" data-result="${id}" style="margin-top:10px">See your result</button>` : ''}` : ''}
   ${hasQ ? '' : `<h2>Question paper</h2>${getFile(id + '-q', p.q, p.board, p.fetches && p.q)}`}
   ${hasM ? '' : `<h2>Mark scheme</h2>${p.m || !p.fetches ? getFile(id + '-m', p.m, p.board, p.fetches && p.m) : '<p class="muted">Pearson’s list doesn’t have one for this paper.</p>'}`}
@@ -807,9 +812,11 @@ async function startPaper(id, fresh, asMock) {
 }
 function startMarking(say) {
   stopClock(); clearTimeout(timer); P.r.marking = true; P.side = 'm'; if (P.r.mock) P.r.left = Math.max(0, P.r.left);
-  for (const x of P.p.parts) if (x.answer) giveMark(x, x.label, P.r.choice[x.label] === x.answer ? x.marks : 0);
+  for (const x of P.p.parts) if (x.answer) giveMark(x, x.label, picked(x, P.r) ? x.marks : 0);
   closeOver(); focus = null; gotoPart(0); if (say) toast(say); syncSoon();
 }
+// one question was marked right for either of two letters
+const picked = (x, r) => !!r.choice[x.label] && x.answer.includes(r.choice[x.label]);
 // when an answer or mark last changed, which decides whose copy is newer when syncing
 const paperSig = r => JSON.stringify([r.text, r.choice, r.got, r.maths, r.how, r.part, r.marking, r.finished, Math.floor(r.left / 60)]);
 // ---- the answer boxes: one for each part, for words or for maths
@@ -848,7 +855,7 @@ function paperScreen() {
   <div class="split"><div><div id="view" class="vhost"></div></div><div>
   ${part.choice ? `<div class="abcd">${['A', 'B', 'C', 'D'].map(c => `<button data-abcd="${c}" class="${pick === c ? 'on' : ''}" ${m ? 'disabled' : ''}>${c}</button>`).join('')}</div>` : ''}
   <div class="work">${workHead()}<div id="workbody" ${work.open ? '' : 'hidden'}></div></div>
-  ${part.choice ? (m ? (part.answer ? `<div class="verdict ${pick === part.answer ? 'right' : 'wrong'}"><b>${pick === part.answer ? 'Right' : pick ? 'Not right' : 'Not answered'}</b> ${pick === part.answer ? '' : `The answer is ${part.answer}. `}This was marked for you.</div>` : '') + markRow(part, [''], part.marks, r) : '') : answerBoxes(part, r, m)}
+  ${part.choice ? (m ? (part.answer ? `<div class="verdict ${picked(part, r) ? 'right' : 'wrong'}"><b>${picked(part, r) ? 'Right' : pick ? 'Not right' : 'Not answered'}</b> ${picked(part, r) ? '' : `The answer is ${[...part.answer].join(' or ')}. `}This was marked for you.</div>` : '') + markRow(part, [''], part.marks, r) : '') : answerBoxes(part, r, m)}
   <div class="two" style="margin-top:16px"><button class="btn quiet" data-part="${r.at - 1}" ${r.at ? '' : 'disabled'}>Previous</button>${last ? `<button class="btn" data-act="${m ? 'pdone' : 'pmark'}">${m ? 'Finish marking' : 'Finish paper'}</button>` : `<button class="btn" data-part="${r.at + 1}">Next</button>`}</div></div></div>`;
   const v = $('#view');
   if (m && P.side === 'm') P.hasM ? viewer(v, p.id + '-m', r.mpage, { onpage: n => { r.mpage = n; keepPaper(); } }) : v.innerHTML = '<div class="card">You haven’t added the mark scheme for this paper. You can still enter your marks.</div>';
@@ -869,21 +876,25 @@ function finishPaper() {
   ask('score', { id: p.id, again: !!r.finished, mock: !!r.mock, marks: got, outOf: p.marks, parts: p.parts.every(x => x.marks) ? p.parts.map(x => [x.label, Math.min(x.marks, r.got[x.label]), x.marks]) : [], lost: lost.length ? 'Lost marks on ' + lost.slice(0, 8).join(', ') : '' }); save();
   r.finished = true; keepPaper(); put('papersdone', { ...get('papersdone'), [p.id]: `${got} of ${p.marks}` });
   q = null; focus = null; P = null; closeOver(); pad.hidden = true; tabs.hidden = false;
-  const mc = p.parts.filter(x => x.answer), mcr = mc.filter(x => r.choice[x.label] === x.answer).length;
+  const mc = p.parts.filter(x => x.answer), mcr = mc.filter(x => picked(x, r)).length;
   cover(p.subject); top_.innerHTML = `<h1>${r.mock ? 'Mock finished' : 'Paper finished'}</h1>`; page.scrollTop = 0;
   page.innerHTML = `${resultCards(p.id)}${mc.length ? `<p class="muted">Multiple choice: ${mcr} of ${mc.length}, marked for you.</p>` : ''}${lost.length ? `<h2>Questions that lost marks</h2><div class="card"><div class="step">${lost.join(', ')}</div></div>` : ''}<button class="btn" data-tab="papers">Back to Papers</button>`;
 }
 
 // ---- syncing: progress and started papers, through a private repository of the owner's
 const VAULT = STORE.replace('revision-papers', 'revision-progress'), VAULTPAGE = VAULT.replace('https://api.github.com/repos/', 'https://github.com/').replace('/contents/', '');
-const syncState = () => ({ shas: {}, stamps: {}, seen: [], ...get('sync') });
+// Alfie Mode is someone else with the same key, so it has its own folder there and its own switch here
+const SYNC = alfie ? 'sync-alfie' : 'sync', BASE = alfie ? 'sync:base-alfie' : 'sync:base', FOLDER = alfie ? 'alfie/' : '';
+const syncState = () => ({ shas: {}, stamps: {}, seen: [], ...get(SYNC) });
 const pause = ms => new Promise(r => setTimeout(r, ms));
 let syncTimer, syncing = null, syncError = '';
-function syncSoon() { if (!get('sync')?.on) return; clearTimeout(syncTimer); syncTimer = setTimeout(() => sync(), 45000); }
+function syncSoon() { if (!get(SYNC)?.on) return; clearTimeout(syncTimer); syncTimer = setTimeout(() => sync(), 45000); }
 async function vault(path, more = {}, kind = 'object') {
   let r;
-  try { r = await fetch(VAULT + path, { ...more, headers: { Authorization: 'Bearer ' + get('storekey'), Accept: `application/vnd.github.${kind}+json` }, cache: 'no-store' }); } catch { throw Object.assign(Error('You’re offline. It will sync when you’re back'), { offline: true }); }
+  try { r = await fetch(VAULT + (path ? FOLDER + path : FOLDER.slice(0, -1)), { ...more, headers: { Authorization: 'Bearer ' + get('storekey'), Accept: `application/vnd.github.${kind}+json` }, cache: 'no-store' }); } catch { throw Object.assign(Error('You’re offline. It will sync when you’re back'), { offline: true }); }
   if (r.ok) return r;
+  // the folder isn't there until something has been saved in it
+  if (r.status === 404 && !path && FOLDER && (await fetch(VAULT, { headers: { Authorization: 'Bearer ' + get('storekey'), Accept: 'application/vnd.github.object+json' }, cache: 'no-store' })).ok) return new Response('{"entries":[]}');
   if (r.status === 409 || r.status === 422) throw Object.assign(Error('Another device was syncing too. Try again in a minute'), { clash: true });
   throw Error(r.status === 401 ? 'GitHub didn’t accept the key. It may have run out' : r.status === 404 ? 'Your key can’t open revision-progress yet. Add it to the key’s repositories' : r.status === 403 ? 'Your key can’t save to revision-progress yet. Set Contents to Read and write' : 'GitHub didn’t answer. Try again soon');
 }
@@ -893,7 +904,7 @@ async function vaultPut(name, text, sha) {
   return (await r.json()).content.sha;
 }
 async function syncOnce() {
-  const known = syncState(), note = () => { const now = get('sync'); if (now?.on) put('sync', { ...known, on: true, at: now.at }); };
+  const known = syncState(), note = () => { const now = get(SYNC); if (now?.on) put(SYNC, { ...known, on: true, at: now.at }); };
   const files = new Map((await (await vault('')).json()).entries.map(f => [f.name, f.sha]));
   // progress: join what's stored with what's here, then send it if that made a difference
   // GitHub can answer with a copy from just before the last save. Joining that would undo newer work
@@ -903,7 +914,7 @@ async function syncOnce() {
   if (!old('progress.json')) delete known.stale;
   else if (known.stale?.sha !== files.get('progress.json')) { known.stale = { sha: files.get('progress.json'), since: Date.now() }; note(); }
   if (known.stale && Date.now() - known.stale.since < 120000) throw Object.assign(Error('GitHub is still catching up. Try again in a minute'), { clash: true });
-  const at = files.get('progress.json'), base = await db.get('working', 'sync:base');
+  const at = files.get('progress.json'), base = await db.get('working', BASE);
   let changed = false, send = false, state;
   if (at && at !== known.shas['progress.json']) {
     const r = ask('merge', { theirs: await (await vault('progress.json', {}, 'raw')).text(), ...(base ? { base } : {}) });
@@ -911,7 +922,7 @@ async function syncOnce() {
     ({ changed, send, state } = r); if (changed) save();
   } else { state = ask('state'); send = !at || state !== base; }
   const sha = send ? await vaultPut('progress.json', state, at) : at;
-  await db.put('working', 'sync:base', state); known.shas['progress.json'] = sha; delete known.stale; saw(at); saw(sha); note();
+  await db.put('working', BASE, state); known.shas['progress.json'] = sha; delete known.stale; saw(at); saw(sha); note();
   // papers: whichever copy is newer, filling its gaps from the other
   const ids = new Set([...await db.keys('papers'), ...[...files.keys()].map(f => /^paper-(.+)\.json$/.exec(f)?.[1]).filter(Boolean)]);
   let reopen = false;
@@ -948,26 +959,26 @@ async function syncOnce() {
   return changed;
 }
 function sync(redraw) {
-  if (!get('sync')?.on || !get('storekey')) return Promise.resolve();
+  if (!get(SYNC)?.on || !get('storekey')) return Promise.resolve();
   clearTimeout(syncTimer); syncTimer = null;
   if (syncing) { syncSoon(); return syncing; }
   return syncing = (async () => {
     try {
       let changed;
       for (let i = 0; ; i++) try { changed = await syncOnce(); break; } catch (e) { if (!e.clash || i === 2) throw e; await pause(2000 * (i + 1)); }
-      syncError = ''; const s = get('sync'); if (s?.on) put('sync', { ...s, at: Date.now() });
+      syncError = ''; const s = get(SYNC); if (s?.on) put(SYNC, { ...s, at: Date.now() });
       if (changed && redraw && !q && ['Exams', 'Practice', 'Cards', 'Papers'].includes(top_.querySelector('h1')?.textContent) && !top_.querySelector('[aria-label=Back]')) { const y = page.scrollTop; show(tab); page.scrollTop = y; }
     } catch (e) { syncError = e.message; if (e.clash) syncSoon(); }
     finally { syncing = null; const l = $('#synced'); if (l) l.textContent = syncSays(); }
   })();
 }
 function syncSays() {
-  if (syncing) return 'Syncing…'; const s = get('sync'), m = s?.at ? Math.round((Date.now() - s.at) / 60000) : null;
+  if (syncing) return 'Syncing…'; const s = get(SYNC), m = s?.at ? Math.round((Date.now() - s.at) / 60000) : null;
   const ago = m == null ? 'Not synced yet' : m < 1 ? 'Synced just now' : m < 60 ? `Synced ${plural(m, 'minute')} ago` : m < 1440 ? `Synced ${plural(Math.round(m / 60), 'hour')} ago` : `Synced ${plural(Math.round(m / 1440), 'day')} ago`;
   return syncError ? `${syncError}. ${ago}.` : ago + '.';
 }
-const syncCard = () => `<h2>Sync between your devices</h2><div class="card">${get('sync')?.on ? `<p class="muted"><span id="synced">${syncSays()}</span></p><p class="muted" style="font-size:15px">Your progress and any papers you’ve started are kept the same on every device you turn this on for. They’re still saved here too, so everything works offline.</p><button class="btn" data-act="syncnow">Sync now</button><button class="btn quiet" data-act="syncoff" style="margin-top:10px">Turn off on this device</button>`
-  : `<p>Start a paper on one device and finish it on another. Everything goes through <a href="${VAULTPAGE}" target="_blank" rel="noopener">a private page of yours on GitHub</a>.</p>${get('storekey') ? `<ol class="steps"><li><a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">Open your keys on GitHub</a>, choose <b>Revision papers</b>, then <b>Edit</b></li><li>Under Repository access, add <b>revision-progress</b></li><li>Under Permissions, change Contents to <b>Read and write</b>, then save</li></ol><p class="muted">The key itself doesn’t change, so there’s nothing to paste.</p>` : `<ol class="steps"><li><a href="${KEYPAGE}" target="_blank" rel="noopener">Make a key on GitHub</a>, signed in as yourself</li><li>Under Repository access, choose <b>Only select repositories</b>, then <b>revision-papers</b> and <b>revision-progress</b></li><li>Check Contents says <b>Read and write</b>, generate the key and copy it</li><li>Paste it here:</li></ol><input class="entry" type="password" data-synckey placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Key">`}<button class="btn" data-act="syncon" style="margin-top:10px">Turn on sync</button>${get('storekey') ? '<button class="btn quiet" data-act="newkey" style="margin-top:10px">Use a different key</button>' : ''}`}</div>`;
+const syncCard = () => `<h2>Sync between your devices</h2><div class="card">${get(SYNC)?.on ? `<p class="muted"><span id="synced">${syncSays()}</span></p><p class="muted" style="font-size:15px">Your progress and any papers you’ve started are kept the same on every device you turn this on for. They’re still saved here too, so everything works offline.</p><button class="btn" data-act="syncnow">Sync now</button><button class="btn quiet" data-act="syncoff" style="margin-top:10px">Turn off on this device</button>`
+  : `<p>Start a paper on one device and finish it on another. Everything goes through ${alfie ? 'a private page on GitHub, in a folder just for Alfie Mode' : `<a href="${VAULTPAGE}" target="_blank" rel="noopener">a private page of yours on GitHub</a>`}.</p>${get('storekey') ? alfie ? '' : `<ol class="steps"><li><a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">Open your keys on GitHub</a>, choose <b>Revision papers</b>, then <b>Edit</b></li><li>Under Repository access, add <b>revision-progress</b></li><li>Under Permissions, change Contents to <b>Read and write</b>, then save</li></ol><p class="muted">The key itself doesn’t change, so there’s nothing to paste.</p>` : `${alfie ? '<p>Paste the key you’ve been given:</p>' : `<ol class="steps"><li><a href="${KEYPAGE}" target="_blank" rel="noopener">Make a key on GitHub</a>, signed in as yourself</li><li>Under Repository access, choose <b>Only select repositories</b>, then <b>revision-papers</b> and <b>revision-progress</b></li><li>Check Contents says <b>Read and write</b>, generate the key and copy it</li><li>Paste it here:</li></ol>`}<input class="entry" type="password" data-synckey placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Key">`}<button class="btn" data-act="syncon" style="margin-top:10px">Turn on sync</button>${get('storekey') ? '<button class="btn quiet" data-act="newkey" style="margin-top:10px">Use a different key</button>' : ''}`}</div>`;
 
 // ---- More
 let moreAt = 'settings';
@@ -983,20 +994,39 @@ async function more() {
   const saved = (await savedPapers()).length;
   if (tab !== 'more' || q || moreAt !== 'settings') return;
   moreTop();
-  page.innerHTML = `<div class="card"><button class="item" data-act="calc"><span></span><span>Calculator<small>For Maths, Further Maths and Physics</small></span><b class="muted">›</b></button>
-  ${["Maths and Further Maths booklet", "Physics booklet"].map((t, i) => `<button class="item" data-bookof="${i + 1}"><span></span><span>${t}</span><b class="muted">›</b></button>`).join('')}</div>
+  page.innerHTML = `<div class="card"><button class="item" data-act="calc"><span></span><span>Calculator<small>For Maths, Further Maths and ${SCIENCE}</small></span><b class="muted">›</b></button>
+  ${['Maths and Further Maths booklet', alfie ? 'Chemistry data booklet' : 'Physics booklet'].map((t, i) => `<button class="item" data-bookof="${i + 1}"><span></span><span>${t}</span><b class="muted">›</b></button>`).join('')}</div>
 
   <h2>Exams and cards</h2><div class="card"><button class="item" data-act="dates"><span></span><span>Exam dates</span><b class="muted">›</b></button><label class="item"><span></span><span>New cards a day<small>In each subject</small></span><input class="entry num" type="number" inputmode="numeric" data-set="newCards" value="${s.newCards}"></label></div>
+  <h2>Subjects</h2><div class="card"><button class="item" data-act="alfie" role="switch" aria-checked="${alfie}"><span></span><span>Alfie Mode<small>AQA Chemistry in place of Physics</small></span><i class="switch"></i></button></div>
   ${syncCard()}
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it." : "Progress is kept on this device."} You can also save a copy yourself.</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
   ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}
-  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="deleteall">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<p class="muted" style="margin-top:16px">Version 0.9.2a</p>`;
+  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="deleteall">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<p class="muted" style="margin-top:16px">Version 0.10.0a</p>`;
+}
+// Physics and Chemistry are third in every list, so what's kept by place in the list changes over with them
+async function setAlfie(on, drop) {
+  const had = (await savedPapers()).filter(k => k.startsWith(alfie ? 'ch' : 'ph'));
+  if (drop) try { await deletePapers(had); } catch (e) { return toast(e.message); }
+  if (native) { const r = await fetch('/local/alfie/' + (on ? 'on' : 'off'), { method: 'POST' }).catch(() => null); if (!r?.ok) return toast('That couldn’t be changed. Check the Revision folder isn’t read-only'); }
+  clearTimeout(syncTimer); await syncing; await sent;
+  const away = {}, back = get('otherscience') ?? {};
+  for (const k of ['runs', 'reading']) { const all = get(k) ?? {}; away[k] = all[2]; delete all[2]; if (back[k]) all[2] = back[k]; put(k, all); }
+  for (const k of ['bookat2', 'officialat2']) { away[k] = get(k); if (back[k] == null) localStorage.removeItem(k); else put(k, back[k]); }
+  put('otherscience', away); put('alfie', on); put('changed', true); location.reload();
 }
 Object.assign(ACT, {
+  alfie: async () => {
+    const n = (await savedPapers()).filter(k => k.startsWith(alfie ? 'ch' : 'ph')).length; if (!n) return setAlfie(!alfie);
+    tabs.hidden = true; page.scrollTop = 0; top_.innerHTML = `<button class="icon" data-tab="more" aria-label="Back">‹</button><h1>${alfie ? 'Turn off' : 'Turn on'} Alfie Mode</h1>`;
+    page.innerHTML = `<p>${OTHER} takes the place of ${SCIENCE} everywhere. Your ${SCIENCE} progress is kept for if you change back.</p><p>${plural(n, `${SCIENCE} question paper and mark scheme file`)} ${n === 1 ? 'is' : 'are'} saved on this device. Do you want to delete ${n === 1 ? 'it' : 'them'}?</p>
+    <button class="btn" data-act="alfiekeep">Change and keep them</button><button class="btn quiet" data-act="alfiedrop" style="margin-top:10px">Change and delete them</button><button class="btn quiet" data-tab="more" style="margin-top:10px">Cancel</button>`;
+  },
+  alfiekeep: () => setAlfie(!alfie), alfiedrop: () => setAlfie(!alfie, true),
   connect: async b => {
     const k = page.querySelector('[data-key]').value.trim(); if (!k) return toast('Paste the key first');
     b.disabled = true; b.textContent = 'Checking…';
-    try { const l = await cloudList(k); put('storekey', k); navigator.storage?.persist?.(); toast(`Connected. ${l.filter(x => /-[qm]$/.test(x)).length} papers and mark schemes are ready`); papers(); }
+    try { const l = await cloudList(k); put('storekey', k); navigator.storage?.persist?.(); toast(`Connected. ${l.filter(x => /-[qm]$/.test(x) && studied(x)).length} papers and mark schemes are ready`); papers(); }
     catch (e) { b.disabled = false; b.textContent = 'Connect'; toast(e instanceof TypeError ? 'Check you’re online, then try again' : e.message); }
   },
   readup: () => readBeside(q.topicId), mock: () => mock(),
@@ -1004,25 +1034,25 @@ Object.assign(ACT, {
   syncnow: async b => { b.disabled = true; const w = sync(); $('#synced').textContent = 'Syncing…'; await w; more(); },
   syncon: async b => {
     const box = page.querySelector('[data-synckey]'), k = box?.value.trim(), had = get('storekey'); if (box && !k) return toast('Paste the key first');
-    if (k) put('storekey', k); b.disabled = true; b.textContent = 'Checking…'; put('sync', { ...get('sync'), on: true }); navigator.storage?.persist?.();
+    if (k) put('storekey', k); b.disabled = true; b.textContent = 'Checking…'; put(SYNC, { ...get(SYNC), on: true }); navigator.storage?.persist?.();
     await sync();
-    if (syncError) { const e = syncError; put('sync', { ...get('sync'), on: false }); if (k && !had) localStorage.removeItem('storekey'); syncError = ''; b.disabled = false; b.textContent = 'Turn on sync'; return toast(e); }
+    if (syncError) { const e = syncError; put(SYNC, { ...get(SYNC), on: false }); if (k && !had) localStorage.removeItem('storekey'); syncError = ''; b.disabled = false; b.textContent = 'Turn on sync'; return toast(e); }
     toast('Sync is on'); cloudList().catch(() => {}); more();
   },
   newkey: () => { if (!confirm('Take the key off this device, so you can paste another? Papers already here stay.')) return; localStorage.removeItem('storekey'); localStorage.removeItem('storelist'); more(); },
-  syncoff: () => { put('sync', { ...get('sync'), on: false }); clearTimeout(syncTimer); syncError = ''; toast('Sync is off on this device. Everything here is kept'); more(); },
+  syncoff: () => { put(SYNC, { ...get(SYNC), on: false }); clearTimeout(syncTimer); syncError = ''; toast('Sync is off on this device. Everything here is kept'); more(); },
   addkey: () => { document.querySelector('[data-tab=papers]').click(); setTimeout(() => document.querySelector('[data-key]')?.scrollIntoView({ block: 'center' }), 300); },
-  disconnect: () => { if (!confirm('Remove the key from this device? Papers already on it stay.')) return; localStorage.removeItem('storekey'); localStorage.removeItem('storelist'); if (get('sync')?.on) put('sync', { ...get('sync'), on: false }); more(); },
+  disconnect: () => { if (!confirm('Remove the key from this device? Papers already on it stay.')) return; localStorage.removeItem('storekey'); localStorage.removeItem('storelist'); if (get(SYNC)?.on) put(SYNC, { ...get(SYNC), on: false }); more(); },
   deleteall: async b => {
-    const k = await savedPapers(), back = native ? 'Maths, Further Maths and Physics papers will download again if you open them, but you’ll have to add Computer Science papers again yourself.' : get('storekey') ? 'They’ll download again when you open them.' : 'There’s no key on this device, so you’ll have to add them again yourself.';
-    if (!confirm(`Delete all ${k.length} saved paper and mark scheme files from this device? Your answers and scores are kept, and so are the formula booklets. ${back}`)) return;
+    const k = await savedPapers(), back = native ? `Maths, Further Maths and ${SCIENCE} papers will download again if you open them, but you’ll have to add Computer Science papers again yourself.` : get('storekey') ? 'They’ll download again when you open them.' : 'There’s no key on this device, so you’ll have to add them again yourself.';
+    if (!confirm(`Delete all ${k.length} saved paper and mark scheme files from this device? Your answers and scores are kept, and so are the booklets. ${back}`)) return;
     b.disabled = true; b.textContent = 'Deleting…';
     try { await deletePapers(k, true); toast('All saved papers deleted'); } catch (e) { toast(e.message); }
     more();
   },
   recollect: async () => { const r = await fetch('/local/collect', { method: 'POST' }); toast(r.ok ? 'Downloading in the background. Computer Science papers have to be added by hand' : await r.text()); },
   keepall: async b => {
-    let l; try { l = await cloudList(); } catch (e) { return toast(e instanceof TypeError ? 'Check you’re online, then try again' : e.message); }
+    let l; try { l = await cloudList(); l = l.filter(studied); } catch (e) { return toast(e instanceof TypeError ? 'Check you’re online, then try again' : e.message); }
     const have = new Set(await db.keys('files')), want = l.filter(k => !have.has(k)); let n = 0; b.disabled = true;
     for (const k of want) { b.textContent = `Saving ${++n} of ${want.length}…`; try { await store(k, await (await cloud(k + '.pdf', 'raw')).arrayBuffer()); } catch { toast('That stopped part way. What’s saved so far is kept'); break; } }
     if (b.isConnected) more();
@@ -1081,7 +1111,7 @@ document.addEventListener('change', async e => {
     if (r.error) { ask('start', { today: day(), seed: Date.now(), state: old }); return toast('That isn’t a Revision progress file, so nothing changed'); }
     if (old) put('progress-before', old); localStorage.removeItem('runs'); localStorage.removeItem('test');
     // joined with what's on GitHub as if new, so an old copy can't undo newer work there
-    await db.del('working', 'sync:base'); { const s = get('sync'); if (s?.shas) { delete s.shas['progress.json']; delete s.stale; s.seen = []; put('sync', s); } }
+    await db.del('working', BASE); { const s = get(SYNC); if (s?.shas) { delete s.shas['progress.json']; delete s.stale; s.seen = []; put(SYNC, s); } }
     save(); toast('Progress loaded'); return more();
   }
   if (d.put) { try { await store(d.put, await files[0].arrayBuffer()); again(); } catch (x) { toast(x.message); } return; }
@@ -1156,9 +1186,10 @@ document.addEventListener("input", e => { const d = e.target.dataset; if ("wtext
 document.addEventListener("change", e => { const d = e.target.dataset; if (d.tick) { q.ticks[+d.tick] = e.target.checked; page.querySelector("[data-act=wdone]").textContent = `Save ${Math.min(q.w.marks, q.ticks.filter(Boolean).length)} of ${plural(q.w.marks, "mark")}`; } if (d.exam && e.target.value) { ask("exams", { id: d.exam, date: e.target.value }); save(); } });
 
 const kept = get("run");
+if (native) fetch('/local/alfie/' + (alfie ? 'on' : 'off'), { method: 'POST' }).catch(() => {});
 const s = ask('start', { today: day(), seed: Date.now(), state: native ? (await (await fetch('/local/progress')).text()) || null : localStorage.getItem('progress'), run: kept?.run, at: kept?.at, title: kept?.title });
-if (!s.error && kept) { const v = kept.run?.length ? ask('question') : {}; if (v.subject != null) put('runs', { [v.subject]: { ...kept, test: get('test') }, ...runs() }); localStorage.removeItem('run'); } // before 0.9.2a there was only one
-if (s.error) page.textContent = s.error; else show('today');
+if (!s.error && kept) { const v = kept.run?.length ? ask('question') : {}; if (v.subject != null) put('runs', { [v.subject]: { ...kept, test: get('test') }, ...runs() }); localStorage.removeItem('run'); } // before 0.10.0a there was only one
+if (s.error) page.textContent = s.error; else if (get('changed')) { localStorage.removeItem('changed'); show('more'); toast(`Alfie Mode is ${alfie ? 'on' : 'off'}`); } else show('today');
 navigator.storage?.persist?.();
 if (!native && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 if (get('storekey')) cloudList().catch(() => {});
