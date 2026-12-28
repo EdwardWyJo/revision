@@ -492,8 +492,8 @@ fn polar_conv(r: &mut Rng) -> Question {
     let list = [
         (f!(r"r = @d\cos\theta", d = 2 * a), f!(r"$(x - @a)^2 + y^2 = @s$", a, s = a * a), r"Multiply by $r$: $r^2 = 2ar\cos\theta$, so $x^2 + y^2 = 2ax$. Complete the square."),
         (f!(r"r = @d\sin\theta", d = 2 * a), f!(r"$x^2 + (y - @a)^2 = @s$", a, s = a * a), r"Multiply by $r$: $r^2 = 2ar\sin\theta$, so $x^2 + y^2 = 2ay$. Complete the square."),
-        (f!(r"r = @a\sec\theta", a), f!(r"$x = @a$", a), r"$r\cos\theta$ is $x$, so this is a vertical line."),
-        (f!(r"r = @a\cosec\theta", a), f!(r"$y = @a$", a), r"$r\sin\theta$ is $y$, so this is a horizontal line."),
+        (f!(r"r = @a\sec\theta", a = co(a)), f!(r"$x = @a$", a), r"$r\cos\theta$ is $x$, so this is a vertical line."),
+        (f!(r"r = @a\cosec\theta", a = co(a)), f!(r"$y = @a$", a), r"$r\sin\theta$ is $y$, so this is a horizontal line."),
         (f!(r"r = @a", a), f!(r"$x^2 + y^2 = @s$", s = a * a), r"$r^2 = x^2 + y^2$, so this is a circle centred on the pole."),
         (f!(r"r^2\sin 2\theta = @d", d = 2 * a), f!(r"$xy = @a$", a), r"$\sin 2\theta = 2\sin\theta\cos\theta$, so $2(r\cos\theta)(r\sin\theta) = 2xy$."),
     ];

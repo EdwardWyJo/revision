@@ -36,7 +36,7 @@ Each question is shown on its own, without the answer lines, with space for work
 
 This has everything the phone version has, and keeps your progress, daily backups and papers as files in its own folder. It works offline. It only goes online for papers it does not have yet, and to sync if you turn that on.
 
-1. Download `Revision.zip` from [v0.10.0a](https://github.com/EdwardWyJo/revision/releases/tag/v0.10.0a).
+1. Download `Revision.zip` from [v0.10.1a](https://github.com/EdwardWyJo/revision/releases/tag/v0.10.1a).
 2. Right-click it, choose **Extract All**, and put the `Revision` folder somewhere you will keep it, such as Documents.
 3. Open `Revision.exe`.
 

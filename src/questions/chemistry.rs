@@ -73,13 +73,26 @@ const R: f64 = 8.31;
 const L: f64 = 6.022e23;
 const DP: Tol = Tol::Abs(0.0151);
 
+/// Answers from other rows that would be right too, so they're never offered as
+/// wrong ones: how the question's row starts, then how the option starts.
+const ALSO: &[(&str, &str)] = &[
+    ("an aldehyde and not a ketone", "Warm with acidified potassium dichromate"),
+    ("an acyl chloride", "Add sodium carbonate"),
+    ("an aldehyde into a primary alcohol", "H₂ with a nickel"),
+    ("nitrobenzene into phenylamine", "H₂ with a nickel"),
+    ("to neutralise acidic soil", "Calcium oxide"),
+    ("to neutralise acidic soil", "Magnesium hydroxide"),
+    ("to remove sulfur dioxide", "Calcium hydroxide"),
+    ("to remove sulfur dioxide", "Magnesium hydroxide"),
+];
+
 /// A question picked from a table of (thing, answer, why). Wrong options are
 /// answers that belong to other rows.
 fn table(r: &mut Rng, marks: u32, label: &str, stem: &str, t: &[(&str, &str, &str)]) -> Question {
     let x = r.pick(t);
     let mut others: Vec<&str> = vec![];
     for y in t {
-        if y.1 != x.1 && !others.contains(&y.1) {
+        if y.1 != x.1 && !others.contains(&y.1) && !ALSO.iter().any(|(a, b)| x.0.starts_with(a) && y.1.starts_with(b)) {
             others.push(y.1);
         }
     }
@@ -1064,7 +1077,7 @@ fn splitting(r: &mut Rng) -> Question {
 fn infrared(r: &mut Rng) -> Question {
     table(r, 1, "Compound", "An infrared spectrum has {}. Which of these could it be?", &[
         ("a broad absorption at 3230–3550 cm⁻¹ and none at 1680–1750 cm⁻¹", "Propan-1-ol", "The broad peak is O–H in an alcohol, and there is no C=O."),
-        ("a strong absorption at 1680–1750 cm⁻¹, but none above 3000 cm⁻¹", "Propanone", "The strong peak is C=O, and there is no O–H."),
+        ("a strong absorption at 1680–1750 cm⁻¹, but no broad one at 2500–3000 cm⁻¹ or 3230–3550 cm⁻¹", "Propanone", "The strong peak is C=O, and there is no O–H."),
         ("a very broad absorption at 2500–3000 cm⁻¹ and a strong one at 1680–1750 cm⁻¹", "Propanoic acid", "The very broad peak is O–H in an acid, and the strong one is C=O."),
         ("a sharp absorption at 2220–2260 cm⁻¹", "Propanenitrile", "Only C≡N absorbs there."),
         ("an absorption at 1620–1680 cm⁻¹ and none at 1680–1750 cm⁻¹ or 3230–3550 cm⁻¹", "Hex-1-ene", "C=C absorbs there, and there is no C=O or O–H."),
@@ -1121,4 +1134,26 @@ fn rf(r: &mut Rng) -> Question {
         .num_tol("Rf", "", d / f, Tol::Abs(0.0101), dp2(d / f))
         .step(f!(r"$R_f = \frac{\text{distance moved by spot}}{\text{distance moved by solvent}} = \frac{@d}{@f} = @v$.", d = plain(d), f = plain(f), v = dp2(d / f)))
         .step("It has no units and is never more than 1. Amino acids are colourless, so spray with ninhydrin or use ultraviolet light to see them.")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn no_wrong_option_is_also_right() {
+        let mut met = std::collections::HashSet::new();
+        for make in [tubes as fn(&mut Rng) -> Question, synthesis, group_two] {
+            for seed in 0..600 {
+                let q = make(&mut Rng::new(seed));
+                let Answer::Choice { options, .. } = &q.fields[0].answer else { panic!() };
+                assert_eq!(options.len(), 4, "{}", q.text);
+                for (a, b) in ALSO.iter().filter(|x| q.text.contains(x.0)) {
+                    met.insert((a, b));
+                    assert!(!options.iter().any(|o| o.starts_with(b)), "{} {options:?}", q.text);
+                }
+            }
+        }
+        assert_eq!(met.len(), ALSO.len(), "some rows in ALSO don't match a question");
+    }
 }

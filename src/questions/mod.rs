@@ -116,6 +116,13 @@ mod tests {
                     }
                 }
                 for t in &texts {
+                    // "1x" and "1 sin x" should be written without the 1
+                    for w in ["sin", "cos", "tan", "sec", "cosec", "ln", "sqrt", "pi", "theta", "lambda", "mathbf"] {
+                        let w = format!("1\\{w}");
+                        if t.match_indices(&w).any(|(i, _)| !t[..i].ends_with(|c: char| c.is_ascii_digit() || c == '.') && !t[i + w.len()..].starts_with(|c: char| c.is_ascii_alphabetic())) {
+                            bad.push(format!("{at}: a stray 1 in “{t}”"));
+                        }
+                    }
                     for p in problems(t) {
                         bad.push(format!("{at}: {p}"));
                     }
