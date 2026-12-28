@@ -61,6 +61,7 @@ function cover(s, band = true) {
   const b = document.body; if (s == null) delete b.dataset.s; else b.dataset.s = s;
   b.classList.toggle('band', s != null && band);
   const c = getComputedStyle($('#cap')).backgroundColor; document.querySelectorAll('meta[name=theme-color]').forEach(m => m.content = c);
+  if (document.documentElement.classList.contains('low')) document.documentElement.style.background = c;
   if (s === 3 && over.className === 'calc') closeOver();
 }
 const subs = (attr, at) => `<div class="subs">${['Maths', 'Further Maths', SCIENCE, 'Comp Sci'].map((n, i) => `<button data-${attr}="${i}" class="${i === at ? 'on' : ''}">${n}</button>`).join('')}</div>`;
@@ -69,7 +70,7 @@ let turn = 0;
 function show(name) {
   turn++;
   if (q) { closeOver(); page.innerHTML = top_.innerHTML = ''; } // the calculator and booklet belong to the question
-  tab = name; q = null; focus = null; moreAt = 'settings'; quickNext = 0; awake(); pad.hidden = true; tabs.hidden = false; bar(); page.scrollTop = 0; cover();
+  tab = name; q = null; focus = null; moreAt = 'settings'; quickNext = 0; awake(); pad.hidden = true; tabs.hidden = false; bar(); page.scrollTop = 0; cover(); fit();
   ({ today, practice, books, cards: cardHome, papers, more })[name]();
 }
 
@@ -498,22 +499,23 @@ async function questionOnly(host, p, part, r) {
   host.onclick = e => { const v = e.target.closest('[data-v]')?.dataset.v; if (!v) return; if (v === 'big') { big = !big; e.target.closest('button').classList.toggle('on', big); paint(); } else if (v === "answer" || v === "page") { host.onclick = null; viewer(host, key, v === "answer" ? part.book : from, { inks: r.inks, back: () => questionOnly(host, p, part, r) }); } else { from = Math.max(1, Math.min(doc.n, from + +v)); r.pages[part.label] = from; keepPaper(); questionOnly(host, p, part, r); } };
   let was = 0; new ResizeObserver(() => { const n = sheet.clientWidth; if (n && Math.abs(n - was) > 1) { was = n; paint(); } }).observe(sheet); seeEntry();
 }
-// Turning an iPhone on its side and back can leave iOS saying there's no Dynamic Island and that the screen is
-// shorter than it is, with the app still drawn from the very top. So remember the real gap and use that instead.
+// Turning an iPhone on its side and back can leave iOS putting the app below the clock rather than behind it, so the
+// screen is shorter and has no gap at the top, and then scrolling it up by that much. So undo the scroll. Nothing else
+// needs to move, apart from the small space iOS's blur needs under the clock.
 const edge = document.createElement('i'); edge.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none'; document.body.append(edge);
-let notch = 0; try { notch = +sessionStorage.notch || 0; } catch {}
+let notch = 0, pushed = 0; try { notch = +sessionStorage.notch || 0; } catch {}
 function fit() {
   const r = document.documentElement, top = edge.offsetHeight, tall = innerHeight > innerWidth;
   if (tall && top && top !== notch) { notch = top; try { sessionStorage.notch = top; } catch {} }
-  const wrong = tall && !top && notch, set = (k, v) => v ? r.style.setProperty(k, v) : r.style.removeProperty(k);
-  set('--st', wrong && `${notch}px`);
-  // the lost strip is at the bottom, below the app, so there's no need to leave room for the home bar as well
-  set('--sb', wrong && screen.height - innerHeight >= notch - 1 && '0px');
-  if (scrollY && document.activeElement === document.body) scrollTo(0, 0);
+  const low = !!(tall && !top && notch);
+  r.classList.toggle('low', low);
+  if (low) r.style.setProperty('--fade', `${Math.max(18, 84 - notch)}px`); else r.style.removeProperty('--fade');
+  r.style.background = low ? getComputedStyle($('#cap')).backgroundColor : ''; // behind the clock
+  if (scrollY && !document.activeElement?.matches('input,textarea,select')) { pushed = Math.round(scrollY); scrollTo(0, 0); }
 }
 const fits = () => { fit(); for (const t of [100, 400, 1000]) setTimeout(fit, t); };
 for (const e of ['resize', 'orientationchange', 'pageshow']) addEventListener(e, fits);
-document.addEventListener('visibilitychange', fits); new ResizeObserver(fit).observe(edge); fits();
+for (const e of ['visibilitychange', 'focusout']) document.addEventListener(e, fits); addEventListener('scroll', fit); addEventListener('pointerdown', fit, true); new ResizeObserver(fit).observe(edge); fits();
 // text wraps differently when the width changes, so go back to what was at the top of the screen
 const places = new Map(), wide = box => { const s = getComputedStyle(box); return box.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight); };
 let turned = 0;
@@ -1141,7 +1143,7 @@ async function more() {
   ${syncCard()}
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it." : "Progress is kept on this device."} You can also save a copy yourself.</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
   ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}
-  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="deleteall">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<p class="muted" style="margin-top:16px">Version 0.11.3a</p>`;
+  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="deleteall">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<button class="muted" data-act="screen" style="margin-top:8px;min-height:44px">Version 0.11.4a</button>`;
 }
 // Physics and Chemistry are third in every list, so what's kept by place in the list changes over with them
 async function setAlfie(on, drop) {
@@ -1180,6 +1182,7 @@ Object.assign(ACT, {
   },
   newkey: () => { if (!confirm('Take the key off this device, so you can paste another? Papers already here stay.')) return; localStorage.removeItem('storekey'); localStorage.removeItem('storelist'); more(); },
   syncoff: () => { put(SYNC, { ...get(SYNC), on: false }); clearTimeout(syncTimer); syncError = ''; toast('Sync is off on this device. Everything here is kept'); more(); },
+  screen: () => toast(`Screen ${innerWidth} × ${innerHeight} of ${screen.height}. Edges ${edge.offsetHeight}, ${notch}. Moved ${pushed}, ${Math.round(visualViewport?.offsetTop ?? 0)}`),
   addkey: () => { document.querySelector('[data-tab=papers]').click(); setTimeout(() => document.querySelector('[data-key]')?.scrollIntoView({ block: 'center' }), 300); },
   disconnect: () => { if (!confirm('Remove the key from this device? Papers already on it stay.')) return; localStorage.removeItem('storekey'); localStorage.removeItem('storelist'); if (get(SYNC)?.on) put(SYNC, { ...get(SYNC), on: false }); more(); },
   deleteall: async b => {
