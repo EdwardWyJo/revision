@@ -61,6 +61,7 @@ function cover(s, band = true) {
   const b = document.body; if (s == null) delete b.dataset.s; else b.dataset.s = s;
   b.classList.toggle('band', s != null && band);
   const c = getComputedStyle($('#cap')).backgroundColor; document.querySelectorAll('meta[name=theme-color]').forEach(m => m.content = c);
+  if (s === 3 && over.className === 'calc') closeOver();
 }
 const subs = (attr, at) => `<div class="subs">${['Maths', 'Further Maths', SCIENCE, 'Comp Sci'].map((n, i) => `<button data-${attr}="${i}" class="${i === at ? 'on' : ''}">${n}</button>`).join('')}</div>`;
 // counts changes of screen, so something still loading for the last one gives up
@@ -72,14 +73,17 @@ function show(name) {
   ({ today, practice, books, cards: cardHome, papers, more })[name]();
 }
 
+const CALC = '<button class="icon" data-act="calc" aria-label="Calculator"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg></button>';
 const FIND = '<button class="icon" data-act="search" aria-label="Search everything"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg></button>';
+// no calculator is allowed in Computer Science
+const tools = s => (s === 3 ? '' : CALC) + FIND;
 const MARK = '<svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg>';
 
 // ---- Exams
 function today() {
   const [next, ...rest] = ask('today').exams, when = n => n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : plural(n, 'day');
   cover(next?.subject);
-  top_.innerHTML = '<h1>Exams</h1>' + FIND + (next ? `<div class="next"><b>${when(next.days)}</b><span>${next.days > 1 ? 'until ' : ''}${next.name}</span><small>${next.date}, ${next.am ? 'morning' : 'afternoon'}</small></div>` : '');
+  top_.innerHTML = '<h1>Exams</h1>' + CALC + FIND + (next ? `<div class="next"><b>${when(next.days)}</b><span>${next.days > 1 ? 'until ' : ''}${next.name}</span><small>${next.date}, ${next.am ? 'morning' : 'afternoon'}</small></div>` : '');
   page.innerHTML = !next ? '<div class="card"><b>No exams left</b><p class="muted">If you have more to come, set their dates.</p></div>'
     : rest.length ? `<h2>Days until the rest</h2><div class="card">${rest.map(e => `<div class="item"><b class="days" style="background:var(--f${e.subject})">${e.days}</b><span>${e.name}<small>${e.date}, ${e.am ? 'morning' : 'afternoon'}</small></span></div>`).join('')}</div>` : '';
   page.insertAdjacentHTML('beforeend', '<button class="btn quiet" data-act="dates">Change exam dates</button>');
@@ -90,7 +94,7 @@ let subject = get('subject') ?? 0, openTopic = null;
 function practice() {
   const s = ask('topics'), wait = ask('waiting', { subject }), next = ask('next', { subject }), row = (attrs, name, say) => `<button class="item" ${attrs}><span></span><span>${name}<small>${say}</small></span><b class="muted">›</b></button>`;
   cover(subject);
-  top_.innerHTML = '<h1>Practice</h1>' + FIND + subs('subject', subject);
+  top_.innerHTML = '<h1>Practice</h1>' + tools(subject) + subs('subject', subject);
   page.innerHTML = `${runs()[subject]?.run?.length ? '<button class="btn" data-act="resume" style="margin:12px 0 4px">Carry on where you left off</button>' : ''}
   <div class="card">${row('data-act="quick"', 'Quick session', 'Cards, old mistakes and weak topics in 5, 10 or 20 minutes')}${row(`data-act="mixed" data-n="10" data-sub="${subject}"`, '10 mixed questions', 'From every topic you’ve been taught')}${row(`data-act="written" data-sub="${subject}"`, 'Written question', 'Explain or prove something, then mark it')}${row('data-act="tests"', 'Timed test', 'Against the clock, marked at the end')}${row('data-act="mistakes"', 'Questions you got wrong', wait.due ? `${wait.due} ready to try again` : wait.all ? `${wait.all} coming back in the next few days` : 'They come back here a few days later')}${row('data-act="week"', 'Your week', 'What you did in each subject, and what improved')}</div>
   ${next.length ? `<h2>What to revise next</h2><div class="card">${next.map(t => `<details><summary><span>${t.name}<small class="why">${t.why}</small></span><b class="muted">›</b></summary>${topicLinks(t)}</details>`).join('')}</div>` : ''}
@@ -125,6 +129,7 @@ async function begin(view) {
   const now = ++turn, w = await db.get("working", view.id);
   if (now !== turn || view.paper && !P) return;
   if (over.className === 'calc' ? !view.calculator : view.subject === 3 && over.querySelector('[data-kind]')) closeOver();
+  const use = over.querySelector('[data-act=useans]'); if (use) use.hidden = false;
   q = view; focus = null; started = Date.now() - (q.secs || 0) * 1000; cover(q.subject, false);
   const m = Object.fromEntries(ask('working', { lines: w?.lines ?? {} }).map(x => [x.id, x.math]));
   q.answers = Object.fromEntries(Object.entries(m).filter(x => x[0].startsWith('wa')));
@@ -279,7 +284,7 @@ function cardHome() {
   const d = ask('deck'), size = s => d.topics.filter(t => t.subject === s).reduce((a, t) => a + t.n, 0);
   cardSub = null;
   cover();
-  top_.innerHTML = '<h1>Cards</h1>' + FIND + '<button class="use" data-act="newcard">New card</button>';
+  top_.innerHTML = '<h1>Cards</h1>' + CALC + FIND + '<button class="use" data-act="newcard">New card</button>';
   page.innerHTML = `<div class="decks">${SUBJECTS.map((s, i) => { const n = d.daily[i].due + d.daily[i].new; return `<button class="deck" style="background:var(--f${i})" data-cardsub="${i}"><span>${s}<small>${daily(d.daily[i])}</small><small>${size(i)} cards in all</small></span>${n ? `<b>${n}</b>` : ''}</button>`; }).join('')}</div>`;
 }
 function subjectCards(s) {
@@ -533,7 +538,7 @@ document.addEventListener('pointerdown', e => { calculator.active = over.contain
 
 // ---- panels over the question: calculator and booklet
 const over = $('#over');
-const aids = x => `${x.calculator ? '<button class="icon" data-act="calc" aria-label="Calculator"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg></button>' : ''}${x.subject === 3 ? "" : `<button class="icon" data-act="book" aria-label="${bookName(x.subject)}"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-1.8V19c3-.2 6 .2 8 1.8 2-1.6 5-2 8-1.8V4.200c-3-.2-6 .2-8 1.800zM12 6v14.500"/></svg></button>`}`;
+const aids = x => `${x.calculator ? CALC : ''}${x.subject === 3 ? "" : `<button class="icon" data-act="book" aria-label="${bookName(x.subject)}"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-1.8V19c3-.2 6 .2 8 1.8 2-1.6 5-2 8-1.8V4.200c-3-.2-6 .2-8 1.800zM12 6v14.500"/></svg></button>`}`;
 function closeOver() { over.hidden = true; over.innerHTML = ''; }
 let calcKeys;
 const CI = {
@@ -580,7 +585,7 @@ function calculator(more = {}) {
   const c = ask('calc', first && !calculator.loaded ? { saved: get('calc'), ...more } : more); calculator.loaded = true; put('calc', c.saved);
   if (first) {
     over.hidden = false; over.className = 'calc';
-    over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close calculator">✕</button><b>Calculator</b><button data-act="useans" class="use">Use answer</button></div>
+    over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close calculator">✕</button><b>Calculator</b><button data-act="useans" class="use"${q ? '' : ' hidden'}>Use answer</button></div>
     <div class="cdisp"><div class="cstat"></div><div class="cbody"><div class="cscreen"></div><i class="cbar" hidden></i><div class="cmenu" hidden></div></div><div class="ctabs"></div></div>
     <div class="ckeys">${calcKeys.map((r, i) => `<div class="row r${i + 1}">${r.map(k => keyHtml(k, i > 2)).join('')}</div>`).join('')}</div>`;
     over.querySelector('.ckeys').addEventListener('pointerdown', e => {
@@ -759,7 +764,7 @@ function searchPage() {
 const reading = () => { const r = get('reading') ?? {}, c = r.id && chapters().find(c => c.id === r.id); return r.id ? c ? { [c.subject]: r } : {} : r; };
 const readTo = (id, at) => { const c = chapters().find(c => c.id === id); if (c) put('reading', { ...reading(), [c.subject]: { id, at } }); };
 function books() {
-  cover(bsub); top_.innerHTML = '<h1>Books</h1>' + FIND + subs('bsub', bsub);
+  cover(bsub); top_.innerHTML = '<h1>Books</h1>' + tools(bsub) + subs('bsub', bsub);
   const marked = ask('bookmarks').filter(b => b.subject === bsub), list = chapters().filter(c => c.subject === bsub), last = reading()[bsub], lc = last && chapters().find(c => c.id === last.id), groups = [...new Set(list.map(c => c.paper))];
   page.innerHTML = `<input class="entry" type="search" placeholder="Search everything" aria-label="Search everything" style="margin:12px 0"><div data-hits hidden></div><div data-shelf>
   ${lc ? `<button class="btn" data-chapter="${lc.id}" data-at="${last.at}" style="margin-bottom:4px">Carry on: ${lc.sections[last.at] ?? lc.name}</button>` : ''}
@@ -805,7 +810,7 @@ const stopClock = () => { clearInterval(clock); clock = null; };
 async function papers() {
   const list = ask('papers', { subject: psub }), have = new Set(await haveFiles()), kept = new Set(await savedPapers()), done = get('papersdone') ?? {};
   if (tab !== 'papers' || q) return;
-  cover(psub); top_.innerHTML = '<h1>Papers</h1>' + FIND + subs('psub', psub);
+  cover(psub); top_.innerHTML = '<h1>Papers</h1>' + tools(psub) + subs('psub', psub);
   const scores = ask('scores', { subject: psub });
   const missing = list.some(b => b.papers.some(p => !p.fetched && !have.has(p.id + '-q')));
   const setup = !native && !get('storekey');
@@ -1100,7 +1105,7 @@ async function more() {
   ${syncCard()}
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it." : "Progress is kept on this device."} You can also save a copy yourself.</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
   ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}
-  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="deleteall">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<p class="muted" style="margin-top:16px">Version 0.11.1a</p>`;
+  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="deleteall">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<p class="muted" style="margin-top:16px">Version 0.11.2a</p>`;
 }
 // Physics and Chemistry are third in every list, so what's kept by place in the list changes over with them
 async function setAlfie(on, drop) {
