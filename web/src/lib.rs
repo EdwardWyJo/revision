@@ -43,6 +43,7 @@ mod tex;
 mod textbook;
 
 mod extras;
+mod plan;
 use calc::apps::{Calc, KEYS, Row};
 use calc::edit::{Editor, Kind};
 use chrono::NaiveDate;
@@ -305,6 +306,35 @@ impl App {
                 self.go(0);
                 self.question()
             }
+            "plan" => {
+                let shelf = plan::Shelf { have: serde_json::from_value(r["have"].clone()).unwrap_or_default(), open: serde_json::from_value(r["open"].clone()).unwrap_or_default() };
+                plan::page(&mut self.st, &shelf, self.today, r["again"] == true)
+            }
+            "planbrief" => plan::brief(&self.st, self.today),
+            "plantick" => {
+                plan::tick(&mut self.st, text(r, "kind"), text(r, "of"), index(r, "subject"), r["on"] == true);
+                json!({})
+            }
+            "whys" => plan::reasons(&self.st, subject(r).unwrap_or(Subject::Maths), self.today),
+            // the reasons given so far for the parts of one question or paper
+            "whyof" => json!(self.st.why.range(text(r, "key").to_string()..).take_while(|(k, _)| k.starts_with(text(r, "key"))).map(|(k, w)| (k.clone(), w.reason.clone())).collect::<BTreeMap<_, _>>()),
+            "why" => {
+                let (key, lost) = (text(r, "key").to_string(), r["lost"].as_f64().unwrap_or(0.0) as f32);
+                let known = state::REASONS.iter().any(|x| x.0 == text(r, "reason"));
+                if lost <= 0.0 || (r["reason"].is_string() && !known) {
+                    self.st.why.remove(&key);
+                } else if known {
+                    let past = papers::find(text(r, "paper"));
+                    let topics: Vec<String> = match past {
+                        Some(p) => p.topics(text(r, "label")).into_iter().map(String::from).collect(),
+                        None => syllabus::topic(text(r, "topic")).map(|t| t.id.to_string()).into_iter().collect(),
+                    };
+                    self.st.why.insert(key, state::Why { day: self.today, reason: text(r, "reason").into(), lost, exam: past.map_or(String::new(), |p| p.exam().into()), topics });
+                } else if let Some(w) = self.st.why.get_mut(&key) {
+                    w.lost = lost;
+                }
+                json!({})
+            }
             "week" => extras::week(&self.st, self.today),
             "search" => extras::search(&self.st, text(r, "text")),
             "bookmarks" => extras::bookmarks(&self.st),
@@ -502,7 +532,10 @@ impl App {
                 if let Some(n) = r["newCards"].as_u64() {
                     s.new_cards = (n as u32).min(100);
                 }
-                json!({"minutes": s.minutes, "newCards": s.new_cards})
+                if let Ok(w) = serde_json::from_value::<Vec<u32>>(r["week"].clone()) {
+                    if w.len() == 7 { s.week = w.iter().map(|m| (*m).min(600)).collect(); }
+                }
+                json!({"minutes": s.minutes, "newCards": s.new_cards, "week": s.week})
             }
             other => json!({"error": format!("unknown request {other}")}),
         }

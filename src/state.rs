@@ -114,6 +114,54 @@ pub struct OwnCard {
     pub back: String,
 }
 
+/// Why marks were lost on one question or one part of it.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Why {
+    pub day: NaiveDate,
+    /// One of `REASONS`.
+    pub reason: String,
+    pub lost: f32,
+    /// The exam it was for, if it was a past paper.
+    #[serde(default)]
+    pub exam: String,
+    pub topics: Vec<String>,
+}
+
+pub const REASONS: [(&str, &str); 5] = [("know", "Didn’t know it"), ("slip", "Silly mistake"), ("read", "Misread it"), ("detail", "Not enough detail"), ("time", "Ran out of time")];
+
+impl Why {
+    pub fn subject(&self) -> Option<Subject> {
+        syllabus::paper(&self.exam).map(|p| p.subject).or_else(|| self.topics.first().and_then(|t| syllabus::topic(t)).map(|t| t.subject))
+    }
+}
+
+/// One thing to do in the plan.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Task {
+    /// cards, wrong, topic, read, paper or test
+    pub kind: String,
+    /// The topic, past paper or exam it's about.
+    #[serde(default)]
+    pub of: String,
+    pub subject: usize,
+    pub minutes: u32,
+    /// How many questions finish it, for a topic.
+    #[serde(default)]
+    pub want: u32,
+    #[serde(default)]
+    pub why: String,
+    /// Ticked off by hand. Most tasks are noticed without this.
+    #[serde(default)]
+    pub done: bool,
+}
+
+/// What was planned for the day it was made. It stays the same all that day.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Planned {
+    pub day: NaiveDate,
+    pub tasks: Vec<Task>,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
@@ -124,11 +172,13 @@ pub struct Settings {
     #[serde(rename = "new_cards_each")]
     pub new_cards: u32,
     pub target: f64,
+    /// Minutes for revision each day from Monday. Empty until a plan is set up.
+    pub week: Vec<u32>,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { dark: false, zoom: 1.0, minutes: 45, new_cards: 10, target: 0.9 }
+        Settings { dark: false, zoom: 1.0, minutes: 45, new_cards: 10, target: 0.9, week: vec![] }
     }
 }
 
@@ -144,6 +194,9 @@ pub struct State {
     pub dates: BTreeMap<String, NaiveDate>,
     /// Sections of the books that are bookmarked (b:) and formulas that are pinned (f:).
     pub marks: BTreeMap<String, NaiveDate>,
+    /// Why marks were lost, by question.
+    pub why: BTreeMap<String, Why>,
+    pub plan: Option<Planned>,
     pub settings: Settings,
 }
 
@@ -201,6 +254,18 @@ impl State {
                     let v = &mut out.entry(t).or_default().papers;
                     *v = (v.0 + got as f32 * share, v.1 + of as f32 * share);
                 }
+            }
+        }
+        out
+    }
+
+    /// Marks lost on each topic lately, by reason, in the order of `REASONS`.
+    pub fn reasons(&self, now: NaiveDate) -> BTreeMap<&str, [f32; 5]> {
+        let mut out: BTreeMap<&str, [f32; 5]> = BTreeMap::new();
+        for w in self.why.values().filter(|w| (now - w.day).num_days() <= 60) {
+            let Some(i) = REASONS.iter().position(|r| r.0 == w.reason) else { continue };
+            for t in &w.topics {
+                out.entry(t).or_default()[i] += w.lost / w.topics.len() as f32;
             }
         }
         out

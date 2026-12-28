@@ -1,7 +1,7 @@
 //! Joins the progress from two devices. `base` is what they last agreed on, so
 //! something only one of them changed is kept, and nothing is counted twice.
 
-use crate::state::State;
+use crate::state::{Planned, State};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use std::collections::BTreeMap;
@@ -63,6 +63,25 @@ fn map<T: Clone + Serialize>(mine: &BTreeMap<String, T>, theirs: &BTreeMap<Strin
     out
 }
 
+/// Today's plan: the newer one, or if both are for the same day, whichever changed.
+fn plan(mine: &State, theirs: &State, base: Option<&State>) -> Option<Planned> {
+    let (Some(m), Some(t)) = (&mine.plan, &theirs.plan) else { return mine.plan.clone().or(theirs.plan.clone()) };
+    let same = |a: &Planned, b: &Planned| a.day == b.day && a.tasks.len() == b.tasks.len() && a.tasks.iter().zip(&b.tasks).all(|(a, b)| (&a.kind, &a.of, a.subject) == (&b.kind, &b.of, b.subject));
+    let old = base.and_then(|b| b.plan.as_ref());
+    if m.day != t.day {
+        return Some(if m.day > t.day { m } else { t }.clone());
+    }
+    if old == Some(m) { return Some(t.clone()) }
+    if old == Some(t) { return Some(m.clone()) }
+    let mut out = if text(m) >= text(t) { m } else { t }.clone();
+    if same(m, t) {
+        for (o, (a, b)) in out.tasks.iter_mut().zip(m.tasks.iter().zip(&t.tasks)) {
+            o.done = a.done || b.done;
+        }
+    }
+    Some(out)
+}
+
 pub fn merge(mine: &State, theirs: &State, base: Option<&State>) -> State {
     let named = |s: &State| -> BTreeMap<String, crate::state::Mistake> { s.mistakes.iter().map(|m| (format!("{}:{}", m.skill, m.seed), m.clone())).collect() };
     let own = |s: &State| -> BTreeMap<String, crate::state::OwnCard> { s.cards.iter().map(|c| (c.id.clone(), c.clone())).collect() };
@@ -97,6 +116,8 @@ pub fn merge(mine: &State, theirs: &State, base: Option<&State>) -> State {
         cards: map(&own(mine), &own(theirs), base.map(own).as_ref(), |m, t| if base.is_some() { m.clone() } else { t.clone() }).into_values().collect(),
         dates: map(&mine.dates, &theirs.dates, base.map(|b| &b.dates), |m, t| if base.is_some() { *m } else { *t }),
         marks: map(&mine.marks, &theirs.marks, base.map(|b| &b.marks), |m, _| *m),
+        why: map(&mine.why, &theirs.why, base.map(|b| &b.why), |m, t| if (m.day, text(m)) >= (t.day, text(t)) { m.clone() } else { t.clone() }),
+        plan: plan(mine, theirs, base),
         settings,
     }
 }
@@ -104,6 +125,27 @@ pub fn merge(mine: &State, theirs: &State, base: Option<&State>) -> State {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn plans_and_reasons_join() {
+        use crate::state::{Planned, Task, Why};
+        let why = |r: &str| Why { day: d(1), reason: r.into(), lost: 2.0, exam: String::new(), topics: vec!["m.alg".into()] };
+        let task = |of: &str, done| Task { kind: "topic".into(), of: of.into(), minutes: 30, done, ..Default::default() };
+        let mut base = State { plan: Some(Planned { day: d(1), tasks: vec![task("m.alg", false), task("m.vec", false)] }), ..Default::default() };
+        base.why.insert("a".into(), why("slip"));
+        let (mut mine, mut theirs) = (base.clone(), base.clone());
+        mine.plan.as_mut().unwrap().tasks[0].done = true;
+        theirs.plan.as_mut().unwrap().tasks[1].done = true;
+        mine.why.insert("b".into(), why("know"));
+        theirs.why.remove("a");
+        let out = merge(&mine, &theirs, Some(&base));
+        assert!(out.plan.unwrap().tasks.iter().all(|t| t.done));
+        assert_eq!(out.why.into_keys().collect::<Vec<_>>(), ["b"]);
+        // a newer day wins, and something unticked on one side stays unticked
+        theirs.plan = Some(Planned { day: d(2), tasks: vec![] });
+        assert_eq!(merge(&mine, &theirs, Some(&base)).plan.unwrap().day, d(2));
+        assert_eq!(merge(&base, &mine, Some(&mine)).plan, base.plan);
+    }
 
     #[test]
     fn bookmarks_join() {

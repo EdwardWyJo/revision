@@ -259,12 +259,16 @@ pub fn plan(st: &State, now: NaiveDate) -> Plan {
 pub struct Next {
     pub topic: &'static Topic,
     pub why: String,
+    pub worth: f32,
+    /// Nothing on it has been tried yet.
+    pub new: bool,
 }
 
 /// Where the most marks are likely to be gained: topics that lose marks, that
 /// come up often in the papers and that have an exam soon.
 pub fn next_up(st: &State, subject: Subject, now: NaiveDate, n: usize) -> Vec<Next> {
     let seen = st.evidence(subject);
+    let reasons = st.reasons(now);
     let mut share: BTreeMap<&str, f32> = BTreeMap::new();
     for p in papers::all().iter().filter(|p| p.subject() == subject) {
         for q in &p.parts {
@@ -287,10 +291,14 @@ pub fn next_up(st: &State, subject: Subject, now: NaiveDate, n: usize) -> Vec<Ne
                 return None;
             }
             // with few marks to go on, it counts for less
-            let lost = (of - got + if weak { 3.0 } else { 1.0 }) / (of + 5.0);
+            // marks lost through not knowing it matter more here than slips do
+            let [know, slip, read, detail, time] = reasons.get(t.id).copied().unwrap_or_default();
+            let said = know + slip + read + detail + time;
+            let tilt = if said > 0.0 { 1.0 + (0.5 * (know + 0.5 * detail) - 0.5 * (slip + read + 0.5 * time)) / said.max(of - got) } else { 1.0 };
+            let lost = ((of - got) * tilt + if weak { 3.0 } else { 1.0 }) / (of + 5.0);
             let often = (share.get(t.id).copied().unwrap_or(0.0) / total * TOPICS.iter().filter(|x| x.subject == subject).count() as f32).clamp(0.2, 4.0).sqrt();
             let level = if st.levels.get(t.id) == Some(&Level::Strong) { 0.7 } else { 1.0 };
-            let why = if e.papers.1 - e.papers.0 >= 0.5 {
+            let mut why = if e.papers.1 - e.papers.0 >= 0.5 {
                 format!("You got {} of {} marks on this in past papers", e.papers.0.round(), e.papers.1.round())
             } else if e.questions.1 - e.questions.0 >= 0.5 {
                 format!("You got {}% on your latest questions", (e.questions.0 / e.questions.1 * 100.0).round())
@@ -299,7 +307,11 @@ pub fn next_up(st: &State, subject: Subject, now: NaiveDate, n: usize) -> Vec<Ne
             } else {
                 "You haven’t tried any questions on this yet".into()
             };
-            Some((lost * often * level * (1.0 + 30.0 / (days as f32 + 20.0)), Next { topic: t, why }))
+            if know >= 2.0 && know * 2.0 > said {
+                why += ", mostly because you didn’t know it";
+            }
+            let worth = lost * often * level * (1.0 + 30.0 / (days as f32 + 20.0));
+            Some((worth, Next { topic: t, why, worth, new: of == 0.0 }))
         })
         .collect();
     out.sort_by(|a, b| b.0.total_cmp(&a.0));
