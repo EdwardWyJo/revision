@@ -56,8 +56,11 @@ function cover(s, band = true) {
   const c = getComputedStyle($('#cap')).backgroundColor; document.querySelectorAll('meta[name=theme-color]').forEach(m => m.content = c);
 }
 const subs = (attr, at) => `<div class="subs">${['Maths', 'Further Maths', 'Physics', 'Comp Sci'].map((n, i) => `<button data-${attr}="${i}" class="${i === at ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+// counts changes of screen, so something still loading for the last one gives up
+let turn = 0;
 function show(name) {
-  if (q) closeOver(); // the calculator and booklet belong to the question
+  turn++;
+  if (q) { closeOver(); page.innerHTML = top_.innerHTML = ''; } // the calculator and booklet belong to the question
   tab = name; q = null; focus = null; moreAt = 'settings'; pad.hidden = true; tabs.hidden = false; bar(); page.scrollTop = 0; cover();
   ({ today, practice, books, cards: cardHome, papers, more })[name]();
 }
@@ -78,7 +81,7 @@ function practice() {
   const s = ask('topics'), wait = ask('waiting', { subject }), next = ask('next', { subject }), row = (attrs, name, say) => `<button class="item" ${attrs}><span></span><span>${name}<small>${say}</small></span><b class="muted">›</b></button>`;
   cover(subject);
   top_.innerHTML = '<h1>Practice</h1>' + subs('subject', subject);
-  page.innerHTML = `${get('run')?.run?.length ? '<button class="btn" data-act="resume" style="margin:12px 0 4px">Carry on where you left off</button>' : ''}
+  page.innerHTML = `${runs()[subject]?.run?.length ? '<button class="btn" data-act="resume" style="margin:12px 0 4px">Carry on where you left off</button>' : ''}
   <div class="card">${row(`data-act="mixed" data-n="10" data-sub="${subject}"`, '10 mixed questions', 'From every topic you’ve been taught')}${row(`data-act="written" data-sub="${subject}"`, 'Written question', 'Explain or prove something, then mark it')}${row('data-act="tests"', 'Timed test', 'Against the clock, marked at the end')}${row('data-act="mistakes"', 'Questions you got wrong', wait.due ? `${wait.due} ready to try again` : wait.all ? `${wait.all} coming back in the next few days` : 'They come back here a few days later')}</div>
   ${next.length ? `<h2>What to revise next</h2><div class="card">${next.map(t => `<details><summary><span>${t.name}<small class="why">${t.why}</small></span><b class="muted">›</b></summary>${topicLinks(t)}</details>`).join('')}</div>` : ''}
   <h2>Topics</h2><div class="card">${s[subject].topics.map(t => `<details data-t="${t.id}" ${t.id === openTopic ? 'open' : ''}><summary><span>${t.name}</span><div class="bar" title="How strong you are"><i style="width:${Math.round(t.strength * 100)}%"></i></div></summary>
@@ -93,16 +96,24 @@ let ink = null;
 // unfinished written answers, one for each question
 const drafts = () => { const w = get('writing') ?? {}; return typeof w.id === 'string' ? { [w.id]: w.text } : w; };
 const draft = (id, text) => { const d = drafts(); if (text) d[id] = text; else delete d[id]; put('writing', d); };
+// unfinished practice, one set of questions for each subject, with its clock if it's a timed test
+const runs = () => get('runs') ?? {};
+function resume() {
+  const r = runs()[subject]; if (!r) return practice();
+  const t = get('test')?.sub === subject ? get('test') : r.test; if (t) put('test', t); else localStorage.removeItem('test');
+  begin(ask('restore', { run: r.run, at: r.at, title: r.title })); if (t) testClock();
+}
 function keep() {
   if (!q) return;
-  if (q.paper) { const w = JSON.stringify([ask("entries"), work.ink]); if (P && q.was != null && w !== q.was) P.r.saved = Date.now(); q.was = w; keepPaper(); syncSoon(); } else if (q.written) draft(q.wid, q.answer); else put("run", { run: q.kept, at: q.at, title: q.title });
+  if (q.paper) { const w = JSON.stringify([ask("entries"), work.ink]); if (P && q.was != null && w !== q.was) P.r.saved = Date.now(); q.was = w; keepPaper(); syncSoon(); } else if (q.written) draft(q.wid, q.answer); else put('runs', { ...runs(), [q.subject]: { run: q.kept, at: q.at, title: q.title, test: get('test') } });
   if (work.lines.length || work.ink.length || q.paper && Object.keys(q.answers ?? {}).length) db.put("working", q.id, { lines: ask("entries"), order: work.lines.map(l => l.id), ink: work.ink, iw: work.iw, ih: work.ih });
   else db.del("working", q.id);
 }
 async function begin(view) {
   if (view.none) return show("practice");
   if (view.error) return toast(view.error);
-  const w = await db.get("working", view.id);
+  const now = ++turn, w = await db.get("working", view.id);
+  if (now !== turn || view.paper && !P) return;
   if (over.className === 'calc' ? !view.calculator : view.subject === 3 && over.querySelector('[data-kind]')) closeOver();
   q = view; focus = null; started = Date.now() - (q.secs || 0) * 1000; cover(q.subject, false);
   const m = Object.fromEntries(ask('working', { lines: w?.lines ?? {} }).map(x => [x.id, x.math]));
@@ -216,7 +227,7 @@ function refresh() {
   document.querySelectorAll('[data-entry]').forEach(b => {
     const id = b.dataset.entry, r = ask('key', { entry: id, key: '' });
     b.classList.toggle('on', id === focus);
-    if (id.startsWith('wa')) { const k = P.p.parts[P.r.at].label + id.slice(2); q.answers[id] = r.plain; P.r.maths ??= {}; if (r.empty) delete P.r.maths[k]; else P.r.maths[k] = 1; }
+    if (id.startsWith('wa')) { if (!P) return; const k = P.p.parts[P.r.at].label + id.slice(2); q.answers[id] = r.plain; P.r.maths ??= {}; if (r.empty) delete P.r.maths[k]; else P.r.maths[k] = 1; }
     else if (id[0] === 'w') { if (r.empty) r.plain = '&nbsp;'; work.lines.find(l => l.id === id).math = r.plain; }
     b.innerHTML = id === focus ? r.math : r.empty && id.startsWith('wa') ? '<span class="ph">Tap to answer</span>' : r.empty && id[0] === 'f' ? `<span class="ph">${q.fields[+id.slice(1)].list ? 'Values, separated by commas' : 'Tap to answer'}</span>` : r.plain;
   });
@@ -274,11 +285,11 @@ const secs = () => Math.min(3600, (Date.now() - started) / 1000);
 const ACT = {
   cards: () => startCards({ subject: cardSub }), morecards: () => startCards({ subject: cardSub, more: 20 }), flip: () => cards(ask('flip')),
   mixed: b => { localStorage.removeItem("test"); return begin(ask('begin', { n: +b.dataset.n, ...(b.dataset.sub ? { subject: +b.dataset.sub } : {}) })); },
-  resume: () => { begin(ask("question")); if (get("test")) testClock(); },
-  leave: () => { if (P?.r.mock && !P.r.marking && q.paper && !confirm('The clock keeps going while you’re away. Leave the mock?')) return; keep(); const p = q.paper; if (p) P = null; syncSoon(); stopClock(); show(p ? "papers" : "practice"); },
+  resume: () => resume(),
+  leave: () => { if (P?.r.mock && !P.r.marking && q.paper && !confirm('The clock keeps going while you’re away. Leave the mock?')) return; keep(); const p = q?.paper; if (p) P = null; syncSoon(); stopClock(); show(p ? "papers" : "practice"); },
   check: () => mark('check'), solution: () => mark('show'), hint: () => mark('hint'),
   next: () => begin(ask('go', { at: q.at + 1 })),
-  finish: () => { const t = q.total; ask("end"); localStorage.removeItem("run"); localStorage.removeItem("test"); closeOver(); stopClock(); q = null; focus = null; pad.hidden = true; tabs.hidden = false; tab = 'practice'; bar(); cover(subject); top_.innerHTML = '<h1>Finished</h1>'; page.innerHTML = `<div class="card"><span class="big">${+t.got.toFixed(1)} of ${t.outOf} marks</span></div><button class="btn" data-tab="practice">Back to Practice</button>`; },
+  finish: () => { const t = q.total; ask("end"); { const r = runs(); delete r[q.subject]; put('runs', r); } localStorage.removeItem("test"); closeOver(); stopClock(); q = null; focus = null; pad.hidden = true; tabs.hidden = false; tab = 'practice'; bar(); cover(subject); top_.innerHTML = '<h1>Finished</h1>'; page.innerHTML = `<div class="card"><span class="big">${+t.got.toFixed(1)} of ${t.outOf} marks</span></div><button class="btn" data-tab="practice">Back to Practice</button>`; },
   work: () => { work.open = !work.open; if (!work.open && inLine()) focus = null; question(); if (work.open && !work.lines.length && work.mode === 'type') newLine(false); },
   line: () => newLine(false), copyline: () => newLine(true),
   dropline: () => { const id = inLine() ? focus : work.lines.at(-1).id; ask('drop', { entry: id }); work.lines = work.lines.filter(l => l.id !== id); focus = null; workBody(); keys(); keep(); },
@@ -445,8 +456,19 @@ async function questionOnly(host, p, part, r) {
 let resized; addEventListener('resize', () => { clearTimeout(resized); resized = setTimeout(() => { document.querySelectorAll('.vhost').forEach(h => h.redraw?.()); if ($('#workbody canvas')) workBody(); }, 150); });
 
 // a real keyboard types into the same boxes
-const WORDS = [['asin', 'asin('], ['acos', 'acos('], ['atan', 'atan('], ['sqrt', 'sqrt'], ['theta', 'θ'], ['lambda', 'λ'], ['sin', 'sin('], ['cos', 'cos('], ['tan', 'tan('], ['ln', 'ln('], ['log', 'log('], ['pi', 'π']];
-let word = '';
+const WORDS = [['arsin', 'asin('], ['arcos', 'acos('], ['artan', 'atan('], ['arcsin', 'asin('], ['arccos', 'acos('], ['arctan', 'atan('], ['asin', 'asin('], ['acos', 'acos('], ['atan', 'atan('], ['sqrt', 'sqrt'], ['theta', 'θ'], ['lambda', 'λ'], ['sin', 'sin('], ['cos', 'cos('], ['tan', 'tan('], ['ln', 'ln('], ['log', 'log('], ['pi', 'π']];
+let word = '', opened = '', roots = [];
+const typedAnew = () => { word = opened = ''; roots = []; };
+// "sin(" already has its bracket, so typing one after it adds nothing, and a root ends where its bracket does
+function bracket(k, send) {
+  const was = opened; opened = '';
+  if (k === '(' && was) { if (was === 'sqrt') roots.push(0); return true; }
+  if (k === '(' && roots.length) roots[roots.length - 1]++;
+  if (k !== ')') return false;
+  if (roots.at(-1) === 0) { roots.pop(); send('endroot'); return true; }
+  if (roots.length) roots[roots.length - 1]--;
+  send('close'); return true;
+}
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input,textarea,select')) return;
   const calc = !over.hidden && over.classList.contains('calc') && (!focus || over.contains(document.activeElement) || calculator.active);
@@ -456,16 +478,18 @@ document.addEventListener('keydown', e => {
   const map = { Backspace: 'del', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Enter: calc ? 'exe' : 'enter', '*': '×', '/': 'frac', '-': '−', '^': 'pow' };
   let k = map[e.key] ?? (e.key.length === 1 && /[0-9a-zA-Z.,+=()!<>|]/.test(e.key) ? e.key : null);
   if (!k) return;
-  e.preventDefault(); if (k === '|') k = 'abs';
+  e.preventDefault();
   if (/^[a-z]$/.test(k)) {
-    if (k === 'h' && /^(sin|cos|tan)$/.test(word)) { send('del'); send(word + 'h('); word = ''; return; }
-    word = /^(sin|cos|tan)$/.test(word) ? k : word + k;
+    const trig = /^a?(sin|cos|tan)$/.test(word);
+    if (k === 'h' && trig) { send('del'); send(word + 'h('); word = ''; opened = 'fn'; return; }
+    word = trig ? k : word + k; opened = '';
     const hit = WORDS.find(w => word.endsWith(w[0]));
-    if (hit) { for (let i = 1; i < hit[0].length; i++) send('del'); send(hit[1]); word = /^(sin|cos|tan)$/.test(hit[0]) ? hit[0] : ''; return; }
+    if (hit) { for (let i = 1; i < hit[0].length; i++) send('del'); send(hit[1]); word = /^a?(sin|cos|tan)\($/.test(hit[1]) ? hit[1].slice(0, -1) : ''; opened = hit[1] === 'sqrt' ? 'sqrt' : hit[1].endsWith('(') ? 'fn' : ''; return; }
   } else word = '';
-  send(k);
+  if (map[e.key] && !'*/-^'.includes(e.key)) typedAnew();
+  if (!bracket(k, send)) send(k);
 });
-document.addEventListener('pointerdown', e => { calculator.active = over.contains(e.target); }, true);
+document.addEventListener('pointerdown', e => { calculator.active = over.contains(e.target); typedAnew(); }, true);
 
 // ---- panels over the question: calculator and booklet
 const over = $('#over');
@@ -489,7 +513,7 @@ const HI = [
   '<g stroke-width="4"><path stroke="#35a7ff" d="M9 8l9 9M18 8l-9 9"/><path d="M31 12.5h12M37 6.500v.1M37 18.500v.1M8 32h12M14 26v12"/><path stroke="#ff8a1f" d="M31 32h12"/></g>',
   '<circle cx="15" cy="17" r="11"/><path fill="#35a7ff" stroke="none" d="M15 17V6a11 11 0 0 1 9.500 16.500z"/><path fill="currentColor" stroke="none" d="M27 29h5v9h-5zM34 22h5v16h-5zM41 14h5v24h-5z"/>',
   '<path fill="#f03a1c" stroke="none" d="M10 36c5-3 8-13 11-21v21z"/><path d="M3 38h44M5 36.500c11-1 12-28 20-28s9 27 20 28M25 8.500V38"/>',
-  '<path stroke="#35a7ff" d="M4 25C9 4 15 4 20 17s8 10 13-7"/><path d="M4 31 34 6"/><path fill="#fff" d="M24 24h22v15H24z"/><path d="M24 29h22M35 24v15M24 34h22"/>',
+  '<path stroke="#35a7ff" d="M4 25C9 4 15 4 20 17s8 10 13-7"/><path d="M4 31 34 6"/><path style="fill:var(--pf)" d="M24 24h22v15H24z"/><path d="M24 29h22M35 24v15M24 34h22"/>',
   '<g stroke="none" font-family="Arial" font-weight="700" font-size="12.5" fill="currentColor"><text x="1" y="20"><tspan fill="#35a7ff">a</tspan>x²+<tspan fill="#35a7ff">b</tspan>x</text><text x="9" y="37">+<tspan fill="#35a7ff">c</tspan>=0</text></g>',
   '<circle cx="25" cy="23" r="3.500" fill="#f03a1c" stroke="none"/><g stroke-width="2.500"><ellipse cx="25" cy="23" rx="19" ry="7"/><ellipse cx="25" cy="23" rx="19" ry="7" transform="rotate(60 25 23)"/><ellipse cx="25" cy="23" rx="19" ry="7" transform="rotate(120 25 23)" stroke="#35a7ff"/></g>',
 ];
@@ -500,6 +524,12 @@ function keyHtml([id, l, s, a], tall) {
   const top = tall ? `<small><i>${SL[s] ?? s}</i><u>${a}</u></small>` : `<small class="nm n-${id}">${NAMES[id] ?? ''}</small>`;
   return `<div class="k">${top}<button data-ck="${id}" class="${kind}" aria-label="${l}">${keyFace(id, l)}</button></div>`;
 }
+// a small drawing of each distribution, for the list that they are chosen from
+const heights = { Binomial: [2, 5, 11, 19, 26, 28, 26, 19, 11, 5, 2], Poisson: [6, 14, 22, 27, 25, 20, 14, 9, 5, 3, 2], Geometric: [28, 21, 16, 12, 9, 7, 5, 4, 3, 2, 1] };
+const curves = { Normal: 'M6 30C22 30 24 3 37 3S52 30 68 30', 'Chi-squared': 'M6 30C12 6 18 4 24 7 36 13 44 29 68 30' };
+const distPic = n => `<svg class="dp" viewBox="0 0 74 34">${heights[n] ? heights[n].map((h, i) => `<path d="M${12 + i * 5} 30V${30 - h}"/>`).join('') : `<path class="f" d="${curves[n] ?? curves.Normal}"/>`}<path class="b" d="M2 31H72"/></svg>`;
+// a thin bar at the side shows how much more there is
+const thumb = (el, bar) => { const h = el.clientHeight, all = el.scrollHeight; bar.hidden = all <= h + 2; bar.style.height = Math.max(18, h * h / all) + 'px'; bar.style.top = el.offsetTop + el.scrollTop / Math.max(1, all - h) * (h - Math.max(18, h * h / all)) + 'px'; };
 let held;
 function letGo() { clearTimeout(held); held = null; }
 addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo); addEventListener('blur', letGo);
@@ -511,7 +541,7 @@ function calculator(more = {}) {
   if (first) {
     over.hidden = false; over.className = 'calc';
     over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close calculator">✕</button><b>Calculator</b><button data-act="useans" class="use">Use answer</button></div>
-    <div class="cdisp"><div class="cstat"></div><div class="cbody"><div class="cscreen"></div><div class="cmenu" hidden></div></div><div class="ctabs"></div></div>
+    <div class="cdisp"><div class="cstat"></div><div class="cbody"><div class="cscreen"></div><i class="cbar" hidden></i><div class="cmenu" hidden></div></div><div class="ctabs"></div></div>
     <div class="ckeys">${calcKeys.map((r, i) => `<div class="row r${i + 1}">${r.map(k => keyHtml(k, i > 2)).join('')}</div>`).join('')}</div>`;
     over.querySelector('.ckeys').addEventListener('pointerdown', e => {
       const b = e.target.closest('button') ?? e.target.closest('.k')?.querySelector('button'); if (!b) return;
@@ -523,18 +553,20 @@ function calculator(more = {}) {
   const $c = s => over.querySelector(s);
   $c('.use').hidden = !q || !focus || !c.answer;
   $c('.cstat').classList.toggle('home', !!c.home);
-  $c('.cstat').innerHTML = c.home ? '<b>HOME</b>' : `<span class="${c.shift ? 'lit s' : ''}">${c.shift ? 'S' : ''}</span><span class="${c.alpha ? 'lit a' : ''}">${c.alpha ? 'A' : ''}</span>${c.decimal ? '' : '<em class="pi">√π</em>'}<em>${c.deg ? 'Deg' : 'Rad'}</em>${c.complex ? `<em>${c.complex}</em>` : ''}<em class="fi"><span class="fr"><i></i><b></b></span></em><b>${c.title.replace('&', '&amp;')}</b>`;
+  $c('.cstat').innerHTML = c.home ? '<b>HOME</b>' : `<span class="${c.shift ? 'lit s' : ''}">${c.shift ? 'S' : ''}</span><span class="${c.alpha ? 'lit a' : ''}">${c.alpha ? 'A' : ''}</span>${c.decimal || !/^(Calc|Eq)/.test(c.title) ? '' : '<em class="pi">√π</em>'}<em>${c.deg ? 'Deg' : 'Rad'}</em><em>Norm2</em><em class="fi"><span class="fr"><i></i><b></b></span></em>${c.title === 'Distribution' ? '' : `<em>${c.complex || 'Real'}</em>`}`;
   $c('.ckeys').classList.toggle('shifted', c.shift); $c('.ckeys').classList.toggle('alphaed', c.alpha);
   const scr = $c('.cscreen'), was = scr.scrollTop, same = scr.dataset.at === c.title + c.tab;
+  scr.ariaLabel = c.title; scr.onscroll = () => thumb(scr, $c('.cbar'));
   const opt = o => `${o.key ? `<i class="on">${o.key}</i>` : ''}`;
   const cell = ([id, m, f]) => id ? `<td><button data-ct="${id}" class="${f ? 'hl' : ''}">${m || '&nbsp;'}</button></td>` : `<td>${m}</td>`;
   scr.innerHTML = c.home ? `<div class="chome">${c.home.apps.map((a, i) => `<button data-ct="app:${i}" ><span class="pic ${i === c.home.at ? 'hl' : ''}"><svg viewBox="0 0 50 46">${HI[i]}</svg><i class="on">${a[1]}</i></span><span>${a[0].replace('&', '&amp;')}</span></button>`).join('')}</div>`
     : c.rows.map(r => ({
       title: () => `<div class="ch">${r.html}</div>`, text: () => `<div class="ct">${r.html}</div>`, error: () => `<div class="ce" role="alert">${r.html}</div>`,
-      input: () => r.label ? `<button data-ct="${r.id}" class="ci ${r.pick ? 'hl' : r.focus ? 'here' : ''} ${r.off ? 'off' : ''} ${/^(y|xt|yt)\d$/.test(r.id) ? 'fn n' + (r.id.slice(-1) - 1) : ''}"><span class="${/=<\/mo>/.test(r.label) ? '' : 'co1'}">${r.label}</span><span class="v">${r.math || '&nbsp;'}</span></button>` : `<button data-ct="${r.id}" class="cline ${r.focus ? 'here' : ''}">${r.math}</button>`,
-      item: () => `<button data-ct="${r.id}" class="cb ${r.focus ? 'hl' : ''}">${opt(r)}<span>${r.label}</span><span class="v">${r.value}${r.math}</span><em>›</em></button>`,
+      input: () => r.label ? `<button data-ct="${r.id}" class="ci ${r.pick ? 'hl' : r.focus ? 'here' : ''} ${r.focus && r.math.replace(/<[^>]*>/g, '') === '□' ? 'none' : ''} ${r.off ? 'off' : ''} ${/^(y|xt|yt)\d$/.test(r.id) ? 'fn n' + (r.id.slice(-1) - 1) : ''}"><span class="${/=<\/mo>/.test(r.label) ? '' : 'co1'}">${/^(y|xt|yt|r)\d$/.test(r.id) ? `<i class="sw" style="--sw:var(--s${(r.id.slice(-1) - 1) % 5})"></i>` : ''}${r.label}</span><span class="v">${r.math || '&nbsp;'}</span></button>` : `<button data-ct="${r.id}" class="cline ${r.focus ? 'here' : ''}">${r.math}</button>`,
+      item: () => r.id.startsWith('pick:dist:') ? `<button data-ct="${r.id}" class="cb ${r.focus ? 'hl' : ''}"><span>${r.label}</span>${distPic(r.label)}</button>`
+        : `<button data-ct="${r.id}" class="cb ${r.focus ? 'hl' : ''} ${!r.key && (r.value || r.math) ? 'set' : ''}">${opt(r)}<span>${r.label}</span><span class="v">${r.value}${r.math}</span><em>›</em></button>`,
       go: () => `<button data-ct="${r.id}" class="cgo ${r.focus ? 'hl' : ''}">${r.label}</button>`,
-      grid: () => `<div class="cgrid"><table>${r.head.length ? `<tr>${r.head.map(h => `<th>${h}</th>`).join('')}</tr>` : ''}${r.cells.map(x => `<tr>${x.map(cell).join('')}</tr>`).join('')}</table></div>`,
+      grid: () => `<div class="cgrid ${c.title === 'Statistics' && c.tab === 0 ? 'num' : c.title === 'Graph&Table' ? 'gt' : ''}"><table>${r.head.length ? `<tr>${r.head.map(h => { const n = c.title === 'Graph&Table' && /(\d)\D*$/.exec(h.replace(/<[^>]*>/g, ''))?.[1]; return `<th${n ? ` style="color:var(--s${(n - 1) % 5})"` : ''}>${h}</th>`; }).join('')}</tr>` : ''}${r.cells.map(x => `<tr>${x.map(cell).join('')}</tr>`).join('')}</table></div>`,
       out: () => `<div class="co"><span>${r.label}</span><span class="v">${r.math}</span></div>`,
       past: () => `<button data-ct="line:${r.id}" class="cline ${r.editing ? 'here' : ''}"><span class="${r.line ? 'hl' : ''}">${r.math}</span></button><button data-ct="res:${r.id}" class="cres"><span class="${r.answer ? 'hl' : ''}">${r.result}</span></button>`,
       graph: () => plot(r.graph),
@@ -547,28 +579,33 @@ function calculator(more = {}) {
   }
   scr.dataset.at = c.title + c.tab;
   scr.scrollTop = c.title === 'Calculate' && c.tab === 0 ? scr.scrollHeight : same ? was + c.scroll * 22 : 0;
-  $c('.ctabs').innerHTML = c.home || c.tabs.length < 2 ? '' : `<button data-ck="tabl" aria-label="Previous tab">${ci('tabl')}</button>${c.tabs.map((t, i) => `<button data-ct="tab:${i}" class="t ${i === c.tab ? 'on' : ''}">${t}</button>`).join('')}<button data-ck="tabr" aria-label="Next tab">${ci('tabr')}</button>`;
+  // two tabs at a time, with arrow shapes where one step leads to the next
+  const flow = !/^(Calc|Graph)/.test(c.title), from = Math.max(0, Math.min(c.tab, c.tabs.length - 2)), round = c.title === 'Calculate';
+  $c('.ctabs').className = `ctabs ${flow ? 'flow' : 'flat'}`;
+  $c('.ctabs').innerHTML = c.home || c.tabs.length < 2 ? '' : `<button data-ck="tabl" aria-label="Previous tab" ${round || c.tab ? '' : 'disabled'}>${ci('tabl')}</button>${c.tabs.slice(from, from + 2).map((t, i) => `<button data-ct="tab:${from + i}" class="t ${from + i === c.tab ? 'on' : ''}">${t}</button>`).join('')}<button data-ck="tabr" aria-label="Next tab" ${round || c.tab < c.tabs.length - 1 ? '' : 'disabled'}>${ci('tabr')}</button>`;
   $c('.ctabs').onclick = e => { const b = e.target.closest('[data-ck]'); if (b) calculator({ press: b.dataset.ck }); };
   const menu = $c('.cmenu'), old = menu.dataset.t === c.menu?.title ? menu.querySelector('.cm')?.scrollTop : 0;
   menu.hidden = !c.menu; menu.dataset.t = c.menu?.title ?? '';
-  menu.innerHTML = c.menu ? `<div class="cbox"><b>${c.menu.head}</b><div class="cm">${c.menu.items.map((o, i) => `<button data-ct="m:${i}" class="cb ${i === c.menu.at ? 'hl' : ''}">${opt(o)}<span>${o.label}</span><span class="v">${o.math}${o.value}</span>${o.more ? '<em>›</em>' : ''}</button>`).join('')}</div></div>` : '';
-  if (c.menu) menu.querySelector('.cm').scrollTop = old ?? 0;
+  const ticks = c.menu?.items.some(o => o.value === '✓');
+  menu.innerHTML = c.menu ? `<div class="cbox"><b>${c.menu.head}</b><div class="cm">${c.menu.items.map((o, i) => `<button data-ct="m:${i}" class="cb ${i === c.menu.at ? 'hl' : ''}">${ticks ? `<span class="tk">${o.value === '✓' ? '✓' : ''}</span>` : ''}${opt(o)}<span>${o.label}</span><span class="v">${o.math}${ticks ? '' : o.value}</span>${o.more ? '<em>›</em>' : ''}</button>`).join('')}</div><i class="cbar" hidden></i></div>` : '';
+  if (c.menu) { const m = menu.querySelector('.cm'), b = menu.querySelector('.cbar'); m.scrollTop = old ?? 0; m.onscroll = () => thumb(m, b); }
   menu.onclick = e => { if (e.target === menu) calculator({ press: 'back' }); };
   (c.menu ? menu.querySelector('.hl') : scr.querySelector('.hl,.here,td .hl'))?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   scr.querySelector('.ce')?.scrollIntoView({ block: 'nearest' });
   scr.querySelector('.caret')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  thumb(scr, $c('.cbar')); menu.querySelector('.cm')?.onscroll();
 }
 function plot(g, H = 216) {
   const W = 360, X = x => (x - g.x[0]) / (g.x[1] - g.x[0]) * W, Y = y => H - (y - g.y[0]) / (g.y[1] - g.y[0]) * H;
   const nice = (d, n) => { const p = 10 ** Math.floor(Math.log10(d / n)), m = d / n / p; return p * (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10); };
   const ticks = ([a, b], n = 6) => { const s = nice(b - a, n), v = []; for (let k = Math.ceil(a / s); k * s <= b; k++) v.push(+(k * s).toPrecision(8)); return v; };
-  const ax = Math.max(0, Math.min(W, X(0))), ay = Math.max(0, Math.min(H, Y(0))), cap = (v, m) => Math.max(-900, Math.min(m + 900, v)).toFixed(1), pt = ([x, y]) => `${cap(X(x), W)} ${cap(Y(y), H)}`, bw = g.bars.length ? Math.max(1, (X(g.bars[1]?.[0] ?? g.bars[0][0] + 1) - X(g.bars[0][0])) * .78) : 0;
+  const ax = Math.max(0, Math.min(W, X(0))), ay = Math.max(0, Math.min(H, Y(0))), cap = (v, m) => Math.max(-900, Math.min(m + 900, v)).toFixed(1), pt = ([x, y]) => `${cap(X(x), W)} ${cap(Y(y), H)}`, bw = g.bars.length ? Math.max(1, (X(g.bars[1]?.[0] ?? g.bars[0][0] + 1) - X(g.bars[0][0])) * .2) : 0;
   return `<svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="Graph"><defs><clipPath id="gc"><rect width="${W}" height="${H}"/></clipPath></defs>
   ${ticks(g.x).map(t => `<path class="gr" d="M${X(t)} 0V${H}"/>${t ? `<text x="${Math.min(W - 10, Math.max(10, X(t)))}" y="${Math.min(H - 4, ay + 13)}" text-anchor="middle">${t}</text>` : ''}`).join('')}
   ${ticks(g.y, H / 36).filter(t => t > 0 || g.y[0] < -g.y[1] * .2).map(t => `<path class="gr" d="M0 ${Y(t)}H${W}"/>${t ? `<text x="${ax > W - 30 ? ax - 4 : ax + 4}" y="${Y(t) + 4}" text-anchor="${ax > W - 30 ? 'end' : 'start'}">${t}</text>` : ''}`).join('')}
   ${g.shade.length ? `<path class="area" clip-path="url(#gc)" d="M${g.shade.map(p => pt(p)).join('L')}Z"/>` : ''}${g.bars.map(([x, y, on]) => `<path class="bar ${on ? 'in' : ''}" d="M${(X(x) - bw / 2).toFixed(2)} ${Y(0)}V${Y(y).toFixed(2)}h${bw.toFixed(2)}V${Y(0)}z"/>`).join('')}
   <path class="ax" d="M0 ${ay}H${W}M${ax} 0V${H}"/><g clip-path="url(#gc)">${g.curves.map((c, i) => `<path class="cv c${g.lines[i] ?? i}" d="${c.map(p => 'M' + p.map(pt).join('L')).join('')}"/>`).join('')}
-  ${g.curves.length && !(g.y[0] < 0 && g.y[0] > -g.y[1] * .2) ? `<text class="axn" x="${W - 5}" y="${Math.max(12, ay - 5)}" text-anchor="end">x</text><text class="axn" x="${ax > 20 ? ax - 5 : ax + 5}" y="12" text-anchor="${ax > 20 ? 'end' : 'start'}">y</text>` : ''}${g.at ? `<path class="ptr" d="M${X(g.at[0]) - 9} ${Y(g.at[1])}h18M${X(g.at[0])} ${Y(g.at[1]) - 9}v18"/>` : ''}</g></svg>`;
+  ${g.curves.length && !(g.y[0] < 0 && g.y[0] > -g.y[1] * .2) ? `<text class="axn" x="${W - 5}" y="${Math.max(12, ay - 5)}" text-anchor="end">x</text><text class="axn" x="${ax > 20 ? ax - 5 : ax + 5}" y="12" text-anchor="${ax > 20 ? 'end' : 'start'}">y</text>` : ''}${g.curves.length && ax > 14 && ax < W && ay > 0 && ay < H - 14 ? `<text class="org" x="${ax - 4}" y="${ay + 14}" text-anchor="end">O</text>` : ''}${g.at ? `<path class="ptr" d="M${X(g.at[0]) - 9} ${Y(g.at[1])}h18M${X(g.at[0])} ${Y(g.at[1]) - 9}v18"/>` : ''}</g></svg>`;
 }
 const kinds = official => `<div class="turn"><div class="seg wideseg"><button data-kind="typed" class="${official ? '' : 'on'}">Typed</button><button data-kind="official" class="${official ? 'on' : ''}">Official</button></div></div>`;
 // every page of a booklet in one long scroll, drawing only the ones near the screen
@@ -650,9 +687,12 @@ const getFile = (key, url, board, fetches) => fetches
 let bsub = get('bsub') ?? 0, chaps;
 const chapters = () => chaps ??= ask('chapters');
 const hitList = (text, only) => { const l = ask('find', { text }).filter(h => !only || h.id === only); return l.length ? l.map(h => `<button class="item hit" data-chapter="${h.id}" data-at="${h.at}">${dot(h.subject)}<span>${h.name}<small>${h.chapter}</small><small class="said">${h.line}</small></span></button>`).join('') : '<p class="muted">Nothing found. Try fewer words.</p>'; };
+// how far you've read, one place for each subject
+const reading = () => { const r = get('reading') ?? {}, c = r.id && chapters().find(c => c.id === r.id); return r.id ? c ? { [c.subject]: r } : {} : r; };
+const readTo = (id, at) => { const c = chapters().find(c => c.id === id); if (c) put('reading', { ...reading(), [c.subject]: { id, at } }); };
 function books() {
   cover(bsub); top_.innerHTML = '<h1>Books</h1>' + subs('bsub', bsub);
-  const list = chapters().filter(c => c.subject === bsub), last = get('reading'), lc = last && chapters().find(c => c.id === last.id), groups = [...new Set(list.map(c => c.paper))];
+  const list = chapters().filter(c => c.subject === bsub), last = reading()[bsub], lc = last && chapters().find(c => c.id === last.id), groups = [...new Set(list.map(c => c.paper))];
   page.innerHTML = `<input class="entry" type="search" placeholder="Search every book" aria-label="Search every book" style="margin:12px 0"><div class="card" data-hits hidden></div><div data-shelf>
   ${lc ? `<button class="btn" data-chapter="${lc.id}" data-at="${last.at}" style="margin-bottom:4px">Carry on: ${lc.sections[last.at] ?? lc.name}</button>` : ''}
   ${groups.map(g => `<h2>${g}</h2><div class="card">${list.filter(c => c.paper === g).map(c => `<button class="item" data-chapter="${c.id}"><span></span><span>${c.name}<small>${c.covers}</small></span><b class="muted">›</b></button>`).join('')}</div>`).join('') || '<div class="card"><p class="muted">This book isn’t written yet.</p></div>'}</div>`;
@@ -668,12 +708,12 @@ function chapterIn(host, id, at, keepPlace) {
   let wait; host.onscroll = !keepPlace ? null : () => { clearTimeout(wait); wait = setTimeout(() => {
     if (!host.querySelector('.read')) return host.onscroll = null;
     if (host.chapter !== id) return;
-    const top = host.getBoundingClientRect().top + 80; let n = 0; host.querySelectorAll('[data-s]').forEach((s, i) => { if (s.getBoundingClientRect().top <= top) n = i; }); put('reading', { id, at: n }); }, 200); };
+    const top = host.getBoundingClientRect().top + 80; let n = 0; host.querySelectorAll('[data-s]').forEach((s, i) => { if (s.getBoundingClientRect().top <= top) n = i; }); readTo(id, n); }, 200); };
   return c;
 }
 function openChapter(id, at = 0) {
   const c = chapters().find(x => x.id === id); if (!c) return;
-  if (tab !== 'books') { tab = 'books'; bar(); } bsub = c.subject; put('bsub', bsub); put('reading', { id, at }); cover(bsub);
+  if (tab !== 'books') { tab = 'books'; bar(); } bsub = c.subject; put('bsub', bsub); readTo(id, at); cover(bsub);
   top_.innerHTML = `<button class="icon" data-tab="books" aria-label="Back">‹</button><div class="mid"><b>${c.name}</b><small>${c.paper}</small></div>`;
   chapterIn(page, id, at, true);
   const same = chapters().filter(x => x.paper === c.paper && x.subject === c.subject), next = same[same.indexOf(c) + 1], n = ask('topics')[c.subject].topics.find(t => t.id === id)?.questions;
@@ -736,8 +776,9 @@ async function mockIntro(id) {
   ${old ? '<p class="muted">You’ve already started this paper. Your earlier answers will be deleted, but any score you were given stays.</p>' : ''}<button class="btn" data-mock="${id}">Start the clock</button>`;
 }
 async function openPaper(id) {
-  const p = ask('paper', { id }), have = new Set(await haveFiles()), kept = (await savedPapers()).filter(k => k === id + '-q' || k === id + '-m');
+  const now = ++turn, p = ask('paper', { id }), have = new Set(await haveFiles()), kept = (await savedPapers()).filter(k => k === id + '-q' || k === id + '-m');
   const rec = await db.get('papers', id);
+  if (now !== turn) return;
   tabs.hidden = true; page.scrollTop = 0; q = null; cover(p.subject);
   top_.innerHTML = `<button class="icon" data-tab="papers" aria-label="Back">‹</button><div class="mid"><b>${p.name}</b><small>${p.when}</small></div>`;
   const hasQ = have.has(id + '-q') || fetchable(p.q), hasM = have.has(id + '-m') || fetchable(p.m);
@@ -750,14 +791,15 @@ async function openPaper(id) {
 }
 let P = null;
 async function startPaper(id, fresh, asMock) {
-  const p = ask('paper', { id }); let r = fresh ? null : await db.get('papers', id);
+  const now = ++turn, p = ask('paper', { id }); let r = fresh ? null : await db.get('papers', id);
   if (fresh) for (const k of await db.keys('working')) if (String(k).startsWith(`p:${id}:`)) await db.del('working', k);
   if (!p.parts.length) p.parts = Array.from({ length: r?.count ?? 10 }, (_, i) => ({ label: String(i + 1), marks: null, page: 2 }));
   r ??= { began: Date.now(), saved: Date.now(), ...(asMock ? { mock: true, ends: Date.now() + p.minutes * 60000 } : {}), left: p.minutes * 60, at: 0, text: {}, choice: {}, got: {}, inks: {}, pages: {}, mpage: 1 };
   if (r.finished) r.marking = true;
   const real = r.mock && !r.marking; if (real) r.left = Math.round((r.ends - Date.now()) / 1000);
-  P = { p, r, side: r.marking ? 'm' : 'q' }; P.sig = paperSig(r);
-  P.hasM = fetchable(p.m) || (await haveFiles()).includes(id + '-m');
+  const hasM = fetchable(p.m) || (await haveFiles()).includes(id + '-m');
+  if (now !== turn) return;
+  P = { p, r, side: r.marking ? 'm' : 'q', hasM }; P.sig = paperSig(r);
   if (!r.finished) put('papersdone', { ...get('papersdone'), [id]: 'open' });
   stopClock(); if (real && r.left <= 0) return startMarking('Time ran out, so it’s time to mark it');
   gotoPart(r.at);
@@ -948,7 +990,7 @@ async function more() {
   ${syncCard()}
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it." : "Progress is kept on this device."} You can also save a copy yourself.</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
   ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}
-  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="wipe">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<p class="muted" style="margin-top:16px">Version 0.9.1a</p>`;
+  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="deleteall">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<p class="muted" style="margin-top:16px">Version 0.9.2a</p>`;
 }
 Object.assign(ACT, {
   connect: async b => {
@@ -957,7 +999,7 @@ Object.assign(ACT, {
     try { const l = await cloudList(k); put('storekey', k); navigator.storage?.persist?.(); toast(`Connected. ${l.filter(x => /-[qm]$/.test(x)).length} papers and mark schemes are ready`); papers(); }
     catch (e) { b.disabled = false; b.textContent = 'Connect'; toast(e instanceof TypeError ? 'Check you’re online, then try again' : e.message); }
   },
-  readup: () => readBeside(q.topicId), mock,
+  readup: () => readBeside(q.topicId), mock: () => mock(),
   pile: () => { localStorage.removeItem('test'); begin(ask('pile', { subject })); },
   syncnow: async b => { b.disabled = true; const w = sync(); $('#synced').textContent = 'Syncing…'; await w; more(); },
   syncon: async b => {
@@ -971,7 +1013,7 @@ Object.assign(ACT, {
   syncoff: () => { put('sync', { ...get('sync'), on: false }); clearTimeout(syncTimer); syncError = ''; toast('Sync is off on this device. Everything here is kept'); more(); },
   addkey: () => { document.querySelector('[data-tab=papers]').click(); setTimeout(() => document.querySelector('[data-key]')?.scrollIntoView({ block: 'center' }), 300); },
   disconnect: () => { if (!confirm('Remove the key from this device? Papers already on it stay.')) return; localStorage.removeItem('storekey'); localStorage.removeItem('storelist'); if (get('sync')?.on) put('sync', { ...get('sync'), on: false }); more(); },
-  wipe: async b => {
+  deleteall: async b => {
     const k = await savedPapers(), back = native ? 'Maths, Further Maths and Physics papers will download again if you open them, but you’ll have to add Computer Science papers again yourself.' : get('storekey') ? 'They’ll download again when you open them.' : 'There’s no key on this device, so you’ll have to add them again yourself.';
     if (!confirm(`Delete all ${k.length} saved paper and mark scheme files from this device? Your answers and scores are kept, and so are the formula booklets. ${back}`)) return;
     b.disabled = true; b.textContent = 'Deleting…';
@@ -985,7 +1027,7 @@ Object.assign(ACT, {
     for (const k of want) { b.textContent = `Saving ${++n} of ${want.length}…`; try { await store(k, await (await cloud(k + '.pdf', 'raw')).arrayBuffer()); } catch { toast('That stopped part way. What’s saved so far is kept'); break; } }
     if (b.isConnected) more();
   },
-  calc: () => calculator(), shut: closeOver, book: () => booklet(q.subject), plist: paperList,
+  calc: () => calculator(), shut: () => closeOver(), book: () => booklet(q.subject), plist: () => paperList(),
   useans: () => { if (q && focus) { ask('useAnswer', { entry: focus }); closeOver(); refresh(); stash(); } },
   pmark: () => { if (confirm('Finish the paper and start marking?')) { keep(); startMarking(); } },
   pdone: finishPaper, padd: () => { const n = P.p.parts.length + 1; P.p.parts.push({ label: String(n), marks: null, page: 2 }); P.r.count = n; keepPaper(); paperList(); },
@@ -1037,7 +1079,7 @@ document.addEventListener('change', async e => {
     const old = ask('state'), text = await files[0].text();
     const r = ask('start', { today: day(), seed: Date.now(), state: text });
     if (r.error) { ask('start', { today: day(), seed: Date.now(), state: old }); return toast('That isn’t a Revision progress file, so nothing changed'); }
-    if (old) put('progress-before', old); localStorage.removeItem('run'); localStorage.removeItem('test');
+    if (old) put('progress-before', old); localStorage.removeItem('runs'); localStorage.removeItem('test');
     // joined with what's on GitHub as if new, so an old copy can't undo newer work there
     await db.del('working', 'sync:base'); { const s = get('sync'); if (s?.shas) { delete s.shas['progress.json']; delete s.stale; s.seen = []; put('sync', s); } }
     save(); toast('Progress loaded'); return more();
@@ -1077,7 +1119,7 @@ function tests() {
   page.innerHTML = `<p class="muted">New questions on one paper’s topics, at that paper’s pace. You see the answers when you hand it in.</p><h2>How long</h2><div class="seg wide">${[20, 40, 60].map(m => `<button data-mins="${m}" class="${(get("mins") ?? 20) === m ? "on" : ""}">${m} min</button>`).join("")}</div><h2>Which paper</h2><div class="card">${list.map(p => `<button class="item" data-test="${p.id}">${dot(p.subject)}<span>${p.name}</span><b class="muted">›</b></button>`).join("")}</div>`;
 }
 function testClock() {
-  stopClock(); clock = setInterval(() => { const t = get("test"); if (!t) return stopClock(); if (document.hidden || !q || q.paper) return; t.left--; t.used++; put("test", t); const c = $("#clock"); if (c) { c.textContent = time(t.left); c.classList.toggle("late", t.left < 60); } if (t.left === 0) toast("Time’s up. Hand it in when you’re ready"); }, 1000);
+  stopClock(); clock = setInterval(() => { const t = get("test"); if (!t) return stopClock(); if (document.hidden || !q || q.paper) return; t.left--; t.used++; t.sub = q.subject; put("test", t); const c = $("#clock"); if (c) { c.textContent = time(t.left); c.classList.toggle("late", t.left < 60); } if (t.left === 0) toast("Time’s up. Hand it in when you’re ready"); }, 1000);
 }
 function mistakes() {
   const list = ask("mistakes", { subject }); tab = "practice"; page.scrollTop = 0;
@@ -1096,10 +1138,10 @@ function newCard() {
   page.innerHTML = `<label class="field"><span>Topic</span><select class="entry" id="ct">${s.map((x, i) => cardSub != null && cardSub !== i ? "" : `<optgroup label="${SUBJECTS[i]}">${x.topics.map(t => `<option value="${t.id}">${t.name}</option>`).join("")}</optgroup>`).join("")}</select></label><label class="field"><span>Front</span><textarea class="entry" rows="3" id="cf"></textarea></label><label class="field"><span>Back</span><textarea class="entry" rows="4" id="cb"></textarea></label><button class="btn" data-act="addcard">Add card</button>`;
 }
 Object.assign(ACT, {
-  written: b => written(b.dataset.sub), tests, mistakes, dates, newcard: newCard,
+  written: b => written(b.dataset.sub), tests: () => tests(), mistakes: () => mistakes(), dates: () => dates(), newcard: b => newCard(b),
   wmark: () => { q.marking = true; focus = null; question(); page.querySelector("h2").scrollIntoView({ block: "start" }); },
   wdone: () => { ask("logWritten", { id: q.wid, got: q.ticks.filter(Boolean).length, secs: Math.round(secs()) }); save(); db.del("working", q.id); draft(q.wid, ""); toast("Saved"); show("practice"); },
-  handin: () => { if (!confirm("Hand in your test?")) return; keep(); const t = get("test"); stopClock(); localStorage.removeItem("test"); const v = ask("handin", { secs: t?.used ?? 0 }); save(); begin(v).then(() => toast(`${+v.total.got.toFixed(1)} of ${v.total.outOf} marks. Go through them to see where you lost marks`)); },
+  handin: () => { if (!confirm("Hand in your test?")) return; keep(); const t = get("test"); stopClock(); localStorage.removeItem("test"); const v = ask("handin", { secs: t?.used ?? 0 }); save(); begin(v).then(() => keep()).then(() => toast(`${+v.total.got.toFixed(1)} of ${v.total.outOf} marks. Go through them to see where you lost marks`)); },
   addcard: () => { const r = ask("addCard", { topic: $("#ct").value, front: $("#cf").value, back: $("#cb").value }); if (r.error) return toast(r.error); save(); toast("Card added"); newCard(); },
 });
 document.addEventListener("click", async e => {
@@ -1115,6 +1157,7 @@ document.addEventListener("change", e => { const d = e.target.dataset; if (d.tic
 
 const kept = get("run");
 const s = ask('start', { today: day(), seed: Date.now(), state: native ? (await (await fetch('/local/progress')).text()) || null : localStorage.getItem('progress'), run: kept?.run, at: kept?.at, title: kept?.title });
+if (!s.error && kept) { const v = kept.run?.length ? ask('question') : {}; if (v.subject != null) put('runs', { [v.subject]: { ...kept, test: get('test') }, ...runs() }); localStorage.removeItem('run'); } // before 0.9.2a there was only one
 if (s.error) page.textContent = s.error; else show('today');
 navigator.storage?.persist?.();
 if (!native && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
