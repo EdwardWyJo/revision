@@ -39,7 +39,7 @@ EXAM To compare two data sets, compare an average **and** a measure of spread, b
 | Histogram | Continuous data with uneven groups | Area is frequency
 | Frequency polygon | Comparing the shapes of two groups | Points joined at the midpoints
 | Cumulative frequency | Finding medians and percentiles | Points plotted at the **upper** end of each group
-FIG 0 40 0 6 | A box plot. The box runs from $Q_1$ to $Q_3$, the line in it is the median, and an outlier is marked on its own. |  |
+FIG 0 46 0 6 | A box plot. The box runs from $Q_1$ to $Q_3$, the line in it is the median, and an outlier is marked on its own. |  |
 bare
 line 4 3 10 3
 line 10 1.8 10 4.2
@@ -50,16 +50,16 @@ line 15 1.8 15 4.2
 line 22 3 29 3
 line 4 2.4 4 3.6
 line 29 2.4 29 3.6
-dot 37 3
+dot 43 3
 text 10 4.6 Q1
 text 15 4.6 median
 text 22 4.6 Q3
-text 37 3.6 outlier
+text 43 3.6 outlier
 END
 The whiskers stop at the last value that isn't an outlier (or at the outlier limit).
-EX $Q_1 = 10$ and $Q_3 = 22$. An outlier is more than $1.5 \times \text{IQR}$ outside the quartiles. Is 37 an outlier?
+EX $Q_1 = 10$ and $Q_3 = 22$. An outlier is more than $1.5 \times \text{IQR}$ outside the quartiles. Is 43 an outlier?
 > $\text{IQR} = 12$, and $22 + 1.5 \times 12 = 40$
-> $37 < 40$, so it isn't one.
+> $43 > 40$, so it is one.
 ? 22+1.5*12 = 40
 EX In a histogram, the 10 to 15 group is a bar 2.5 cm wide and 6 cm high, for 30 people. The 15 to 25 group has 20 people. What size is its bar?
 > The width doubles, so it's 5 cm.

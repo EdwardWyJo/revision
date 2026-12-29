@@ -81,6 +81,7 @@ impl Attempt {
         let all = self.all_right();
         if all || self.tries >= 2 {
             self.done = true;
+            self.got = self.whole(self.got, all && self.tries == 1 && self.hints == 0);
             self.grade = Some(match (all, self.tries, self.hints) {
                 (true, 1, 0) => Grade::Good,
                 (true, _, _) => Grade::Hard,
@@ -94,17 +95,25 @@ impl Attempt {
         self.topic().subject != Subject::Computing && self.hints + 1 < self.q.steps.len()
     }
 
+    /// Exams only give whole marks, and full marks only for getting everything right first time.
+    /// The one mark of a 1 mark question still counts on a second try.
+    fn whole(&self, got: f32, perfect: bool) -> f32 {
+        let most = self.q.marks as f32;
+        if perfect { most } else { got.round().min((most - 1.0).max(if self.all_right() { 1.0 } else { 0.0 })) }
+    }
+
     /// Shows the solution, which counts as not known.
     pub fn give_up(&mut self) {
         self.mark();
         self.done = true;
+        self.got = self.whole(self.got, false);
         self.grade = Some(Grade::Again);
     }
 
     pub fn finish_in_test(&mut self) {
         self.mark();
         self.done = true;
-        self.got = self.q.marks as f32 * self.right() as f32 / self.q.fields.len().max(1) as f32;
+        self.got = self.whole(self.q.marks as f32 * self.right() as f32 / self.q.fields.len().max(1) as f32, self.all_right());
         self.grade = Some(if self.all_right() { Grade::Good } else { Grade::Again });
     }
 
@@ -427,6 +436,34 @@ mod tests {
 
     fn now() -> NaiveDate {
         "2027-01-10".parse().unwrap()
+    }
+
+    #[test]
+    fn marks_are_whole() {
+        for s in crate::questions::all() {
+            for wrong in 0..4 {
+                let mut a = Attempt::new(s.id, 3).unwrap();
+                for i in 0..a.typed.len() {
+                    a.typed[i] = if i < wrong { "123456".into() } else { a.q.fields[i].model_answer() };
+                }
+                let mut t = Attempt::new(s.id, 3).unwrap();
+                t.typed = a.typed.clone();
+                a.check();
+                if a.done {
+                    assert!(a.got == a.q.marks as f32 || !a.all_right(), "{}", s.id);
+                }
+                a.check();
+                if !a.done {
+                    a.give_up();
+                }
+                t.finish_in_test();
+                for x in [&a, &t] {
+                    let most = x.q.marks as f32;
+                    assert!(x.got.fract() == 0.0 && x.got >= 0.0 && x.got <= most, "{} {}", s.id, x.got);
+                    assert!(x.all_right() || x.got < most, "{} full marks for a wrong answer", s.id);
+                }
+            }
+        }
     }
 
     #[test]

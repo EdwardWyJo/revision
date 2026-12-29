@@ -179,7 +179,7 @@ EX Find the Schwarzschild radius of a black hole with 10 times the Sun's mass ($
 **Type 1a** supernovae happen when a white dwarf pulls matter from a companion and reaches a critical mass. They all peak at the same absolute magnitude, about $-19.3$, so they are **standard candles** for measuring distance.
 In 1999, distant type 1a supernovae looked **dimmer** than expected. This suggests the expansion of the universe is **accelerating**, perhaps because of **dark energy**. There are **supermassive** black holes at the centres of galaxies.
 TRY Star X has the same temperature as the Sun but twice the radius. How does its power compare? :: 4 times, as $P \propto r^2T^4$.
-| Star's core after the collapse | What's left
+| Core left at the end | What it becomes
 | Less than about 1.4 Suns | White dwarf
 | About 1.4 to 3 Suns | Neutron star
 | More than about 3 Suns | Black hole

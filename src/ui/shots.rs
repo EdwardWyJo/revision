@@ -237,7 +237,7 @@ mod tests {
         frame(&ctx, &mut a, key(Key::Enter), 1200.0);
         let s = a.practice.as_ref().unwrap();
         assert!(s.items[0].done && s.at == 0);
-        assert_eq!(s.items[0].got, 1.5, "half marks on the second try");
+        assert_eq!(s.items[0].got, 2.0, "half marks on the second try, rounded to a whole mark");
         assert_eq!(a.store.state.log.len(), 1);
         assert!(a.store.state.mistakes.is_empty());
         frame(&ctx, &mut a, key(Key::Enter), 1200.0);

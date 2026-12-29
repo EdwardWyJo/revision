@@ -118,6 +118,12 @@ impl Editor {
         Editor { at: row.len(), path: vec![], row }
     }
 
+    /// The entry a saved answer was typed as, with its fractions, roots and powers put back.
+    pub fn saved(text: &str) -> Editor {
+        let row = row_of(&text.chars().collect::<Vec<_>>());
+        if row_linear(&row) == text { Editor { at: row.len(), path: vec![], row } } else { Editor::of(text) }
+    }
+
     fn cur(&mut self) -> &mut Row {
         let mut r = &mut self.row;
         for (i, s) in &self.path {
@@ -416,6 +422,78 @@ fn row_latex(r: &[Item], cur: Option<(&[(usize, usize)], usize)>) -> String {
     out
 }
 
+/// What is inside the bracket that opens at `i`, and where that bracket ends.
+fn bracket(c: &[char], i: usize) -> Option<(&[char], usize)> {
+    if c.get(i) != Some(&'(') {
+        return None;
+    }
+    let mut depth = 0;
+    for (j, x) in c.iter().enumerate().skip(i) {
+        depth += (*x == '(') as i32 - (*x == ')') as i32;
+        if depth == 0 {
+            return Some((&c[i + 1..j], j + 1));
+        }
+    }
+    None
+}
+
+/// The opposite of `row_linear`.
+fn row_of(c: &[char]) -> Row {
+    let starts = |i: usize, s: &str| s.chars().enumerate().all(|(k, x)| c.get(i + k) == Some(&x));
+    let mut row = vec![];
+    let mut i = 0;
+    'next: while i < c.len() {
+        // ((top)/(bottom)) and ((number)^(1/(index)))
+        if let Some((all, end)) = bracket(c, i)
+            && let Some((a, k)) = bracket(all, 0)
+        {
+            if all.get(k) == Some(&'/')
+                && let Some((b, e)) = bracket(all, k + 1)
+                && e == all.len()
+            {
+                row.push(Item::Box(Kind::Frac, vec![row_of(a), row_of(b)]));
+                i = end;
+                continue;
+            }
+            if all[k..].starts_with(&['^', '(', '1', '/'])
+                && let Some((n, e)) = bracket(all, k + 4)
+                && e + 1 == all.len()
+            {
+                row.push(Item::Box(Kind::Root, vec![row_of(n), row_of(a)]));
+                i = end;
+                continue;
+            }
+        }
+        for (start, kind) in [("√", Kind::Sqrt), ("*10^", Kind::Sci), ("^", Kind::Pow), ("abs", Kind::Abs)] {
+            if starts(i, start)
+                && let Some((x, end)) = bracket(c, i + start.chars().count())
+            {
+                row.push(Item::Box(kind, vec![row_of(x)]));
+                i = end;
+                continue 'next;
+            }
+        }
+        for (name, token) in [("arcsin(", "asin("), ("arccos(", "acos("), ("arctan(", "atan("), ("arsinh(", "asinh("), ("arcosh(", "acosh("), ("artanh(", "atanh(")]
+            .into_iter()
+            .chain(FUNCTIONS.iter().map(|f| (f.0, f.0)))
+        {
+            if starts(i, name) {
+                row.push(Item::Tok(token.into()));
+                i += name.chars().count();
+                continue 'next;
+            }
+        }
+        row.push(Item::Tok(match c[i] {
+            '*' => "×".into(),
+            '/' => "÷".into(),
+            '-' => "−".into(),
+            x => x.into(),
+        }));
+        i += 1;
+    }
+    row
+}
+
 fn row_linear(r: &[Item]) -> String {
     r.iter()
         .map(|it| match it {
@@ -453,6 +531,30 @@ fn row_linear(r: &[Item]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_saved_answer_comes_back_as_it_was_typed() {
+        for keys in ["((x+5)/3", "(1/2)+3", "(x^2)+1", "3^(1+2)", "r1/2R+3", "r(1+2)4R+5", "|1/2|+1", "2)", "((", "r1/r2^3", "1+2)-(3"] {
+            let e = typed(keys);
+            let back = Editor::saved(&e.linear());
+            assert_eq!((back.linear(), back.latex(false)), (e.linear(), e.latex(false)), "{keys}");
+        }
+        let mut e = Editor::default();
+        e.token("asin(");
+        e.open(Kind::Root);
+        e.token("3");
+        e.right();
+        e.token("8");
+        e.right();
+        e.open(Kind::Sci);
+        e.token("−");
+        e.token("4");
+        assert_eq!(Editor::saved(&e.linear()).row, e.row);
+        // anything else is left exactly as it is
+        for t in ["A, C", "", "24/7", "x)(", "((a)/(b)", "((1)/(2)+3)", "√2", "^", "half-life", "1.2E-5"] {
+            assert_eq!(Editor::saved(t).linear(), t);
+        }
+    }
 
     #[test]
     fn a_typed_bracket_closes_the_one_it_matches() {

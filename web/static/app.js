@@ -121,7 +121,7 @@ function resume() {
 }
 function keep() {
   if (!q) return;
-  if (q.paper) { const w = JSON.stringify([ask("entries"), work.ink]); if (P && q.was != null && w !== q.was) P.r.saved = Date.now(); q.was = w; keepPaper(); syncSoon(); } else if (q.free) {} else if (q.written) draft(q.wid, q.answer); else put('runs', { ...runs(), [q.subject]: { run: q.kept, at: q.at, title: q.title, test: get('test') } });
+  if (q.paper) { const w = JSON.stringify([ask("entries"), work.ink]); if (P && q.was != null && w !== q.was) P.r.saved = Date.now(); q.was = w; keepPaper(); syncSoon(); } else if (q.free) {} else if (q.written) draft(q.wid, q.answer); else put('runs', { ...runs(), [q.subject]: { run: q.kept = ask("question").kept ?? q.kept, at: q.at, title: q.title, test: get('test') } });
   if (work.lines.length || work.ink.length || q.paper && Object.keys(q.answers ?? {}).length) db.put("working", q.id, { lines: ask("entries"), order: work.lines.map(l => l.id), ink: work.ink, iw: work.iw, ih: work.ih });
   else db.del("working", q.id);
 }
@@ -271,7 +271,7 @@ function press(k) {
   if (k === 'caps') { caps = !caps; return keys(); }
   if (k === 'enter') return inLine() ? newLine(false) : setFocus(null);
   if (inLine()) unsay();
-  ask('key', { entry: focus, key: k }); refresh(); stash();
+  ask('key', { entry: focus, key: k }); refresh(); stash(); seeEntry();
   const b = document.querySelector(`[data-entry="${focus}"]`), c = b?.querySelector('.caret');
   if (c) { const x = c.getBoundingClientRect(), r = b.getBoundingClientRect(); if (x.right > r.right - 12) b.scrollLeft += x.right - r.right + 40; else if (x.left < r.left + 8) b.scrollLeft -= r.left - x.left + 40; }
 }
@@ -288,7 +288,7 @@ document.addEventListener('pointerdown', e => { if (e.target.closest?.('[data-ws
 addEventListener('pointerdown', () => { touched = Date.now(); if (!lock) awake(); }, true); addEventListener('keydown', () => { touched = Date.now(); }, true);
 document.addEventListener('visibilitychange', awake); setInterval(awake, 30000);
 let timer;
-const stash = () => { clearTimeout(timer); timer = setTimeout(() => { if (q) { if (!q.paper && !q.written && !q.free) q.kept = ask("question").kept; keep(); } }, 400); };
+const stash = () => { clearTimeout(timer); timer = setTimeout(() => { if (q) keep(); }, 400); };
 function newLine(copy) {
   unsay();
   const id = 'w' + work.n++, from = work.lines.at(-1)?.id;
@@ -766,7 +766,7 @@ document.addEventListener('pointerdown', e => { calculator.active = over.contain
 // ---- panels over the question: calculator and booklet
 const over = $('#over');
 const aids = x => `${x.calculator ? CALC : ''}${x.subject === 3 ? "" : `<button class="icon" data-act="book" aria-label="${bookName(x.subject)}"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-1.8V19c3-.2 6 .2 8 1.8 2-1.6 5-2 8-1.8V4.200c-3-.2-6 .2-8 1.800zM12 6v14.500"/></svg></button>`}`;
-function closeOver() { over.hidden = true; over.innerHTML = ''; }
+function closeOver() { over.hidden = true; over.innerHTML = ''; seeEntry(); }
 let calcKeys;
 const CI = {
   home: '<path d="M4 11.5 12 5l8 6.500M6.500 10v9h11v-9"/>', tabl: '<path d="M6 6v12M19 12H10M13.500 8 9.500 12l4 4"/>', tabr: '<path d="M18 6v12M5 12h9M10.500 8l4 4-4 4"/>',
@@ -867,6 +867,7 @@ function calculator(more = {}) {
   scr.querySelector('.ce')?.scrollIntoView({ block: 'nearest' });
   scr.querySelector('.caret')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   thumb(scr, $c('.cbar')); menu.querySelector('.cm')?.onscroll();
+  if (first) seeEntry();
 }
 function plot(g, H = 216) {
   const W = 360, X = x => (x - g.x[0]) / (g.x[1] - g.x[0]) * W, Y = y => H - (y - g.y[0]) / (g.y[1] - g.y[0]) * H;
@@ -1708,7 +1709,7 @@ async function more() {
   ${syncCard()}
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it." : "Progress is kept on this device."} You can also save a copy yourself.</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
   ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}
-  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="deleteall">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<button class="muted" data-act="screen" style="margin-top:8px;min-height:44px">Version 0.15.0a</button>`;
+  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="deleteall">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<button class="muted" data-act="screen" style="margin-top:8px;min-height:44px">Version 0.15.1a</button>`;
 }
 // Physics and Chemistry are third in every list, so what's kept by place in the list changes over with them
 async function setAlfie(on, drop) {
@@ -1767,7 +1768,7 @@ Object.assign(ACT, {
     for (const k of want) { b.textContent = `Saving ${++n} of ${want.length}…`; try { await store(k, await (await cloud(k + '.pdf', 'raw')).arrayBuffer()); } catch { toast('That stopped part way. What’s saved so far is kept'); break; } }
     if (b.isConnected) more();
   },
-  calc: () => calculator(), shut: () => closeOver(), book: () => booklet(q.subject), plist: () => paperList(),
+  calc: () => calculator(), shut: () => closeOver(), book: () => { booklet(q.subject); seeEntry(); }, plist: () => paperList(),
   useans: () => { if (q && focus) { ask('useAnswer', { entry: focus }); closeOver(); refresh(); stash(); } },
   pmark: () => checkPaper(), pfinish: () => { keep(); startMarking(); },
   flag: b => { const l = P.p.parts[P.r.at].label, on = !P.r.flags?.[l]; (P.r.flags ??= {})[l] = on ? 1 : 0; b.classList.toggle('on', on); b.ariaPressed = on; keepPaper(); toast(on ? 'Flagged. You’ll be reminded before you finish' : 'Flag removed'); },

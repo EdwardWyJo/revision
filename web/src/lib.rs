@@ -616,7 +616,7 @@ impl App {
         self.entries.clear();
         if let Some(a) = self.run.get(self.at) {
             for (i, t) in a.typed.iter().enumerate() {
-                self.entries.insert(format!("f{i}"), Editor::of(t));
+                self.entries.insert(format!("f{i}"), Editor::saved(t));
             }
         }
     }
