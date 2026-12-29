@@ -18,11 +18,16 @@ KEY An address bus with $n$ lines can address $2^n$ locations.
 - **Execute**: the instruction is carried out. For example, ADD sends the operand to the MAR, brings the data to the MDR, and the ALU adds it to the ACC.
 SLIP A **branch** changes the PC during execute, so the next fetch comes from somewhere else.
 EXAM Name the registers and buses at every step. "The instruction is fetched from memory" alone won't get the marks.
+EX The PC holds 5, and address 5 holds "ADD 20". Follow one whole cycle.
+> Fetch: MAR = 5, PC = 6. "ADD 20" arrives in the MDR and is copied to the CIR.
+> Decode: the control unit splits it into ADD and 20.
+> Execute: MAR = 20. The value at address 20 arrives in the MDR, and the ALU adds it to the ACC.
 ## What affects performance
 - **Clock speed**: more cycles per second, so more instructions per second. It also makes more heat.
 - **Cores**: several instructions can run at once, but only if the software can be split into parts.
 - **Cache**: small, fast memory on or near the CPU. It holds data and instructions used often, so there are fewer trips to slower RAM.
 SLIP Two cores aren't always twice as fast. Some tasks can't be split, and the cores must coordinate.
+Cache has levels. **L1** is the smallest and fastest, then **L2**, then **L3**, which is often shared between cores. Making one part faster helps less if another part is holding it back.
 ## Pipelining
 While one instruction is executed, the next is decoded and the one after is fetched. No part of the CPU sits idle.
 | Cycle | Fetch | Decode | Execute
@@ -43,6 +48,8 @@ Modern processors mix the two: a Von Neumann main memory, but separate instructi
 | Shorter programs that use less RAM | Longer programs that use more RAM
 | Complicated hardware, often more power | Simple hardware, less power. Common in phones
 A **GPU** has thousands of simple cores that do the same operation on lots of data at once (SIMD). It suits graphics, machine learning and scientific modelling. **Parallel** systems use several cores or processors on one task.
+**What GPUs do besides graphics**: training neural networks, simulating weather and physics, breaking passwords, analysing large sets of data, and mining cryptocurrency. They suit jobs where the same sum is done on many pieces of data, and are poor at jobs full of decisions.
+**Parallel processing** can mean one instruction working on many pieces of data (SIMD, as in GPUs), or separate cores each with their own instructions and data (MIMD, as in a multicore CPU or a supercomputer). A **co-processor** takes on special jobs, such as floating point arithmetic, to free up the CPU.
 ## Input, output and storage
 | Storage | How it works | Good for | Drawbacks
 | Magnetic (hard disk, tape) | Magnetised spots on a surface | Large and cheap per GB | Moving parts, slower, can be damaged if dropped
@@ -50,6 +57,13 @@ A **GPU** has thousands of simple cores that do the same operation on lots of da
 | Optical (CD, Blu-ray) | A laser reads pits and lands | Cheap to hand out | Small capacity, scratches
 **RAM** is volatile and holds the programs and data in use. **ROM** is non-volatile and holds the start-up instructions. **Virtual storage** pools storage from several devices or the cloud so that it looks like one.
 TRY Which register changes in every fetch, even when there are no branches? :: The PC goes up by 1. The MAR, MDR and CIR also get new contents.
+Exam questions often ask you to **choose a device** and say why.
+| Situation | Input | Output
+| Supermarket till | Barcode scanner, touch screen, card reader | Screen, receipt printer, beeper
+| Someone who can't use their hands | Microphone, eye tracker, puff-suck switch | Screen, speaker
+| Someone who can't see | Microphone, Braille keyboard | Speaker, Braille display
+| Greenhouse | Temperature, light and moisture sensors | Actuators for windows, heaters and pumps
+KEY An **actuator** turns a signal into movement. A **sensor** measures something in the real world.
 
 # c.os
 ## What an operating system does
@@ -62,6 +76,7 @@ Programs share memory without getting in each other's way.
 | Both let a program be stored in separate places, and swapped to disk | Both can be loaded only when needed
 KEY **Virtual memory** uses part of the disk as if it were RAM. Pages that aren't in use are moved to disk, and brought back when needed.
 SLIP If there's too little RAM, the computer spends more time swapping pages than working. This is **disk thrashing**. Virtual memory is much slower than RAM.
+The operating system keeps a **page table**, which says where in RAM each page is, or that it's on the disk. Pages of one program don't have to be next to each other. If the CPU needs a page that isn't in RAM, it's fetched from disk and another page is swapped out.
 ## Interrupts
 An **interrupt** is a signal that something needs the CPU, such as a printer out of paper, a timer or a power failure.
 - At the end of each FDE cycle, the CPU checks the **interrupt register**.
@@ -83,6 +98,11 @@ EX Jobs A (6 ms), B (2 ms) and C (4 ms) arrive together, in that order. Find the
 > Shortest first: B at 2, C at 6 and A at 12 ms. The average is 6.67 ms.
 ? (6+8+12)/3 = 8.67
 ? (2+6+12)/3 = 6.67
+EX The same three jobs (A 6 ms, B 2 ms, C 4 ms) are run by round robin with slices of 2 ms. When does each finish?
+> A 0–2, B 2–4, C 4–6, A 6–8, C 8–10, A 10–12
+> B finishes at 4, C at 10 and A at 12 ms, an average of 8.67 ms. But every job started within 4 ms.
+? (4+10+12)/3 = 8.67
+A process can be **running**, **ready** (waiting for its turn) or **blocked** (waiting for something else, such as input).
 ## Types of operating system
 | Type | What makes it different
 | Multitasking | Seems to run many programs at once by sharing time
@@ -102,11 +122,18 @@ TRY Why does round robin suit a multi-user system? :: Everyone gets regular time
 | Anyone can see and change the code | Only the compiled program is given out
 | Usually free, and the community can fix it | Paid for, with official support and testing
 | May have less help or polish | You depend on the company for fixes
+| Utility | What it does
+| Defragmenter | Puts the pieces of each file next to each other on a hard disk, so that it reads faster. Not needed for an SSD
+| Backup | Copies files elsewhere, all of them or only those that changed
+| Compression | Makes files smaller
+| Anti-virus | Compares files with known malware, and watches for odd behaviour
+**Applications** can be general-purpose (a word processor), special-purpose (a payroll program), or **bespoke**, which means written for one customer. Bespoke software fits exactly, but costs more and takes longer than buying something off the shelf.
 ## Translators
 | Translator | How it works | Good for
 | Compiler | Translates the whole program at once into object code | Finished programs: fast to run, no translator needed, source stays hidden
 | Interpreter | Translates and runs one line at a time | Development: stops at the error. Works on any computer with the interpreter
 | Assembler | Turns assembly language into machine code, one for one | Low-level programs
+Java and Python take a middle route. The source is compiled to **intermediate code** (bytecode), and a virtual machine interprets it. The same bytecode runs on any device with that virtual machine, but slower than object code.
 ## Stages of compilation
 - **Lexical analysis**: removes spaces and comments, turns the code into **tokens**, and adds names to a **symbol table**.
 - **Syntax analysis**: checks tokens against the grammar and builds an **abstract syntax tree**. Reports syntax errors. Checks that types are used correctly.
@@ -114,8 +141,25 @@ TRY Why does round robin suit a multi-user system? :: Everyone gets regular time
 - **Optimisation**: makes the code faster or smaller, for example by removing code that never runs.
 EXAM Learn the order and one detail of each stage. Questions often give a piece of code and ask what happens to it in lexical analysis.
 A **linker** joins your code to **library** code. **Static** linking copies it into the program. **Dynamic** linking loads it when needed, so programs are smaller but the library must be there. A **loader** puts the program into memory. Libraries are already tested and save time.
+EX What does lexical analysis do to this line?
+> ```
+> total = price * 2   // work it out
+> ```
+> The spaces and the comment are removed.
+> The rest becomes tokens: identifier, =, identifier, *, number.
+> total and price go into the symbol table. Later stages add their type and scope.
+EX Which stage would find the mistake in "if x > 3 thn"?
+> Syntax analysis: thn is a perfectly good identifier, but it's not allowed there by the grammar.
 ## Development stages
 Feasibility, analysis, design, implementation, testing, installation, evaluation and maintenance. A **feasibility study** asks whether the project is possible technically, economically, legally, practically and in the time.
+| Stage | What happens
+| Analysis | Find out what's needed, by interviews, questionnaires and watching people work, and write the requirements
+| Design | Plan the data, algorithms, screens and tests
+| Implementation | Write the code
+| Testing | Check it against the requirements
+| Installation | Put it in place and train people
+| Evaluation | Judge how well it meets the requirements
+| Maintenance | Fix bugs (corrective), add features (perfective), and keep up with change (adaptive)
 ## Methodologies
 | Method | How it works | Suits | Drawbacks
 | Waterfall | One stage after another, going back if needed | Clear requirements that won't change | Slow to change, and users see it late
@@ -123,6 +167,12 @@ Feasibility, analysis, design, implementation, testing, installation, evaluation
 | Spiral | Repeated loops built around finding **risks** | Large, risky projects | Expensive, and needs risk experts
 | Rapid application development | Prototypes improved with user feedback | Unclear requirements | Code may be inefficient. Poor for very large projects
 SLIP Don't just describe the method. Link it to the scenario: "The client isn't sure what they want, so RAD's prototypes would help them decide."
+**Agile** is a family of methods that deliver working software in short stages. **Extreme programming** is one of them. It puts code quality first: pairs of programmers at one computer, a customer in the team, tests written early, and frequent small releases.
+**Spiral**: each loop has four parts. Set the aims, find and reduce the risks, build and test, then plan the next loop. If the risks are too great, the project stops early.
+| Scenario | A sensible choice
+| Software for a nuclear reactor, with fixed rules | Waterfall
+| A new app, for users who don't yet know what they want | RAD or agile
+| A huge government system with many unknowns | Spiral
 ## Testing
 - **Alpha** testing is done inside the company. **Beta** testing is done by some real users before release. **Acceptance** testing checks that it meets the client's requirements.
 - **White-box** testing follows every path in the code. **Black-box** testing only looks at inputs and outputs.
@@ -138,6 +188,8 @@ A **paradigm** is a style of programming. No single one is best for everything.
 | Low-level | Assembly language or machine code
 | Declarative | Say **what** you want, not how, as in SQL
 | Functional | Programs built from functions
+High-level code is easier to write and works on different processors. **Low-level** code is tied to one kind of processor, but can be faster, smaller, and control the hardware directly, which suits drivers and embedded systems.
+Different jobs suit different languages, so a large project may use several.
 ## Assembly language
 Each instruction has an **opcode** and often an **operand**. These are the Little Man Computer instructions:
 | Code | Meaning
@@ -215,6 +267,31 @@ rex.speak()
 EXAM Say why encapsulation helps: attributes can't be changed by accident, and a **set** method can check that a new value is sensible.
 OOP code is easy to reuse and split between people, but it can be slower and is too much for small programs.
 TRY In the code above, which feature lets Dog have its own version of speak? :: Polymorphism, by overriding the method it inherited.
+EX Write a class for a bank account whose balance can't go below zero.
+> ```
+> class Account
+>   private balance
+>   public procedure new()
+>     balance = 0
+>   endprocedure
+>   public procedure deposit(amount)
+>     balance = balance + amount
+>   endprocedure
+>   public function withdraw(amount)
+>     if amount > balance then
+>       return false
+>     else
+>       balance = balance - amount
+>       return true
+>     endif
+>   endfunction
+> endclass
+> ```
+> Because balance is private, the only way to change it is through methods that check first.
+| Word | Example
+| Constructor | The method called new, which runs when an object is made
+| Get method (accessor) | getName() returns a private attribute
+| Set method (mutator) | setName(n) changes one, after checking it
 
 # c.comp
 ## Why compress?
@@ -224,6 +301,7 @@ Smaller files take less storage and transfer faster, which matters for streaming
 | Much smaller files | Not as small
 | Photos, music, video (JPEG, MP3) | Text, programs, spreadsheets (ZIP, PNG)
 SLIP Never use lossy compression for a program or a text document. Losing even one character could break it.
+**Streaming** sends compressed data while you watch or listen. If the connection is slow, the sender lowers the quality rather than stopping.
 ## Run-length encoding
 Store each value once, with how many times it repeats.
 EX Compress WWWWWBBBWWWWWWWW.
@@ -243,6 +321,11 @@ Encryption scrambles data so that only someone with the key can read it. It does
 | The key has to be shared safely | Only the public key is shared
 KEY To send a secret, encrypt with the **receiver's public** key, and only their **private** key can decrypt it. To prove who sent it, encrypt with the **sender's private** key. Anyone can check with their public key.
 EXAM Many systems use both: asymmetric encryption to share a symmetric key safely, then fast symmetric encryption for the rest.
+| Job | Encrypt with | Decrypt with
+| Send Alice a secret | Alice's public key | Alice's private key
+| Prove it's from Bob | Bob's private key | Bob's public key
+| Both together | Bob's private, then Alice's public | Alice's private, then Bob's public
+A **digital signature** is a hash of the message encrypted with the sender's private key. The receiver decrypts it, hashes the message, and compares. If they match, the message hasn't changed and came from the right person. A **digital certificate**, from a trusted authority, proves whose public key it is.
 ## Hashing
 A **hash function** turns data into a fixed-size value. It's **one-way**: you can't work back to the original.
 - **Passwords**: store the hash, and compare hashes at login. A stolen database doesn't reveal the passwords themselves.
@@ -250,6 +333,7 @@ A **hash function** turns data into a fixed-size value. It's **one-way**: you ca
 - **Digital signatures** and checking files haven't been changed.
 A good hash function is quick, always gives the same output for the same input, and has few **collisions** (two inputs with the same hash).
 TRY Bob gets a message encrypted with Alice's private key. What does he know? :: Her public key decrypts it, so it came from Alice. It isn't secret, because anyone can have her public key.
+Encryption can be reversed with the key. Hashing can't be reversed at all. To stop attackers using lists of ready-made hashes, a random value called a **salt** is added to each password first.
 
 # c.db
 ## Words to know
@@ -263,6 +347,23 @@ A **flat file** has a single table, so data gets repeated. A **relational** data
 **Relationships** can be one-to-one, one-to-many or many-to-many.
 KEY A many-to-many relationship needs a **link table** between the two, holding both primary keys as foreign keys.
 **Indexing** keeps a sorted list of a field with where each record is, so searching is faster. It takes extra space, and must be updated with each change.
+**Entity relationship diagrams** show tables as boxes, with lines between them. A line that splits into three (a "crow's foot") marks the **many** end.
+FIG 0 12 0 4 | One customer has many orders. Each order has many order lines, and each product can be on many order lines. |  |
+bare
+box 1.4 1.9 2.6 1.2 Customer
+box 4.4 1.9 1.7 1.2 Order
+box 7.4 1.9 2.7 1.2 OrderLine
+box 10.7 1.9 2.3 1.2 Product
+line 2.7 1.9 3.55 1.9
+line 3.15 1.9 3.55 2.3
+line 3.15 1.9 3.55 1.5
+line 5.25 1.9 6.05 1.9
+line 5.65 1.9 6.05 2.3
+line 5.65 1.9 6.05 1.5
+line 8.75 1.9 9.55 1.9
+line 9.15 1.9 8.75 2.3
+line 9.15 1.9 8.75 1.5
+END
 ## Normalisation
 This removes repeated data and prevents inconsistencies when you add, change or delete.
 | Form | Rules
@@ -291,6 +392,20 @@ DELETE FROM Customer WHERE CustomerID = 12
 DROP TABLE Customer
 ```
 SLIP Without a WHERE, UPDATE and DELETE change **every** record. And DELETE removes records, while DROP removes the whole table.
+**A query inside a query** works out the inner one first:
+```
+SELECT Name FROM Customer
+WHERE CustomerID IN
+  (SELECT CustomerID FROM Orders WHERE Total > 100)
+```
+EX Find the names and prices of products that cost from £5 to £10, cheapest first.
+> ```
+> SELECT ProductName, Price
+> FROM Product
+> WHERE Price >= 5 AND Price <= 10
+> ORDER BY Price ASC
+> ```
+Without JOIN, you can list both tables and match the keys: FROM Customer, Orders WHERE Customer.CustomerID = Orders.CustomerID.
 ## Keeping data correct
 **Referential integrity** means a foreign key always matches a real record in the other table. You can't delete a customer who still has orders.
 KEY **ACID** describes a safe transaction. **Atomicity**: all of it happens or none of it. **Consistency**: it keeps to the database's rules. **Isolation**: transactions at the same time don't affect each other. **Durability**: once done, it stays done, even after a power cut.
@@ -298,6 +413,11 @@ KEY **ACID** describes a safe transaction. **Atomicity**: all of it happens or n
 ## Getting data in and out
 **Capturing** data can be by form, barcode, sensor, optical mark recognition (multiple choice) or optical character recognition (printed text). **Exchanging** it uses formats such as CSV, XML and JSON.
 TRY Which normal form is broken if a table stores both a postcode and the town it gives? :: Third, because the town depends on the postcode, which isn't the key.
+| Format | What it looks like
+| CSV | Sam,17,Leeds
+| JSON | {"name": "Sam", "age": 17}
+| XML | <name>Sam</name><age>17</age>
+**Selecting** data means a query that picks what you need. **Managing** it means adding, changing and deleting, usually through a **database management system** (DBMS), which also handles security, backups and many users at once.
 
 # c.net
 ## Kinds of network
@@ -307,6 +427,7 @@ A **LAN** covers one site, on equipment the organisation owns. A **WAN** covers 
 | Easier to back up, secure and manage | Cheap and simple to set up
 | If the server fails, everyone is affected. Costs more | Harder to manage, and files vanish when a computer is off
 **Standards** and **protocols** (agreed rules for communicating) let equipment from different makers work together.
+In a **star** network every device connects to a central switch, so one broken cable affects one device, but a broken switch affects all of them. In a **mesh**, devices connect to each other, so there are several routes if one fails.
 ## The TCP/IP stack
 | Layer | Job | Examples
 | Application | Works with the program you're using | HTTP, FTP, SMTP
@@ -331,6 +452,11 @@ The **Domain Name System** turns a name into an IP address:
 | Packets are put back in order at the end | Data arrives in order
 | Uses the network well, and can avoid broken routes | Capacity is wasted in silences
 | Packets can be delayed or lost | Steady delay, but if the route fails, so does the call
+| Part of a packet | Holds
+| Header | Source and destination IP addresses, sequence number, number of packets, how many hops are left
+| Payload | The data
+| Trailer | A checksum to detect errors
+If a packet doesn't arrive, or fails its check, the receiver asks for it again.
 ## Hardware
 A **switch** sends data to the right device on a LAN, using MAC addresses. A **router** joins networks and sends packets on by IP address. A **NIC** connects a device to a network. A **wireless access point** adds Wi-Fi. A **gateway** joins networks that use different protocols.
 ## Security
@@ -341,6 +467,13 @@ A **switch** sends data to the right device on a LAN, using MAC addresses. A **r
 | Denial of service | Floods a server with traffic
 | SQL injection | Puts SQL into an input box
 **Firewalls** check packets against rules and block those that aren't allowed. A **proxy** makes requests for you, which hides your address and can filter or cache pages. **Encryption** makes intercepted data unreadable.
+| Defence | Against
+| Strong passwords, limited attempts, two-factor login | Brute force
+| Anti-virus and updates | Malware
+| Training people to check links and senders | Phishing
+| Checking and cleaning input, or parameterised queries | SQL injection
+| User access levels | People inside doing too much
+**Packet filtering** looks only at a packet's addresses and port. **Stateful inspection** also looks at the contents, and at whether the packet belongs to a conversation that's already open.
 ## The web
 **HTML** gives a page its structure, **CSS** its style and **JavaScript** its behaviour.
 ```
@@ -363,3 +496,43 @@ EX Page A is linked to only by B, which has a PageRank of 1 and 2 outgoing links
 > $0.15 + 0.85 \times \frac{1}{2} = 0.575$
 ? 0.15+0.85/2 = 0.575
 TRY Which layer puts packets back in order? :: Transport. TCP uses the packets' sequence numbers.
+| Tag | What it makes
+| <html>, <head>, <body> | The whole page, information about it, and the part you see
+| <title> | The name on the browser tab
+| <h1>, <h2>, <h3> | Headings
+| <p>, <div> | A paragraph, and a section to group things
+| <a href="..."> | A link
+| <img src="..." alt="..." height="..." width="..."> | A picture
+| <ul>, <ol>, <li> | A bulleted list, a numbered list, and an item in either
+| <form>, <input type="text"> | A form, and a box to type in (or a button, with type="submit")
+| <link>, <script> | Attach a stylesheet, or some JavaScript
+```
+<html>
+  <head>
+    <title>My page</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Shopping</h1>
+    <ul>
+      <li>Bread</li>
+      <li class="done">Milk</li>
+    </ul>
+    <button onclick="greet()">Say hello</button>
+    <script>
+      function greet() {
+        var name = prompt("Your name?");
+        alert("Hello " + name);
+      }
+    </script>
+  </body>
+</html>
+```
+CSS properties to know: background-color, border-color, border-style, border-width, color, font-family, font-size, height and width.
+```
+h1 { font-family: Arial; font-size: 30px; }
+.done { color: grey; }
+#menu { background-color: blue; width: 200px; }
+```
+KEY A **class** starts with a full stop and can be used many times. An **id** starts with a # and is used once in each page. An **external** stylesheet keeps a whole site consistent, and changing one file changes every page.
+In JavaScript, change part of a page with document.getElementById("title").innerHTML = "Hi", write to the page with document.write("Hi"), and show a pop-up with alert("Hi").

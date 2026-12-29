@@ -47,6 +47,7 @@ EX Write $\frac{6}{3 - \sqrt{7}}$ in the form $a + b\sqrt{7}$.
 > $\frac{6(3 + \sqrt{7})}{(3 - \sqrt{7})(3 + \sqrt{7})} = \frac{6(3 + \sqrt{7})}{9 - 7} = 9 + 3\sqrt{7}$
 ? 6/(3-sqrt(7)) = 16.937
 ? 9+3*sqrt(7) = 16.937
+Surds with letters follow the same rules: $\sqrt{x}\sqrt{y} = \sqrt{xy}$, $\left(\sqrt{x}\right)^2 = x$ and $(\sqrt{x} + \sqrt{y})(\sqrt{x} - \sqrt{y}) = x - y$.
 ## Quadratics
 | Discriminant $b^2 - 4ac$ | Roots
 | Positive | Two different real roots
@@ -58,6 +59,21 @@ EX Find the values of $k$ for which $x^2 + kx + 9 = 0$ has no real roots.
 > $-6 < k < 6$
 SLIP Read the wording. "Real roots" means $b^2 - 4ac \geq 0$, but "two distinct real roots" means $> 0$.
 **Hidden quadratics** include $x^4 - 5x^2 + 4 = 0$ and $2^{2x} - 6(2^x) + 8 = 0$. Substitute for the repeated part.
+## Simultaneous equations
+Two **linear** equations: multiply one or both so that a letter matches, then add or subtract.
+One linear and one **quadratic**: make a letter the subject of the linear equation, and substitute it into the other.
+EX Solve $2x - 3y = 6$ and $x^2 - y^2 + 3x = 50$.
+> $x = \frac{3y + 6}{2}$
+> $\frac{(3y + 6)^2}{4} - y^2 + \frac{3(3y + 6)}{2} = 50$
+> Multiply by 4: $9y^2 + 36y + 36 - 4y^2 + 18y + 36 = 200$
+> $5y^2 + 54y - 128 = 0$, so $(5y + 64)(y - 2) = 0$
+> $y = 2$ gives $x = 6$, and $y = -12.8$ gives $x = -16.2$.
+? 36-4+18 = 50
+? 5*4+54*2-128 = 0
+? 5*12.8^2-54*12.8-128 = 0
+? (3*(-12.8)+6)/2 = -16.2
+SLIP Substitute back into the **linear** equation to find the other letter. The quadratic can give you extra answers that don't work.
+EXAM Give the answers in pairs, so it's clear which $x$ goes with which $y$.
 ## Inequalities
 For a quadratic, find the roots and **sketch**. Below the axis is one region between the roots. Above it is two separate regions.
 EX Solve $x^2 - x - 6 > 0$.
@@ -65,6 +81,22 @@ EX Solve $x^2 - x - 6 > 0$.
 > The curve is above the axis outside the roots: $x < -2$ or $x > 3$.
 In **set notation** this is $\{x : x < -2\} \cup \{x : x > 3\}$.
 SLIP Multiplying or dividing by a negative number reverses the sign. With an unknown on the bottom, such as $\frac{4}{x} < 2$, multiply by $x^2$, as you don't know if $x$ is negative.
+## Regions on a graph
+An inequality in $x$ and $y$ is a region. Draw the boundary first.
+| Sign | Boundary
+| $<$ or $>$ | Dotted line, as the points on it don't count
+| $\leq$ or $\geq$ | Solid line, as they do
+$y > x + 1$ is the region **above** the line. If you're not sure which side, test a point such as $(0, 0)$.
+FIG -3 4 -2 8 | The region where $y \geq x^2$ and $y \leq x + 2$ is between the curves. | x | y
+xt -2 -1 1 2 3
+yt 2 4 6
+curve -2.7 2.8 0 x^2
+curve -3 4 1 x+2
+dot -1 1
+dot 2 4
+text 0.5 1.5 region
+END
+On a graph, the solution of $f(x) < g(x)$ is the set of $x$ values where the curve $y = f(x)$ is **below** $y = g(x)$. Here $x^2 < x + 2$ gives $-1 < x < 2$.
 ## Polynomials and the factor theorem
 KEY If $f(a) = 0$ then $(x - a)$ is a factor of $f(x)$. If $f\left(\frac{b}{a}\right) = 0$ then $(ax - b)$ is a factor.
 EX Factorise $f(x) = 2x^3 - 3x^2 - 11x + 6$ completely.
@@ -73,6 +105,55 @@ EX Factorise $f(x) = 2x^3 - 3x^2 - 11x + 6$ completely.
 > $= (x - 3)(2x - 1)(x + 2)$
 ? 2*27-3*9-11*3+6 = 0
 ? 2*(-2)^3-3*4+22+6 = 0
+## Algebraic division and fractions
+To divide a cubic by $(x - a)$, write it as $(x - a)(\text{quadratic})$ and compare coefficients, or use long division. If there's a remainder, it's $f(a)$.
+EX Write $\frac{x^2 + 5x + 9}{x + 2}$ in the form $Ax + B + \frac{C}{x + 2}$.
+> $x^2 + 5x + 9 = (x + 2)(x + 3) + 3$
+> So it equals $x + 3 + \frac{3}{x + 2}$.
+? 2*3+3 = 9
+? (1+5+9)/3 = 5
+? 1+3+3/3 = 5
+To **simplify** a fraction, factorise the top and the bottom fully, then cancel whole factors.
+EX Simplify $\frac{2x^2 + 5x - 3}{4x^2 - 1}$.
+> $\frac{(2x - 1)(x + 3)}{(2x - 1)(2x + 1)} = \frac{x + 3}{2x + 1}$
+? (2*4+10-3)/(16-1) = 1
+? (2+3)/5 = 1
+To add or subtract fractions, put them over a common denominator first.
+EX Write $\frac{3}{x - 1} - \frac{2}{x + 4}$ as one fraction.
+> $\frac{3(x + 4) - 2(x - 1)}{(x - 1)(x + 4)} = \frac{x + 14}{(x - 1)(x + 4)}$
+? 3/1-2/6 = 2.6667
+? 16/6 = 2.6667
+SLIP You can only cancel **factors**. The $x$s in $\frac{x + 3}{2x + 1}$ don't cancel, because they are parts of a sum.
+## Sketching curves
+Find where the curve crosses the axes, its shape at each end, and any asymptotes.
+- A positive **cubic** goes from bottom left to top right. A positive **quartic** has both ends up.
+- A factor $(x - a)$ crosses the $x$-axis at $a$.
+- A **squared** factor $(x - a)^2$ touches the axis at $a$ and turns back.
+- A cubed factor $(x - a)^3$ flattens as it goes through.
+EX Sketch $y = x^2(3 - x)$.
+> It touches the axis at $x = 0$ and crosses it at $x = 3$.
+> The $x^3$ term is negative, so it goes from top left to bottom right.
+FIG -1.6 4 -5 6 | $y = x^2(3 - x)$ touches the axis at 0 and crosses at 3. | x | y
+xt -1 1 2 3
+yt -4 4
+curve -1.12 3.45 0 x^2*(3-x)
+dot 0 0
+dot 3 0
+END
+The **reciprocal** graphs never touch their asymptotes.
+| Curve | Shape | Asymptotes
+| $y = \frac{a}{x}$ | Top right and bottom left (if $a > 0$) | $x = 0$ and $y = 0$
+| $y = \frac{a}{x^2}$ | Both parts above the axis (if $a > 0$) | $x = 0$ and $y = 0$
+| $y = \frac{a}{x + b} + c$ | $\frac{a}{x}$ moved left $b$ and up $c$ | $x = -b$ and $y = c$
+FIG -5 5 -5 5 | $y = \frac{2}{x}$ in blue and $y = \frac{2}{x^2}$ in orange. | x | y
+xt -4 -2 2 4
+yt -4 -2 2 4
+curve -5 -0.4 0 2/x
+curve 0.4 5 0 2/x
+curve -5 -0.64 1 2/x^2
+curve 0.64 5 1 2/x^2
+END
+EXAM Label every crossing point and write the equation of every asymptote. The number of times two sketches cross is the number of solutions of $f(x) = g(x)$.
 ## Functions
 A **function** gives exactly one output for each input. The **domain** is the set of inputs and the **range** is the set of outputs.
 - $fg(x)$ means do $g$ **first**, then $f$.
@@ -83,6 +164,7 @@ EX $f(x) = \frac{2x + 1}{x - 3}$, $x \neq 3$. Find $f^{-1}(x)$.
 > $x = \frac{3y + 1}{y - 2}$
 > $f^{-1}(x) = \frac{3x + 1}{x - 2}$, $x \neq 2$
 EXAM If a question asks for the inverse function, give its domain too.
+A function maps each input to an output, written $f : x \mapsto 2x + 1$. It is **one-to-one** if every output comes from only one input, and **many-to-one** if some come from more, as in $x^2$.
 ## Modulus
 $|x|$ is the size of $x$, ignoring its sign. To draw $y = |f(x)|$, reflect anything below the $x$-axis upwards. To draw $y = f(|x|)$, keep the right side and reflect it in the $y$-axis.
 EX Solve $|2x - 5| = x + 1$.
@@ -109,6 +191,28 @@ END
 | $y = -f(x)$ | Reflection in the $x$-axis
 | $y = f(-x)$ | Reflection in the $y$-axis
 Changes **inside** the bracket affect $x$, and do the opposite of what you'd expect.
+## Combining transformations
+Do the changes inside the bracket and the changes outside separately, as they don't affect each other.
+EX The point $(4, 3)$ is on $y = f(x)$. Where does it go on $y = 2f(3x) - 1$?
+> Inside: $x$ is divided by 3, so $x = \frac{4}{3}$.
+> Outside: $y$ is doubled, then 1 is taken off, so $y = 5$.
+> It goes to $\left(\frac{4}{3}, 5\right)$.
+? 2*3-1 = 5
+Outside the bracket, follow the usual order: stretch, then move. Inside, $f(2x + 6)$ is best written as $f(2(x + 3))$: a stretch of scale factor $\frac{1}{2}$, then 3 to the left.
+SLIP $f(2x + 6)$ is not a stretch by $\frac{1}{2}$ then 6 to the left. Take out the factor first.
+## Proportion and modelling
+$y$ is **directly proportional** to $x$, written $y \propto x$, if $y = kx$. The graph is a straight line through the origin with gradient $k$. If $y \propto \frac{1}{x}$ then $y = \frac{k}{x}$.
+EX $P$ is inversely proportional to $V$, and $P = 120$ when $V = 0.5$. Find $P$ when $V = 0.8$.
+> $k = PV = 60$
+> $P = \frac{60}{0.8} = 75$
+? 120*0.5/0.8 = 75
+| Situation | Function to try
+| Changes by the same amount each time | Linear
+| Has one greatest or least value | Quadratic
+| Grows or decays in proportion to its size | Exponential
+| Repeats, such as tides or daylight | Sine or cosine
+| One goes up as the other goes down, with a fixed product | Reciprocal
+EXAM To criticise a model, say where it stops making sense in the real situation, such as a negative height or growth that never ends. To **refine** it, suggest one change that fixes that problem.
 ## Partial fractions
 | Denominator | Form
 | $(x + a)(x + b)$ | $\frac{A}{x + a} + \frac{B}{x + b}$
@@ -159,6 +263,17 @@ line 3 -2 6 2 dash
 dot 3 -2
 dot 6 2
 END
+## Circles through three points
+The perpendicular bisector of any chord goes through the centre. So the centre of the circle through three points (the **circumcircle** of the triangle) is where two perpendicular bisectors meet.
+EX Find the circle through $A(1, 1)$, $B(7, 1)$ and $C(1, 9)$.
+> $AB$ is horizontal with midpoint $(4, 1)$, so its bisector is $x = 4$.
+> $AC$ is vertical with midpoint $(1, 5)$, so its bisector is $y = 5$.
+> The centre is $(4, 5)$ and $r^2 = 3^2 + 4^2 = 25$.
+> $(x - 4)^2 + (y - 5)^2 = 25$
+? (7-4)^2+(1-5)^2 = 25
+? (1-4)^2+(9-5)^2 = 25
+**Shortcut**: if one angle of the triangle is 90°, the side opposite is a diameter. Here $AB$ and $AC$ are perpendicular, so the centre is the midpoint of $BC$.
+The other form is $x^2 + y^2 + 2fx + 2gy + c = 0$. Its centre is $(-f, -g)$ and its radius is $\sqrt{f^2 + g^2 - c}$.
 ## Lines meeting curves
 Substitute the line into the curve to get a quadratic. The discriminant tells you how many times they meet: positive for twice, zero for a tangent, negative for never.
 EXAM "Show that the line is a tangent" means showing the quadratic has a repeated root. Say so in words.
@@ -171,6 +286,24 @@ KEY The range of $x(t)$ gives the **domain** of the Cartesian function, and the 
 SLIP Check the values $t$ is allowed to take. They may give only part of the curve.
 TRY Does the point $(5, 1)$ lie inside the circle $(x - 2)^2 + (y - 3)^2 = 16$? :: $3^2 + (-2)^2 = 13 < 16$, so yes.
 ? 9+4 = 13
+## Modelling with parameters
+The parameter is often **time**, so the equations say where something is at each moment.
+EX A boat moves in a straight line at constant velocity. It is at $(1, 8)$ when $t = 0$ and $(6, 20)$ when $t = 5$. Find parametric equations for its position.
+> $x$ changes by 5 in 5 seconds, so by 1 each second. $y$ changes by 12, so by 2.4 each second.
+> $x = 1 + t$, $\quad y = 8 + 2.4t$
+? 8+2.4*5 = 20
+Useful curves to recognise:
+| Equations | Curve
+| $x = a + r\cos t$, $y = b + r\sin t$ | Circle, centre $(a, b)$, radius $r$
+| $x = ct$, $y = \frac{c}{t}$ | $xy = c^2$
+| $x = at$, $y = bt^2$ | A parabola
+To find where a parametric curve meets a line, substitute $x$ and $y$ into the line and solve for $t$.
+EX Where does $x = 2t$, $y = t^2 - 3$ meet $y = x$?
+> $t^2 - 3 = 2t$, so $(t - 3)(t + 1) = 0$
+> $t = 3$ gives $(6, 6)$ and $t = -1$ gives $(-2, -2)$.
+? 9-3 = 6
+? 1-3 = -2
+EXAM A context question may ask for the range of $t$. Think about when the motion starts and what stops it, such as hitting the ground.
 
 # m.seq
 ## Arithmetic sequences
@@ -193,6 +326,20 @@ EX A geometric series has first term 12 and sum to infinity 20. Find $r$ and the
 ? 1-12/20 = 0.4
 ? ln(0.005)/ln(0.4) = 5.78
 SLIP $\ln 0.4$ is negative, so dividing by it reverses the inequality.
+## Sequences in real situations
+| What happens | Type
+| The same **amount** is added each time | Arithmetic
+| The same **percentage** is added or lost each time | Geometric
+An increase of 4% means $r = 1.04$. A decrease of 15% means $r = 0.85$.
+EX Mia saves £200 in year 1 and increases it by 5% each year. How many years until the total is over £5000?
+> $a = 200$ and $r = 1.05$
+> $\frac{200(1.05^n - 1)}{0.05} > 5000$, so $1.05^n > 2.25$
+> $n > \frac{\ln 2.25}{\ln 1.05} = 16.6$, so 17 years
+? 5000*0.05/200+1 = 2.25
+? ln(2.25)/ln(1.05) = 16.6
+? 200*(1.05^17-1)/0.05 = 5168
+SLIP Decide what $n$ counts. If year 1 is the first term, year 10 is $ar^9$. Read whether the question wants one year's amount or the **total**.
+The sum of the first $n$ whole numbers is $\frac{1}{2}n(n + 1)$. Prove it as an arithmetic series with $a = 1$ and $d = 1$. Also, $\sum_{r=1}^{n} 1 = n$.
 ## Sigma notation and recurrence
 $\sum_{r=1}^{5}(2r + 1)$ means put $r = 1, 2, 3, 4, 5$ and add. From $r = 1$ to $n$ there are $n$ terms, but from $r = 3$ to $n$ there are $n - 2$.
 A **recurrence relation** gives each term from the one before. A sequence can be **increasing**, **decreasing**, or **periodic** (it repeats, and its **order** is how many terms before it does).
@@ -224,6 +371,22 @@ EX Expand $\sqrt{4 + x}$ up to $x^2$, and say when it is valid.
 ? 1/64 = 0.015625
 TRY A geometric series has $r = -0.5$ and $a = 6$. What is its sum to infinity? :: $\frac{6}{1.5} = 4$
 ? 6/1.5 = 4
+## Binomial with partial fractions
+Split the fraction up first, then expand each part and add.
+EX Expand $\frac{5x + 1}{(1 - x)(1 + 2x)}$ up to $x^2$.
+> $\frac{5x + 1}{(1 - x)(1 + 2x)} = \frac{2}{1 - x} - \frac{1}{1 + 2x}$
+> $2(1 - x)^{-1} = 2 + 2x + 2x^2 + \cdots$
+> $(1 + 2x)^{-1} = 1 - 2x + 4x^2 - \cdots$
+> Subtract: $1 + 4x - 2x^2 + \cdots$
+? (5*0.1+1)/(0.9*1.2) = 1.3889
+? 2/0.9-1/1.2 = 1.3889
+? (0.05+1)/(0.99*1.02) = 1.0398
+? 1+0.04-0.0002 = 1.0398
+KEY When two expansions are combined, **both** must be valid. Here $|x| < 1$ and $|x| < \frac{1}{2}$, so $|x| < \frac{1}{2}$.
+**Approximating**: choose a small $x$ that gives the number you want. With $\sqrt{4 + x} \approx 2 + \frac{x}{4} - \frac{x^2}{64}$, $x = 0.1$ gives $\sqrt{4.1} \approx 2.02484$.
+? 2+0.1/4-0.01/64 = 2.02484
+? sqrt(4.1) = 2.02485
+EXAM Asked if an approximation is good? The smaller $|x|$ is compared with the limit, the better it is. If $x$ is outside the valid range, the expansion can't be used at all.
 
 # m.trig
 ## Radians
@@ -240,6 +403,42 @@ EX A sector has radius 6 cm and angle 0.8 radians. Find the area of the segment.
 - **Cosine rule**: $a^2 = b^2 + c^2 - 2bc\cos A$. Use it with three sides, or two sides and the angle between.
 - **Area** $= \frac{1}{2}ab\sin C$
 SLIP The sine rule can hide a second answer. If $\sin B = 0.8$, $B$ could be $53.1°$ or $126.9°$. Check which fit the triangle. This is the **ambiguous case**.
+## The unit circle
+Go round a circle of radius 1 centred on the origin, anticlockwise from the positive $x$-axis. At angle $\theta$ you are at the point $(\cos\theta, \sin\theta)$. This is what sine and cosine mean for **any** angle.
+KEY $\cos\theta$ is the $x$-coordinate, $\sin\theta$ is the $y$-coordinate, and $\tan\theta$ is the gradient of the line from the origin.
+FIG -1.9 1.9 -1.3 1.3 | The point at angle $\theta$ is $(\cos\theta, \sin\theta)$. | x | y
+circle 0 0 1
+line 0 0 0.766 0.643
+line 0.766 0 0.766 0.643 dash
+dot 0.766 0.643
+text 0.33 0.1 θ
+text 0.95 0.27 sin θ
+text 0.42 -0.2 cos θ
+END
+| Angle | Positive
+| 0 to $\frac{\pi}{2}$ | All three
+| $\frac{\pi}{2}$ to $\pi$ | Only $\sin$
+| $\pi$ to $\frac{3\pi}{2}$ | Only $\tan$
+| $\frac{3\pi}{2}$ to $2\pi$ | Only $\cos$
+## Graphs of sin, cos and tan
+FIG 0 6.2832 -1.3 1.4 | $y = \sin x$ in blue and $y = \cos x$ in orange. | x | y
+xt 1.57 3.14 4.71 6.28
+yt -1 1
+curve 0 6.2832 0 sin(x)
+curve 0 6.2832 1 cos(x)
+END
+FIG -1.5708 4.7124 -5 5 | $y = \tan x$ has asymptotes at $\frac{\pi}{2}$, $\frac{3\pi}{2}$ and so on. | x | y
+xt 1.57 3.14 4.71
+yt -4 4
+curve -1.37 1.37 0 sin(x)/cos(x)
+curve 1.77 4.51 0 sin(x)/cos(x)
+line 1.5708 -5 1.5708 5 dash
+END
+| Function | Repeats every | Range | Symmetry
+| $\sin x$ | $2\pi$ | $-1$ to $1$ | $\sin(-x) = -\sin x$ and $\sin(\pi - x) = \sin x$
+| $\cos x$ | $2\pi$ | $-1$ to $1$ | $\cos(-x) = \cos x$ and $\cos(2\pi - x) = \cos x$
+| $\tan x$ | $\pi$ | All numbers | $\tan(-x) = -\tan x$
+$y = \sin 2x$ repeats twice as often, every $\pi$. $y = \cos(x + 30°)$ is the cosine graph moved 30° to the **left**. $y = 3 + \sin x$ is moved up 3.
 ## Exact values
 | | $0$ | $\frac{\pi}{6}$ | $\frac{\pi}{4}$ | $\frac{\pi}{3}$ | $\frac{\pi}{2}$
 | $\sin$ | 0 | $\frac{1}{2}$ | $\frac{\sqrt{2}}{2}$ | $\frac{\sqrt{3}}{2}$ | 1
@@ -281,6 +480,50 @@ EX Solve $3\cos 2x + 5\sin x = 4$ for $0 \leq x \leq 2\pi$.
 ? sin(0.340) = 0.333
 ? pi-0.340 = 2.80
 EXAM To prove an identity, start with the more complicated side and work towards the other. Don't move things across the equals sign.
+## Sec, cosec, cot and the inverses
+FIG 0 6.2832 -5 5 | $y = \cosec x$ touches 1 and $-1$ where $\sin x$ does. It never goes between them. | x | y
+xt 1.57 3.14 4.71 6.28
+yt -4 -1 1 4
+curve 0.2 2.94 0 1/sin(x)
+curve 3.35 6.08 0 1/sin(x)
+curve 0 6.2832 1 sin(x)
+line 3.1416 -5 3.1416 5 dash
+END
+| Function | Asymptotes where | Range
+| $\sec x$ | $\cos x = 0$ | $y \leq -1$ or $y \geq 1$
+| $\cosec x$ | $\sin x = 0$ | $y \leq -1$ or $y \geq 1$
+| $\cot x$ | $\sin x = 0$ | All numbers
+The **inverse** functions give back an angle. Sine, cosine and tangent are many-to-one, so their domains are cut down first.
+| Inverse | Domain | Range
+| $\arcsin x$ | $-1 \leq x \leq 1$ | $-\frac{\pi}{2} \leq y \leq \frac{\pi}{2}$
+| $\arccos x$ | $-1 \leq x \leq 1$ | $0 \leq y \leq \pi$
+| $\arctan x$ | All numbers | $-\frac{\pi}{2} < y < \frac{\pi}{2}$
+Each graph is the original reflected in $y = x$. $y = \arctan x$ has horizontal asymptotes at $y = \pm\frac{\pi}{2}$.
+SLIP $\sin^{-1}x$ means $\arcsin x$. It isn't $\frac{1}{\sin x}$, which is $\cosec x$.
+## Addition formulae
+KEY $\sin(A \pm B) = \sin A\cos B \pm \cos A\sin B$ and $\cos(A \pm B) = \cos A\cos B \mp \sin A\sin B$ and $\tan(A \pm B) = \frac{\tan A \pm \tan B}{1 \mp \tan A\tan B}$
+Put $B = A$ to get the double angle formulae, including $\tan 2A = \frac{2\tan A}{1 - \tan^2 A}$. Put $A = \frac{x}{2}$ in those for half angles: $\cos x = 1 - 2\sin^2\frac{x}{2}$.
+EX Find the exact value of $\sin 75°$.
+> $\sin(45° + 30°) = \sin 45°\cos 30° + \cos 45°\sin 30°$
+> $= \frac{\sqrt{2}}{2} \times \frac{\sqrt{3}}{2} + \frac{\sqrt{2}}{2} \times \frac{1}{2} = \frac{\sqrt{6} + \sqrt{2}}{4}$
+? (sqrt(6)+sqrt(2))/4 = 0.9659
+? sin(75*pi/180) = 0.9659
+**A geometric proof.** Draw a right-angled triangle with angle $A$ and hypotenuse $\cos B$. On its hypotenuse, build a second right-angled triangle with angle $B$ and hypotenuse 1, so its other side is $\sin B$. The height of the top corner above the base is $\sin(A + B)$. It's made of two parts: the height of the first triangle, $\cos B\sin A$, and the upright part of the side $\sin B$, which is tilted by $A$ from the vertical, $\sin B\cos A$.
+FIG 0 10 0 7.5 | The height of the top corner is $\sin(A + B)$, made of two pieces. |  |
+bare
+line 1 0.7 7.3 0.7
+line 7.3 0.7 7.3 3.65
+line 1 0.7 7.3 3.65
+line 7.3 3.65 5.2 7.1
+line 1 0.7 5.2 7.1
+line 5.2 7.1 5.2 0.7 dash
+line 5.2 3.65 7.3 3.65 dash
+text 2.4 0.95 A
+text 2.35 1.75 B
+text 2.6 4.4 1
+text 6.9 5.5 sin B
+text 4.4 1.7 cos B
+END
 ## The form R sin(x + α)
 $a\sin x + b\cos x$ can be written as a single wave.
 EX Write $3\sin x + 4\cos x$ as $R\sin(x + \alpha)$, and find its greatest value and where it first happens for $x > 0$.
@@ -290,6 +533,18 @@ EX Write $3\sin x + 4\cos x$ as $R\sin(x + \alpha)$, and find its greatest value
 ? sqrt(9+16) = 5
 ? pi/2-0.92729522 = 0.644
 ? sin(0.9273)/cos(0.9273) = 1.333
+## Trig in context
+Models of tides, daylight and big wheels look like $h = a + b\sin(kt + c)$.
+- The middle value is $a$. The greatest and least are $a + |b|$ and $a - |b|$.
+- It repeats every $\frac{2\pi}{k}$ in radians, or $\frac{360}{k}$ in degrees.
+EX The depth of water is $D = 6 + 2.5\sin(30t)°$ metres, $t$ hours after midnight. When is it first 7 m deep?
+> $\sin(30t)° = 0.4$, so $30t = 23.58$
+> $t = 0.786$ hours, which is about 00:47.
+? 6+2.5*sin(23.578*pi/180) = 7.00
+? 23.578/30 = 0.786
+? 0.786*60 = 47
+SLIP Check your calculator's mode against the question. If there's no degree sign, use radians.
+EXAM Answer in the form asked for. A time needs hours and minutes, not $t = 0.786$.
 ## Small angles
 KEY For small $\theta$ in **radians**: $\sin\theta \approx \theta$, $\cos\theta \approx 1 - \frac{\theta^2}{2}$, $\tan\theta \approx \theta$
 EX Find an approximation for $\frac{1 - \cos 2\theta}{\theta\sin\theta}$ when $\theta$ is small.
@@ -302,6 +557,7 @@ TRY What is the range of $\sec x$? :: $\sec x \leq -1$ or $\sec x \geq 1$
 $y = a^x$ always passes through $(0, 1)$ and never touches the $x$-axis. It grows if $a > 1$ and decays if $0 < a < 1$.
 KEY $e^x$ is special because its gradient equals its value. If $y = e^{kx}$ then $\frac{dy}{dx} = ke^{kx}$.
 That's why $e$ appears wherever something grows in proportion to its size.
+Use an exponential model when the **rate of change is proportional to the amount**. $y = e^{ax + b} + c$ has the asymptote $y = c$, and crosses the $y$-axis at $e^b + c$.
 ## Logarithms
 KEY $\log_a b = c$ means $a^c = b$. The natural log, $\ln x$, is $\log_e x$, the inverse of $e^x$.
 | Law | 
@@ -341,6 +597,7 @@ EX A car's value is $V = 18000e^{-kt}$ after $t$ years. It is worth £13 000 aft
 ? -ln(13/18)/2 = 0.1627
 ? 18000*(13/18)^2.5 = 7979
 EXAM "Give a limitation of the model" wants something in context, such as "the model says the value gets close to £0, but the car would always have some scrap value".
+"Initial" means when $t = 0$. For the long term, let $t$ become very large: $e^{-kt}$ goes to 0, so $N = 50 + 200e^{-kt}$ settles at 50. The rate of change comes from differentiating: $\frac{dN}{dt} = kAe^{kt}$.
 ## Straight line graphs from logs
 Curves are hard to fit, but logs turn them into straight lines.
 | Model | Take logs | Plot | Gradient | Intercept
@@ -363,6 +620,11 @@ EX Differentiate $x^3$ from first principles.
 > $\frac{(x + h)^3 - x^3}{h} = \frac{3x^2h + 3xh^2 + h^3}{h} = 3x^2 + 3xh + h^2$
 > As $h \to 0$, this tends to $3x^2$, so $f'(x) = 3x^2$.
 EXAM Keep "$\lim_{h \to 0}$" or "as $h \to 0$" in your working to the end. For $\sin x$ and $\cos x$, you also need the small angle results.
+EX Differentiate $\sin x$ from first principles.
+> $\frac{\sin(x + h) - \sin x}{h} = \frac{\sin x\cos h + \cos x\sin h - \sin x}{h}$
+> $= \cos x \times \frac{\sin h}{h} + \sin x \times \frac{\cos h - 1}{h}$
+> As $h \to 0$, $\frac{\sin h}{h} \to 1$ and $\frac{\cos h - 1}{h} \to 0$.
+> So the derivative is $\cos x$.
 ## Standard results
 | $y$ | $\frac{dy}{dx}$
 | $x^n$ | $nx^{n-1}$
@@ -372,6 +634,11 @@ EXAM Keep "$\lim_{h \to 0}$" or "as $h \to 0$" in your working to the end. For $
 | $\sin kx$ | $k\cos kx$
 | $\cos kx$ | $-k\sin kx$
 | $\tan kx$ | $k\sec^2 kx$
+| $y$ | $\frac{dy}{dx}$
+| $\sec kx$ | $k\sec kx\tan kx$
+| $\cosec kx$ | $-k\cosec kx\cot kx$
+| $\cot kx$ | $-k\cosec^2 kx$
+You can prove these with the chain and quotient rules, starting from $\frac{1}{\cos x}$, $\frac{1}{\sin x}$ and $\frac{\cos x}{\sin x}$.
 ## Chain, product and quotient rules
 KEY Chain: $\frac{dy}{dx} = \frac{dy}{du} \times \frac{du}{dx}$. Product: $\frac{d}{dx}(uv) = u\frac{dv}{dx} + v\frac{du}{dx}$. Quotient: $\frac{d}{dx}\left(\frac{u}{v}\right) = \frac{v\frac{du}{dx} - u\frac{dv}{dx}}{v^2}$
 EX Differentiate $y = x^2e^{3x}$.
@@ -380,6 +647,15 @@ EX Differentiate $y = x^2e^{3x}$.
 EX Differentiate $y = (2x^2 + 1)^5$.
 > $\frac{dy}{dx} = 5(2x^2 + 1)^4 \times 4x = 20x(2x^2 + 1)^4$
 SLIP With a composite function, don't forget to multiply by the derivative of the **inside**.
+## Differentiating when x is the subject
+KEY $\frac{dy}{dx} = 1 \div \frac{dx}{dy}$
+EX $x = 3\tan 2y$. Find $\frac{dy}{dx}$ in terms of $x$.
+> $\frac{dx}{dy} = 6\sec^2 2y$, so $\frac{dy}{dx} = \frac{1}{6\sec^2 2y}$
+> $\sec^2 2y = 1 + \tan^2 2y = 1 + \frac{x^2}{9}$
+> $\frac{dy}{dx} = \frac{1}{6 + \frac{2x^2}{3}} = \frac{3}{18 + 2x^2}$
+? 1/(6*(1+9/9)) = 0.0833
+? 3/(18+2*9) = 0.0833
+This is how you differentiate inverse functions such as $y = \arcsin x$: write $x = \sin y$, so $\frac{dy}{dx} = \frac{1}{\cos y} = \frac{1}{\sqrt{1 - x^2}}$.
 ## Tangents, normals and stationary points
 The **tangent** has the curve's gradient. The **normal** is perpendicular to it. At a **stationary point**, $\frac{dy}{dx} = 0$.
 | $\frac{d^2y}{dx^2}$ there | Type
@@ -403,6 +679,23 @@ END
 KEY **Convex** means $\frac{d^2y}{dx^2} > 0$ (it bends like a cup). **Concave** means $\frac{d^2y}{dx^2} < 0$. At a **point of inflection** it changes from one to the other.
 SLIP $\frac{d^2y}{dx^2} = 0$ isn't enough for a point of inflection. It must also **change sign**.
 A function is **increasing** where $f'(x) \geq 0$ and **decreasing** where $f'(x) \leq 0$.
+## Sketching the gradient function
+You can sketch $y = f'(x)$ by reading the slope of $y = f(x)$.
+| On $y = f(x)$ | On $y = f'(x)$
+| Stationary point | Crosses or touches the $x$-axis
+| Going up | Above the axis
+| Going down | Below the axis
+| Point of inflection | A maximum or minimum
+| Horizontal asymptote | Gets closer to the $x$-axis
+FIG -0.4 4.6 -4 8 | $f(x)$ in blue and its gradient $f'(x)$ in orange. The gradient is 0 at both turning points. | x | y
+xt 1 2 3 4
+yt -3 3 6
+curve -0.3 4.4 0 x^3-6x^2+9x+1
+curve 0.2 3.9 1 3x^2-12x+9
+dot 1 0
+dot 3 0
+END
+SLIP When $f''(x) = 0$ at a stationary point, it could still be a minimum, a maximum or a point of inflection. $x^4$ has a minimum at 0 and $x^3$ has a point of inflection there, and both have $f''(0) = 0$.
 ## Implicit differentiation
 When $y$ isn't the subject, differentiate every term. Terms in $y$ get multiplied by $\frac{dy}{dx}$, and products such as $xy$ need the product rule.
 EX Find $\frac{dy}{dx}$ for $x^2 + xy + y^2 = 7$, and the gradient at $(1, 2)$.
@@ -416,12 +709,31 @@ KEY $\frac{dy}{dx} = \frac{dy}{dt} \div \frac{dx}{dt}$
 EX $x = t^2$, $y = t^3 - 3t$. Find where the tangent is horizontal.
 > $\frac{dy}{dx} = \frac{3t^2 - 3}{2t} = 0$, so $t = \pm 1$
 > The points are $(1, -2)$ and $(1, 2)$.
+EX Find the normal to that curve at the point where $t = 2$.
+> The point is $(4, 2)$, and $\frac{dy}{dx} = \frac{3 \times 4 - 3}{4} = \frac{9}{4}$.
+> The normal has gradient $-\frac{4}{9}$: $y - 2 = -\frac{4}{9}(x - 4)$, or $4x + 9y = 34$
+? 8-6 = 2
+? 4*4+9*2 = 34
 ## Connected rates of change
 Use the chain rule to link rates. Write down the rate you know, the rate you want, and the formula that connects them.
 EX A sphere's volume increases at $20\text{ cm}^3\text{ s}^{-1}$. How fast is the radius growing when it is 5 cm?
 > $V = \frac{4}{3}\pi r^3$, so $\frac{dV}{dr} = 4\pi r^2$
 > $\frac{dr}{dt} = \frac{dV}{dt} \div \frac{dV}{dr} = \frac{20}{4\pi \times 25} = 0.0637\text{ cm s}^{-1}$
 ? 20/(100*pi) = 0.0637
+## Setting up a differential equation
+Turn the words into symbols, one piece at a time.
+| Words | Symbols
+| The rate of change of $r$ | $\frac{dr}{dt}$
+| Decreases | Put a minus sign, with $k > 0$
+| Is proportional to $r^2$ | $kr^2$
+| Is inversely proportional to $r^2$ | $\frac{k}{r^2}$
+EX A mint's radius decreases at a rate inversely proportional to the square of the radius. It loses $0.2\text{ mm}$ a minute when $r = 5$. Write a differential equation.
+> $\frac{dr}{dt} = -\frac{k}{r^2}$
+> $-0.2 = -\frac{k}{25}$, so $k = 5$
+> $\frac{dr}{dt} = -\frac{5}{r^2}$
+? 0.2*25 = 5
+Something flowing in and out: rate of change = rate in − rate out.
+If you know a rate for the volume but want the depth, use $\frac{dh}{dt} = \frac{dV}{dt} \div \frac{dV}{dh}$.
 ## Optimisation
 - Write the thing you want as large or small as possible in terms of **one** variable, using the fixed amount to get rid of the other.
 - Differentiate and set equal to 0.
@@ -444,6 +756,19 @@ KEY $\int x^n\,dx = \frac{x^{n+1}}{n + 1} + c$ for $n \neq -1$, and $\int \frac{
 | $\sin kx$ | $-\frac{1}{k}\cos kx + c$
 | $(ax + b)^n$ | $\frac{(ax + b)^{n+1}}{a(n + 1)} + c$
 SLIP Write each term as a power of $x$ first. $\frac{3}{\sqrt{x}}$ is $3x^{-1/2}$, and $\frac{x^2 + 1}{x}$ is $x + \frac{1}{x}$.
+| $f(x)$ | $\int f(x)\,dx$
+| $\sec^2 kx$ | $\frac{1}{k}\tan kx + c$
+| $\sec kx\tan kx$ | $\frac{1}{k}\sec kx + c$
+| $\cosec^2 kx$ | $-\frac{1}{k}\cot kx + c$
+| $\tan kx$ | $\frac{1}{k}\ln|\sec kx| + c$
+The **fundamental theorem of calculus** says that differentiating and integrating undo each other, so $\int_a^b f'(x)\,dx = f(b) - f(a)$.
+## Finding a curve from its gradient
+Integrate, then use a point on the curve to find $c$.
+EX $f'(x) = 6x^2 - \frac{4}{x^2}$ and the curve goes through $(1, 9)$. Find $f(x)$.
+> $f(x) = 2x^3 + \frac{4}{x} + c$
+> $9 = 2 + 4 + c$, so $c = 3$
+> $f(x) = 2x^3 + \frac{4}{x} + 3$
+? 2+4+3 = 9
 ## Areas
 The area between a curve and the $x$-axis is $\int_a^b y\,dx$. Below the axis the integral is **negative**, so split the area where the curve crosses.
 KEY Area between two curves $= \int_a^b (\text{top} - \text{bottom})\,dx$
@@ -499,10 +824,30 @@ EX Solve $\frac{dy}{dx} = 2xy$, given that $y = 3$ when $x = 0$.
 > $y = 3e^{x^2}$
 SLIP Add $c$ **as soon as** you integrate. Adding it after taking exponentials gives the wrong answer.
 "The rate of decrease of $T$ is proportional to $T - 20$" becomes $\frac{dT}{dt} = -k(T - 20)$.
+## Solution curves and what they mean
+Before you use a condition, the $c$ gives a **family** of curves, all of which solve the equation. For $\frac{dy}{dx} = 2x$ they are $y = x^2 + c$. A starting value picks out one, the **particular solution**.
+FIG -2.5 2.5 -3 6 | Three members of the family $y = x^2 + c$. | x | y
+xt -2 -1 1 2
+yt -2 2 4
+curve -2.4 2.4 0 x^2
+curve -2.4 2.4 1 x^2-2
+curve -2.2 2.2 0 x^2+1.2
+END
+Sometimes you need to factorise before separating: $\frac{dy}{dx} = xy + 2x = x(y + 2)$ gives $\int \frac{1}{y + 2}\,dy = \int x\,dx$.
+EX Tea cools so that $\frac{dT}{dt} = -0.1(T - 20)$, starting at 80°C. Find $T$ after 10 minutes, and say what happens in the long run.
+> $\ln(T - 20) = -0.1t + c$, and $c = \ln 60$
+> $T = 20 + 60e^{-0.1t}$
+> After 10 minutes, $T = 20 + 60e^{-1} = 42.1$°C.
+> As $t \to \infty$, $T \to 20$, so 20°C is the temperature of the room.
+? 20+60/e = 42.1
+EXAM Asked about a limitation? Check large $t$. A population that grows for ever, or a depth that goes negative, shows where the model stops working.
 ## Parametric areas and limits of sums
 For a parametric curve, area $= \int y\frac{dx}{dt}\,dt$, using $t$ limits.
 An integral is the limit of a sum of thin rectangles: $\lim_{\delta x \to 0}\sum_{x=a}^{b} f(x)\,\delta x = \int_a^b f(x)\,dx$
 TRY What is $\int \cos(3x + 1)\,dx$? :: $\frac{1}{3}\sin(3x + 1) + c$
+EX Find the area under $x = t^2$, $y = 2t$ from $t = 0$ to $t = 3$.
+> $\int_0^3 2t \times 2t\,dt = \left[\frac{4t^3}{3}\right]_0^3 = 36$
+? 4*27/3 = 36
 
 # m.num
 ## Change of sign
@@ -559,6 +904,10 @@ EX Find a vector of magnitude 21 in the direction of $2\mathbf{i} - 3\mathbf{j} 
 > Multiply by $\frac{21}{7} = 3$: $6\mathbf{i} - 9\mathbf{j} + 18\mathbf{k}$
 ? sqrt(4+9+36) = 7
 In 2D, the direction is usually given as the angle from the positive $x$-axis, from $\tan\theta = \frac{b}{a}$. Sketch it to get the right quadrant.
+Add vectors by putting them nose to tail (the **triangle** law), or as two sides of a **parallelogram**, where the diagonal is the sum. Multiplying by a number changes the length, and a negative number turns it round.
+EX A force has magnitude 10 N at 30° above the positive $x$-axis. Write it in terms of $\mathbf{i}$ and $\mathbf{j}$.
+> $10\cos 30°\,\mathbf{i} + 10\sin 30°\,\mathbf{j} = 8.66\mathbf{i} + 5\mathbf{j}$ N
+? 10*cos(pi/6) = 8.66
 ## Position vectors
 KEY $\overrightarrow{AB} = \mathbf{b} - \mathbf{a}$, "end minus start"
 The distance between two points is the magnitude of $\overrightarrow{AB}$. The midpoint of $AB$ is $\frac{1}{2}(\mathbf{a} + \mathbf{b})$.

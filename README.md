@@ -40,7 +40,7 @@ Type your working one step to a line, in **Practice**, **Check my algebra** or u
 
 This has everything the phone version has, and keeps your progress, daily backups and papers as files in its own folder. It works offline. It only goes online for papers it does not have yet, and to sync if you turn that on.
 
-1. Download `Revision.zip` from [v0.14.0a](https://github.com/EdwardWyJo/revision/releases/tag/v0.14.0a).
+1. Download `Revision.zip` from [v0.15.0a](https://github.com/EdwardWyJo/revision/releases/tag/v0.15.0a).
 2. Right-click it, choose **Extract All**, and put the `Revision` folder somewhere you will keep it, such as Documents.
 3. Open `Revision.exe`.
 
@@ -56,8 +56,8 @@ It needs 64-bit Windows 11, or Windows 10 with Microsoft Edge WebView2. It is no
 
 | Page | What it does |
 | --- | --- |
-| Practice | 217 question types with new numbers each time, marked at once, with worked solutions |
-| Flashcards | 1,049 facts, definitions and formulae, brought back just before you would forget them. You can add your own |
+| Practice | 237 question types with new numbers each time, marked at once, with worked solutions |
+| Flashcards | 1,101 facts, definitions and formulae, brought back just before you would forget them. You can add your own |
 | Written questions | Proofs and explanations that you mark against a mark scheme |
 | Timed test | A test on one paper's topics, at that paper's pace |
 | Formula booklet | Built in and open beside your work, with search. Switch between the typed version and the official booklet |

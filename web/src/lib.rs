@@ -374,7 +374,10 @@ impl App {
                 if let Some(t) = r["tap"].as_str() {
                     self.calc.tap(t);
                 }
-                self.calculator()
+                let off = std::mem::take(&mut self.calc.off);
+                let mut c = self.calculator();
+                c["off"] = json!(off);
+                c
             }
             "keys" => json!(KEYS.iter().map(|r| r.iter().map(|k| json!([k.id, k.label, k.shift_label, k.alpha])).collect::<Vec<_>>()).collect::<Vec<_>>()),
             "useAnswer" => {

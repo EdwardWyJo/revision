@@ -18,6 +18,17 @@ EX Write 183 in hexadecimal.
 ? 11*16+7 = 183
 ? 128+32+16+4+2+1 = 183
 Hex is easier for people to read and copy than binary, but computers still store binary.
+**Adding in binary**: $0 + 1 = 1$, $1 + 1 = 10$ (write 0, carry 1), $1 + 1 + 1 = 11$ (write 1, carry 1).
+EX Add 00110101 and 00011110.
+> | 0 | 0 | 1 | 1 | 0 | 1 | 0 | 1
+> | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 0
+> | 0 | 1 | 0 | 1 | 0 | 0 | 1 | 1
+> The third row is the answer. Check: $53 + 30 = 83$
+? 32+16+4+1 = 53
+? 16+8+4+2 = 30
+? 64+16+2+1 = 83
+To go from hex to denary, multiply by powers of 16. $2AF = 2 \times 256 + 10 \times 16 + 15 = 687$
+? 2*256+160+15 = 687
 ## Negative numbers
 - **Sign and magnitude**: the first bit is the sign, and the rest is the size. It has two zeros, and arithmetic is awkward.
 - **Two's complement**: the first bit is **negative**. In 8 bits it's worth $-128$, so the range is $-128$ to $127$.
@@ -29,6 +40,11 @@ EX Write $-37$ in 8-bit two's complement.
 ? -128+64+16+8+2+1 = -37
 To subtract, add the negative. Ignore any carry out of the left-hand end.
 SLIP **Overflow** is when a result is too big for the bits you have. If two positives add up to a negative, it has overflowed.
+EX Work out $53 - 30$ in 8-bit two's complement.
+> $-30$ is $11100010$
+> $00110101 + 11100010 = 1\,00010111$. Ignore the ninth bit, leaving $00010111 = 23$
+? -128+64+32+2 = -30
+? 16+4+2+1 = 23
 ## Floating point
 A number is stored as a **mantissa** and an **exponent**, both in two's complement. The binary point goes after the first bit of the mantissa.
 KEY Value $=$ mantissa $\times 2^{\text{exponent}}$. More bits in the mantissa give more **precision**. More bits in the exponent give more **range**.
@@ -43,6 +59,21 @@ EX Normalise mantissa 00011010, exponent 0101.
 ? 0.203125*2^5 = 6.5
 **To add** floating point numbers: make the exponents the same, add the mantissas, and normalise.
 SLIP Moving the mantissa's digits **left** makes the exponent **smaller**.
+EX Write 5.75 with an 8-bit mantissa and a 4-bit exponent.
+> $5.75 = 101.11$ in binary
+> Move the point 3 places left to get $0.10111$, so the exponent is 3.
+> Mantissa 01011100, exponent 0011
+? 0.71875*2^3 = 5.75
+EX Mantissa 10110000, exponent 0010. Find the number.
+> The mantissa is $-1 + \frac{1}{4} + \frac{1}{8} = -0.625$
+> $-0.625 \times 2^2 = -2.5$
+? (-1+0.25+0.125)*4 = -2.5
+EX Add 01010000 exponent 0010 and 01100000 exponent 0000.
+> Make the second exponent 2 as well, by moving its mantissa 2 places right: 00011000
+> $01010000 + 00011000 = 01101000$, exponent 0010
+> It starts 01, so it's normalised. Check: $2.5 + 0.75 = 3.25$
+? 0.8125*4 = 3.25
+Some denary numbers, such as 0.1, never end in binary, so they are stored with a small **rounding error**.
 ## Shifts and masks
 A logical shift **left** by 1 multiplies by 2. A shift **right** by 1 divides by 2, and loses any remainder.
 | Mask with | Effect | Used to
@@ -51,11 +82,14 @@ A logical shift **left** by 1 multiplies by 2. A shift **right** by 1 divides by
 | XOR | Flips bits where the mask is 1 | Toggle bits, simple encryption
 EX Apply 11001010 AND 00001111.
 > 00001010. The left half is cleared and the right half kept.
+An **arithmetic** shift right copies the sign bit into the gap, so it also works for negative numbers.
 ## Characters
 A **character set** gives each character a number. **ASCII** uses 7 bits, for 128 characters. **Unicode** uses more bits, so it covers most of the world's languages and emoji, but text can take more space. The first 128 Unicode codes are the same as ASCII.
 ? 2^7 = 128
 TRY What is the largest positive number in 6-bit two's complement? :: 011111, which is 31
 ? 16+8+4+2+1 = 31
+Codes run in order, so "A" is 65, "B" is 66 and "a" is 97. That's why programs can put text in alphabetical order, and change case by adding or subtracting 32.
+? 97-65 = 32
 
 # c.struct
 ## Arrays, records, lists and tuples
@@ -94,6 +128,28 @@ A **circular queue** reuses the space left at the front. When a pointer reaches 
 back = (back + 1) MOD maxSize
 ```
 A **priority queue** serves the most important item first.
+```
+procedure enqueue(item)
+  if size == maxSize then
+    print("Queue is full")
+  else
+    queue[back] = item
+    back = (back + 1) MOD maxSize
+    size = size + 1
+  endif
+endprocedure
+
+function dequeue()
+  if size == 0 then
+    return "Queue is empty"
+  else
+    item = queue[front]
+    front = (front + 1) MOD maxSize
+    size = size - 1
+    return item
+  endif
+endfunction
+```
 ## Linked lists
 Each **node** holds data and a **pointer** to the next node, so the items don't have to be next to each other in memory.
 | Index | Data | Next
@@ -107,6 +163,14 @@ Start is 1, so the order is Ant, Cat, Dog.
 | Easy to insert and delete | Items have to be moved along
 | Must follow pointers to reach an item | Straight to any item by its index
 | Extra space for pointers | No extra space
+To go through a list, follow the pointers until you reach null:
+```
+current = start
+while current != null
+  print(data[current])
+  current = next[current]
+endwhile
+```
 ## Trees
 A **binary search tree** has smaller values to the left and larger to the right.
 FIG 0 10 0 6 | A binary search tree made by adding H, D, L, B, F, N in order. |  |
@@ -119,12 +183,31 @@ END
 | In-order | Left, root, right | B D F H L N
 | Post-order | Left, right, root | B F D N L H
 In-order gives a search tree in **sorted** order.
+```
+procedure inOrder(node)
+  if node != null then
+    inOrder(node.left)
+    print(node.data)
+    inOrder(node.right)
+  endif
+endprocedure
+```
+Move the print to the top for pre-order, or to the bottom for post-order.
+**To add** a value to a search tree: start at the root, go left if it's smaller and right if it's larger, until there's an empty place. **To search**, do the same until you find it or run out of tree.
+**To delete** a node with no children, remove it. With one child, join that child to the parent. With two, replace it with the next value in order (the smallest in its right-hand side).
+SLIP Adding values that are already sorted makes a tree with one long branch, so searching it is no faster than a list.
 ## Graphs
 Nodes joined by edges, which can be **directed** or **weighted**.
 | Adjacency matrix | Adjacency list
 | A grid of every pair of nodes | For each node, a list of its neighbours
 | Quick to check one edge | Must search the list
 | Wastes space with few edges | Saves space with few edges
+| | A | B | C | D
+| A | 0 | 4 | 2 | –
+| B | 4 | 0 | 1 | 5
+| C | 2 | 1 | 0 | 8
+| D | – | 5 | 8 | 0
+The same graph as a list: A: B 4, C 2. B: A 4, C 1, D 5. C: A 2, B 1, D 8. D: B 5, C 8. In an undirected graph, the matrix is symmetrical.
 ## Hash tables
 A hash function turns a key into a position. Searching usually takes the same time, however much data there is.
 EX Store 27, 35 and 16 in a table of 11 using key MOD 11.
@@ -135,6 +218,7 @@ EX Store 27, 35 and 16 in a table of 11 using key MOD 11.
 ? 16-11 = 5
 You can also deal with collisions by keeping a linked list at each position.
 TRY A stack has A, B and C pushed on, then one pop, then D pushed. What comes off next? :: D, and then B
+**To look something up**, hash the key and check that position. If a different key is there, check the next ones until you find it or reach a gap. When a table gets too full there are more collisions, so everything is **rehashed** into a bigger one.
 
 # c.bool
 ## Logic gates
@@ -182,6 +266,14 @@ EX Simplify the expression with this map.
 > The two on the right of the bottom row have A = 1 and C = 1, giving A ∧ C.
 > The answer is B ∨ (A ∧ C).
 SLIP Groups must be a rectangle with 1, 2, 4 or 8 cells. A group of 3 or 6 isn't allowed.
+EX Four inputs, with ones only in the corners. Simplify it.
+> | CD, AB | 00 | 01 | 11 | 10
+> | 00 | 1 | 0 | 0 | 1
+> | 01 | 0 | 0 | 0 | 0
+> | 11 | 0 | 0 | 0 | 0
+> | 10 | 1 | 0 | 0 | 1
+> The edges wrap round, so the four corners are one group.
+> In all of them B = 0 and D = 0, so it's ¬B ∧ ¬D.
 ## Adders
 A **half adder** adds two bits: sum = A ⊻ B, and carry = A ∧ B.
 A **full adder** also adds a carry in, so it can be chained to add whole numbers:
@@ -196,6 +288,7 @@ A **full adder** also adds a carry in, so it can be chained to add whole numbers
 | 1 | 0 | 1 | 0 | 1
 | 1 | 1 | 0 | 0 | 1
 | 1 | 1 | 1 | 1 | 1
+To add two 8-bit numbers, chain 8 full adders. Each one's carry out goes to the next one's carry in. A full adder is two half adders and an OR gate.
 ## D-type flip-flops
 A flip-flop stores **one bit**. It has a data input D, a clock, and outputs Q and ¬Q. On each **rising edge** of the clock, Q takes the value of D. At all other times Q stays the same. They are used in registers and cache.
 TRY Simplify A ∨ (¬A ∧ B). :: (A ∨ ¬A) ∧ (A ∨ B) = 1 ∧ (A ∨ B) = A ∨ B
@@ -213,9 +306,11 @@ The **Computer Misuse Act 1990** makes these illegal:
 - Unauthorised access **intending** to commit another crime.
 - Unauthorised acts that **damage** or stop a computer working, such as spreading malware.
 EXAM Match the offence to the scenario. Guessing a teacher's password and reading their files is the first. Changing your grade is unauthorised modification too.
+Hacking your way in, using someone else's login, and staying logged in to look at things you shouldn't are all unauthorised access. Making or handing out tools meant for these offences is illegal as well.
 ## Copyright and interception
 The **Copyright, Designs and Patents Act 1988** protects original work, including software, from being copied or shared without permission. Protection is automatic.
 The **Regulation of Investigatory Powers Act 2000** lets certain public bodies monitor communications, for example to prevent crime. It can require internet providers to help, and people to hand over keys to encrypted data. People argue about how to balance security with privacy.
+You may keep a copy you're **licensed** to have, but not copy it for others, change it and sell it, or put it on the internet. Ideas themselves aren't protected, only the work.
 ## Ethical and social issues
 | Issue | For | Against
 | Automated decisions | Quick and consistent | May be biased or unfair, and it's unclear who is responsible
@@ -226,6 +321,13 @@ The **Regulation of Investigatory Powers Act 2000** lets certain public bodies m
 | Environment | Less travel and paper | Energy use, rare materials, electronic waste
 | Censorship | Protects from harm | Limits free speech
 | Layout, colour and characters | Good design suits every culture and ability | Colours and reading direction mean different things around the world
+**Legal** means what the law says. **Moral** is about your own sense of right and wrong. **Ethical** issues are about how a group, such as a profession, should behave. **Cultural** issues are about effects on ways of life. Something can be legal but still unethical.
+| Example | Think about
+| Facial recognition in shops | Privacy, consent, mistakes that affect some groups more
+| Algorithms that choose who gets a job or loan | Bias in old data, whether anyone can check or appeal
+| Drones and self-driving vehicles | Safety, jobs, who is responsible
+| Phones replaced every two years | Mining, waste sent abroad, energy used by data centres
+| Services that are only online | People without internet, money or skills are left out
 ## Writing the long answer
 The nine-mark questions reward a balanced discussion, not a list.
 - Pick two or three points from each side.
@@ -244,6 +346,7 @@ TRY Someone copies a game and gives it to friends. Which Act applies? :: The Cop
 **Abstraction** means leaving out details that don't matter, to make a problem simpler. A Tube map shows stations and connections but not real distances.
 It makes programs quicker to write, with less processing and memory. Leave out too much, though, and the model may not be useful.
 EXAM Give details from the scenario: "A flight simulator needs the plane's speed and height, but not the colour of the seats."
+An abstract model differs from reality in three ways: details are left out, things are represented by data (a player as a set of numbers), and it only includes what the purpose needs.
 ## Thinking ahead
 - Decide the **inputs**, **outputs** and storage before you start.
 - Decide **preconditions**: what must be true for the code to work, such as a list being sorted before a binary search. Documenting them avoids errors and unnecessary checks.
@@ -273,6 +376,11 @@ EX A website lets you search, pay and download a ticket. What can happen at the 
 | Pipelining | Each step's output feeds the next, so several run at once
 A problem suits a computer if it can be written as steps, and solved in a sensible time with the resources you have.
 TRY A web browser caches a news page. What is one drawback? :: You might see an old version of the page.
+**Can it be solved?** Some problems can't be solved by any algorithm. Others can in theory, but take far too long: these are **intractable**. For them, heuristics give an answer that's good enough.
+EX Which method suits each problem? Predicting traffic on a new road. Finding which products are bought together. Solving a sudoku.
+> New road: performance modelling, because you can't test it before it's built.
+> Products: data mining, since the patterns are hidden in millions of sales.
+> Sudoku: backtracking. Try a number, carry on, and undo it if you get stuck.
 
 # c.prog
 ## The three constructs
@@ -323,6 +431,7 @@ procedure doubleIt(n : byRef)
   n = n * 2
 endprocedure
 ```
+**Parameters** are the names in the definition, and **arguments** are the values you pass. A **modular** program is made of subroutines, so that parts can be tested on their own and shared between people.
 ## Local and global variables
 A **local** variable exists only in its subroutine. A **global** one can be used anywhere.
 | Local | Global
@@ -349,6 +458,17 @@ EX Trace factorial(4).
 | Each call uses stack space, so it can cause a **stack overflow** | Uses little extra memory
 | Usually slower | Usually faster
 EXAM To turn recursion into iteration, use a loop with a variable that builds up the answer.
+Each call is put on the **call stack** with its own local variables and the place to return to. When the base case is reached, the calls are popped off in reverse order.
+EX Rewrite factorial with a loop.
+> ```
+> function factorial(n)
+>   answer = 1
+>   for i = 2 to n
+>     answer = answer * i
+>   next i
+>   return answer
+> endfunction
+> ```
 ## Strings, arrays and files
 ```
 word = "Computer"
@@ -366,6 +486,15 @@ endwhile
 myFile.close()
 ```
 SLIP Arrays and strings start at **0**. The last item in an array of 5 is at index 4. Don't forget to close the file.
+A two-dimensional array works like a grid: board[2,3] is row 2, column 3. Use one loop inside another to visit every item.
+```
+array board[3,3]
+for row = 0 to 2
+  for col = 0 to 2
+    board[row,col] = 0
+  next col
+next row
+```
 ## The IDE
 An **integrated development environment** helps you write and debug:
 - **Syntax highlighting**, auto-complete and auto-indent help you write it.
@@ -393,6 +522,13 @@ curve 0 5.300 3 2^x
 END
 EX An algorithm takes $3n^2 + 5n + 20$ steps. What is its Big O?
 > $n^2$ grows fastest. Drop the 3, giving $O(n^2)$.
+**Time complexity** is about steps, and **space complexity** is about extra memory. Compare algorithms by both, because the best one depends on how much data there is and what memory you have.
+| In the code | Big O
+| No loops | $O(1)$
+| One loop over the data | $O(n)$
+| A loop inside a loop | $O(n^2)$
+| The data halves each time | $O(\log n)$
+| Two calls to itself, each only one smaller | $O(2^n)$
 ## Searching
 **Linear search** checks each item in turn. It works on any list.
 **Binary search** needs a **sorted** list. Look at the middle item, and throw away the half that can't contain it.
@@ -417,6 +553,20 @@ EX What is the most items a binary search checks in a list of 1000?
 > Each check halves the list. $\log_2 1000 = 9.97$, so it is 10 at most.
 ? ln(1000)/ln(2) = 9.97
 > A linear search might need all 1000.
+```
+function linearSearch(items, target)
+  for i = 0 to items.length - 1
+    if items[i] == target then
+      return i
+    endif
+  next i
+  return -1
+endfunction
+```
+EX Trace a binary search for 23 in 4, 8, 15, 16, 23, 42, 50.
+> low 0, high 6, mid 3: 16 is too small, so low = 4
+> low 4, high 6, mid 5: 42 is too big, so high = 4
+> low 4, high 4, mid 4: 23 is found.
 ## Sorting
 | Sort | How it works
 | Bubble | Swap neighbours in the wrong order. Repeat until a pass makes no swaps
@@ -446,11 +596,58 @@ procedure insertionSort(items)
 endprocedure
 ```
 SLIP Merge sort is fast even in the worst case, but uses more memory. For a short or nearly sorted list, insertion sort can be the better choice.
+```
+procedure bubbleSort(items)
+  swapped = true
+  n = items.length
+  while swapped == true
+    swapped = false
+    for i = 0 to n - 2
+      if items[i] > items[i + 1] then
+        temp = items[i]
+        items[i] = items[i + 1]
+        items[i + 1] = temp
+        swapped = true
+      endif
+    next i
+    n = n - 1
+  endwhile
+endprocedure
+```
+EX Show how merge sort sorts 7, 3, 9, 1.
+> Split: 7 3 | 9 1, then 7 | 3 | 9 | 1
+> Merge pairs: 3 7 | 1 9
+> Merge again, taking the smaller front item each time: 1, 3, 7, 9
+EX Show the first stage of quick sort on 5, 2, 8, 1, 9, 3, with 5 as the pivot.
+> Smaller: 2, 1, 3. Larger: 8, 9.
+> 2, 1, 3, **5**, 8, 9. The pivot is now in its final place.
+> Repeat on each side.
+Quick sort's worst case happens when the pivot is always the smallest or largest item, such as using the first item of a list that's already sorted.
 ## Traversing graphs and trees
 | Depth-first | Breadth-first
 | Goes as far as it can, then backtracks | Visits all the neighbours before going further
 | Uses a **stack** (or recursion) | Uses a **queue**
 | Mazes | Fewest steps between two nodes
+```
+procedure breadthFirst(start)
+  queue.enqueue(start)
+  mark start as visited
+  while queue is not empty
+    node = queue.dequeue()
+    print(node)
+    for each neighbour of node
+      if neighbour is not visited then
+        mark neighbour as visited
+        queue.enqueue(neighbour)
+      endif
+    next neighbour
+  endwhile
+endprocedure
+```
+For depth-first, use a stack and visit a node when it's popped, or use recursion.
+EX In a graph with edges AB, AC, BD and CE, visit from A in both ways, taking letters in order.
+> Depth-first: A, B, D, C, E
+> Breadth-first: A, B, C, D, E
 ## Dijkstra's algorithm
 It finds the shortest path from one node to the others in a weighted graph.
 - Set the start to 0 and the rest to infinity.

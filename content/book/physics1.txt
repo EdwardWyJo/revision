@@ -39,9 +39,12 @@ EX A wire has a diameter of $0.38 \pm 0.01$ mm. Find the percentage uncertainty 
 ? 1/38*100 = 2.6
 ? 2*1/38*100 = 5.3
 EXAM To lower a percentage uncertainty, measure something **bigger**: time 20 swings instead of 1, or measure 50 sheets of paper together.
+Give a result to the same number of decimal places as its uncertainty: $9.8 \pm 0.2$, not $9.81 \pm 0.2$. Calculated values should have no more significant figures than the least precise measurement you used.
 ## Uncertainty from graphs
 Draw the best line, then the steepest and shallowest lines that still pass through the error bars.
 KEY Percentage uncertainty in gradient $= \frac{|\text{best gradient} - \text{worst gradient}|}{\text{best gradient}} \times 100\%$
+**Error bars** show the uncertainty in each point: a bar runs from the lowest to the highest value it could be. Do the same for the intercept: the difference between the best line's intercept and the worst line's, as a percentage of the best.
+If the points have no error bars, draw the steepest and shallowest lines that still fit their scatter.
 ## Estimating
 Use sensible values and give the answer to one significant figure, or as an order of magnitude (the nearest power of 10).
 EX Estimate the pressure under a person standing on two feet.
@@ -51,6 +54,13 @@ EX Estimate the pressure under a person standing on two feet.
 ? 700/0.05 = 14000
 TRY $V = 6.0 \pm 0.1$ V and $I = 2.0 \pm 0.1$ A. What is the percentage uncertainty in $R$? :: $1.7\% + 5\% = 6.7\%$
 ? 1/60*100+5 = 6.7
+| Useful values | Roughly
+| Mass of an adult, an apple, a car | 70 kg, 0.1 kg, 1000 kg
+| Size of an atom, a nucleus | $10^{-10}$ m, $10^{-15}$ m
+| Wavelength of visible light | $5 \times 10^{-7}$ m
+| Speed of sound in air | $340\text{ m s}^{-1}$
+| Walking, a car on a motorway | $1.5\text{ m s}^{-1}$, $30\text{ m s}^{-1}$
+| Density of water, of air | $1000\text{ kg m}^{-3}$, $1.2\text{ kg m}^{-3}$
 
 # p.part
 ## The nucleus
@@ -64,10 +74,21 @@ EX Find the specific charge of a ${}^{12}_{6}\text{C}$ nucleus.
 > $\frac{6 \times 1.60 \times 10^{-19}}{12 \times 1.67 \times 10^{-27}} = 4.79 \times 10^7\text{ C kg}^{-1}$
 ? 6*1.60/(12*1.67)*10 = 4.79
 SLIP For an **ion**, the charge is from the missing or extra electrons, not the whole nucleus. For a **nucleus**, use all the protons.
+In **relative** units, the proton is $+1$ and the electron $-1$, with masses 1 and about $\frac{1}{1840}$. The number of neutrons is $A - Z$.
+? 1.67/9.11*10000 = 1833
+EX A sample of chlorine is 75% ${}^{35}\text{Cl}$ and 25% ${}^{37}\text{Cl}$. Find its mean relative mass.
+> $0.75 \times 35 + 0.25 \times 37 = 35.5$
+? 0.75*35+0.25*37 = 35.5
 ## The strong nuclear force
 Protons repel each other, so something must hold the nucleus together. The **strong nuclear force** is repulsive below about 0.5 fm, attractive up to about 3 fm, and almost nothing beyond that. It acts equally between any nucleons.
 Unstable nuclei can decay. In **alpha** decay, $A$ falls by 4 and $Z$ by 2. In **beta-minus** decay, a neutron turns into a proton, giving out an electron and an **electron antineutrino**.
 EXAM The neutrino was suggested because beta particles come out with a **range** of energies. Something else had to be carrying the rest away, or energy wouldn't be conserved.
+EX Complete the equation for the alpha decay of ${}^{238}_{92}\text{U}$ to thorium.
+> ${}^{238}_{92}\text{U} \to {}^{234}_{90}\text{Th} + {}^{4}_{2}\alpha$
+> The top numbers add up on both sides, and so do the bottom ones.
+? 234+4 = 238
+? 90+2 = 92
+Alpha particles leave tracks a few centimetres long in a **cloud chamber**. Tracks from one source are the same length, because the alphas come out with the same energy.
 ## Antiparticles and photons
 Every particle has an **antiparticle** with the same mass and rest energy but opposite charge and other quantum numbers.
 KEY Photon energy $E = hf = \frac{hc}{\lambda}$
@@ -78,6 +99,13 @@ EX Find the least frequency of a photon that can make an electron–positron pai
 > $f = \frac{1.64 \times 10^{-13}}{6.63 \times 10^{-34}} = 2.47 \times 10^{20}$ Hz
 ? 1.022*1.6 = 1.64
 ? 1.022*1.6/6.63*10 = 2.47
+| Particle | Antiparticle
+| Electron $e^-$ | Positron $e^+$
+| Proton $p$ | Antiproton $\bar{p}$
+| Neutron $n$ | Antineutron $\bar{n}$
+| Neutrino $\nu_e$ | Antineutrino $\bar{\nu}_e$
+**PET scanners** use annihilation. A patient is given a source of positrons. Each positron meets an electron in the body, and the two gamma photons that fly out in opposite directions show where it happened.
+Any energy above $2E_0$ in pair production becomes kinetic energy of the two particles.
 ## Forces and exchange particles
 Forces act by swapping **exchange particles**, or virtual particles.
 | Force | Exchange particle | Acts on
@@ -103,6 +131,13 @@ END
 | $\beta^-$ decay | $n \to p + e^- + \bar{\nu}_e$
 | $\beta^+$ decay | $p \to n + e^+ + \nu_e$
 | Electron capture | $p + e^- \to n + \nu_e$
+| Process | Exchange particle
+| $\beta^-$ decay | $W^-$
+| $\beta^+$ decay | $W^+$
+| Electron capture: a proton in the nucleus takes in an electron | $W^+$ from the proton to the electron
+| Electron–proton collision: $e^- + p \to n + \nu_e$ | $W^-$ from the electron to the proton
+A picture for **repulsion**: two skaters throw a heavy ball to each other. Each throw and catch passes on momentum, so they move apart. Exchange particles carry momentum in a similar way.
+W bosons have mass and a very short range (about 0.001 fm). Virtual photons have no mass, and the range of the electromagnetic force has no limit.
 ## Hadrons and leptons
 - **Hadrons** feel the strong force. **Baryons** are made of 3 quarks (proton, neutron) and **mesons** of a quark and an antiquark (pions, kaons).
 - **Leptons** don't feel the strong force: electrons, muons, and their neutrinos.
@@ -112,6 +147,20 @@ KEY The **proton** is the only stable baryon. All other baryons eventually decay
 | d | $-\frac{1}{3}$ | $\frac{1}{3}$ | 0
 | s | $-\frac{1}{3}$ | $\frac{1}{3}$ | $-1$
 The proton is uud, the neutron is udd, $\pi^+$ is $u\bar{d}$ and $K^+$ is $u\bar{s}$. In $\beta^-$ decay, a d quark changes to a u.
+## Which quarks make what
+Antiquarks have the opposite charge, baryon number and strangeness.
+| Particle | Quarks | Charge | Strangeness
+| $p$ | uud | $+1$ | 0
+| $n$ | udd | 0 | 0
+| $\bar{p}$ | $\bar{u}\bar{u}\bar{d}$ | $-1$ | 0
+| $\bar{n}$ | $\bar{u}\bar{d}\bar{d}$ | 0 | 0
+| $\pi^+$ | $u\bar{d}$ | $+1$ | 0
+| $\pi^0$ | $u\bar{u}$ or $d\bar{d}$ | 0 | 0
+| $\pi^-$ | $\bar{u}d$ | $-1$ | 0
+| $K^+$ | $u\bar{s}$ | $+1$ | $+1$
+| $K^0$ | $d\bar{s}$ | 0 | $+1$
+| $K^-$ | $\bar{u}s$ | $-1$ | $-1$
+Pions are the lightest mesons. **Kaons** contain a strange quark or antiquark, last longer than you'd expect, and can decay into pions. A **muon** is a heavy electron. It decays into an electron and two neutrinos: $\mu^- \to e^- + \bar{\nu}_e + \nu_{\mu}$.
 ## Conservation laws
 KEY Always conserved: energy, momentum, **charge**, **baryon number**, and **lepton number** (electron and muon separately). **Strangeness** is conserved in the strong interaction, but can change by 0 or $\pm1$ in the weak.
 EX Can this happen: $p + \pi^- \to K^0 + \Lambda^0$, by the strong force? $\Lambda^0$ is uds and $K^0$ is $d\bar{s}$.
@@ -121,6 +170,11 @@ EX Can this happen: $p + \pi^- \to K^0 + \Lambda^0$, by the strong force? $\Lamb
 > Everything is conserved, so yes.
 Strange particles are **produced in pairs** by the strong force and **decay** by the weak force.
 TRY What is the quark structure of an antiproton? :: $\bar{u}\bar{u}\bar{d}$
+EX Check the lepton numbers in $\mu^- \to e^- + \bar{\nu}_e + \nu_{\mu}$.
+> Muon lepton number: $1 = 0 + 0 + 1$ ✓
+> Electron lepton number: $0 = 1 - 1 + 0$ ✓
+? 1-1 = 0
+**Working together.** Particle physics needs huge, expensive machines and data that no single group could collect or check. Teams from many countries share the cost, and repeat and review each other's results before a discovery is accepted.
 
 # p.quant
 ## The photoelectric effect
@@ -156,6 +210,7 @@ EX An electron falls from $-1.5$ eV to $-3.4$ eV. Find the wavelength.
 ? 1.9*1.6 = 3.04
 ? 6.63*3/3.04 = 6.54
 **Line spectra** are evidence for levels, as only certain wavelengths appear. A cool gas in front of a hot source gives dark **absorption** lines at the same wavelengths.
+KEY One **electron volt** is the energy an electron gains moving through 1 V: $1.60 \times 10^{-19}$ J. Multiply eV by $1.60 \times 10^{-19}$ to get J, and divide to go back.
 ## Fluorescent tubes
 - A high voltage accelerates electrons through mercury vapour.
 - They collide with mercury atoms and excite them.
@@ -170,6 +225,14 @@ EX Find the de Broglie wavelength of an electron moving at $2.0 \times 10^6\text
 ? 6.63/(9.11*2)*10 = 3.6
 Faster electrons have a shorter wavelength, so they diffract less and the rings get **smaller**.
 TRY Bright red light gives no electrons from zinc, but dim UV does. Why? :: Each red photon has less energy than the work function. More photons don't help, as an electron absorbs only one.
+**Why the rings change.** More accelerating voltage gives more momentum. Since $\lambda = \frac{h}{mv}$, the wavelength is shorter, so the electrons diffract through smaller angles.
+## How ideas about light changed
+- Newton thought light was made of tiny particles, "corpuscles". His fame kept that idea going for about a century.
+- **Young's double slits** (around 1801) made fringes, which only waves could explain. Light also slows down in water, which didn't fit with Newton's theory.
+- **Maxwell** worked out that electromagnetic waves should travel at the speed of light.
+- The **photoelectric effect** couldn't be explained by waves. Einstein's photons (1905) explained it.
+- **De Broglie** (1924) suggested that particles have wavelengths too, and electron diffraction soon proved it.
+KEY A theory is accepted when its predictions are tested by experiment and other scientists check the work (**peer review**). It's replaced or changed when new evidence doesn't fit.
 
 # p.wave
 ## Describing waves
@@ -181,6 +244,21 @@ KEY $c = f\lambda$ and $f = \frac{1}{T}$
 | Phase difference | How far one point is behind another, in degrees or radians
 In **transverse** waves the vibration is at right angles to the direction the energy travels (light, waves on a string). In **longitudinal** waves it's parallel (sound). Only transverse waves can be **polarised**, which is evidence that light is transverse.
 KEY Phase difference between points a distance $x$ apart $= \frac{2\pi x}{\lambda}$
+In an **electromagnetic** wave, electric and magnetic fields vibrate at right angles to each other and to the direction of travel. All of them travel at $3.00 \times 10^8\text{ m s}^{-1}$ in a vacuum.
+In a sound wave, the particles bunch up in **compressions** and spread out in **rarefactions**. They vibrate back and forth, but don't travel along with the wave.
+One whole cycle is $360°$, or $2\pi$ radians. Points half a cycle apart are in **antiphase**.
+EX A 250 Hz sound wave travels at $340\text{ m s}^{-1}$. Find the phase difference between two points 0.34 m apart.
+> $\lambda = \frac{340}{250} = 1.36$ m
+> $\frac{2\pi \times 0.34}{1.36} = \frac{\pi}{2}$ radians, a quarter of a cycle
+? 340/250 = 1.36
+? 0.34/1.36 = 0.25
+## Polarisation
+A **polarised** wave vibrates in one plane only. A polarising filter lets through the vibrations in one direction. A second filter at 90° to the first blocks all the light. Turning it through 360° gives two bright and two dark positions.
+KEY Longitudinal waves can't be polarised, as they only vibrate along the direction of travel. Polarisation is evidence that light is a **transverse** wave.
+| Use | How it works
+| Polaroid sunglasses | Light reflected from water or a road is partly polarised horizontally. The filter is vertical, so it cuts out the glare
+| Camera filters | Remove reflections from glass and water
+| TV and radio aerials | The transmitter sends out polarised waves, so the receiving aerial's rods must be lined up in the **same plane** for the strongest signal
 ## Superposition and stationary waves
 When waves meet, their displacements add. A **stationary wave** forms when two waves with the **same frequency and similar amplitude** travel in **opposite directions**.
 | | Progressive | Stationary
@@ -200,6 +278,17 @@ KEY The first harmonic on a string has $f = \frac{1}{2l}\sqrt{\frac{T}{\mu}}$, w
 EX A string 0.65 m long has $\mu = 4.0 \times 10^{-4}\text{ kg m}^{-1}$ and tension 70 N. Find its first harmonic.
 > $f = \frac{1}{2 \times 0.65}\sqrt{\frac{70}{4.0 \times 10^{-4}}} = 322$ Hz
 ? sqrt(70/0.0004)/1.3 = 322
+**How it forms.** At one moment the two waves line up and add to give big antinodes. A quarter of a cycle later they have each moved $\frac{\lambda}{4}$, in opposite directions, and they cancel everywhere. At the **nodes** they always cancel. At the **antinodes** the displacement goes from one extreme to the other.
+Neighbouring nodes are $\frac{\lambda}{2}$ apart. The $n$th harmonic has $n$ loops and $n$ times the first harmonic's frequency.
+## Stationary waves in sound and microwaves
+**Microwaves.** Point a transmitter at a metal plate. The reflected wave meets the one coming in. Move a small probe along the line between them, and the signal rises and falls. The minimums are nodes, $\frac{\lambda}{2}$ apart.
+EX A probe finds 11 nodes over a distance of 14.0 cm. Find the wavelength and the frequency.
+> 11 nodes have 10 gaps between them, so $\frac{\lambda}{2} = 1.40$ cm and $\lambda = 2.80$ cm
+> $f = \frac{3.00 \times 10^8}{0.0280} = 1.07 \times 10^{10}$ Hz
+? 14/10*2 = 2.80
+? 3/2.8 = 1.07
+**Sound.** Put a loudspeaker at the open end of a tube whose other end is closed. At certain frequencies a stationary wave forms. Fine powder in the tube gathers at the **nodes**, where the air isn't moving. The closed end is always a node and an open end is always an antinode.
+SLIP Count the **gaps**, not the nodes.
 ## Interference
 **Coherent** sources have the same frequency and a constant phase difference. Where the path difference is $n\lambda$ you get a bright fringe, and where it's $\left(n + \frac{1}{2}\right)\lambda$ you get a dark one.
 KEY Young's double slits: $w = \frac{\lambda D}{s}$, where $w$ is the fringe spacing, $D$ is the distance to the screen, and $s$ is the slit separation.
@@ -208,6 +297,12 @@ EX Laser light of 633 nm shines on slits 0.25 mm apart. The screen is 1.8 m away
 ? 633*1.8/0.25/1000 = 4.6
 EXAM To measure $w$ well, measure across many fringes and divide. Laser safety: don't look into the beam or its reflections, and put up a warning sign.
 White light gives a white centre, with coloured fringes on each side that are blue on the inside and red on the outside.
+**Two sources or one?** Two separate lamps aren't coherent. Shining one lamp or a laser through both slits makes them act as two coherent sources. A laser is best, because its light is coherent and **monochromatic** (one wavelength).
+**With sound**: two loudspeakers on the same signal generator. Walk along a line in front of them and you hear loud, quiet, loud. **With microwaves**: two gaps in metal plates and a moving receiver. The same formula works when the distance is much bigger than the spacing.
+EX Two loudspeakers give out sound of wavelength 0.40 m in phase. You are 3.0 m from one and 3.6 m from the other. Is it loud or quiet?
+> The path difference is 0.6 m, which is $1.5\lambda$.
+> They arrive in antiphase, so it's quiet.
+? 0.6/0.4 = 1.5
 ## Diffraction
 Waves spread out through a gap, most when the gap is about one wavelength wide. A single slit gives a bright central band **twice as wide** as the others, which are much dimmer. A narrower slit makes the centre wider and dimmer. A longer wavelength makes it wider.
 KEY Diffraction grating: $d\sin\theta = n\lambda$, where $d$ is the distance between slits.
@@ -218,6 +313,28 @@ EX A grating has 300 lines per mm. Find the angle of the second order for 589 nm
 ? 2*0.589*0.3 = 0.353
 ? 1/(0.3*0.589) = 5.66
 SLIP Always round the highest order **down**.
+With **white** light, a single slit gives a white centre and bands on each side with blue on the inside and red on the outside, because red light spreads more.
+## More about gratings
+**Where $d\sin\theta = n\lambda$ comes from.**
+- Light leaves neighbouring slits, a distance $d$ apart, at an angle $\theta$ to the normal.
+- Draw a line from one slit at right angles to the light from the next. It makes a small right-angled triangle with hypotenuse $d$.
+- The side opposite $\theta$ is the extra distance one ray travels, $d\sin\theta$.
+- The waves add up only when that path difference is a whole number of wavelengths, so $d\sin\theta = n\lambda$.
+FIG 0 10 0 6.4 | The extra distance travelled from the lower slit is $d\sin\theta$. |  |
+bare
+line 2 0.4 2 1.2
+line 2 1.8 2 4.6
+line 2 5.2 2 6.2
+arrow 2 4.9 7 6.3
+arrow 2 1.5 9 3.46
+line 2 4.9 2.88 1.75 dash
+text 1.4 3 d
+text 2.42 3.9 θ
+text 3.9 1.3 d sin θ
+END
+More slits make the bright lines **sharper** and brighter than in a double-slit pattern, so angles can be measured more accurately.
+**Uses**: splitting light from stars or hot gases into spectra to identify the elements in them, choosing one wavelength in a laboratory instrument, and using X-rays to find the spacing of atoms in a crystal, which acts as a grating.
+White light through a grating gives a white line in the centre and a full **spectrum** in each order, with violet nearest the centre.
 ## Refraction
 KEY $n = \frac{c}{c_s}$ and $n_1\sin\theta_1 = n_2\sin\theta_2$. Angles are measured from the **normal**.
 Going into a denser material, light slows down and bends **towards** the normal. Its wavelength gets shorter, but its frequency stays the same.
@@ -226,6 +343,7 @@ EX Find the critical angle for glass ($n = 1.50$) to water ($n = 1.33$).
 > $\sin\theta_c = \frac{1.33}{1.50} = 0.887$, so $\theta_c = 62.5°$
 ? 1.33/1.5 = 0.887
 ? sin(62.5*pi/180) = 0.887
+The refractive index of **air** is about 1, so going from air into glass, $\sin\theta_1 = n\sin\theta_2$.
 ## Optical fibres
 A fibre has a core with a higher refractive index than the **cladding** around it. The cladding protects the core from scratches, stops light crossing between fibres, and allows total internal reflection.
 | Problem | Cause | Fix
@@ -234,6 +352,7 @@ A fibre has a core with a higher refractive index than the **cladding** around i
 | Material dispersion | Different wavelengths travel at different speeds | Light of a single wavelength
 **Pulse broadening** can make pulses overlap, so information is lost.
 TRY A string is made half as long with the same tension. What happens to the first harmonic? :: Its frequency doubles.
+Absorption and dispersion get worse with distance. Modal dispersion happens because rays that zigzag travel further than ones along the middle. A cladding with a refractive index only **slightly** below the core's makes the critical angle large, so only rays nearly along the middle get through.
 
 # p.mech
 ## Vectors and equilibrium
@@ -241,6 +360,28 @@ TRY A string is made half as long with the same tension. What happens to the fir
 A force $F$ at an angle $\theta$ to a direction has a part $F\cos\theta$ along it and $F\sin\theta$ at right angles to it. For **equilibrium**, the forces balance and make a closed triangle or polygon.
 KEY **Principle of moments**: for an object in equilibrium, the total clockwise moment about any point equals the total anticlockwise moment.
 A **couple** is two equal, opposite, parallel forces. Its moment is one force × the distance between them. The **centre of mass** is where the weight can be taken to act.
+Two vectors at **right angles**: use Pythagoras and $\tan$. At other angles, use a **scale drawing**: choose a scale, draw them nose to tail, and measure the line that joins the start to the end.
+EX Forces of 5.0 N east and 12 N north act on an object. Find the resultant.
+> $\sqrt{5.0^2 + 12^2} = 13$ N, at $\tan^{-1}\frac{12}{5.0} = 67°$ north of east
+? sqrt(25+144) = 13
+? atan(12/5)*180/pi = 67
+EX A 20 N box rests on a slope at 25°. Find the friction and the normal force.
+> Along the slope: friction $= 20\sin 25° = 8.5$ N
+> At right angles to it: normal force $= 20\cos 25° = 18$ N
+? 20*sin(25*pi/180) = 8.5
+? 20*cos(25*pi/180) = 18
+Equilibrium means at rest **or** moving at a constant velocity.
+## Moments
+KEY Moment $=$ force $\times$ **perpendicular** distance from the point to the force's line of action, in N m
+EX A uniform 40 N shelf 1.2 m long is hinged to a wall at one end and held level by a vertical wire 0.90 m from the hinge. A 25 N box sits at the far end. Find the tension.
+> Moments about the hinge: $T \times 0.90 = 40 \times 0.60 + 25 \times 1.2 = 54$
+> $T = 60$ N
+> Vertically, the hinge pushes up with $40 + 25 - 60 = 5$ N.
+? 40*0.6+25*1.2 = 54
+? 54/0.9 = 60
+A **couple** has no resultant force, so it turns an object without moving it along. Turning a steering wheel with both hands is one. For 10 N forces 0.35 m apart, the moment is $10 \times 0.35 = 3.5$ N m.
+? 10*0.35 = 3.5
+The centre of mass of a uniform regular solid is at its centre. An object topples when the line of its weight falls outside its base.
 ## Motion
 The gradient of a displacement–time graph is velocity. The gradient of a velocity–time graph is acceleration, and the area under it is displacement.
 KEY $v = u + at$, $\quad s = \frac{(u + v)}{2}t$, $\quad s = ut + \frac{1}{2}at^2$, $\quad v^2 = u^2 + 2as$, with $g = 9.81\text{ m s}^{-2}$
@@ -250,11 +391,23 @@ EX A ball rolls off a 1.2 m high table at $2.5\text{ m s}^{-1}$. How far from th
 > Horizontally: $2.5 \times 0.495 = 1.24$ m
 ? sqrt(2.4/9.81) = 0.495
 ? 2.5*sqrt(2.4/9.81) = 1.24
+**Average** velocity is the total displacement divided by the time. **Instantaneous** velocity is the gradient of a tangent to a displacement–time graph at that moment. The area under an **acceleration**–time graph is the change in velocity.
+**A bouncing ball.** Taking down as positive, the velocity–time graph has straight lines of gradient $g$ with sudden jumps to negative values at each bounce. Each bounce is a bit slower, as energy is lost. The area of each triangle is a height.
+FIG 0 8 -8 9 | A bouncing ball's velocity, with down as positive. Every sloping line has gradient $g$. | t | v
+line 0 0 2 8
+line 2 8 2.1 -6
+line 2.1 -6 5.1 6
+line 5.1 6 5.2 -4.5
+line 5.2 -4.5 7.45 4.5
+END
 ## Terminal speed
 - At first, only weight acts, so the acceleration is $g$.
 - As the object speeds up, **drag increases**, so the resultant force and the acceleration get smaller.
 - When drag equals weight, the resultant is zero and the speed stays constant: **terminal speed**.
 EXAM The words that earn marks are "drag increases with speed", "resultant force decreases", and "forces are balanced, so acceleration is zero".
+**Drag** acts against the motion and grows with speed. It also depends on shape, area, and the fluid. **Lift** acts at right angles to the motion: a wing pushes air down, and the air pushes the wing up.
+A **vehicle's** top speed is where drag equals its greatest driving force. To raise it, use a more powerful engine, or a smoother and smaller shape.
+**Projectiles in air**: drag has a horizontal and a vertical part. The object doesn't go as high or as far as it would without air, and the path isn't symmetrical: it comes down more steeply.
 ## Newton's laws and momentum
 KEY $p = mv$. Force is the **rate of change of momentum**: $F = \frac{\Delta(mv)}{\Delta t}$. The **impulse** $F\Delta t$ is the change in momentum, and the area under a force–time graph.
 A crumple zone makes the collision last **longer**, so for the same change in momentum the force is smaller.
@@ -268,6 +421,20 @@ EX A 1200 kg car at $15\text{ m s}^{-1}$ hits a stationary 800 kg car and they s
 ? 600*225 = 135000
 ? 1000*81 = 81000
 SLIP Newton's third law pairs are the **same type** of force acting on **different** objects. The weight of a book and the push from the table aren't a pair.
+- **First law**: an object stays at rest or at constant velocity unless a resultant force acts.
+- **Second law**: resultant force is the rate of change of momentum. For constant mass, $F = ma$.
+- **Third law**: if A pushes on B, B pushes on A with an equal force in the opposite direction.
+A **free-body diagram** shows only the forces acting on one object, as arrows from it.
+EX **An explosion.** A 3.0 kg gun at rest fires a 0.020 kg bullet at $450\text{ m s}^{-1}$. Find the recoil speed.
+> The total momentum is 0 before, so it's 0 after: $3.0v = 0.020 \times 450$
+> $v = 3.0\text{ m s}^{-1}$, in the opposite direction
+? 0.02*450/3 = 3.0
+EX **A changing force.** The force on a 0.45 kg football rises steadily from 0 to 900 N and falls back to 0, in 16 ms. Find its final speed from rest.
+> The area of the triangle is $\frac{1}{2} \times 0.016 \times 900 = 7.2$ N s
+> $v = \frac{7.2}{0.45} = 16\text{ m s}^{-1}$
+? 0.5*0.016*900 = 7.2
+? 7.2/0.45 = 16
+**Safer transport.** Seat belts, airbags and crumple zones increase the time of a collision, and packaging does the same for goods. Designers have to weigh up safety against cost, mass and fuel use, and think of pedestrians as well as the people inside.
 ## Work, energy and power
 KEY $W = Fs\cos\theta$, $\quad P = \frac{\Delta W}{\Delta t} = Fv$, $\quad E_k = \frac{1}{2}mv^2$, $\quad \Delta E_p = mg\Delta h$
 $$\text{efficiency} = \frac{\text{useful output power}}{\text{input power}}$$
@@ -281,6 +448,7 @@ EX A 60 kg skier drops 25 m down a slope and reaches $18\text{ m s}^{-1}$ from r
 ? (14715-9720)/80 = 62
 TRY A car travels at a steady $30\text{ m s}^{-1}$ against 800 N of drag. What is its useful power? :: $P = Fv = 24$ kW
 ? 800*30/1000 = 24
+**Conservation of energy**: energy can't be created or destroyed, only moved from one store to another. If a force changes, use the area under its force–displacement graph, not $F \times s$.
 
 # p.mat
 ## Density and springs
@@ -290,6 +458,11 @@ KEY $\rho = \frac{m}{V}$. **Hooke's law**: $F = k\Delta L$, up to the limit of p
 | Springs in series (end to end) | $\frac{1}{k} = \frac{1}{k_1} + \frac{1}{k_2}$
 The **limit of proportionality** is where the graph stops being straight. Beyond the **elastic limit**, the material won't return to its original length: it has **plastic** deformation.
 KEY Elastic strain energy $= \frac{1}{2}F\Delta L$, the area under a force–extension graph. For a spring, this is also $\frac{1}{2}k\Delta L^2$.
+EX A spring with $k = 200\text{ N m}^{-1}$ is squashed by 0.060 m, then fires a 0.010 kg ball straight up. How high does it go, ignoring air resistance?
+> $\frac{1}{2}k\Delta L^2 = \frac{1}{2} \times 200 \times 0.060^2 = 0.36$ J
+> $mgh = 0.36$, so $h = \frac{0.36}{0.010 \times 9.81} = 3.7$ m
+? 100*0.0036 = 0.36
+? 0.36/0.0981 = 3.7
 ## Stress and strain
 These describe the **material**, not just one sample of it.
 KEY Stress $= \frac{F}{A}$ in Pa. Strain $= \frac{\Delta L}{L}$ with no unit. Young modulus $E = \frac{\text{stress}}{\text{strain}} = \frac{FL}{A\Delta L}$
@@ -313,6 +486,8 @@ END
 | Brittle | Breaks with little or no plastic deformation
 KEY The area under a stress–strain graph is the energy stored per unit **volume**.
 When a metal is stretched beyond its elastic limit and unloaded, the line comes back **parallel** to the original, leaving a permanent extension. The area between the two lines is energy that heated the metal.
+The **breaking stress** is the stress when the material snaps. To compare materials, use stress and strain rather than force and extension, so that the size of the sample doesn't matter.
+**Energy and transport design.** A crumple zone is made to deform **plastically**, so the kinetic energy goes into permanently bending the metal and isn't given back. A seat belt stretches for the same reason, and has to be replaced after a crash.
 ## Measuring the Young modulus
 - Use a **long, thin** wire, so the extension is big enough to measure.
 - Measure the diameter with a **micrometer** in several places and average it.
@@ -335,6 +510,8 @@ curve -4 4 0 0.75*x
 curve 0 4 1 3.4*(1-e^(-0.75x))
 curve -4 0 1 -3.4*(1-e^(0.75x))
 END
+Treat **ammeters** as having zero resistance and **voltmeters** as having infinite resistance, unless you're told otherwise.
+SLIP Check which way round the axes are. With $I$ on the vertical axis, a curve that gets **less** steep means the resistance is rising. Resistance is $\frac{V}{I}$ at the point, not the gradient.
 ## Resistivity
 KEY $\rho = \frac{RA}{L}$, in $\Omega\text{ m}$. It's a property of the material.
 EX A wire of length 1.5 m and diameter 0.30 mm has a resistance of 10.4 Ω. Find its resistivity.
@@ -345,6 +522,7 @@ EX A wire of length 1.5 m and diameter 0.30 mm has a resistance of 10.4 Ω. Find
 - **Metals**: resistivity rises with temperature.
 - **NTC thermistors**: resistance **falls** with temperature, as more charge carriers are released. They are used in temperature sensors.
 - **Superconductors**: zero resistivity below a **critical temperature**. They are used for strong electromagnets and for carrying power with no loss.
+A **temperature sensor** puts a thermistor in a circuit whose readings have been compared with known temperatures. Its resistance–temperature graph falls steeply at first, then levels off, so it's most sensitive when cold.
 ## Circuits
 | | Series | Parallel
 | Current | Same everywhere | Splits between branches
@@ -353,6 +531,13 @@ EX A wire of length 1.5 m and diameter 0.30 mm has a resistance of 10.4 Ω. Find
 **Kirchhoff's laws**: the current into a junction equals the current out (**charge** is conserved). Around any loop, the total emf equals the total p.d. (**energy** is conserved).
 KEY $P = IV = I^2R = \frac{V^2}{R}$ and $E = IVt$
 Identical cells in parallel give the same emf as one cell, but share the current.
+Cells in **series** add their emfs, and their internal resistances. A cell the wrong way round takes its emf away.
+EX A 12 V battery with no internal resistance is connected to a 2.0 Ω resistor in series with a parallel pair of 6.0 Ω and 3.0 Ω. Find the current in the 3.0 Ω resistor.
+> The parallel pair is $\frac{1}{\frac{1}{6.0} + \frac{1}{3.0}} = 2.0\ \Omega$, so the total is $4.0\ \Omega$.
+> Total current $= \frac{12}{4.0} = 3.0$ A, so the pair has $3.0 \times 2.0 = 6.0$ V across it.
+> $I = \frac{6.0}{3.0} = 2.0$ A
+? 1/(1/6+1/3) = 2.0
+? 12/4 = 3.0
 ## Potential dividers
 Two resistors in series share the voltage in proportion to their resistance.
 $$V_{\text{out}} = V_{\text{in}} \times \frac{R_2}{R_1 + R_2}$$
@@ -361,6 +546,8 @@ EX A 12 V supply is connected across a 4.0 kΩ resistor and a thermistor of 2.0 
 > As it warms, its resistance falls, so it takes a smaller share and the p.d. across it falls.
 ? 12*2/6 = 4
 SLIP Connecting something across $R_2$ puts it in parallel, which lowers the resistance there and lowers $V_{\text{out}}$.
+**Light sensors** use an **LDR**, whose resistance falls as the light gets brighter. Take the output across the LDR and it rises in the dark, which could switch on a lamp. Take it across the fixed resistor instead and it rises in bright light.
+A **variable resistor** in place of the fixed one lets you choose the temperature or light level at which something switches. A sliding contact along a resistor gives any voltage from 0 up to the full supply, which a series variable resistor can't.
 ## Emf and internal resistance
 A battery has some resistance of its own, $r$. When current flows, some voltage is "lost" inside.
 KEY $\varepsilon = I(R + r)$, so $V = \varepsilon - Ir$. A graph of terminal p.d. $V$ against $I$ has gradient $-r$ and intercept $\varepsilon$.
@@ -384,6 +571,7 @@ EX A 0.20 kg ball on a 0.80 m string goes in a vertical circle at $4.0\text{ m s
 ? 0.2*16/0.8 = 4.0
 ? 4+0.2*9.81 = 6.0
 ? 4-0.2*9.81 = 2.0
+Angles are in **radians**: one turn is $2\pi$. To change from degrees, multiply by $\frac{\pi}{180}$.
 ## Simple harmonic motion
 KEY In SHM, acceleration is **proportional to displacement** and always **towards the centre**: $a = -\omega^2x$
 $$x = A\cos\omega t \qquad v = \pm\omega\sqrt{A^2 - x^2}$$
@@ -400,14 +588,28 @@ EX A mass oscillates with amplitude 0.050 m and period 0.80 s. Find its greatest
 ? 7.854*0.05 = 0.39
 ? 7.854*0.04 = 0.31
 SLIP Put your calculator in **radians** for $x = A\cos\omega t$.
+$v$ is the gradient of the $x$–$t$ graph, and $a$ is the gradient of the $v$–$t$ graph.
+| Where | Displacement | Speed | Acceleration
+| Centre | 0 | Greatest, $\omega A$ | 0
+| Ends | $\pm A$ | 0 | Greatest, $\omega^2A$, towards the centre
+The $a$–$t$ graph is the $x$–$t$ graph upside down and rescaled. The graph of $a$ against $x$ is a **straight line** through the origin with gradient $-\omega^2$.
 ## Pendulums and springs
 KEY Mass on a spring: $T = 2\pi\sqrt{\frac{m}{k}}$. Simple pendulum: $T = 2\pi\sqrt{\frac{l}{g}}$, for small angles (under about 10°).
 The period doesn't depend on the amplitude. A pendulum's period doesn't depend on its mass either.
 EX Find the length of a pendulum with a period of 2.0 s.
 > $l = \frac{gT^2}{4\pi^2} = \frac{9.81 \times 4.0}{4\pi^2} = 0.99$ m
 ? 9.81*4/(4*pi^2) = 0.99
+For a pendulum, the force towards the centre is $mg\sin\theta$. For small angles $\sin\theta \approx \theta$, which makes it proportional to the displacement. That's why it's only SHM when the swing is small.
+In other systems, such as liquid in a U-tube, show that $a = -(\text{constant}) \times x$. The constant is $\omega^2$, so $T = \frac{2\pi}{\sqrt{\text{constant}}}$.
 ## Energy
 Energy moves between kinetic and potential, but the total stays constant if nothing is lost. The total is $\frac{1}{2}m\omega^2A^2$, so it's proportional to the amplitude **squared**.
+FIG -1.15 1.15 0 1.25 | Kinetic energy (blue) and potential energy (orange) against displacement. They always add up to the same total (dashed). | x | energy
+curve -1 1 0 1-x^2
+curve -1 1 1 x^2
+line -1 1 1 1 dash
+text 0 1.1 total
+END
+Against **time**, each energy goes through two full cycles in one period, because both are greatest twice in each swing.
 ## Forced vibrations and resonance
 - **Free** vibrations happen at the **natural frequency**, with no outside force.
 - **Forced** vibrations happen at the **driving frequency**.
@@ -420,3 +622,8 @@ line 2 0 2 5.600 dash
 END
 EXAM Give examples in detail: a building sways if the wind or an earthquake shakes it at its natural frequency, so dampers are fitted to absorb the energy.
 TRY A spring's mass is made 4 times bigger. What happens to its period? :: It doubles, because $T \propto \sqrt{m}$.
+| Damping | What happens
+| Light | Oscillates for a long time, with the amplitude falling by the same fraction each cycle
+| Critical | Returns to the middle in the shortest time without overshooting, as in car suspension
+| Heavy | Returns slowly without overshooting, as in a door closer
+Well below resonance the oscillator moves in phase with the driver. Well above it, it's in antiphase, with a small amplitude.

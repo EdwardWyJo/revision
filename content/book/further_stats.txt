@@ -349,6 +349,25 @@ EX The number of goals in 100 matches is shown. Test at the 5% level whether a P
 ? chicrit(0.05,3) = 7.815
 EXAM The last cell must be "or more", so the expected frequencies add up to the total. Work it out by subtracting the others.
 For a binomial model with $n$ trials, estimate $p$ from the data with $p = \frac{\text{mean}}{n}$. For a geometric model, use $p = \frac{1}{\text{mean}}$.
+## Goodness of fit: binomial and geometric
+EX Four coins are tossed together 160 times. The number of heads was 0 to 4 on 14, 45, 60, 33 and 8 occasions. Test at the 5% level whether $B(4, 0.5)$ fits.
+> $H_0$: $B(4, 0.5)$ is a suitable model. $H_1$: it is not.
+> Expected: $160 \times$ the probabilities $= 10, 40, 60, 40, 10$
+> $X^2 = \frac{4^2}{10} + \frac{5^2}{40} + 0 + \frac{7^2}{40} + \frac{2^2}{10} = 3.85$
+> $p$ was given, so $\nu = 5 - 1 = 4$ and the critical value is $9.488$.
+> $3.85 < 9.488$, so do not reject $H_0$. The model is suitable.
+? 160*binpdf(4,0.5,1) = 40
+? 1.6+25/40+49/40+0.4 = 3.85
+? chicrit(0.05,4) = 9.488
+**Using a p-value instead.** Your calculator gives $P(\chi^2_4 > 3.85) = 0.427$. This is bigger than 0.05, so the decision is the same.
+? e^(-1.925)*(1+1.925) = 0.427
+For a **geometric** model there's no largest value, so finish with "or more".
+EX Find the expected frequencies for $\text{Geo}(0.4)$ with 100 results, in cells 1, 2, 3, 4 and 5 or more.
+> $100 \times 0.4 = 40$, then multiply by 0.6 each time: 24, 14.4, 8.64
+> 5 or more: $100 \times 0.6^4 = 12.96$
+? 100*0.4*0.6^3 = 8.64
+? 100*0.6^4 = 12.96
+? 40+24+14.4+8.64+12.96 = 100
 ## Contingency tables
 A **contingency table** tests whether two things are **associated**, such as favourite subject and year group.
 KEY Expected frequency $= \frac{\text{row total} \times \text{column total}}{\text{grand total}}$ and $\nu = (\text{rows} - 1)(\text{columns} - 1)$
@@ -398,6 +417,10 @@ EX Show that the PGF of $\text{Geo}(p)$ is $\frac{pt}{1 - (1 - p)t}$.
 > $G_X(t) = pt + p(1 - p)t^2 + p(1 - p)^2t^3 + \cdots$
 > This is a geometric series with first term $pt$ and common ratio $(1 - p)t$.
 > Its sum to infinity is $\frac{pt}{1 - (1 - p)t}$.
+EX Show that the PGF of $B(n, p)$ is $(1 - p + pt)^n$.
+> $G_X(t) = \sum_{x=0}^{n} \binom{n}{x}p^x(1 - p)^{n-x}t^x = \sum_{x=0}^{n} \binom{n}{x}(pt)^x(1 - p)^{n-x}$
+> This is the binomial expansion of $(1 - p + pt)^n$.
+For the negative binomial, add $r$ independent geometric variables, one for each success. Their PGFs multiply, which gives the power $r$.
 ## Mean and variance
 KEY $E(X) = G_X'(1)$ and $\text{Var}(X) = G_X''(1) + G_X'(1) - (G_X'(1))^2$
 This works because differentiating $t^x$ brings down $x$, so $G_X'(1) = \sum x\,P(X = x)$. Differentiating again gives $G_X''(1) = E(X(X - 1))$, which is $E(X^2) - E(X)$.

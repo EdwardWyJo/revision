@@ -33,6 +33,8 @@ EX A $^{79}Br^+$ ion has $2.00 \times 10^{-16}$ J of kinetic energy. How long do
 ? sqrt(4*10^9/1.312)/10^4 = 5.52
 ? 1.2/5.52*10 = 2.17
 SLIP With electrospray the peak is at $M_r + 1$. Take 1 off to find the relative molecular mass.
+**Reading a spectrum.** For an element, each peak is an isotope: its position is the mass and its height is the abundance. For a compound, the peak furthest right (leaving out tiny isotope peaks) is the molecular ion, which gives the $M_r$. Chlorine gas, Cl₂, gives peaks at 70, 72 and 74, because its atoms can be 35 or 37.
+? 35+37 = 72
 ## Electron configuration
 Shells contain sub-shells, and each orbital holds two electrons with opposite spins.
 | Sub-shell | Orbitals | Most electrons
@@ -56,6 +58,12 @@ EX The first four ionisation energies of an element are 578, 1817, 2745 and 11 5
 > The big jump comes after the third electron, so the fourth is in a shell closer to the nucleus.
 > It has three outer electrons: Group 3.
 EXAM Always include state symbols in ionisation equations. The atoms and ions must be (g).
+Successive ionisation energies each remove one more electron. The second is X⁺(g) → X²⁺(g) + e⁻. Each is bigger than the last, because the electron is being pulled from a more positive ion.
+| Evidence | Shows
+| Big jumps in one element's successive energies | Electrons are in **shells**
+| The dip from Mg to Al | 3p is higher in energy than 3s, so there are **sub-shells**
+| The dip from P to S | Electrons in p orbitals start to pair
+| The fall from Be to Ba | Each element has one more shell
 
 # ch.mole
 ## Moles
@@ -88,6 +96,19 @@ EX A compound is 40.0% C, 6.7% H and 53.3% O by mass, with $M_r = 180$. Find bot
 ? 53.3/16 = 3.33
 ? 180/30 = 6
 For water of crystallisation, find the moles of water lost on heating and of solid left, then the ratio. Heat to **constant mass** to be sure that all the water has gone.
+EX 4.93 g of MgSO₄·xH₂O leaves 2.41 g of solid when heated to constant mass. Find x.
+> MgSO₄: $\frac{2.41}{120.4} = 0.0200$ mol
+> Water: $4.93 - 2.41 = 2.52$ g, and $\frac{2.52}{18.0} = 0.140$ mol
+> $\frac{0.140}{0.0200} = 7$, so it's MgSO₄·7H₂O
+? 2.41/120.4 = 0.0200
+? 2.52/18 = 0.140
+? 0.14/0.02 = 7
+## Writing equations
+Balance atoms by changing the numbers in front, never the formulas. For an **ionic equation**, split up everything that's aqueous and ionic, then cross out the ions that are the same on both sides (**spectator ions**).
+EX Write the ionic equation for AgNO₃(aq) + NaCl(aq) → AgCl(s) + NaNO₃(aq).
+> Na⁺ and NO₃⁻ are on both sides, so cross them out.
+> Ag⁺(aq) + Cl⁻(aq) → AgCl(s)
+Every acid with every alkali is H⁺(aq) + OH⁻(aq) → H₂O(l). The total charge must balance as well as the atoms.
 ## Reacting masses, yield and atom economy
 Moles, then ratio, then mass. If you know both reactants, first find which runs out: the **limiting reactant** decides the amount of product.
 KEY $\text{Yield} = \frac{\text{mass made}}{\text{most possible}} \times 100$ and $\text{atom economy} = \frac{M_r \text{ of wanted product}}{\text{total } M_r \text{ of reactants}} \times 100$
@@ -100,6 +121,7 @@ EX 10.0 g of CaCO₃ is heated and gives 4.48 g of CaO. Find the percentage yiel
 ? 4.48/5.6*100 = 80.0
 ? 56.1/100.1*100 = 56.0
 A high atom economy means less waste. A low one matters less if the other product can be sold.
+**Why industry wants a high atom economy**: raw materials last longer, there's less waste to pay to get rid of, and less pollution. Addition reactions have 100%. A high yield doesn't mean a high atom economy, so check both.
 ## Titrations
 EX 25.0 cm³ of sulfuric acid needs 22.40 cm³ of 0.150 mol dm⁻³ sodium hydroxide. Find the acid's concentration.
 > H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O
@@ -111,6 +133,13 @@ EX 25.0 cm³ of sulfuric acid needs 22.40 cm³ of 0.150 mol dm⁻³ sodium hydro
 In a **back titration** you add a known excess of acid, then titrate what is left. Take one away from the other to find how much reacted.
 EXAM If only part of a solution was titrated, scale up. With 25.0 cm³ taken from a 250 cm³ flask, multiply the moles by 10.
 TRY 0.100 mol of N₂ reacts with 0.240 mol of H₂. Which is limiting? :: 0.100 mol of N₂ needs 0.300 mol of H₂, so hydrogen is limiting.
+EX **A back titration.** 1.25 g of impure CaCO₃ is added to 50.0 cm³ of 1.00 mol dm⁻³ HCl. The acid left over needs 28.0 cm³ of 1.00 mol dm⁻³ NaOH. Find the percentage of CaCO₃.
+> Acid at the start 0.0500 mol, left over 0.0280 mol, so 0.0220 mol reacted
+> CaCO₃ + 2HCl → CaCl₂ + CO₂ + H₂O, so there was 0.0110 mol of CaCO₃
+> $0.0110 \times 100.1 = 1.10$ g, and $\frac{1.10}{1.25} \times 100 = 88.1\%$
+? 0.05-0.028 = 0.0220
+? 0.011*100.1 = 1.10
+? 1.1011/1.25*100 = 88.1
 
 # ch.bond
 ## Ionic, covalent and metallic bonds
@@ -118,6 +147,8 @@ KEY **Ionic**: attraction between oppositely charged ions in a lattice. **Covale
 A **co-ordinate** (dative) bond is a covalent bond in which both electrons came from one atom. Draw it as an arrow away from that atom. Once made it's the same as any other covalent bond, as in NH₄⁺.
 MOL Ammonium ion :: 0,0:N 0,1:H -1,0:H 1,0:H 0,-1:H 1.7,.9:⁺ ; 0-1 0-2 0-3 0-4
 Learn these ions: SO₄²⁻, OH⁻, NO₃⁻, CO₃²⁻, NH₄⁺.
+The charge on a simple ion comes from its group: 1+, 2+ and 3+ for Groups 1 to 3, and 3−, 2− and 1− for Groups 5 to 7. In a formula the charges must cancel, so aluminium sulfate is Al₂(SO₄)₃: $2 \times 3 = 3 \times 2$.
+Smaller ions with higher charges attract more strongly, so MgO melts at a much higher temperature than NaCl. In metals, more delocalised electrons and smaller, more highly charged ions make a stronger bond.
 ## Structure and properties
 | Structure | Example | Melting point | Conducts?
 | Ionic | NaCl | High: strong attraction between ions | Only molten or dissolved, when ions can move
@@ -126,6 +157,14 @@ Learn these ions: SO₄²⁻, OH⁻, NO₃⁻, CO₃²⁻, NH₄⁺.
 | Simple molecular | I₂, ice | Low: only forces between molecules break | No
 Graphite has layers in which each carbon makes three bonds. The spare electrons are delocalised, so it conducts, and weak forces between layers let them slide.
 SLIP Boiling water doesn't break O–H bonds. In simple molecular substances you only overcome the forces **between** molecules.
+| Crystal | What a drawing should show
+| Sodium chloride | A cube with Na⁺ and Cl⁻ alternating, each with 6 neighbours
+| Magnesium | Rows of Mg²⁺ ions with delocalised electrons between them
+| Diamond | Each carbon joined to 4 others, tetrahedrally
+| Graphite | Flat layers of hexagons, each carbon joined to 3 others
+| Iodine | I₂ molecules in a regular pattern, with weak forces between
+| Ice | Each water molecule hydrogen-bonded to 4 others, in an open structure
+**Melting and boiling** take in energy to overcome the attractions between particles, so the temperature stays the same until it's finished.
 ## Shapes of molecules
 KEY Electron pairs repel and get as far apart as they can. Lone pairs repel more than bonding pairs, and each one closes the angle by about 2.5°.
 | Bonding pairs | Lone pairs | Shape | Angle | Example
@@ -142,6 +181,12 @@ EX What shape is the ICl₄⁻ ion?
 > Iodine has 7, plus 4 from chlorine, plus 1 for the charge: 12 electrons, or 6 pairs.
 > Four are bonding pairs, so two are lone pairs. They sit opposite each other: **square planar**, 90°.
 ? (7+4+1)/2 = 6
+A **double bond** counts as one region of electrons, so CO₂ is linear with 180°. For the marks: say how many bonding and lone pairs there are, that pairs repel to be as far apart as possible, that lone pairs repel more, and then give the shape and angle.
+| Molecule or ion | Pairs | Shape | Angle
+| NH₄⁺ | 4 bonding | Tetrahedral | 109.5°
+| NH₂⁻ | 2 bonding, 2 lone | Bent | 104.5°
+| PCl₃ | 3 bonding, 1 lone | Trigonal pyramidal | 107°
+| ClF₃ | 3 bonding, 2 lone | T-shaped | About 88°
 ## Polar bonds
 **Electronegativity** is the power of an atom to attract the pair of electrons in a covalent bond. It rises across a period and up a group, so fluorine has the highest.
 A big difference makes a polar bond, with δ+ and δ− ends. A molecule is polar overall only if its dipoles don't cancel. CO₂ and CCl₄ are symmetrical, so they have no overall dipole.
@@ -152,6 +197,8 @@ A big difference makes a polar bond, with δ+ and δ− ends. A molecule is pola
 KEY Hydrogen bonds explain why water, ammonia and hydrogen fluoride have unusually high boiling points, and why ice is less dense than water.
 EXAM When you draw a hydrogen bond, show every lone pair, the δ+ and δ− charges and a straight dotted line from a lone pair to the hydrogen.
 TRY Which has the higher boiling point, pentane or 2,2-dimethylpropane? :: Pentane. They have the same number of electrons, but its unbranched molecules can touch over a larger area.
+**Boiling points of the Group 6 hydrides.** From H₂S to H₂Te they rise, because more electrons give stronger van der Waals forces. Water is far above the trend because of its hydrogen bonds. In ice, hydrogen bonds hold the molecules further apart than in water, so it floats.
+**A quick test**: a charged rod bends a thin stream of a polar liquid such as water, but not a non-polar one such as hexane.
 
 # ch.energy
 ## Enthalpy changes
@@ -177,6 +224,11 @@ EX Find $\Delta H$ for C₂H₄ + H₂O → C₂H₅OH, with enthalpies of forma
 > $\Delta H = -278 - (52 - 286) = -44\text{ kJ mol}^{-1}$
 ? -278-(52-286) = -44
 SLIP Multiply each value by its number in the balanced equation before adding.
+EX Find the enthalpy of formation of methane from enthalpies of combustion: C −394, H₂ −286, CH₄ −890 kJ mol⁻¹.
+> C + 2H₂ → CH₄, and $\Delta H = $ reactants − products
+> $-394 + 2(-286) - (-890) = -76\text{ kJ mol}^{-1}$
+? -394-572+890 = -76
+Some changes can't be measured directly, such as adding water to solid MgSO₄. Dissolve the anhydrous solid and the hydrated solid separately and measure both. The difference is the enthalpy of hydration.
 ## Bond enthalpies
 **Mean bond enthalpy** is the energy needed to break one mole of a covalent bond in the gas state, averaged over a range of compounds.
 KEY $\Delta H = $ bonds broken − bonds made
@@ -216,6 +268,7 @@ text 5.3 3 hotter
 END
 KEY A small rise in temperature gives a large rise in rate, because **many more** molecules have at least the activation energy.
 EXAM Mention the activation energy. "They collide more often" is true, but on its own it doesn't get the main mark.
+This is why food keeps in a fridge, where the reactions that spoil it are slow, and cooks faster in a pressure cooker, where water boils at a higher temperature.
 ## Concentration, pressure and surface area
 More particles in the same volume means more frequent collisions. On the graph, the peak is higher but stays at the same energy. A solid in smaller pieces has more surface to collide with.
 ## Catalysts
@@ -251,6 +304,10 @@ EX 1.00 mol of CH₃COOH and 1.00 mol of C₂H₅OH reach equilibrium with 0.667
 ? 0.667^2/0.333^2 = 4.0
 SLIP Work out **moles at equilibrium**, then divide by the volume. Don't put the starting moles in.
 For units, put mol dm⁻³ in for each concentration and cancel. For N₂ + 3H₂ ⇌ 2NH₃ they are mol⁻² dm⁶.
+EX A 2.0 dm³ flask holds 0.40 mol of N₂, 1.20 mol of H₂ and 0.80 mol of NH₃ at equilibrium. Find $K_c$.
+> Concentrations: 0.20, 0.60 and 0.40 mol dm⁻³
+> $K_c = \frac{0.40^2}{0.20 \times 0.60^3} = 3.7\text{ mol}^{-2}\text{ dm}^6$
+? 0.16/(0.2*0.216) = 3.7
 ## Gases and partial pressures
 KEY Mole fraction $= \frac{\text{moles of gas}}{\text{total moles}}$, and partial pressure = mole fraction × total pressure. $K_p$ uses partial pressures.
 EX 0.200 mol of N₂O₄ and 0.600 mol of NO₂ are at equilibrium at 160 kPa. Find $K_p$ for N₂O₄ ⇌ 2NO₂.
@@ -259,6 +316,13 @@ EX 0.200 mol of N₂O₄ and 0.600 mol of NO₂ are at equilibrium at 160 kPa. F
 ? 0.2/0.8*160 = 40
 ? 0.6/0.8*160 = 120
 ? 120^2/40 = 360
+EX 1.00 mol of PCl₅ is heated until 40% has split up: PCl₅ ⇌ PCl₃ + Cl₂. The total pressure is 200 kPa. Find $K_p$.
+> Moles: PCl₅ 0.60, PCl₃ 0.40, Cl₂ 0.40, which is 1.40 in all
+> Partial pressures: $\frac{0.60}{1.40} \times 200 = 85.7$ kPa and $\frac{0.40}{1.40} \times 200 = 57.1$ kPa
+> $K_p = \frac{57.1^2}{85.7} = 38$ kPa
+? 0.6/1.4*200 = 85.7
+? 0.4/1.4*200 = 57.1
+? 57.14^2/85.71 = 38
 ## What changes the constant
 KEY **Only temperature** changes $K_c$ or $K_p$. For an exothermic reaction, a higher temperature makes it smaller.
 Changing the pressure or a concentration moves the position of equilibrium until the constant is back to the same value. A catalyst changes neither.
@@ -278,6 +342,7 @@ KEY Oxidation Is Loss, Reduction Is Gain (of electrons). An **oxidising agent** 
 EX Find the oxidation state of chromium in Cr₂O₇²⁻.
 > $2x + 7 \times (-2) = -2$, so $2x = 12$ and $x = +6$
 ? (14-2)/2 = 6
+Roman numerals in names give oxidation states: iron(III) chloride is FeCl₃, and chlorate(I) is ClO⁻. In a reaction, a rise in oxidation state is oxidation and a fall is reduction.
 ## Half-equations
 Do these in order:
 - Balance the atoms that change oxidation state.
@@ -313,6 +378,13 @@ TRY Which species is the oxidising agent when Zn reacts with Cu²⁺? :: Cu²⁺
 | Hydration | Gaseous ions become aqueous (exothermic)
 | Solution | A solid dissolves, and its ions are separated
 SLIP Atomisation makes one mole of **atoms**, so for chlorine it is ½Cl₂(g) → Cl(g), half the bond enthalpy.
+| Term | For example
+| Lattice formation | Na⁺(g) + Cl⁻(g) → NaCl(s)
+| Lattice dissociation | NaCl(s) → Na⁺(g) + Cl⁻(g)
+| Atomisation | Na(s) → Na(g)
+| First electron affinity | Cl(g) + e⁻ → Cl⁻(g)
+| Hydration | Na⁺(g) → Na⁺(aq)
+| Formation | Na(s) + ½Cl₂(g) → NaCl(s)
 ## Born–Haber cycles
 KEY Going round by the elements: enthalpy of formation = atomisation + ionisation energies + electron affinities + lattice formation
 EX For NaCl, in kJ mol⁻¹: formation −411, atomisation of Na +109, ionisation of Na +494, atomisation of Cl +121, electron affinity of Cl −364. Find the enthalpy of lattice formation.
@@ -321,6 +393,12 @@ EX For NaCl, in kJ mol⁻¹: formation −411, atomisation of Na +109, ionisatio
 ? 109+494+121-364 = 360
 ? -411-360 = -771
 For MgCl₂ you need the first **and** second ionisation energies, and two of each chlorine term. An oxide needs both electron affinities, and the second is endothermic because the electron is repelled by O⁻.
+EX For MgCl₂, in kJ mol⁻¹: formation −642, atomisation of Mg +150, ionisation energies +736 and +1450, atomisation of Cl +121, electron affinity −364. Find the enthalpy of lattice formation.
+> $-642 = 150 + 736 + 1450 + 2(121) + 2(-364) + x$
+> $x = -642 - 1850 = -2492\text{ kJ mol}^{-1}$
+? 150+736+1450+242-728 = 1850
+? -642-1850 = -2492
+It's far larger than for NaCl, because Mg²⁺ is smaller and has twice the charge.
 ## Ionic or partly covalent?
 The **perfect ionic model** treats ions as spheres with only electrostatic attraction. If the Born–Haber value is larger than the model's, the bonding has some **covalent character**: a small, highly charged positive ion has distorted a large negative ion.
 ## Dissolving
@@ -329,6 +407,7 @@ EX For NaCl: lattice dissociation +771, hydration of Na⁺ −405 and of Cl⁻ �
 > $771 - 405 - 364 = +2\text{ kJ mol}^{-1}$
 ? 771-405-364 = 2
 It is slightly endothermic, and yet salt dissolves. Enthalpy isn't the whole story.
+Hydration is more exothermic for **small, highly charged** ions, because they attract water molecules more strongly.
 ## Entropy
 **Entropy**, $S$, measures disorder. It increases from solid to liquid to gas, and when a reaction makes more moles of gas.
 KEY $\Delta S = \sum S(\text{products}) - \sum S(\text{reactants})$, in J K⁻¹ mol⁻¹
@@ -348,6 +427,11 @@ EX For that reaction $\Delta H = +178\text{ kJ mol}^{-1}$. Above what temperatur
 SLIP Entropy is in **J** and enthalpy in **kJ**. Divide $\Delta S$ by 1000 first.
 A graph of $\Delta G$ against $T$ is a straight line with gradient $-\Delta S$ and intercept $\Delta H$. A feasible reaction may still be too slow to notice, if its activation energy is high.
 TRY Why is $\Delta G = 0$ when ice melts at 0 °C? :: Ice and water are in equilibrium at that temperature, so $\Delta S = \frac{\Delta H}{T}$.
+FIG 0 1600 -100 200 | Splitting up calcium carbonate. It becomes feasible where the line crosses zero, at 1110 K. | T / K | ΔG / kJ mol⁻¹
+line 0 178 1600 -78.6
+dot 1110 0
+END
+? 178-1600*0.1604 = -78.6
 
 # ch.rate
 ## Rate equations
@@ -378,6 +462,14 @@ text 5.4 5 1
 text 8.6 5.7 2
 END
 On a **concentration–time** graph the rate is the gradient of a tangent. A constant half-life means first order.
+FIG 0 10 0 10 | Concentration against time: a straight line for order 0, and a curve with a constant half-life for order 1. | time | concentration
+line 0 9 9 0
+curve 0 10 1 9*e^(-0.35x)
+END
+EX In a zero-order reaction, a concentration falls steadily from 0.80 to 0.20 mol dm⁻³ in 120 s. Find $k$.
+> For order 0 the rate is $k$, which is the size of the gradient.
+> $k = \frac{0.80 - 0.20}{120} = 5.0 \times 10^{-3}\text{ mol dm}^{-3}\text{ s}^{-1}$
+? 0.6/120*1000 = 5.0
 ## Following a reaction
 - **Continuous**: follow one mixture, by gas volume, colour or titrating samples, and draw tangents.
 - **Initial rates**: do several experiments with different starting concentrations. A **clock reaction** has a sudden colour change after a fixed amount of product, so the rate is proportional to $\frac{1}{t}$.
@@ -395,6 +487,11 @@ EX The gradient is −6250 K. Find the activation energy.
 ? 6250*8.31/1000 = 51.9
 SLIP $E_a$ comes out in **joules**. Convert it to kJ only at the end.
 TRY A reaction is first order in A and zero order in B. What happens to the rate if both concentrations double? :: It doubles.
+EX A rate constant doubles between 298 K and 308 K. Find the activation energy.
+> Subtract the two equations: $\ln\frac{k_2}{k_1} = \frac{E_a}{R}\left(\frac{1}{T_1} - \frac{1}{T_2}\right)$
+> $E_a = \frac{8.31 \times \ln 2}{\frac{1}{298} - \frac{1}{308}} = 52\,900\text{ J mol}^{-1} = 52.9\text{ kJ mol}^{-1}$
+? 8.31*ln(2)/(1/298-1/308)/1000 = 52.9
+$A$ is the **Arrhenius constant**, linked to how often particles collide the right way round. Raising the temperature makes the exponential part bigger, so $k$ rises.
 
 # ch.cell
 ## Half-cells
@@ -420,6 +517,7 @@ KEY $E_{cell} = E_{right} - E_{left}$
 EX Find the EMF of the zinc–copper cell.
 > $0.34 - (-0.76) = 1.10$ V
 ? 0.34+0.76 = 1.10
+With no solid metal, platinum goes on the end: Pt(s) | H₂(g) | H⁺(aq) || Fe³⁺(aq), Fe²⁺(aq) | Pt(s). To write the **overall equation**, reverse the half-equation with the less positive potential, match the electrons and add.
 ## Will it react?
 KEY The half-equation with the **more positive** $E^\circ$ goes forwards, and the other goes backwards. If the EMF is positive, the reaction is feasible.
 EX Will Fe³⁺ oxidise iodide ions? ($E^\circ$ for I₂/I⁻ is +0.54 V.)
@@ -438,6 +536,11 @@ A **hydrogen fuel cell** makes electricity from a supply of hydrogen and oxygen.
 - Positive: O₂ + 2H₂O + 4e⁻ → 4OH⁻
 Overall 2H₂ + O₂ → 2H₂O, with an EMF of 1.23 V in acid or alkali. Its voltage stays constant because the reactants are always being topped up. It gives off only water, but most hydrogen is made from fossil fuels.
 TRY Why does a cell's voltmeter need a high resistance? :: So that almost no current flows, and the concentrations and the EMF don't change.
+| Type | Idea | For and against
+| Non-rechargeable | The reactions can't be reversed in practice | Cheap, but thrown away, and some have toxic metals
+| Rechargeable | An outside voltage drives the reactions backwards | Used many times, but lithium can catch fire and must be mined
+| Fuel cell | Fuel and oxygen are supplied all the time | No recharging and only water made, but hydrogen is flammable and hard to store
+The electrodes in a fuel cell are platinum spread on a porous material. That gives a large surface, and lets the gases reach the solution.
 
 # ch.acid
 ## Acids, bases and pH
@@ -463,6 +566,12 @@ EX Find the pH of 0.100 mol dm⁻³ ethanoic acid, with $K_a = 1.74 \times 10^{-
 ? sqrt(1.74) = 1.32
 ? 3-ln(1.319)/ln(10) = 2.88
 This assumes that all the H⁺ came from the acid, and that $[HA]$ hardly changes.
+EX A 0.150 mol dm⁻³ solution of a weak acid has a pH of 2.75. Find $K_a$.
+> $[H^+] = 10^{-2.75} = 1.78 \times 10^{-3}$
+> $K_a = \frac{(1.78 \times 10^{-3})^2}{0.150} = 2.1 \times 10^{-5}\text{ mol dm}^{-3}$
+? 10^(0.25) = 1.78
+? 1.778^2/0.15/10 = 2.1
+A **lower** $pK_a$ means a **stronger** acid. Diluting a strong acid 10 times raises its pH by 1.
 ## Mixing acids and alkalis
 Find the moles of each, take one from the other, then divide by the **total volume**.
 EX 25.0 cm³ of 0.200 mol dm⁻³ HCl is mixed with 15.0 cm³ of 0.200 mol dm⁻³ NaOH. Find the pH.
@@ -479,6 +588,14 @@ EX 0.0300 mol of ethanoic acid and 0.0200 mol of sodium ethanoate are in the sam
 ? 1.74*1.5 = 2.61
 ? 5-ln(2.61)/ln(10) = 4.58
 EXAM If alkali is added to a weak acid, some acid **turns into** salt. Take the moles off HA and add them to A⁻ first.
+EX 100 cm³ of 0.200 mol dm⁻³ ethanoic acid is mixed with 50.0 cm³ of 0.100 mol dm⁻³ NaOH. Find the pH.
+> Moles: acid 0.0200, alkali 0.00500. So 0.0150 of HA is left and 0.00500 of A⁻ is made.
+> $[H^+] = 1.74 \times 10^{-5} \times \frac{0.0150}{0.00500} = 5.22 \times 10^{-5}$, so $pH = 4.28$
+? 0.02-0.005 = 0.0150
+? 1.74*3 = 5.22
+? 5-ln(5.22)/ln(10) = 4.28
+**Basic buffers** are a weak base with its salt, such as ammonia with ammonium chloride: NH₃ + H₂O ⇌ NH₄⁺ + OH⁻. Added H⁺ reacts with NH₃. Added OH⁻ reacts with NH₄⁺.
+Buffers keep blood at about pH 7.4. They're also used in shampoo, washing powder, and wherever enzymes are used.
 ## Titration curves and indicators
 FIG 0 50 0 14 | Adding strong alkali to 25 cm³ of a weak acid. The steep part is above pH 7. Half-way, at 12.5 cm³, pH = pKa. | volume of alkali (cm³) | pH
 xt 12.5 25 37.5 50
@@ -496,3 +613,11 @@ END
 KEY An indicator is suitable if its colour change is completely within the steep part.
 TRY Half of a weak acid has been neutralised and the pH is 4.20. What is $K_a$? :: $K_a = 10^{-4.20} = 6.3 \times 10^{-5}\text{ mol dm}^{-3}$
 ? 10^(0.8) = 6.3
+FIG 0 50 0 14 | Adding strong alkali to 25 cm³ of a strong acid (blue), and adding a weak alkali to a strong acid (orange). | volume of alkali (cm³) | pH
+curve 0 24.9 0 1-0.4343*ln((25-x)/(25+x))
+line 24.9 3.7 25.1 10.3
+curve 25.1 50 0 13+0.4343*ln((x-25)/(x+25))
+curve 25.6 50 1 9.25+0.4343*ln((x-25)/25)
+line 24.9 3.7 25.6 7.64 dash
+END
+To sketch one: start at the acid's pH, make the steep part vertical at the end point, and level off near the alkali's pH.

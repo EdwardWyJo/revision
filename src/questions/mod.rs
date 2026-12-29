@@ -7,6 +7,7 @@ mod decision;
 mod further_stats;
 mod physics;
 mod pure;
+mod spec;
 mod stats_mech;
 
 use crate::model::Question;
@@ -32,7 +33,7 @@ impl Skill {
 }
 
 static ALL: LazyLock<Vec<&'static Skill>> = LazyLock::new(|| {
-    [pure::SKILLS, stats_mech::SKILLS, core_pure::SKILLS, further_stats::SKILLS, decision::SKILLS, physics::SKILLS, chemistry::SKILLS, computing::SKILLS]
+    [pure::SKILLS, stats_mech::SKILLS, core_pure::SKILLS, further_stats::SKILLS, decision::SKILLS, physics::SKILLS, chemistry::SKILLS, computing::SKILLS, spec::SKILLS]
         .into_iter()
         .flatten()
         .collect()

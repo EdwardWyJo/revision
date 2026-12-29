@@ -17,12 +17,30 @@ To name a compound: find the longest carbon chain with the functional group, num
 | –NH₂ | -amine | Ethylamine
 | –CN | -nitrile | Propanenitrile
 KEY A **homologous series** has the same functional group and general formula, and each member has one more CH₂. Boiling points rise along it.
+| Type of formula | Shows | Ethanoic acid
+| Empirical | The simplest ratio | CH₂O
+| Molecular | The number of each atom | C₂H₄O₂
+| General | The pattern for the series | CₙH₂ₙO₂
+| Structural | How groups are joined, in a line | CH₃COOH
+| Displayed | Every atom and every bond | Drawn out in full
+EX Name CH₃CH(CH₃)CH(Cl)CH₃.
+> The longest chain has 4 carbons: butane.
+> Numbering from the right gives 2 and 3 for the groups, and so does numbering from the left. Chloro comes first in the alphabet, so it gets the lower number.
+> **2-chloro-3-methylbutane**
 ## Isomers
 **Structural isomers** have the same molecular formula but different structures: a different **chain**, a different **position** of the group, or a different **functional group**.
 **Stereoisomers** have the same structure but a different arrangement in space.
 KEY **E–Z isomers** exist because C=C can't rotate, when each of its carbons has two different groups. Higher atomic number has priority. Priority groups on the same side is **Z**, and on opposite sides is **E**.
 MOL Z-but-2-ene :: -.5,0 .5,0 -1,.87:H₃C 1,.87:CH₃ -1,-.87:H 1,-.87:H ; 0=1 0-2 1-3 0-4 1-5
 MOL E-but-2-ene :: -.5,0 .5,0 -1,.87:H₃C 1,.87:H -1,-.87:H 1,-.87:CH₃ ; 0=1 0-2 1-3 0-4 1-5
+| Kind | Example, for the same molecular formula
+| Chain | Butane and 2-methylpropane
+| Position | Propan-1-ol and propan-2-ol
+| Functional group | Propanal and propanone, or hex-1-ene and cyclohexane
+EX Is this E or Z: CH₃ and H on one carbon of the C=C, with Br and CH₃ on the other, and the two CH₃ groups on the same side?
+> Left carbon: C beats H, so CH₃ has priority. Right carbon: Br beats C, so Br has priority.
+> Br is on the opposite side from the left-hand CH₃, so it's **E**.
+If the first atoms are the same, move along to the next ones until there's a difference.
 ## Optical isomers
 A **chiral** carbon has four different groups, so its two mirror images don't match. These **enantiomers** rotate plane-polarised light by the same angle in opposite directions.
 MOL One form of lactic acid :: 0,0:C 0,1.1:COOH -1,-.4:HO .3,-1.1:CH₃ 1.1,-.2:H ; 0-1 0-2 0>3 0!4
@@ -34,6 +52,7 @@ Crude oil is a mixture of mostly alkanes. **Fractional distillation** separates 
 | Thermal | About 1000 K, high pressure (up to 7000 kPa) | Alkenes
 | Catalytic | About 720 K, slight pressure, zeolite | Motor fuels, aromatics
 Cracking turns long alkanes that nobody wants into shorter, more useful ones. The equation has to balance: C₁₀H₂₂ → C₈H₁₈ + C₂H₄.
+Cracking is worth the money because short alkanes are in demand as petrol, and alkenes are the starting point for polymers and other chemicals.
 ## Burning fuels
 Complete combustion gives CO₂ and H₂O. With too little oxygen you get CO (toxic) or C (soot).
 | Pollutant | From | Problem | Answer
@@ -42,6 +61,10 @@ Complete combustion gives CO₂ and H₂O. With too little oxygen you get CO (to
 | SO₂ | Sulfur in the fuel | Acid rain | React it with CaO or CaCO₃
 | CO₂ | All carbon fuels | Global warming | Burn less
 A converter is a honeycomb coated with platinum, palladium and rhodium: 2CO + 2NO → 2CO₂ + N₂
+EX Write equations for the complete and incomplete combustion of propane.
+> Complete: C₃H₈ + 5O₂ → 3CO₂ + 4H₂O
+> Incomplete: C₃H₈ + 3½O₂ → 3CO + 4H₂O
+In an engine: N₂ + O₂ → 2NO, as the spark makes it very hot. In air, sulfur dioxide ends up as sulfuric acid in rain. Calcium oxide is a base and SO₂ is acidic, so it's a neutralisation: CaO + SO₂ → CaSO₃.
 ## Alkanes and chlorine
 KEY **Free-radical substitution** needs ultraviolet light. A radical has an unpaired electron, shown by a dot.
 - Initiation: Cl₂ → 2Cl•
@@ -49,6 +72,7 @@ KEY **Free-radical substitution** needs ultraviolet light. A radical has an unpa
 - Termination: two radicals join, such as 2•CH₃ → C₂H₆
 SLIP Propagation steps never make H•. The chlorine radical takes a hydrogen to make HCl.
 TRY How many structural isomers have the formula C₅H₁₂? :: Three: pentane, 2-methylbutane and 2,2-dimethylpropane
+With more chlorine, the CH₃Cl can react again, all the way to CCl₄. Excess methane gives mostly CH₃Cl.
 
 # ch.halo
 ## Nucleophilic substitution
@@ -59,6 +83,10 @@ KEY A curly arrow shows a **pair of electrons** moving. It starts at a lone pair
 | KCN | Warm, aqueous ethanol | Nitrile (one more carbon)
 | NH₃ | Excess, in ethanol, under pressure | Primary amine
 With ammonia, the extra H⁺ is removed by a second ammonia: CH₃CH₂Br + 2NH₃ → CH₃CH₂NH₂ + NH₄Br.
+- CH₃CH₂Br + OH⁻ → CH₃CH₂OH + Br⁻
+- CH₃CH₂Br + CN⁻ → CH₃CH₂CN + Br⁻
+MOL Bromoethane :: 0,0 .87,.5 1.73,0:Br ; 0-1 1-2
+With NH₃, nitrogen's lone pair attacks and makes a positive ion, C₂H₅NH₃⁺. The second NH₃ then takes an H⁺, with an arrow from the N–H bond to N⁺.
 ## Which is fastest?
 KEY The rate goes C–I > C–Br > C–Cl, because the C–I bond has the **lowest bond enthalpy** and breaks most easily. Bond polarity would predict the opposite, so bond strength matters more.
 To show it, warm each with ethanol and aqueous silver nitrate, and time how long each precipitate takes.
@@ -68,6 +96,8 @@ EX What alkenes come from 2-bromobutane?
 > H can be lost from either side: but-1-ene, or but-2-ene.
 > But-2-ene has E and Z forms, so there are three products.
 SLIP Aqueous gives the alcohol. Ethanolic gives the alkene.
+CH₃CHBrCH₃ + KOH → CH₃CH=CH₂ + KBr + H₂O. It needs **three arrows**: from the lone pair on OH⁻ to H, from that C–H bond to form the C=C, and from the C–Br bond to Br.
+Both reactions happen together. Primary halogenoalkanes mostly substitute and tertiary ones mostly eliminate.
 ## Ozone
 Ozone in the upper atmosphere absorbs harmful ultraviolet. CFCs break down there and release chlorine radicals.
 - Cl• + O₃ → ClO• + O₂
@@ -92,6 +122,9 @@ The steps for HBr:
 | Conc. H₂SO₄ | Cold | Alkyl hydrogensulfate, then an alcohol with warm water
 | H₂O (steam) | H₃PO₄, 300 °C, 60 atm | Alcohol
 Br₂ isn't polar, but the electrons in the C=C **induce** a dipole in it as it gets close.
+**With sulfuric acid:**
+- CH₂=CH₂ + H₂SO₄ → CH₃CH₂OSO₂OH
+- CH₃CH₂OSO₂OH + H₂O → CH₃CH₂OH + H₂SO₄
 ## Major and minor products
 KEY The more alkyl groups on the C⁺, the more stable the carbocation: **tertiary > secondary > primary**. The major product comes from the more stable one.
 EX What is the major product of but-1-ene with HBr?
@@ -105,6 +138,13 @@ MOL Repeating unit of poly(propene) :: -.5,0:C .5,0:C -.5,1:H -.5,-1:H .5,1:H .5
 Polyalkenes are unreactive, because their bonds are strong and non-polar. So they don't rot.
 PVC is stiff because its polar C–Cl bonds attract chains to each other. A **plasticiser** gets between the chains and weakens the forces, so the plastic bends.
 TRY A polymer's repeating unit is –CH₂–CHCl–. Name its monomer. :: Chloroethene, CH₂=CHCl
+| Polymer | Monomer | Used for
+| Poly(ethene) | CH₂=CH₂ | Bags, bottles
+| Poly(propene) | CH₂=CHCH₃ | Ropes, containers
+| Poly(chloroethene), PVC | CH₂=CHCl | Window frames and pipes; with a plasticiser, cable covers and flooring
+| Poly(phenylethene) | CH₂=CHC₆H₅ | Packaging, cups
+Name it by putting the monomer's name in brackets after "poly". To find the monomer from a chain, take any two neighbouring carbons with their side groups and put a C=C between them.
+Chains are held together by van der Waals forces. Longer, less branched chains pack closely, so the plastic is stronger and melts at a higher temperature. The first poly(ethene) was found by accident in the 1930s. Later catalysts made straighter, denser chains.
 
 # ch.alcohol
 ## Making ethanol
@@ -116,6 +156,12 @@ TRY A polymer's repeating unit is –CH₂–CHCl–. Name its monomer. :: Chlor
 KEY Fermentation: C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂
 As a **biofuel**, its growth takes in 6CO₂, fermentation gives out 2 and burning 4. So it looks carbon neutral. But machines, fertiliser and distilling use fossil fuels.
 ? 2+4 = 6
+**Why those conditions?** Below about 35 °C yeast works slowly, and above it the enzymes lose their shape. Air is kept out, because with oxygen the ethanol would turn into ethanoic acid. Fermentation stops at about 15% ethanol, which kills the yeast. **Fractional distillation** then separates the ethanol.
+The carbon balance:
+- Growing: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂
+- Fermenting: C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂
+- Burning: 2C₂H₅OH + 6O₂ → 4CO₂ + 6H₂O
+**The arguments.** Biofuels are renewable and use less crude oil. But land used for fuel can't grow food, prices can rise, and forests may be cut down to make room.
 ## Hydration mechanism
 - The C=C attacks H⁺ from the acid, giving a carbocation.
 - A lone pair on water attacks the C⁺.
@@ -136,20 +182,28 @@ An aldehyde boils at a lower temperature than its alcohol, because it has no hyd
 | Reagent | Aldehyde | Ketone
 | Tollens' | Silver mirror | No change
 | Fehling's | Blue solution to red precipitate | No change
+Tollens' contains [Ag(NH₃)₂]⁺, which gains electrons: Ag⁺ + e⁻ → Ag. Fehling's contains Cu²⁺, which is reduced to red Cu₂O. The aldehyde is oxidised to a carboxylic acid: RCHO + [O] → RCOOH. Warm them in a water bath, as organic liquids catch fire easily.
 ## Elimination
 Heating with concentrated H₂SO₄ or H₃PO₄ removes water and makes an alkene. The OH gains H⁺, water leaves, then H⁺ is lost from the next carbon. Made from plant ethanol, this gives polymers without crude oil.
 SLIP Acid **both** hydrates alkenes and dehydrates alcohols. Steam and pressure push it one way, heat and concentrated acid the other.
 TRY C₄H₁₀O is refluxed with excess dichromate and turns it green, and the product does nothing with Tollens'. Which alcohol is it? :: The product could be a carboxylic acid or a ketone, so test it with Na₂CO₃. If there is no fizzing it's a ketone, so the alcohol is butan-2-ol.
+EX What alkenes come from heating butan-2-ol with concentrated sulfuric acid?
+> CH₃CH(OH)CH₂CH₃ → C₄H₈ + H₂O
+> But-1-ene, E-but-2-ene and Z-but-2-ene
 
 # ch.carb
 ## Reducing aldehydes and ketones
 KEY **NaBH₄** in aqueous solution reduces aldehydes to primary alcohols and ketones to secondary ones. It's **nucleophilic addition**, with H⁻ as the nucleophile.
 - An arrow goes from the lone pair on H⁻ to the δ+ carbon, and one from the C=O bond to O.
 - An arrow goes from the O⁻ to H⁺ (from water or acid).
+- CH₃CHO + 2[H] → CH₃CH₂OH
+- CH₃COCH₃ + 2[H] → CH₃CH(OH)CH₃
 ## Hydroxynitriles
 KCN followed by dilute acid adds HCN: CH₃CHO + HCN → CH₃CH(OH)CN. The chain is one carbon longer.
 The C=O group is **planar**, so CN⁻ attacks from either side equally. With an aldehyde (apart from methanal) or an unsymmetrical ketone you get a racemic mixture.
 EXAM In the name, the CN carbon is number 1: CH₃CH(OH)CN is 2-hydroxypropanenitrile.
+KCN is **toxic**, and with acid it makes HCN, a toxic gas. So use a fume cupboard and gloves. KCN with acid is used rather than HCN itself, partly because it gives a higher concentration of CN⁻.
+In the mechanism, the lone pair on the **carbon** of CN⁻ attacks the δ+ carbon, the C=O electrons go to O, then O⁻ picks up H⁺.
 ## Carboxylic acids and esters
 Carboxylic acids are weak, but strong enough to release CO₂ from carbonates. That's a good test for them.
 KEY Acid + alcohol ⇌ ester + water, warmed with **concentrated H₂SO₄**
@@ -158,10 +212,14 @@ The first part of the name comes from the alcohol and the second from the acid. 
 | Hydrolysis | Products | Goes to completion?
 | Hot dilute acid | Acid + alcohol | No, it's reversible
 | Hot dilute NaOH | Salt of the acid + alcohol | Yes
+- 2CH₃COOH + Na₂CO₃ → 2CH₃COONa + H₂O + CO₂
+- CH₃COOH + CH₃CH₂OH ⇌ CH₃COOCH₂CH₃ + H₂O
+- CH₃COOCH₂CH₃ + NaOH → CH₃COONa + CH₃CH₂OH
 ## Oils, soap and biodiesel
 Oils and fats are esters of propane-1,2,3-triol (**glycerol**) with three long-chain acids.
 - **Soap**: hot NaOH gives glycerol and the sodium salts of the acids.
 - **Biodiesel**: methanol with a catalyst (KOH) gives glycerol and three **methyl esters**.
+A soap ion has a long non-polar tail that mixes with grease and a COO⁻ end that mixes with water, so it lifts grease away. The number of moles of NaOH or methanol is always **three** for each mole of oil.
 ## Acyl chlorides and acid anhydrides
 | Add | Get from RCOCl
 | Water | RCOOH, carboxylic acid
@@ -172,6 +230,11 @@ KEY The mechanism is **nucleophilic addition–elimination**. The nucleophile's 
 Acid anhydrides do the same, but more slowly. Industry uses **ethanoic anhydride** for aspirin: it's cheaper, less corrosive, less easily hydrolysed and doesn't make HCl fumes.
 MOL Aspirin :: 0,1 .87,.5 .87,-.5 0,-1 -.87,-.5 -.87,.5 0,2 -.87,2.5:O .87,2.5:OH 1.73,1:O 2.6,.5 2.6,-.5:O 3.46,1 ; 0-1 1-2 2-3 3-4 4-5 5-0 o0,0 0-6 6=7 6-8 1-9 9-10 10=11 10-12
 TRY Name the ester made from propanoic acid and methanol. :: Methyl propanoate
+- CH₃COCl + H₂O → CH₃COOH + HCl
+- CH₃COCl + CH₃CH₂OH → CH₃COOCH₂CH₃ + HCl
+- CH₃COCl + 2NH₃ → CH₃CONH₂ + NH₄Cl
+- (CH₃CO)₂O + CH₃CH₂OH → CH₃COOCH₂CH₃ + CH₃COOH
+Acyl chlorides give off steamy white fumes of HCl with water.
 
 # ch.arom
 ## The structure of benzene
@@ -192,11 +255,13 @@ SLIP The horseshoe must cover five carbons and not reach the one that was attack
 KEY Concentrated HNO₃ and H₂SO₄ at about 50 °C. The electrophile is **NO₂⁺**: HNO₃ + 2H₂SO₄ → NO₂⁺ + 2HSO₄⁻ + H₃O⁺
 The H⁺ that leaves the ring reforms the sulfuric acid, so it's a catalyst. Nitro compounds are used in explosives, and are reduced to amines for dyes.
 MOL Nitrobenzene :: 0,1 .87,.5 .87,-.5 0,-1 -.87,-.5 -.87,.5 0,2:NO₂ ; 0-1 1-2 2-3 3-4 4-5 5-0 o0,0 0-6
+C₆H₆ + HNO₃ → C₆H₅NO₂ + H₂O. Above about 55 °C, more than one nitro group can go on.
 ## Acylation
 KEY An acyl chloride with **AlCl₃**: RCOCl + AlCl₃ → RCO⁺ + AlCl₄⁻. The product is a phenylketone.
 The catalyst comes back: AlCl₄⁻ + H⁺ → AlCl₃ + HCl. Keep it dry, as AlCl₃ reacts with water.
 MOL Phenylethanone :: 0,1 .87,.5 .87,-.5 0,-1 -.87,-.5 -.87,.5 0,2 -.87,2.5:O .87,2.5 ; 0-1 1-2 2-3 3-4 4-5 5-0 o0,0 0-6 6=7 6-8
 TRY What is the electrophile when benzene reacts with propanoyl chloride and AlCl₃? :: CH₃CH₂CO⁺
+C₆H₆ + CH₃COCl → C₆H₅COCH₃ + HCl. It's useful because it joins a **carbon** chain to the ring, and the C=O can then be changed into other groups.
 
 # ch.amine
 ## Making amines
@@ -205,6 +270,7 @@ TRY What is the electrophile when benzene reacts with propanoyl chloride and AlC
 | Nitrile | H₂ with nickel, or LiAlH₄ | Only the primary amine, one more carbon
 | Nitrobenzene | Sn and conc. HCl, then NaOH | Phenylamine
 KEY C₆H₅NO₂ + 6[H] → C₆H₅NH₂ + 2H₂O and CH₃CN + 4[H] → CH₃CH₂NH₂
+Tin and acid first make a salt, C₆H₅NH₃⁺Cl⁻, so NaOH is added to free the amine. Making an amine from a **nitrile** gives a purer product, because a halogenoalkane carries on reacting.
 ## Base strength
 KEY An amine is a base because the **lone pair on N** can accept a proton. The more available the lone pair, the stronger the base.
 | Strongest | In between | Weakest
@@ -212,10 +278,13 @@ KEY An amine is a base because the **lone pair on N** can accept a proton. The m
 - An alkyl group pushes electrons towards N.
 - In phenylamine the lone pair is partly **delocalised into the ring**.
 EXAM Write about the lone pair's **availability to accept H⁺**. "More electrons on N" isn't enough.
+CH₃NH₂ + H₂O ⇌ CH₃NH₃⁺ + OH⁻, and with acid CH₃NH₂ + HCl → CH₃NH₃Cl.
 ## More substitution
 The amine made from a halogenoalkane still has a lone pair, so it reacts again.
 NH₃ → RNH₂ → R₂NH → R₃N → R₄N⁺
 Excess ammonia favours the primary amine. Excess halogenoalkane favours the **quaternary ammonium salt**. Salts with long chains are **cationic surfactants**, used in fabric softener and hair conditioner.
+CH₃CH₂Br + 2CH₃CH₂NH₂ → (CH₃CH₂)₂NH + CH₃CH₂NH₃Br. Each step is nucleophilic substitution: the lone pair on N attacks the δ+ carbon, Br⁻ leaves, and then N loses H⁺. The last step has no H to lose, so the product stays positive.
+A **cationic surfactant's** positive end sticks to the negative surface of hair or cloth, and its long tail makes the surface feel smooth.
 ## Amines and acyl chlorides
 Amines are nucleophiles, so they react with acyl chlorides and anhydrides by addition–elimination to make **N-substituted amides**.
 CH₃COCl + 2CH₃NH₂ → CH₃CONHCH₃ + CH₃NH₃Cl
@@ -230,12 +299,23 @@ KEY Each link loses a small molecule, usually H₂O or HCl. The monomers need **
 | Polypeptide | Amino acids | –CONH–
 Nylon-6,6 is made from hexanedioic acid and 1,6-diaminohexane. Kevlar is made from benzene-1,4-dicarboxylic acid and benzene-1,4-diamine.
 EXAM For a repeating unit with two monomers, show one of each, with a bond out of each end and only **one** link in the middle.
+| Polymer | Repeating unit
+| Terylene | –O–CH₂CH₂–O–CO–C₆H₄–CO–
+| Nylon-6,6 | –NH–(CH₂)₆–NH–CO–(CH₂)₄–CO–
+| Kevlar | –NH–C₆H₄–NH–CO–C₆H₄–CO–
+| Poly(alanine) | –NH–CH(CH₃)–CO–
+| Polymer | Used for | Forces between chains
+| Terylene | Clothes, bottles | Permanent dipole–dipole, van der Waals
+| Nylon | Rope, clothing, carpets | Hydrogen bonds (N–H to O=C)
+| Kevlar | Body armour, tyres | Hydrogen bonds between flat, straight chains
+To find the monomers, break each C–O or C–N link. Put OH on the C=O side and H on the O or N side.
 ## Breaking them down
 Polyesters and polyamides are **biodegradable**, because their polar links can be hydrolysed. Polyalkenes aren't.
 | Way to get rid of | For | Against
 | Landfill | Cheap | Takes space, lasts for years
 | Burning | Gives energy | CO₂ and toxic gases
 | Recycling | Saves crude oil | Sorting is costly, quality falls
+Hydrolysis works because the C in the C=O is δ+, so water or OH⁻ can attack it. A polyalkene's C–C bonds are non-polar, so nothing attacks them. When burning PVC, a base removes the HCl gas.
 ## Amino acids
 KEY An amino acid is a **zwitterion** when solid or near neutral pH: H₃N⁺CHRCOO⁻
 - In acid it gains H⁺: H₃N⁺CHRCOOH
@@ -243,17 +323,22 @@ KEY An amino acid is a **zwitterion** when solid or near neutral pH: H₃N⁺CHR
 MOL Alanine :: 0,0:CH 0,-1.1:CH₃ -1.3,0:H₂N 1.4,0:COOH ; 0-1 0-2 0-3
 MOL As a zwitterion :: 0,0:CH 0,-1.1:CH₃ -1.3,0:H₃N⁺ 1.4,0:COO⁻ ; 0-1 0-2 0-3
 All of them but glycine are chiral. Separate them by thin-layer chromatography and show the spots with **ninhydrin** or ultraviolet.
+Two amino acids can join in **two** orders. From glycine and alanine you get H₂NCH₂CONHCH(CH₃)COOH or H₂NCH(CH₃)CONHCH₂COOH. An amino acid with an extra NH₂ or COOH in its side chain gains or loses a second H⁺.
 ## Proteins and enzymes
 - **Primary**: the order of amino acids.
 - **Secondary**: an α-helix or β-pleated sheet, held by hydrogen bonds between C=O and N–H.
 - **Tertiary**: the overall fold, held by hydrogen bonds, ionic attraction and disulfide bonds between cysteines.
 Hot 6 mol dm⁻³ HCl hydrolyses the peptide links.
 KEY An enzyme's **active site** is stereospecific: only a substrate with the right shape fits. Many drugs are **inhibitors** that block it. Often only one enantiomer works.
+To find which amino acids are in a protein, hydrolyse it, run a TLC, spray with ninhydrin, and compare $R_f$ values with known ones. After hydrolysis in acid, draw the amino acids with NH₃⁺.
+**Computers** model how a possible drug fits into an active site, so that fewer have to be made and tested.
 ## DNA
 A **nucleotide** is a phosphate, the sugar 2-deoxyribose and a base. The strand's backbone is alternating phosphate and sugar, joined by condensation.
 KEY A pairs with T by **two** hydrogen bonds. C pairs with G by **three**. The two strands are complementary and form a double helix.
 **Cisplatin** loses Cl⁻ and bonds to N atoms in two guanines. The DNA can't copy itself, so cancer cells stop dividing. Healthy cells suffer too, which causes side effects.
 TRY One strand of DNA reads ATGC. What is on the other? :: TACG
+The bases have N–H groups and O or N atoms with lone pairs, lined up so that hydrogen bonds form only between the right pairs. A nucleotide's sugar joins to the base at one carbon and to phosphates at two others.
+Society accepts cisplatin's side effects, such as hair loss and damage to the kidneys, because untreated cancer is worse. Smaller, targeted doses reduce them.
 
 # ch.synth
 ## Planning a route
@@ -261,6 +346,7 @@ Write the start and the target, note the functional groups, and count the carbon
 KEY A good route has few steps, a high yield, high atom economy, safe starting materials and no solvent if possible.
 Three steps at 80% each give only $0.8^3 = 51\%$ overall, so short routes matter.
 ? 0.8^3*100 = 51
+Avoiding **solvents** cuts waste and fire risk. Fewer steps means less energy, less lost product, and less to separate.
 ## The aliphatic map
 | From | To | Reagents
 | Alkane | Halogenoalkane | Cl₂ or Br₂, ultraviolet
@@ -325,11 +411,13 @@ EX Is a compound of mass 60.0575 propan-1-ol (C₃H₈O) or ethanoic acid (C₂H
 Bonds absorb infrared at particular wavenumbers. The data booklet has the table.
 KEY Look for: C=O at 1680–1750 (strong), O–H in alcohols at 3230–3550 (broad), O–H in acids at 2500–3000 (very broad).
 Below 1500 cm⁻¹ is the **fingerprint region**. It's unique to each compound, so compare it with a known spectrum. Extra peaks show impurities.
+**Global warming.** Bonds in CO₂, methane and water vapour absorb infrared that the Earth gives out. This traps energy that would otherwise escape into space.
 ## Carbon-13 NMR
 The number of peaks is the number of different carbon **environments**. The shift tells you the type.
 EX How many peaks do propan-1-ol and propan-2-ol have?
 > Propan-1-ol: all three carbons are different, so 3.
 > Propan-2-ol: the two CH₃ groups are the same, so 2.
+The **δ scale** measures how far a peak is from TMS, in parts per million. Carbon-13 spectra are simpler than proton ones: they have no splitting to work out, and the heights aren't used.
 ## Proton NMR
 KEY The number of peaks shows the environments, the **shift** shows the type, the **integration** shows the ratio of protons, and the **splitting** shows $n + 1$ for $n$ protons on the next carbon.
 | Pattern | Means
@@ -352,6 +440,11 @@ KEY $R_f = \frac{\text{distance moved by spot}}{\text{distance moved by solvent}
 | Gas | Solid, or coated solid, in a tube | Gas
 Gas chromatography gives a **retention time**. Joined to a mass spectrometer (GC–MS), it can identify each substance, even in tiny traces.
 TRY How many ¹H NMR peaks does propanone have? :: One. All six protons are in the same environment.
+EX A spot moves 3.6 cm and the solvent moves 8.0 cm. Find $R_f$.
+> $\frac{3.6}{8.0} = 0.45$
+? 3.6/8 = 0.45
+Draw the start line in **pencil**, keep it above the solvent, put a lid on the tank, and mark the solvent front as soon as you take the plate out. A substance that is more soluble in the solvent and sticks less to the plate moves further.
+In a column, substances that stick less come out first. A longer retention time in gas chromatography means a higher boiling point or stronger attraction to the stationary phase.
 
 # ch.prac
 ## Uncertainty

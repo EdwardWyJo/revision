@@ -1,0 +1,128 @@
+# m.trig
+How do you prove $\sin^2\theta + \cos^2\theta = 1$ from the unit circle? :: The point at angle $\theta$ is $(\cos\theta, \sin\theta)$, at distance 1 from the origin. Pythagoras gives the result.
+What are the small angle approximations? :: $\sin\theta \approx \theta$, $\tan\theta \approx \theta$ and $\cos\theta \approx 1 - \frac{\theta^2}{2}$, with $\theta$ in **radians**.
+
+# p.meas
+How do you compare two quantities by order of magnitude? :: Write each to the nearest power of ten and subtract the powers. $10^{-10}$ m is 5 orders of magnitude bigger than $10^{-15}$ m.
+
+# p.part
+What does a PET scanner detect? :: Pairs of gamma photons, sent out in opposite directions when a positron annihilates with an electron.
+Why do particle physicists work in large international teams? :: The accelerators cost too much and need too many skills for one country, and results must be checked by others.
+
+# p.quant
+How did ideas about light change from Newton to Einstein? :: Newton's corpuscles gave way to waves after Young's fringes. The photoelectric effect then needed photons, so light has both kinds of behaviour.
+
+# p.wave
+How does an aerial show that radio waves are polarised? :: The signal is strongest with the aerial lined up with the wave's electric field, and falls to nearly zero when turned through 90°.
+Derive $d\sin\theta = n\lambda$ for a diffraction grating. :: Neighbouring slits a distance $d$ apart have path difference $d\sin\theta$. Waves add when this is $n\lambda$, so $d\sin\theta = n\lambda$.
+
+# p.mech
+How does air resistance change the path of a projectile? :: It goes less high and less far, and comes down more steeply than it went up.
+What is lift? :: The upward force from a fluid moving past an object, at right angles to the flow.
+
+# p.elec
+What does an LDR do as the light gets brighter? :: Its resistance falls.
+
+# p.circ
+What are light, critical and heavy damping? :: Light: the amplitude dies away slowly. Critical: it returns to rest in the shortest time without overshooting. Heavy: it returns slowly without overshooting.
+
+# p.therm
+How do the gas laws and the kinetic theory differ? :: The gas laws came from experiments (empirical). The kinetic theory is a model that explains them.
+How is specific heat capacity found by continuous flow? :: Heat a liquid flowing at two rates with the same temperature rise. Subtracting the two equations removes the heat lost.
+
+# p.grav
+
+# p.efield
+Show that $E = \frac{V}{d}$ between parallel plates. :: Work done moving $Q$ across is $Fd = EQd$, and is also $QV$. So $Ed = V$.
+
+# p.cap
+How do you find charge from a current–time graph? :: The area under it.
+
+# p.mag
+What is the flux linkage of a coil at angle $\theta$? :: $N\Phi = BAN\cos\theta$, with $\theta$ between the field and the **normal** to the coil.
+What sets a cyclotron's frequency? :: $f = \frac{BQ}{2\pi m}$. It doesn't depend on speed or radius.
+How do you read an alternating pd from an oscilloscope? :: Peak = divisions from the centre × volts per division. Period = divisions for one cycle × time per division.
+
+# p.nuc
+Why do heavy stable nuclei have more neutrons than protons? :: Extra neutrons add strong attraction without more electric repulsion.
+How do you find the radius of a nucleus by electron diffraction? :: Find the first minimum angle and use $\sin\theta \approx \frac{0.61\lambda}{R}$.
+
+# a.tel
+
+# a.star
+What is the shape of a type 1a supernova's light curve? :: A fast rise to a peak of absolute magnitude about −19.3, then a slower fall over months.
+
+# a.cos
+What is dark energy? :: The name for whatever is making the universe's expansion speed up. Nobody knows what it is.
+How do you find the size of a planet from its transit? :: Fraction of light lost = $\left(\frac{r_{planet}}{r_{star}}\right)^2$.
+
+# ch.mole
+What is a back titration? :: Add a known excess of acid (or alkali), then titrate what's left. The difference is what reacted.
+
+# ch.rate
+Which way does $k$ change with temperature? :: It rises, along a steepening curve: $k = Ae^{-E_a/RT}$.
+
+# ch.acid
+How do you find the pH of a basic buffer? :: Treat the ammonium ion as the weak acid: $[H^+] = K_a \times \frac{[NH_4^+]}{[NH_3]}$.
+
+# ch.metal
+What do you see when Tollens' reagent warms with an aldehyde? :: A silver mirror. A ketone gives no change.
+
+# ch.poly
+What is the difference between how addition and condensation polymers form? :: Addition: C=C bonds open and nothing is lost. Condensation: two kinds of group react and a small molecule, such as water, is lost.
+
+# c.cpu
+What do L1, L2 and L3 mean? :: Levels of cache. L1 is the smallest and fastest. L3 is the largest and slowest, and is often shared between cores.
+What are SIMD and MIMD? :: SIMD: one instruction on many pieces of data, as in a GPU. MIMD: several cores, each with its own instructions and data.
+What is an actuator? :: An output device that turns a signal into movement, such as a motor opening a window.
+
+# c.os
+What is a page table for? :: It records where in RAM (or on disk) each page of a program is.
+What are the three states of a process? :: Running, ready and blocked.
+
+# c.dev
+What is intermediate code (bytecode)? :: Code between source and object code. A virtual machine runs it, so it works on any device that has one.
+What are the four parts of each spiral model loop? :: Set aims, find and reduce risks, build and test, plan the next loop.
+What are corrective, perfective and adaptive maintenance? :: Fixing bugs, adding or improving features, and keeping up with changes around the software.
+
+# c.lang
+What are get and set methods for? :: To read and change private attributes in a controlled way, such as refusing a negative age.
+
+# c.comp
+What is a salt? :: A random value added to a password before hashing, so ready-made lists of hashes are useless.
+
+# c.db
+What does a crow's foot mean on an entity relationship diagram? :: The "many" end of a relationship.
+Name three ways to exchange data between systems. :: CSV, JSON and XML files.
+What does a DBMS do? :: Manages a database: security, backups, indexes, and many users at once.
+
+# c.net
+What's in a packet's header, payload and trailer? :: Header: addresses, sequence number and hops left. Payload: the data. Trailer: an error check.
+How does JavaScript change the text of the element with id "title"? :: document.getElementById("title").innerHTML = "New text"
+How do packet filtering and stateful inspection differ? :: Filtering checks only addresses and ports. Stateful inspection also checks contents and whether the packet belongs to an open conversation.
+How do parameterised queries stop SQL injection? :: What the user types is only ever treated as data, never as part of the command.
+
+# c.data
+What does an arithmetic shift right keep? :: The sign bit, by copying it into the gap.
+Why can't 0.1 be stored exactly in binary? :: Its binary form goes on for ever, so it's rounded.
+
+# c.struct
+How do you visit every item in a linked list? :: Start at the head and follow each pointer until it is null.
+What is rehashing? :: Moving every item into a larger hash table, when the old one is too full.
+
+# c.bool
+Which cells of a Karnaugh map count as next to each other at the edges? :: Opposite edges join up, so the four corners can be one group.
+
+# c.law
+How do legal, moral and ethical differ? :: Legal: what the law says. Moral: personal right and wrong. Ethical: how a group, such as a profession, should behave.
+
+# c.think
+What is an intractable problem? :: One that can be solved in theory, but takes too long to be useful. Use a heuristic instead.
+
+# c.prog
+What is stored on the call stack for each call? :: The return address, the parameters and the local variables.
+How do parameters and arguments differ? :: Parameters are the names in the definition. Arguments are the values passed in.
+
+# c.algo
+What is quick sort's worst case, and when does it happen? :: $O(n^2)$, when the pivot is always the smallest or largest item.
+How do time and space complexity differ? :: How the number of steps grows, and how the extra memory needed grows.

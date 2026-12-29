@@ -7,6 +7,7 @@ An element is in the s, p, d or f block according to the sub-shell of its highes
 | First ionisation energy | Rises, with dips at Al and S | More protons, similar shielding
 | Melting point | Rises to Si, then falls | The structure changes
 KEY Melting points: Na < Mg < Al (metallic, with more delocalised electrons and higher charges), then Si (macromolecular) is the highest. P₄, S₈, Cl₂ and Ar are held by van der Waals forces, so S₈ > P₄ > Cl₂ > Ar, in order of size.
+Mendeleev put the elements in order of mass and left gaps for ones not yet found. When they turned up with the properties he had predicted, his table was accepted. Proton number later explained the order.
 ## Reactions of the elements
 - Sodium reacts vigorously with cold water: 2Na + 2H₂O → 2NaOH + H₂
 - Magnesium reacts very slowly with cold water, but burns brightly in steam: Mg + H₂O → MgO + H₂
@@ -28,6 +29,13 @@ KEY Melting points: Na < Mg < Al (metallic, with more delocalised electrons and 
 | SO₃ | Molecular | SO₃ + H₂O → H₂SO₄ | About 0
 KEY The oxides go from **basic** (ionic, with O²⁻ ions that accept H⁺) through **amphoteric** (Al₂O₃) to **acidic** (covalent).
 EXAM Magnesium oxide's pH is lower than sodium oxide's because magnesium hydroxide is only slightly soluble, so there are fewer OH⁻ ions.
+**Melting points.** Na₂O, MgO and Al₂O₃ are ionic. MgO is the highest, as Mg²⁺ is smaller with a higher charge than Na⁺. Al₂O₃ is a little lower because it's partly covalent. SiO₂ is macromolecular, so it's high too. P₄O₁₀ and SO₂ are molecular and low, with P₄O₁₀ higher because it's a bigger molecule.
+| Oxide | Acid it makes | Ions
+| P₄O₁₀ | H₃PO₄, phosphoric(V) acid | H₂PO₄⁻, HPO₄²⁻, PO₄³⁻
+| SO₂ | H₂SO₃, sulfuric(IV) acid | HSO₃⁻, SO₃²⁻
+| SO₃ | H₂SO₄, sulfuric(VI) acid | HSO₄⁻, SO₄²⁻
+MOL Phosphoric acid :: 0,0:P 0,1.1:O 1.2,0:OH -1.2,0:HO 0,-1.1:OH ; 0=1 0-2 0-3 0-4
+MOL Sulfuric acid :: 0,0:S 0,1.1:O 0,-1.1:O 1.2,0:OH -1.2,0:HO ; 0=1 0=2 0-3 0-4
 ## The oxides with acids and bases
 - MgO + 2HCl → MgCl₂ + H₂O
 - Al₂O₃ + 6HCl → 2AlCl₃ + 3H₂O and Al₂O₃ + 2NaOH + 3H₂O → 2NaAl(OH)₄
@@ -45,6 +53,8 @@ Down the group:
 - Melting point generally falls: the ions are bigger, so they attract the delocalised electrons less.
 - Reaction with water gets faster: Ca + 2H₂O → Ca(OH)₂ + H₂
 KEY Going down, the **hydroxides get more soluble** and the **sulfates get less soluble**. Mg(OH)₂ is only slightly soluble and BaSO₄ is insoluble.
+Magnesium's melting point is lower than you'd expect from the trend, because its ions are packed differently.
+Barium reacts fastest: Ba + 2H₂O → Ba(OH)₂ + H₂. Because the hydroxides get more soluble, the solutions made get more alkaline down the group.
 ## Using Group 2
 - Mg(OH)₂ neutralises stomach acid, and Ca(OH)₂ neutralises acidic soil.
 - BaSO₄ is swallowed before X-rays. Barium ions are toxic, but it's insoluble, so it's safe.
@@ -72,6 +82,12 @@ SO₂: H₂SO₄ + 2H⁺ + 2e⁻ → SO₂ + 2H₂O
 ? 6-4 = 2
 ? 6-0 = 6
 ? 6+2 = 8
+EX Write the equation for bromide ions reducing sulfuric acid.
+> 2Br⁻ → Br₂ + 2e⁻ and H₂SO₄ + 2H⁺ + 2e⁻ → SO₂ + 2H₂O
+> 2Br⁻ + H₂SO₄ + 2H⁺ → Br₂ + SO₂ + 2H₂O
+EX Write the equation for iodide ions making hydrogen sulfide.
+> 8I⁻ → 4I₂ + 8e⁻ and H₂SO₄ + 8H⁺ + 8e⁻ → H₂S + 4H₂O
+> 8I⁻ + H₂SO₄ + 8H⁺ → 4I₂ + H₂S + 4H₂O
 ## Testing for halides
 Add dilute **nitric acid** to remove carbonates, then silver nitrate.
 | Ion | Precipitate | In dilute NH₃ | In concentrated NH₃
@@ -79,11 +95,13 @@ Add dilute **nitric acid** to remove carbonates, then silver nitrate.
 | Br⁻ | Cream AgBr | No change | Dissolves
 | I⁻ | Yellow AgI | No change | No change
 SLIP Don't use hydrochloric acid here. It would add chloride ions. Fluoride gives no precipitate, as AgF is soluble.
+The equations are like Ag⁺ + Cl⁻ → AgCl. Dissolving in ammonia makes a complex: AgCl + 2NH₃ → [Ag(NH₃)₂]⁺ + Cl⁻. Ammonia is needed because white, cream and yellow are hard to tell apart.
 ## Chlorine and water
 - Cl₂ + H₂O ⇌ HCl + HClO, a disproportionation. It kills bacteria, so it's used in drinking water.
 - In sunlight: 2Cl₂ + 2H₂O → 4HCl + O₂
 - With cold dilute alkali: Cl₂ + 2NaOH → NaCl + NaClO + H₂O, which makes bleach.
 Chlorine is toxic, but the amount in water is tiny, and the benefit to health is far bigger than the risk.
+Some people object to chlorine being added to everyone's water without a choice, and it can react with other substances in water to make harmful ones. Before it was added, diseases such as cholera and typhoid killed many people.
 ## Testing for other ions
 | Ion | Test | Result
 | NH₄⁺ | Warm with NaOH | Gas turns damp red litmus blue
@@ -109,6 +127,8 @@ Copper swaps only four, giving deep blue [Cu(NH₃)₄(H₂O)₂]²⁺. Chloride
 [Cu(H₂O)₆]²⁺ + 4Cl⁻ → [CuCl₄]²⁻ + 6H₂O, blue to yellow
 KEY **The chelate effect:** bidentate and multidentate ligands replace monodentate ones because the number of particles, and so the entropy, goes up. $\Delta H$ is small, so $\Delta G$ is negative.
 **Haem** is an iron(II) complex. Oxygen bonds to its Fe²⁺ and is carried in blood. Carbon monoxide bonds more strongly, so it's toxic.
+[Cu(H₂O)₆]²⁺ + 3H₂NCH₂CH₂NH₂ → [Cu(H₂NCH₂CH₂NH₂)₃]²⁺ + 6H₂O goes from 4 particles to 7. With EDTA⁴⁻ it goes from 2 to 7. The same number and kind of bonds are broken and made, which is why $\Delta H$ is small.
+Cobalt goes from pink [Co(H₂O)₆]²⁺ to blue [CoCl₄]²⁻ with concentrated HCl. Iron(III) makes yellow [FeCl₄]⁻.
 ## Shapes and isomers
 | Shape | Example | Angle
 | Octahedral | [Cu(H₂O)₆]²⁺ | 90°
@@ -132,6 +152,10 @@ Changing the ligand, oxidation state or co-ordination number changes $\Delta E$,
 | +3 | V³⁺ | Green
 | +2 | V²⁺ | Violet
 Zinc in acid takes vanadium all the way down. [Ag(NH₃)₂]⁺ in **Tollens' reagent** is reduced to silver by aldehydes.
+How easily an ion is reduced depends on its **ligands** and on the **pH**. For example, manganate(VII) is a stronger oxidising agent in acid, because its half-equation needs H⁺. Iron(II) is easier to oxidise in alkali than in acid.
+EX Write the equation for zinc reducing VO₂⁺ to VO²⁺.
+> VO₂⁺ + 2H⁺ + e⁻ → VO²⁺ + H₂O and Zn → Zn²⁺ + 2e⁻
+> 2VO₂⁺ + 4H⁺ + Zn → 2VO²⁺ + 2H₂O + Zn²⁺
 ## Redox titrations
 KEY MnO₄⁻ + 8H⁺ + 5Fe²⁺ → Mn²⁺ + 4H₂O + 5Fe³⁺ and 2MnO₄⁻ + 16H⁺ + 5C₂O₄²⁻ → 2Mn²⁺ + 8H₂O + 10CO₂
 EX 25.0 cm³ of an iron(II) solution needs 21.6 cm³ of 0.0200 mol dm⁻³ KMnO₄. Find the concentration of Fe²⁺.
@@ -141,6 +165,13 @@ EX 25.0 cm³ of an iron(II) solution needs 21.6 cm³ of 0.0200 mol dm⁻³ KMnO�
 ? 0.02*21.6 = 0.432
 ? 5*0.432/25 = 0.0864
 No indicator is needed: the end point is the first permanent pale pink. Use dilute **sulfuric** acid, as manganate(VII) would oxidise the chloride in HCl.
+EX A 0.600 g iron tablet is dissolved in acid and needs 12.5 cm³ of 0.0100 mol dm⁻³ KMnO₄. Find the percentage of iron.
+> $n(MnO_4^-) = 1.25 \times 10^{-4}$, so $n(Fe^{2+}) = 6.25 \times 10^{-4}$ mol
+> $6.25 \times 10^{-4} \times 55.8 = 0.0349$ g, and $\frac{0.0349}{0.600} \times 100 = 5.8\%$
+? 0.01*12.5/1000*10000 = 1.25
+? 6.25*55.8/10000 = 0.0349
+? 0.0349/0.6*100 = 5.8
+The same method finds hydrogen peroxide in hair bleach: 2MnO₄⁻ + 6H⁺ + 5H₂O₂ → 2Mn²⁺ + 8H₂O + 5O₂.
 ## Catalysts
 - **Heterogeneous** catalysts are in a different phase. Reactants adsorb onto **active sites**, react, and desorb. Examples: Fe in the Haber process, and V₂O₅ in the Contact process.
 - **Homogeneous** catalysts are in the same phase, and work through an intermediate.
@@ -149,6 +180,16 @@ Fe²⁺ catalyses S₂O₈²⁻ + 2I⁻ → 2SO₄²⁻ + I₂. Both reactants a
 KEY In **autocatalysis** a product is the catalyst. Mn²⁺ catalyses MnO₄⁻ with C₂O₄²⁻, so the reaction starts slowly, speeds up, then slows as the reactants run out.
 Impurities can **poison** a catalyst by blocking its active sites. Spreading it on a ceramic honeycomb gives a big surface for less metal.
 TRY Why can iron(III) also catalyse the reaction of iodide with peroxodisulfate? :: The two steps can go in either order. Fe³⁺ first oxidises I⁻, and the Fe²⁺ made is then oxidised back.
+**Iron and peroxodisulfate**, one step at a time:
+- S₂O₈²⁻ + 2Fe²⁺ → 2SO₄²⁻ + 2Fe³⁺
+- 2Fe³⁺ + 2I⁻ → 2Fe²⁺ + I₂
+**Manganate(VII) and ethanedioate:**
+- MnO₄⁻ + 4Mn²⁺ + 8H⁺ → 5Mn³⁺ + 4H₂O
+- 2Mn³⁺ + C₂O₄²⁻ → 2Mn²⁺ + 2CO₂
+FIG 0 10 0 10 | An autocatalysed reaction starts slowly, speeds up, then slows. | time | [MnO₄⁻]
+curve 0 10 0 9/(1+e^(1.5*(x-4.5)))
+END
+A poisoned catalyst works less well and has to be cleaned or replaced, which costs money. So the reactants are purified first.
 
 # ch.ions
 ## Metal ions in water
@@ -171,6 +212,13 @@ EX Write equations for copper(II) with a little ammonia, and then excess.
 > [Cu(H₂O)₆]²⁺ + 2NH₃ → Cu(H₂O)₄(OH)₂ + 2NH₄⁺
 > Cu(H₂O)₄(OH)₂ + 4NH₃ → [Cu(NH₃)₄(H₂O)₂]²⁺ + 2OH⁻ + 2H₂O
 Aluminium hydroxide is **amphoteric**. It dissolves in acid to give [Al(H₂O)₆]³⁺ and in alkali to give [Al(OH)₄]⁻.
+In equations, one H⁺ is removed for each positive charge:
+- [Fe(H₂O)₆]²⁺ + 2OH⁻ → Fe(H₂O)₄(OH)₂ + 2H₂O
+- [Fe(H₂O)₆]³⁺ + 3OH⁻ → Fe(H₂O)₃(OH)₃ + 3H₂O
+- [Al(H₂O)₆]³⁺ + 3NH₃ → Al(H₂O)₃(OH)₃ + 3NH₄⁺
+- Al(H₂O)₃(OH)₃ + OH⁻ → [Al(OH)₄]⁻ + 3H₂O
+- Al(H₂O)₃(OH)₃ + 3H⁺ → [Al(H₂O)₆]³⁺
+The green iron(II) precipitate turns brown on top, as oxygen in the air oxidises it to iron(III).
 ## With carbonate
 KEY 2+ ions give a **carbonate** and no gas. 3+ ions give a **hydroxide** and **carbon dioxide**, because they are acidic enough to react with carbonate.
 | Ion | Precipitate | Gas?
@@ -180,6 +228,7 @@ KEY 2+ ions give a **carbonate** and no gas. 3+ ions give a **hydroxide** and **
 | Fe³⁺ | Brown Fe(H₂O)₃(OH)₃ | Yes
 2[Al(H₂O)₆]³⁺ + 3CO₃²⁻ → 2Al(H₂O)₃(OH)₃ + 3CO₂ + 3H₂O
 SLIP Don't write Al₂(CO₃)₃ or Fe₂(CO₃)₃. They don't form in water.
+[Cu(H₂O)₆]²⁺ + CO₃²⁻ → CuCO₃ + 6H₂O
 ## Working out an unknown
 Start with the colour, add NaOH drop by drop and then in excess, then try ammonia on a fresh sample. Carbonate separates 2+ from 3+.
 TRY A colourless solution gives a white precipitate with NaOH that dissolves in excess, and fizzes with Na₂CO₃. Which ion is it? :: Al³⁺

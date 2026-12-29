@@ -55,7 +55,7 @@ pub const KEYS: &[&[Key]] = &[
     &[p("shift", "Shift"), k("alpha", "ALPHA", "lock", "A-LOCK", ""), p("vars", "Variables"), p("down", "Down"), p("catalog", "Catalog"), p("tools", "Tools")],
     &[k("x", "x", "→", "→", "A"), k("frac", "a/b", "mixed", "a b/c", "B"), k("sqrt", "√", "root", "ⁿ√", "C"), k("pow", "xⁿ", "logb", "logₐ", "D"), k("²", "x²", "log(", "log", "E"), k("exp", "eˣ", "ln(", "ln", "F")],
     &[k(",", ",", "", "", "G"), k("sin(", "sin", "asin(", "sin⁻¹", "H"), k("cos(", "cos", "acos(", "cos⁻¹", "I"), k("tan(", "tan", "atan(", "tan⁻¹", "J"), k("(", "(", "=", "=", "K"), k(")", ")", "", "", "L")],
-    &[k("7", "7", "π", "π", "M"), k("8", "8", "∠", "∠", "N"), k("9", "9", "i", "i", "O"), p("del", "Delete"), p("clear", "AC")],
+    &[k("7", "7", "π", "π", "M"), k("8", "8", "∠", "∠", "N"), k("9", "9", "i", "i", "O"), p("del", "Delete"), k("clear", "AC", "off", "OFF", "")],
     &[k("4", "4", "", "", "P"), k("5", "5", "", "", "Q"), k("6", "6", "", "", "R"), k("×", "×", "", "", "S"), k("÷", "÷", "", "", "T")],
     &[k("1", "1", "", "", "U"), k("2", "2", "", "", "V"), k("3", "3", "", "", "W"), k("+", "+", "", "", "X"), k("−", "−", "neg", "(−)", "Y")],
     &[k("0", "0", "", "", "Z"), k(".", ".", "paste", "PASTE", ""), p("sci", "×10ˣ"), k("format", "FORMAT", "forms", "≡", "Ans"), k("exe", "EXE", "near", "≈", "")],
@@ -157,6 +157,9 @@ pub struct Calc {
     clip: Line,
     #[serde(skip)]
     shift: bool,
+    /// SHIFT and AC were just pressed: the screen should close.
+    #[serde(skip)]
+    pub off: bool,
     #[serde(skip)]
     alpha: bool,
     #[serde(skip)]
@@ -1001,6 +1004,11 @@ impl Calc {
             "back" if self.home.is_some() => self.home = None,
             "back" => self.back(),
             "clear" => self.clear(),
+            // the screen closes; what was on it is there next time
+            "off" => {
+                self.menus.clear();
+                self.off = true;
+            }
             // nothing else does anything until an app is open
             _ if self.home.is_some() => {}
             "tabl" => self.turn_from_menu(false),
@@ -2468,6 +2476,20 @@ mod tests {
             }
         }
         v
+    }
+
+    #[test]
+    fn shift_ac_turns_it_off() {
+        let mut c = Calc::default();
+        for k in ["home", "exe", "2", "+", "3", "tools", "shift", "clear"] {
+            c.press(k);
+        }
+        assert!(c.off && c.menus.is_empty() && !c.shift);
+        // what was typed is still there, and AC alone doesn't turn it off
+        assert_eq!(typed(&c.field("c")), true);
+        c.off = false;
+        c.press("clear");
+        assert!(!c.off && !typed(&c.field("c")));
     }
 
     #[test]

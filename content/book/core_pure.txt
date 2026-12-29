@@ -48,6 +48,8 @@ EX $z = 3 + 2i$ and $w = 1 - 4i$. Find $zw$ and $\frac{z}{w}$.
 ? 3*1-2*4 = -5
 ? 1+4^2 = 17
 KEY $zz^* = a^2 + b^2 = |z|^2$, which is always real.
+To solve a quadratic with a negative discriminant, use the formula as usual: $z^2 - 4z + 13 = 0$ gives $z = \frac{4 \pm \sqrt{-36}}{2} = 2 \pm 3i$.
+? 16-52 = -36
 ## Roots of polynomials
 If a polynomial has **real** coefficients, complex roots come in conjugate pairs.
 EX One root of $z^3 - 7z^2 + 25z - 39 = 0$ is $2 + 3i$. Find the others.
@@ -56,6 +58,15 @@ EX One root of $z^3 - 7z^2 + 25z - 39 = 0$ is $2 + 3i$. Find the others.
 > $z^3 - 7z^2 + 25z - 39 = (z - 3)(z^2 - 4z + 13)$, so the third root is 3.
 ? 3^3-7*3^2+25*3-39 = 0
 SLIP Say why the conjugate is a root: "because the coefficients are real". It is often a mark.
+For a **quartic**, you'll be told enough to find one factor or one complex root. Divide by what you know to leave a quadratic.
+EX $g(x) = x^4 - x^3 + 6x^2 + 14x - 20$ has $g(1) = 0$ and $g(-2) = 0$. Solve $g(x) = 0$.
+> $(x - 1)(x + 2) = x^2 + x - 2$ is a factor.
+> $g(x) = (x^2 + x - 2)(x^2 - 2x + 10)$
+> $x = 1$, $\; x = -2$, $\; x = 1 \pm 3i$
+? 1-1+6+14-20 = 0
+? 16+8+24-28-20 = 0
+? 10-2-2 = 6
+A cubic has either 3 real roots, or 1 real root and a conjugate pair. A quartic has 4, 2 or 0 real roots.
 ## Modulus and argument
 On an **Argand diagram**, $z = x + yi$ is the point $(x, y)$. Its **modulus** $|z| = r$ is its distance from the origin. Its **argument** $\arg z = \theta$ is the angle from the positive real axis, with $-\pi < \theta \leq \pi$.
 KEY $z = r(\cos\theta + i\sin\theta) = re^{i\theta}$
@@ -66,6 +77,7 @@ EX Write $z = -1 + \sqrt{3}\,i$ in the form $re^{i\theta}$.
 SLIP Always sketch the point first. Your calculator's $\tan^{-1}$ only gives angles in the first and fourth quadrants.
 KEY Multiplying: **multiply** the moduli, **add** the arguments. Dividing: **divide** the moduli, **subtract** the arguments.
 So multiplying by $re^{i\theta}$ is an enlargement by $r$ and a rotation by $\theta$ about the origin. Multiplying by $i$ is a quarter turn.
+Complex numbers add like **vectors**: $z + w$ is the diagonal of a parallelogram with sides $z$ and $w$, and $z - w$ is the vector from $w$ to $z$. So $|z - w|$ is the distance between them.
 ## Loci
 | Equation | What it is
 | $|z - a| = r$ | A circle, centre $a$, radius $r$
@@ -87,6 +99,8 @@ dot 3 2
 dot 4.664 3.109
 END
 For a **region**, an inequality such as $|z - a| \leq r$ is the inside of the circle. Use solid lines for $\leq$ and dashed for $<$.
+$\alpha \leq \arg(z - a) \leq \beta$ is a wedge between two half-lines from $a$. $|z - a| \leq |z - b|$ is the side of the bisector nearer to $a$.
+To get a Cartesian equation, put $z = x + iy$ and use $|x + iy|^2 = x^2 + y^2$.
 ## De Moivre's theorem
 KEY $(\cos\theta + i\sin\theta)^n = \cos n\theta + i\sin n\theta$
 EX Find $(1 + i)^{10}$.
@@ -105,6 +119,19 @@ EX Express $\cos^4\theta$ in terms of multiple angles.
 > $\cos^4\theta = \frac{1}{8}(\cos 4\theta + 4\cos 2\theta + 3)$
 ? cos(0.5)^4 = 0.5931
 ? (cos(2)+4*cos(1)+3)/8 = 0.5931
+## Euler's form and sums of series
+KEY $e^{i\theta} = \cos\theta + i\sin\theta$, so $\cos\theta = \frac{1}{2}\left(e^{i\theta} + e^{-i\theta}\right)$ and $\sin\theta = \frac{1}{2i}\left(e^{i\theta} - e^{-i\theta}\right)$
+Two trig series can be found at once by adding one to $i$ times the other. The result is a geometric series.
+EX $C = 1 + \frac{1}{2}\cos\theta + \frac{1}{4}\cos 2\theta + \cdots$ and $S = \frac{1}{2}\sin\theta + \frac{1}{4}\sin 2\theta + \cdots$. Find $C$.
+> $C + iS = 1 + \frac{1}{2}e^{i\theta} + \frac{1}{4}e^{2i\theta} + \cdots = \frac{1}{1 - \frac{1}{2}e^{i\theta}} = \frac{2}{2 - e^{i\theta}}$
+> Multiply top and bottom by $2 - e^{-i\theta}$: $\frac{2(2 - e^{-i\theta})}{5 - 2(e^{i\theta} + e^{-i\theta})} = \frac{4 - 2\cos\theta + 2i\sin\theta}{5 - 4\cos\theta}$
+> The real part is $C = \frac{4 - 2\cos\theta}{5 - 4\cos\theta}$.
+? (4-2)/(5-4) = 2
+For a sum with $1 - e^{i\theta}$ on the bottom, take out half the angle: $1 - e^{i\theta} = e^{i\theta/2}\left(e^{-i\theta/2} - e^{i\theta/2}\right) = -2i\sin\frac{\theta}{2}\,e^{i\theta/2}$.
+EX $z = \cos\frac{\pi}{n} + i\sin\frac{\pi}{n}$. Show that $1 + z + z^2 + \cdots + z^{n-1} = 1 + i\cot\frac{\pi}{2n}$.
+> The sum is $\frac{1 - z^n}{1 - z}$, and $z^n = e^{i\pi} = -1$, so it is $\frac{2}{1 - z}$.
+> $\frac{2}{-2i\sin\frac{\pi}{2n}\,e^{i\pi/2n}} = \frac{i\,e^{-i\pi/2n}}{\sin\frac{\pi}{2n}}$
+> $= \frac{i\cos\frac{\pi}{2n} + \sin\frac{\pi}{2n}}{\sin\frac{\pi}{2n}} = 1 + i\cot\frac{\pi}{2n}$
 ## Roots of complex numbers
 Every non-zero complex number has $n$ different $n$th roots. They sit at the corners of a regular $n$-sided polygon centred on the origin.
 EX Solve $z^3 = 8i$.
@@ -116,6 +143,23 @@ EX Solve $z^3 = 8i$.
 ? 2*sin(pi/6) = 1
 KEY The $n$th **roots of unity** are $1, \omega, \omega^2, \ldots, \omega^{n-1}$ where $\omega = e^{2\pi i/n}$. They add up to 0.
 TRY What does multiplying by $-2i$ do on an Argand diagram? :: It enlarges by scale factor 2 and rotates by $\frac{\pi}{2}$ clockwise, about the origin.
+## Roots of unity and shapes
+Multiplying by $\omega = e^{2\pi i/n}$ turns a point through $\frac{2\pi}{n}$ about the origin. So from one corner of a regular polygon centred on the origin, you can find all the rest.
+EX One corner of an equilateral triangle centred on the origin is $4 + 2i$. Find the others.
+> $\omega = e^{2\pi i/3} = -\frac{1}{2} + \frac{\sqrt{3}}{2}i$
+> $(4 + 2i)\omega = (-2 - \sqrt{3}) + (2\sqrt{3} - 1)i$
+> $(4 + 2i)\omega^2 = (-2 + \sqrt{3}) + (-2\sqrt{3} - 1)i$
+? -4/2-2*sqrt(3)/2 = -3.7321
+? -2-sqrt(3) = -3.7321
+FIG -5.6 5.6 -5.4 3.6 | The three corners are $\frac{2\pi}{3}$ apart, on a circle about the origin. | Re | Im
+dot 4 2
+dot -3.732 2.464
+dot -0.268 -4.464
+line 4 2 -3.732 2.464
+line -3.732 2.464 -0.268 -4.464
+line -0.268 -4.464 4 2
+END
+SLIP If the shape's centre isn't the origin, subtract the centre first, rotate, and then add it back.
 
 # f.matrix
 ## Multiplying
@@ -166,6 +210,22 @@ KEY The **columns** of a matrix show where $(1, 0)$ and $(0, 1)$ go. That's enou
 | Reflection in $y = x$ | $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$
 | Enlargement, scale factor $k$ | $\begin{pmatrix} k & 0 \\ 0 & k \end{pmatrix}$
 | Stretch, $a$ along $x$ and $b$ along $y$ | $\begin{pmatrix} a & 0 \\ 0 & b \end{pmatrix}$
+| Transformation | Matrix
+| Reflection in the $y$-axis | $\begin{pmatrix} -1 & 0 \\ 0 & 1 \end{pmatrix}$
+| Reflection in $y = -x$ | $\begin{pmatrix} 0 & -1 \\ -1 & 0 \end{pmatrix}$
+To undo a transformation, use the inverse matrix. To describe one fully: a rotation needs its angle, direction and centre; a reflection its line; a stretch its scale factor and direction; an enlargement its scale factor and centre.
+EX $P$ is a rotation of 90° anticlockwise about $O$, and $Q$ is a reflection in the $x$-axis. What is $P$ followed by $Q$?
+> $QP = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix} = \begin{pmatrix} 0 & -1 \\ -1 & 0 \end{pmatrix}$
+> This is a reflection in $y = -x$.
+## Transformations in 3D
+The three columns show where $(1, 0, 0)$, $(0, 1, 0)$ and $(0, 0, 1)$ go. You only need reflections in the planes $x = 0$, $y = 0$ and $z = 0$, and rotations about an axis.
+| Transformation | Matrix
+| Reflection in the plane $x = 0$ | $\begin{pmatrix} -1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}$
+| Rotation by $\theta$ about the $x$-axis | $\begin{pmatrix} 1 & 0 & 0 \\ 0 & \cos\theta & -\sin\theta \\ 0 & \sin\theta & \cos\theta \end{pmatrix}$
+| Rotation by $\theta$ about the $y$-axis | $\begin{pmatrix} \cos\theta & 0 & \sin\theta \\ 0 & 1 & 0 \\ -\sin\theta & 0 & \cos\theta \end{pmatrix}$
+| Rotation by $\theta$ about the $z$-axis | $\begin{pmatrix} \cos\theta & -\sin\theta & 0 \\ \sin\theta & \cos\theta & 0 \\ 0 & 0 & 1 \end{pmatrix}$
+KEY The row and column with a single 1 show which axis stays still. Watch the $y$-axis one: its minus sign is at the bottom left.
+Angles are anticlockwise when you look from the positive end of the axis towards the origin.
 ## Invariant points and lines
 An **invariant point** doesn't move. On an **invariant line**, points may move, but they stay on the line.
 EX Find the invariant lines of $\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$.
@@ -192,6 +252,14 @@ EX The roots of $x^3 - 4x^2 + 2x + 5 = 0$ are $\alpha, \beta, \gamma$. Find $\su
 > $\frac{1}{\alpha} + \frac{1}{\beta} + \frac{1}{\gamma} = \frac{\sum\alpha\beta}{\alpha\beta\gamma} = -\frac{2}{5}$
 ? 4^2-2*2 = 12
 ? 2/(-5) = -0.4
+Two more to know for a cubic. For cubes, $\sum\alpha^3 = \left(\sum\alpha\right)^3 - 3\sum\alpha\sum\alpha\beta + 3\alpha\beta\gamma$. For products of brackets, multiply out: $(3 + \alpha)(3 + \beta)(3 + \gamma) = 27 + 9\sum\alpha + 3\sum\alpha\beta + \alpha\beta\gamma$.
+EX Find both of these for the cubic above.
+> $\sum\alpha^3 = 64 - 3(4)(2) + 3(-5) = 25$
+> $(3 + \alpha)(3 + \beta)(3 + \gamma) = 27 + 36 + 6 - 5 = 64$
+? 64-24-15 = 25
+? 27+36+6-5 = 64
+Another way for the cubes: each root satisfies $\alpha^3 = 4\alpha^2 - 2\alpha - 5$, so add the three up: $4(12) - 2(4) - 15 = 25$.
+? 48-8-15 = 25
 ## Transforming the roots
 To find an equation whose roots are changed by a rule, call the new root $w$, make $x$ the subject, and substitute.
 EX Find the cubic with roots $2\alpha + 1$, $2\beta + 1$, $2\gamma + 1$.
@@ -234,6 +302,21 @@ EX Find the series for $e^{2x}\sin x$ up to $x^3$.
 ? 2-1/6 = 1.8333
 ? 11/6 = 1.8333
 TRY For which $x$ is the series for $\ln(1 + 3x)$ valid? :: $-1 < 3x \leq 1$, so $-\frac{1}{3} < x \leq \frac{1}{3}$
+**From scratch**: differentiate as many times as you need, put $x = 0$ in each, and use the formula.
+EX Find the series for $\ln(\cos x)$ up to $x^4$.
+> $f'(x) = -\tan x$, $\quad f''(x) = -\sec^2 x$, $\quad f'''(x) = -2\sec^2 x\tan x$
+> $f''''(x) = -4\sec^2 x\tan^2 x - 2\sec^4 x$
+> At 0: $f = 0$, $f' = 0$, $f'' = -1$, $f''' = 0$, $f'''' = -2$
+> $\ln(\cos x) = -\frac{x^2}{2} - \frac{x^4}{12} - \cdots$
+? 2/24 = 0.0833
+? ln(cos(0.3)) = -0.0457
+? -0.09/2-0.0081/12 = -0.0457
+| Series | General term | Works for
+| $e^x$ | $\frac{x^r}{r!}$ | all $x$
+| $\sin x$ | $(-1)^r\frac{x^{2r+1}}{(2r + 1)!}$ | all $x$
+| $\cos x$ | $(-1)^r\frac{x^{2r}}{(2r)!}$ | all $x$
+| $\ln(1 + x)$ | $(-1)^{r+1}\frac{x^r}{r}$ | $-1 < x \leq 1$
+| $(1 + x)^n$ | $\frac{n(n - 1)\cdots(n - r + 1)}{r!}x^r$ | $|x| < 1$
 
 # f.calc
 ## Improper integrals
@@ -244,6 +327,11 @@ EX Evaluate $\int_1^{\infty} \frac{1}{x^2}\,dx$.
 EX Show that $\int_1^{\infty} \frac{1}{x}\,dx$ diverges.
 > $\int_1^t \frac{1}{x}\,dx = \ln t$, which tends to infinity as $t \to \infty$. There is no finite value.
 EXAM Write "as $t \to \infty$" with a limit. Putting $\infty$ straight into the bracket loses marks.
+EX Evaluate $\int_0^2 \frac{1}{\sqrt{x}}\,dx$.
+> The function isn't defined at $x = 0$, so start from $t$ instead.
+> $\int_t^2 x^{-1/2}\,dx = \left[2\sqrt{x}\right]_t^2 = 2\sqrt{2} - 2\sqrt{t}$
+> As $t \to 0$, $2\sqrt{t} \to 0$, so the integral is $2\sqrt{2}$.
+SLIP Look for a problem point **between** the limits too. $\int_{-1}^{1} \frac{1}{x^2}\,dx$ is improper at 0, so it must be split there, and it diverges. If both limits are infinite, split the integral as well.
 ## Volumes of revolution
 KEY About the $x$-axis: $V = \pi\int y^2\,dx$. About the $y$-axis: $V = \pi\int x^2\,dy$.
 Each thin slice is a disc with area $\pi y^2$ and thickness $dx$.
@@ -270,6 +358,7 @@ EX Prove the result for $y = \arcsin x$.
 > $\sin y = x$, so $\cos y\,\frac{dy}{dx} = 1$
 > $\frac{dy}{dx} = \frac{1}{\cos y} = \frac{1}{\sqrt{1 - \sin^2 y}} = \frac{1}{\sqrt{1 - x^2}}$
 > The positive root is right, because $\cos y \geq 0$ for $-\frac{\pi}{2} \leq y \leq \frac{\pi}{2}$.
+With the chain rule, $\frac{d}{dx}\arctan(x^2) = \frac{2x}{1 + x^4}$ and $\frac{d}{dx}\arcsin\frac{x}{3} = \frac{1}{\sqrt{9 - x^2}}$.
 ## Integrals that give inverse trig
 $$\int \frac{1}{\sqrt{a^2 - x^2}}\,dx = \arcsin\frac{x}{a} + c$$
 $$\int \frac{1}{a^2 + x^2}\,dx = \frac{1}{a}\arctan\frac{x}{a} + c$$
@@ -278,6 +367,13 @@ EX Evaluate $\int_0^2 \frac{1}{4 + x^2}\,dx$.
 EX Find $\int \frac{1}{x^2 + 4x + 13}\,dx$.
 > Complete the square: $x^2 + 4x + 13 = (x + 2)^2 + 9$
 > $\frac{1}{3}\arctan\left(\frac{x + 2}{3}\right) + c$
+Sometimes you must choose the substitution yourself. For $\sqrt{a^2 - x^2}$ use $x = a\sin u$, and for $a^2 + x^2$ use $x = a\tan u$.
+EX Find $\int_0^1 \sqrt{4 - x^2}\,dx$.
+> $x = 2\sin u$ and $dx = 2\cos u\,du$. The limits become 0 and $\frac{\pi}{6}$.
+> $\int_0^{\pi/6} 4\cos^2 u\,du = \int_0^{\pi/6} (2 + 2\cos 2u)\,du$
+> $= \left[2u + \sin 2u\right]_0^{\pi/6} = \frac{\pi}{3} + \frac{\sqrt{3}}{2}$
+? pi/3+sqrt(3)/2 = 1.9132
+If the top has an $x$ term, split it: $\frac{x + 3}{x^2 + 4} = \frac{x}{x^2 + 4} + \frac{3}{x^2 + 4}$. The first gives a log and the second gives arctan.
 ## Partial fractions with a quadratic factor
 If the bottom has a factor such as $x^2 + 1$ that doesn't factorise, its fraction needs $Bx + C$ on top.
 EX Find $\int \frac{1}{x(x^2 + 1)}\,dx$.
@@ -291,6 +387,13 @@ TRY What is $\int \frac{1}{\sqrt{25 - x^2}}\,dx$? :: $\arcsin\frac{x}{5} + c$
 KEY $\mathbf{r} = \mathbf{a} + \lambda\mathbf{d}$, where $\mathbf{a}$ is a point on the line and $\mathbf{d}$ is its direction.
 In **Cartesian** form, $\frac{x - a_1}{d_1} = \frac{y - a_2}{d_2} = \frac{z - a_3}{d_3}$. The line through $A$ and $B$ has direction $\mathbf{b} - \mathbf{a}$.
 Two lines in 3D can be **parallel**, **intersect**, or be **skew** (neither). To test, set the coordinates equal, solve two of the equations, and check in the third.
+EX Do $\mathbf{r} = (1, 2, 0) + \lambda(1, 1, 2)$ and $\mathbf{r} = (4, 1, 3) + \mu(1, -1, 1)$ meet?
+> $x$: $1 + \lambda = 4 + \mu$. $\; y$: $2 + \lambda = 1 - \mu$.
+> Subtract: $-1 = 3 + 2\mu$, so $\mu = -2$ and $\lambda = 1$.
+> $z$: $2\lambda = 2$, but $3 + \mu = 1$. These don't agree, so the lines don't meet.
+> The directions aren't parallel either, so they are **skew**.
+? 1+1-4 = -2
+? 3-2 = 1
 ## The scalar product
 KEY $\mathbf{a} \cdot \mathbf{b} = a_1b_1 + a_2b_2 + a_3b_3 = |\mathbf{a}||\mathbf{b}|\cos\theta$. If $\mathbf{a} \cdot \mathbf{b} = 0$, the vectors are perpendicular.
 EX Find the acute angle between lines with directions $(2, -1, 2)$ and $(1, 2, 2)$.
@@ -304,6 +407,13 @@ SLIP Use the **direction** vectors, not the position vectors. If you get an obtu
 - **Cartesian form**: $n_1x + n_2y + n_3z = d$. You can read the normal straight off the coefficients.
 - **Vector form**: $\mathbf{r} = \mathbf{a} + \lambda\mathbf{b} + \mu\mathbf{c}$, with two directions in the plane.
 To find a normal from two directions, solve $\mathbf{n} \cdot \mathbf{b} = 0$ and $\mathbf{n} \cdot \mathbf{c} = 0$, choosing a value for one component.
+EX Find the Cartesian equation of the plane through $A(1, 0, 2)$, $B(3, 1, 2)$ and $C(2, 0, 5)$.
+> $\overrightarrow{AB} = (2, 1, 0)$ and $\overrightarrow{AC} = (1, 0, 3)$
+> $\mathbf{n} \cdot (2, 1, 0) = 0$ and $\mathbf{n} \cdot (1, 0, 3) = 0$. Let $n_3 = 1$: $n_1 = -3$ and $n_2 = 6$.
+> $-3x + 6y + z = d$, and $A$ gives $d = -3 + 2 = -1$
+> $3x - 6y - z = 1$
+? 3*3-6-2 = 1
+? 3*2-5 = 1
 ## Where a line meets a plane
 EX The line $\mathbf{r} = (1, 2, 3) + \lambda(2, -1, 2)$ meets the plane $x + 2y + 2z = 19$. Find where, and the angle between them.
 > Substitute: $(1 + 2\lambda) + 2(2 - \lambda) + 2(3 + 2\lambda) = 19$
@@ -333,6 +443,8 @@ EX Find the shortest distance between $\mathbf{r} = (1, 0, 0) + \lambda(1, 1, 0)
 > Perpendicular to the second: $-1 + 2\mu = 0$, so $\mu = \frac{1}{2}$
 > The vector is $(0, 0, 3)$, so the distance is 3.
 TRY What is the angle between the planes $x + y = 3$ and $x + z = 5$? :: The normals are $(1, 1, 0)$ and $(1, 0, 1)$, so $\cos\theta = \frac{1}{2}$ and $\theta = 60°$.
+**Parallel lines, or a line parallel to a plane, or parallel planes**: take any point on one, and find its distance to the other.
+To **reflect** a point in a plane, go along the normal from the point until you meet the plane, then go the same distance again.
 
 # f.polar
 ## Polar coordinates
@@ -359,6 +471,11 @@ dot 0 0
 text 5.500 0 θ=0
 END
 To sketch, make a table of $r$ for $\theta = 0, \frac{\pi}{2}, \pi, \frac{3\pi}{2}$, and look for symmetry. A curve using only $\cos\theta$ is symmetrical about the initial line.
+| Equation | Shape
+| $r = 2a\cos\theta$ | A circle through the pole, centre $(a, 0)$
+| $r = p\sec(\alpha - \theta)$ | A straight line, at distance $p$ from the pole
+| $r = a(1 - \cos\theta)$ | A cardioid pointing the other way
+| $r^2 = a^2\cos 2\theta$ | A figure of eight, only where $\cos 2\theta \geq 0$
 ## Area
 KEY Area of a sector of a polar curve $= \frac{1}{2}\int_{\alpha}^{\beta} r^2\,d\theta$
 EX Find the area inside $r = a(1 + \cos\theta)$.
@@ -448,6 +565,7 @@ EX Solve $x\frac{dy}{dx} + 2y = x^2$ for $x > 0$.
 > $\frac{d}{dx}(x^2y) = x^3$, so $x^2y = \frac{x^4}{4} + c$
 > $y = \frac{x^2}{4} + \frac{c}{x^2}$
 SLIP Divide so that $\frac{dy}{dx}$ has a coefficient of 1 **before** finding the integrating factor. And remember the $c$ gets divided too.
+The general solution is a **family** of curves, one for each $c$. A given point picks out the particular solution. To sketch the family, look at what happens as $x \to 0$ and $x \to \infty$ for positive, zero and negative $c$.
 ## Second order: the complementary function
 For $a\frac{d^2y}{dx^2} + b\frac{dy}{dx} + cy = 0$, solve the **auxiliary equation** $am^2 + bm + c = 0$.
 | Roots | General solution
@@ -474,6 +592,12 @@ SLIP Find the **whole** general solution before using boundary conditions. Findi
 ## Simple harmonic motion
 KEY $\ddot{x} = -\omega^2x$, with solution $x = A\cos\omega t + B\sin\omega t$ and period $\frac{2\pi}{\omega}$
 The acceleration is always towards the centre and proportional to the distance from it. Also $v^2 = \omega^2(a^2 - x^2)$, where $a$ is the amplitude.
+EX A particle has $\ddot{x} = -4x$, with $x = 3$ and $\dot{x} = 8$ when $t = 0$. Find $x$, the amplitude and the period.
+> $\omega = 2$, so $x = A\cos 2t + B\sin 2t$
+> $A = 3$, and $\dot{x} = 2B = 8$ gives $B = 4$.
+> Amplitude $= \sqrt{3^2 + 4^2} = 5$, and period $= \frac{2\pi}{2} = \pi$ seconds.
+? sqrt(9+16) = 5
+**Why $v^2 = \omega^2(a^2 - x^2)$**: write $\ddot{x}$ as $v\frac{dv}{dx}$, so $\int v\,dv = \int -\omega^2 x\,dx$, and use $v = 0$ when $x = a$.
 ## Damping
 With resistance, $\ddot{x} + k\dot{x} + \omega^2x = 0$. The type of motion depends on the roots of the auxiliary equation.
 | Discriminant | Name | Motion
@@ -487,6 +611,13 @@ curve 0 10 0 e^(-0.3x)*cos(2x)
 curve 0 10 1 (1+x)*e^(-x)
 END
 If there is a driving force on the right side, the PI describes the long-term motion, because the CF dies away.
+EX $\ddot{x} + 2\dot{x} + 5x = 0$, with $x = 1$ and $\dot{x} = 0$ when $t = 0$. Find $x$.
+> $m^2 + 2m + 5 = 0$ gives $m = -1 \pm 2i$, so it's light damping.
+> $x = e^{-t}(A\cos 2t + B\sin 2t)$, and $A = 1$
+> $\dot{x} = 0$ gives $-A + 2B = 0$, so $B = \frac{1}{2}$
+> $x = e^{-t}\left(\cos 2t + \frac{1}{2}\sin 2t\right)$
+? 4-20 = -16
+**Forced vibration** has a driving force on the right, such as $\ddot{x} + 2\dot{x} + 5x = 10\cos t$. After a long time only the PI is left, so the particle vibrates at the **driving** frequency.
 ## Setting up a model
 EX A tank holds 100 litres of pure water. Salt solution with 2 grams per litre flows in at 5 litres a minute, and the mixture flows out at the same rate. Find the mass of salt $x$ grams after $t$ minutes.
 > Rate in: $2 \times 5 = 10$ grams a minute
@@ -496,6 +627,7 @@ EX A tank holds 100 litres of pure water. Salt solution with 2 grams per litre f
 > $x = 0$ when $t = 0$, so $c = -200$ and $x = 200\left(1 - e^{-t/20}\right)$
 ? 10*20 = 200
 EXAM If the flows in and out are different, the volume changes. Then the rate out has a volume such as $100 + 2t$ on the bottom.
+In kinematics, use $F = ma$ with $a = \frac{dv}{dt}$. A 1 kg mass falling with air resistance $0.5v$ has $\frac{dv}{dt} = g - 0.5v$. Its speed gets close to $2g$, the **terminal velocity**, where the acceleration is 0.
 ## Coupled equations
 Two quantities can each affect the other, such as foxes and rabbits. Differentiate one equation and substitute to get rid of the second variable.
 EX Solve $\frac{dx}{dt} = x + 2y$ and $\frac{dy}{dt} = 2x + y$.

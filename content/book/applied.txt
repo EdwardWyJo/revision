@@ -26,15 +26,62 @@ EX The median is the 40th value. The group 20 to 30 holds the 31st to 50th value
 > $20 + \frac{40 - 30}{20} \times 10 = 25$
 ? 20+10/20*10 = 25
 SLIP Watch the class boundaries. "20–29" for ages runs from 20 up to 30, but for lengths rounded to the nearest cm it runs from 19.5 to 29.5.
+$S_{xx} = \sum x^2 - \frac{(\sum x)^2}{n}$, and $\sigma = \sqrt{\frac{S_{xx}}{n}}$. This is often quicker when you're given sums.
+**Percentiles** use the same interpolation. The 90th percentile of 80 values is at position $0.9 \times 80 = 72$. The 10th to 90th **interpercentile range** ignores the extremes at both ends.
 ## Outliers and diagrams
 An **outlier** is an extreme value. The question will tell you the rule, often "more than $1.5 \times \text{IQR}$ beyond the quartiles" or "more than 2 standard deviations from the mean".
 **Cleaning** data means removing values that are clearly errors. Don't remove an outlier just because it's unusual.
 KEY In a **histogram**, the area is proportional to frequency: $\text{frequency density} = \frac{\text{frequency}}{\text{class width}}$
 EXAM To compare two data sets, compare an average **and** a measure of spread, both in context. Use median with IQR, or mean with standard deviation. Don't mix them.
+## Reading and choosing diagrams
+| Diagram | Good for | What to read
+| Box plot | Comparing groups side by side | Median, quartiles, range, outliers
+| Histogram | Continuous data with uneven groups | Area is frequency
+| Frequency polygon | Comparing the shapes of two groups | Points joined at the midpoints
+| Cumulative frequency | Finding medians and percentiles | Points plotted at the **upper** end of each group
+FIG 0 40 0 6 | A box plot. The box runs from $Q_1$ to $Q_3$, the line in it is the median, and an outlier is marked on its own. |  |
+bare
+line 4 3 10 3
+line 10 1.8 10 4.2
+line 10 1.8 22 1.8
+line 10 4.2 22 4.2
+line 22 1.8 22 4.2
+line 15 1.8 15 4.2
+line 22 3 29 3
+line 4 2.4 4 3.6
+line 29 2.4 29 3.6
+dot 37 3
+text 10 4.6 Q1
+text 15 4.6 median
+text 22 4.6 Q3
+text 37 3.6 outlier
+END
+The whiskers stop at the last value that isn't an outlier (or at the outlier limit).
+EX $Q_1 = 10$ and $Q_3 = 22$. An outlier is more than $1.5 \times \text{IQR}$ outside the quartiles. Is 37 an outlier?
+> $\text{IQR} = 12$, and $22 + 1.5 \times 12 = 40$
+> $37 < 40$, so it isn't one.
+? 22+1.5*12 = 40
+EX In a histogram, the 10 to 15 group is a bar 2.5 cm wide and 6 cm high, for 30 people. The 15 to 25 group has 20 people. What size is its bar?
+> The width doubles, so it's 5 cm.
+> $15\text{ cm}^2$ is 30 people, so $1\text{ cm}^2$ is 2 people. 20 people need $10\text{ cm}^2$.
+> The height is $\frac{10}{5} = 2$ cm.
+? 2.5*6/30 = 0.5
+? 20*0.5/5 = 2
 ## Correlation and regression
 **Correlation** describes how closely two variables follow a straight line. It doesn't show that one causes the other.
 The regression line $y = a + bx$ predicts $y$ from $x$. $b$ is the change in $y$ for each extra unit of $x$, and $a$ is the value of $y$ when $x = 0$, which may not mean anything.
 SLIP Predicting inside the range of the data (**interpolation**) is reasonable. Predicting outside it (**extrapolation**) is unreliable.
+$x$ is the **explanatory** (independent) variable and $y$ is the **response** (dependent) one. Use the line of $y$ on $x$ only to predict $y$ from $x$.
+A scatter diagram may show separate **clusters**, such as men and women, or two seasons. Look at them separately, as a single line through both can mislead.
+## Curves turned into lines
+If the points follow a curve, taking logs can give a straight line, and then a regression line can be used.
+EX Data are coded with $X = \log_{10} x$ and $Y = \log_{10} y$, and the regression line is $Y = 0.6 + 1.5X$. Find $y$ in terms of $x$.
+> $\log_{10} y = 0.6 + 1.5\log_{10} x$
+> $y = 10^{0.6} \times x^{1.5} = 3.98x^{1.5}$
+? 10^0.6 = 3.98
+| Line found | Model
+| $\log y$ against $\log x$: gradient $n$, intercept $c$ | $y = 10^c x^n$
+| $\log y$ against $x$: gradient $m$, intercept $c$ | $y = 10^c \times (10^m)^x$
 ## The large data set
 Edexcel's large data set has weather data for May to October in 1987 and 2015. You won't have it in the exam, but knowing it helps.
 | UK, north to south | Overseas
@@ -95,6 +142,11 @@ Only about a third of the people who test positive have the condition, because s
 EXAM "Given that" is the signal for conditional probability. Work out the bottom of the fraction first, as it's the probability of what you've been told.
 TRY $P(A) = 0.3$, $P(B) = 0.5$, and $A$ and $B$ are independent. What is $P(A \cup B)$? :: $0.3 + 0.5 - 0.15 = 0.65$
 ? 0.3+0.5-0.15 = 0.65
+## Is the model realistic?
+A probability model rests on assumptions, such as a dice being **fair** or trials being **independent**. A question may ask you to criticise one and say what a better one would do.
+- Say which assumption is doubtful **in this situation**, and why.
+- Say what would change. "If she tires, the probability of scoring falls with each shot, so the chance of 5 in a row is less than the model says."
+- Suggest an improvement, such as using results from a long run of real trials.
 
 # s.dist
 ## The binomial distribution
@@ -113,6 +165,17 @@ EX $X \sim B(20, 0.3)$. Find $P(X = 5)$ and $P(X > 8)$.
 | Fewer than 5 | $X < 5$ | $P(X \leq 4)$
 | No more than 5 | $X \leq 5$ | $P(X \leq 5)$
 EXAM Asked whether a binomial model is suitable? Say which condition might fail, in context, such as "if one seed gets a disease, others may too, so they aren't independent".
+## Discrete distributions
+A **discrete random variable** can only take certain values. Its distribution lists every value with its probability.
+KEY The probabilities add up to 1.
+EX $P(X = x) = kx$ for $x = 1, 2, 3, 4$. Find $k$ and $P(X > 2)$.
+> $k + 2k + 3k + 4k = 1$, so $k = 0.1$
+> $P(X > 2) = 0.3 + 0.4 = 0.7$
+? 1/10 = 0.1
+The **discrete uniform distribution** has equal probabilities. The score on a fair dice is one, with $P(X = x) = \frac{1}{6}$.
+EX Two values of that $X$ are taken independently. Find the probability that they add up to 7.
+> The pairs are $(3, 4)$ and $(4, 3)$: $2 \times 0.3 \times 0.4 = 0.24$
+? 2*0.3*0.4 = 0.24
 ## The normal distribution
 $X \sim N(\mu, \sigma^2)$ is for **continuous** data that is symmetrical and bell-shaped.
 KEY About 68% of values are within 1 standard deviation of the mean, 95% within 2, and 99.7% within 3. The **points of inflection** are at $\mu \pm \sigma$.
@@ -148,6 +211,14 @@ EX $X \sim B(100, 0.5)$. Estimate $P(X \geq 55)$.
 ? 100*0.5*0.5 = 25
 ? 1-normcdf(4.5/5) = 0.1841
 TRY Which should you use for the number of heads in 10 coin tosses: binomial or normal? :: Binomial. It's a count, with a fixed small number of trials.
+## Choosing the right model
+| Use | When
+| Binomial | Counting successes in a fixed number of independent trials
+| Normal | Measuring something continuous that's symmetrical, with most values near the mean
+| Neither | The data are skewed, have limits near the mean, or the trials affect each other
+A normal model fits badly if values 3 standard deviations from the mean are impossible. Waiting times with mean 5 and standard deviation 4 can't be normal, because that would give a lot of negative times.
+? 5-3*4 = -7
+A histogram with narrow bars gets closer and closer to a smooth curve. The area under the curve is probability, just as the area of a bar is frequency. For a continuous variable, $P(X = a) = 0$, so $P(X < a) = P(X \leq a)$.
 
 # s.hyp
 ## The idea
@@ -171,6 +242,17 @@ EX Find the critical region for the test above.
 > $P(X \geq 12) = 0.0565 > 0.05$ and $P(X \geq 13) = 0.0210 < 0.05$
 > The critical region is $X \geq 13$, with an actual significance level of 2.1%.
 ? 1-bincdf(20,0.4,11) = 0.0565
+The values outside the critical region are the **acceptance region**. In a two-tailed test, there's a critical region at each end, and the actual significance level is the two added together.
+EX $H_0: p = 0.3$ and $H_1: p \neq 0.3$, with $n = 20$. Find the critical region with each tail as close as possible to 2.5%.
+> Lower: $P(X \leq 1) = 0.0076$ and $P(X \leq 2) = 0.0355$. The second is closer to 0.025.
+> Upper: $P(X \geq 10) = 0.0480$ and $P(X \geq 11) = 0.0171$. The second is closer.
+> $X \leq 2$ or $X \geq 11$, with actual significance level $3.55\% + 1.71\% = 5.26\%$.
+? bincdf(20,0.3,1) = 0.0076
+? bincdf(20,0.3,2) = 0.0355
+? 1-bincdf(20,0.3,9) = 0.0480
+? 1-bincdf(20,0.3,10) = 0.0171
+KEY The significance level is the probability of **wrongly** rejecting $H_0$ when it's true.
+SLIP Read how the tails should be chosen. "Less than 2.5% in each tail" would give $X \leq 1$ here instead.
 ## Testing a mean
 KEY If $X \sim N(\mu, \sigma^2)$, the mean of a sample of $n$ has $\bar{X} \sim N\left(\mu, \frac{\sigma^2}{n}\right)$
 EX Bags should have a mean of 500 g, with a standard deviation of 6 g. A sample of 16 has a mean of 497 g. Test at the 5% level whether the mean is lower.
@@ -205,6 +287,18 @@ END
 EX Find the distance travelled in the graph above.
 > The shape is a trapezium: $\frac{1}{2}(10 + 5) \times 12 = 90$ m
 ? 15/2*12 = 90
+**Speed** and **distance** are never negative. **Velocity**, **displacement** and **acceleration** can be, as they have a direction.
+## Units
+| Quantity | SI unit | Kind
+| Length, mass, time | m, kg, s | Basic
+| Velocity | $\text{m s}^{-1}$ | Made from the basic ones
+| Acceleration | $\text{m s}^{-2}$ | Made from the basic ones
+| Force and weight | N, which is $\text{kg m s}^{-2}$ | Made from the basic ones
+| Moment | N m | Made from the basic ones
+To go from $\text{km h}^{-1}$ to $\text{m s}^{-1}$, multiply by 1000 and divide by 3600, which is the same as dividing by 3.6.
+EX Write $54\text{ km h}^{-1}$ in $\text{m s}^{-1}$.
+> $\frac{54 \times 1000}{3600} = 15\text{ m s}^{-1}$
+? 54*1000/3600 = 15
 ## Constant acceleration
 KEY $v = u + at$, $\quad s = ut + \frac{1}{2}at^2$, $\quad s = vt - \frac{1}{2}at^2$, $\quad v^2 = u^2 + 2as$, $\quad s = \frac{1}{2}(u + v)t$
 List $s, u, v, a, t$, fill in three, and choose the equation without the one you don't need. These only work if the acceleration is **constant**.
@@ -215,6 +309,7 @@ EX A ball is thrown up at $14.7\text{ m s}^{-1}$ from 19.6 m above the ground. H
 ? 14.7*4-4.9*16 = -19.6
 SLIP Choose a positive direction and stick to it. If up is positive, $g$ is $-9.8$ even while the ball is falling.
 EXAM If you use $g = 9.8$, give your answer to 2 or 3 significant figures. More than that loses a mark.
+**Where they come from.** On a velocity–time graph with constant acceleration, the gradient is $a = \frac{v - u}{t}$, which gives $v = u + at$. The area is a trapezium, so $s = \frac{1}{2}(u + v)t$. Put the first into the second to get $s = ut + \frac{1}{2}at^2$, or get rid of $t$ to get $v^2 = u^2 + 2as$. You can also integrate $\frac{dv}{dt} = a$ twice. You can be asked to do this.
 ## Variable acceleration
 If the acceleration changes, use calculus.
 KEY Differentiate to go from $s$ to $v$ to $a$. Integrate to go from $a$ to $v$ to $s$, and don't forget $+ c$.
@@ -234,6 +329,10 @@ EX A ship is at $(2\mathbf{i} + 5\mathbf{j})$ km and moves at $(3\mathbf{i} - 4\
 ? 5/4 = 1.25
 **Speed** is the magnitude of the velocity: here, $\sqrt{9 + 16} = 5\text{ km h}^{-1}$.
 TRY What does "moving parallel to $\mathbf{i} + 2\mathbf{j}$" tell you about a velocity? :: Its $\mathbf{j}$ part is twice its $\mathbf{i}$ part.
+EX $\mathbf{v} = 6t\mathbf{i} + (3t^2 - 4)\mathbf{j}$, and $\mathbf{r} = 2\mathbf{j}$ when $t = 0$. Find $\mathbf{r}$ and $\mathbf{a}$ when $t = 2$.
+> $\mathbf{r} = 3t^2\mathbf{i} + (t^3 - 4t)\mathbf{j} + 2\mathbf{j}$, which is $12\mathbf{i} + 2\mathbf{j}$
+> $\mathbf{a} = 6\mathbf{i} + 6t\mathbf{j}$, which is $6\mathbf{i} + 12\mathbf{j}$
+? 8-8+2 = 2
 
 # k.proj
 ## The key idea
@@ -294,6 +393,8 @@ Always draw a diagram with every force: weight $mg$, normal reaction $R$, fricti
 | Smooth | No friction
 | Smooth pulley | Same tension on both sides
 | Rough | There is friction
+$g$ is taken as $9.8\text{ m s}^{-2}$ unless you're told otherwise. It isn't the same everywhere: it changes a little with height and place on Earth, and a lot on other planets.
+A **thrust** (or compression) is a push along a rod. A string can only pull.
 ## Friction
 KEY $F \leq \mu R$. When something is moving, or just about to move (**limiting equilibrium**), $F = \mu R$.
 Friction acts against the motion, or against the way the object would slide.
@@ -305,6 +406,18 @@ EX A 5 kg box is pulled along rough ground by a 30 N force at 20° above the hor
 ? 49-30*sin(20*pi/180) = 38.74
 ? 0.4*38.74 = 15.50
 ? (30*cos(20*pi/180)-15.50)/5 = 2.54
+## Resolving forces
+A force $F$ at angle $\theta$ to a direction has a part $F\cos\theta$ along it and $F\sin\theta$ at right angles to it.
+To combine forces given as size and direction, add up the parts in two perpendicular directions, then use Pythagoras and $\tan$.
+EX Forces of 8 N east and 5 N at 60° north of east act on a particle. Find the resultant.
+> East: $8 + 5\cos 60° = 10.5$. North: $5\sin 60° = 4.33$.
+> Size: $\sqrt{10.5^2 + 4.33^2} = 11.4$ N
+> Direction: $\tan^{-1}\frac{4.33}{10.5} = 22.4°$ north of east
+? 8+5*cos(pi/3) = 10.5
+? 5*sin(pi/3) = 4.33
+? sqrt(10.5^2+4.33^2) = 11.4
+? atan(4.33/10.5)*180/pi = 22.4
+If three forces are in equilibrium, their vectors make a closed triangle, so you can use the sine and cosine rules.
 ## Slopes
 Resolve **along** and **perpendicular** to the slope.
 KEY On a slope at angle $\theta$, the weight has a part $mg\sin\theta$ **down** the slope and $mg\cos\theta$ **into** it.
@@ -339,6 +452,15 @@ EX Masses of 3 kg and 5 kg hang from a string over a smooth pulley. Find the acc
 ? 3*(9.8+2.45) = 36.75
 EXAM The force on the pulley is $2T$ if both parts of the string hang down. If one part is horizontal and the other vertical, it's $\sqrt{2}\,T$ at 45°.
 When one mass hits the ground, the string goes slack. The other then moves under gravity (or friction) alone, starting at the speed it had.
+**One on a slope.** Take the direction of motion as positive for each particle.
+EX $A$ (4 kg) is on a smooth 30° slope. A string from it goes over a smooth pulley at the top to $B$ (3 kg), which hangs. Find the acceleration.
+> $B$, down: $3g - T = 3a$
+> $A$, up the slope: $T - 4g\sin 30° = 4a$
+> Add: $3g - 2g = 7a$, so $a = 1.4\text{ m s}^{-2}$
+? 9.8/7 = 1.4
+**In a lift.** A person of mass 70 kg in a lift accelerating upwards at $1.5\text{ m s}^{-2}$ has $R - 70g = 70 \times 1.5$, so the floor pushes up with 791 N.
+? 70*(9.8+1.5) = 791
+SLIP For a car and trailer, use the whole system to find the acceleration, then **one part alone** to find the force between them.
 ## Forces as vectors and equilibrium
 In **equilibrium** the resultant is zero, so the forces balance in every direction.
 EX Forces of $(3\mathbf{i} - 2\mathbf{j})$ N and $(\mathbf{i} + 5\mathbf{j})$ N act on a 2 kg particle. Find the size of its acceleration.

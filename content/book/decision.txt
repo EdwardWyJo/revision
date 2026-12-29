@@ -3,6 +3,13 @@
 An **algorithm** is a finite list of steps for solving a problem. Follow it exactly, even if you can see a shortcut, because the marks are for showing each step.
 You may be given one as a **flow chart**, where an oval is a start or end, a rectangle is an instruction and a diamond is a decision. Trace it with a table that has a column for each variable and a row for each change.
 EXAM If the question says "use the algorithm", the right answer on its own earns very little. Show every pass or stage.
+EX Follow this algorithm with $A = 84$ and $B = 36$. Step 1: let $R$ be the remainder when $A$ is divided by $B$. Step 2: if $R = 0$, output $B$ and stop. Step 3: let $A = B$, then $B = R$, and go to step 1.
+> | $A$ | $B$ | $R$ | $R = 0$?
+> | 84 | 36 | 12 | No
+> | 36 | 12 | 0 | Yes
+> The output is 12. The algorithm finds the highest common factor.
+? 84-2*36 = 12
+? 36-3*12 = 0
 ## Bubble sort
 Compare each neighbouring pair and swap them if they're in the wrong order. One trip through the list is a **pass**. After the first pass the largest number has "bubbled" to the end, after the second pass the two largest are in place, and so on.
 KEY Stop after a pass with **no swaps**, and say that the list is sorted.
@@ -48,6 +55,11 @@ EX An algorithm of order $n^2$ takes 3 seconds for 1000 items. Estimate the time
 ? 5^2*3 = 75
 TRY What is the greatest number of comparisons in a bubble sort of 10 items? :: $\frac{1}{2} \times 10 \times 9 = 45$
 ? 10*9/2 = 45
+| Algorithm | Order
+| Bubble sort, and quick sort at its worst | $n^2$
+| Prim's and Dijkstra's, on $n$ vertices | $n^2$
+| Floyd's, on $n$ vertices | $n^3$
+To work out the order, find how many operations are needed for size $n$ and keep only the highest power. $\frac{1}{2}n(n - 1) = \frac{1}{2}n^2 - \frac{1}{2}n$ is order $n^2$.
 
 # d.graph
 ## The language of graphs
@@ -68,6 +80,8 @@ A **graph** is a set of points, called **vertices** or nodes, joined by lines, c
 | Isomorphic | The same graph, drawn or labelled differently
 EXAM Definitions are easy marks but need the exact words. For a tree you must say **both** "connected" and "no cycles".
 KEY $K_n$ has $\frac{1}{2}n(n - 1)$ edges. A tree with $n$ vertices has $n - 1$ edges.
+A **subgraph** uses only vertices and edges that are in the original graph. **Isomorphic** graphs have the same number of vertices, joined up in the same way, so matching vertices have the same degrees. To show that two graphs are isomorphic, list which vertex matches which.
+EXAM Different lists of degrees prove two graphs are **not** isomorphic. The same list isn't quite enough to prove they are: check the edges match too.
 ## The handshaking lemma
 Every edge has two ends, so it adds 2 to the total of the degrees.
 KEY The sum of the degrees is **twice the number of edges**, so the number of vertices with odd degree is always **even**.
@@ -145,6 +159,7 @@ EX Use Prim's algorithm on the same network, starting at $A$.
 - That number's row is the new vertex. Cross out the row and number its column next.
 - Repeat until every column is numbered.
 SLIP Look down **all** the numbered columns each time, not just the newest one.
+To **draw** the network from a matrix, make a vertex for each row and draw an edge for each number above the diagonal. A dash means there's no direct edge. The matrix of an undirected network is symmetrical about its diagonal. If it isn't, some edges are one-way.
 ## Dijkstra's algorithm
 This finds the **shortest path** from one vertex to another. Each vertex gets a box for the order it is finalised, its final value, and its working values.
 - Give the start the final value 0.
@@ -233,6 +248,7 @@ These distances are used in this chapter:
 | C | 15 | 9 | – | 13 | 7
 | D | 8 | 14 | 13 | – | 10
 | E | 12 | 11 | 7 | 10 | –
+The new table then satisfies the **triangle inequality**: going direct from $A$ to $B$ is never longer than going through $C$. If the answer uses a distance that stands for a longer route, say which vertices are really passed through.
 ## Upper bound from a minimum spanning tree
 Walking along every edge of the minimum spanning tree and back visits everywhere, so **twice the MST** is an upper bound. You can then improve it with **shortcuts**, which replace a repeated stretch with a direct edge.
 EX Find an initial upper bound for the table above.
@@ -286,6 +302,7 @@ bare
 nodes 1:0.7,3.2 2:3,5.2 3:5.4,2.6 4:6,5.6 5:8.6,1.6 6:11.3,3.4
 arcs 12:A(3) 13:B(6) 23:C(4) 24:D(2) 35:E(5) 46:F(8) 56:G(3)
 END
+To go backwards from a network to a table, look at the node where an activity **starts**. It depends on every activity that ends there. Follow a dummy backwards too. List only the **immediate** ones, so for $E$ write B and C, not A.
 ## Dummy activities
 A **dummy** is a dotted arrow with duration 0. There are two reasons to need one:
 - To show a **dependency** properly, when two activities share some but not all of what they depend on.
@@ -331,6 +348,25 @@ The lower bound may not be possible, so you have to find a schedule to prove it.
 A **resource histogram** shows how many workers are needed at each time. **Levelling** it means sliding non-critical activities within their floats to lower the peak.
 TRY An activity has early start 5, late finish 14 and duration 6. What is its total float? :: $14 - 5 - 6 = 3$
 ? 14-5-6 = 3
+## Resource histograms and levelling
+Activities may need more than one worker each. A resource histogram adds up the workers needed at each moment.
+EX $P$ (4 days, 3 workers) and then $Q$ (5 days, 2 workers) are critical. $R$ (3 days, 2 workers) can happen at any time in the 9 days. What is the smallest number of workers?
+> If $R$ starts on day 1, $P$ and $R$ overlap, so $3 + 2 = 5$ workers are needed.
+> Slide $R$ to start at time 4, during $Q$: $2 + 2 = 4$ workers.
+> So 4 workers are enough. $R$ can't avoid both, as it has to be with $P$ or $Q$.
+FIG 0 9.5 0 5.5 | After levelling: 3 workers for 4 days, 4 for 3 days, then 2 for 2 days. | days | workers
+xt 2 4 6 8
+yt 1 2 3 4 5
+line 0 3 4 3
+line 4 3 4 4
+line 4 4 7 4
+line 7 4 7 2
+line 7 2 9 2
+line 9 2 9 0
+line 0 5 3 5 dash
+line 3 5 3 3 dash
+END
+With fewer workers than that, the project takes longer. Then delay whatever has the most float, and work out the new finishing time.
 
 # d.lp
 ## Setting up the problem
