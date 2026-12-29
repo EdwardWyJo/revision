@@ -98,7 +98,7 @@ function practice() {
   cover(subject);
   top_.innerHTML = '<h1>Practice</h1>' + tools(subject) + subs('subject', subject);
   page.innerHTML = `${runs()[subject]?.run?.length ? '<button class="btn" data-act="resume" style="margin:12px 0 4px">Carry on where you left off</button>' : ''}
-  <div class="card">${row('data-act="plan"', 'Revision plan', planLine())}${row('data-act="quick"', 'Quick session', 'Cards, old mistakes and weak topics in 5, 10 or 20 minutes')}${row(`data-act="mixed" data-n="10" data-sub="${subject}"`, '10 mixed questions', 'From every topic you’ve been taught')}${row(`data-act="written" data-sub="${subject}"`, 'Written question', 'Explain or prove something, then mark it')}${row('data-act="tests"', 'Timed test', 'Against the clock, marked at the end')}${row('data-act="mistakes"', 'Questions you got wrong', wait.due ? `${wait.due} ready to try again` : wait.all ? `${wait.all} coming back in the next few days` : 'They come back here a few days later')}${row('data-act="whys"', 'Why you lose marks', 'What went wrong, and what to do about it')}${row('data-act="week"', 'Your week', 'What you did in each subject, and what improved')}</div>
+  <div class="card">${row('data-act="plan"', 'Revision plan', planLine())}${row('data-act="quick"', 'Quick session', 'Cards, old mistakes and weak topics in 5, 10 or 20 minutes')}${row(`data-act="mixed" data-n="10" data-sub="${subject}"`, '10 mixed questions', 'From every topic you’ve been taught')}${row(`data-act="written" data-sub="${subject}"`, 'Written question', 'Explain or prove something, then mark it')}${subject === 3 ? '' : row('data-act="free"', 'Check my algebra', 'Type your working and find the line that goes wrong')}${row('data-act="tests"', 'Timed test', 'Against the clock, marked at the end')}${row('data-act="mistakes"', 'Questions you got wrong', wait.due ? `${wait.due} ready to try again` : wait.all ? `${wait.all} coming back in the next few days` : 'They come back here a few days later')}${row('data-act="whys"', 'Why you lose marks', 'What went wrong, and what to do about it')}${row('data-act="week"', 'Your week', 'What you did in each subject, and what improved')}</div>
   ${next.length ? `<h2>What to revise next</h2><div class="card">${next.map(t => `<details><summary><span>${t.name}<small class="why">${t.why}</small></span><b class="muted">›</b></summary>${topicLinks(t)}</details>`).join('')}</div>` : ''}
   <h2>Topics</h2><div class="card">${s[subject].topics.map(t => `<details data-t="${t.id}" ${t.id === openTopic ? 'open' : ''}><summary><span>${t.name}</span><div class="bar" title="How strong you are"><i style="width:${Math.round(t.strength * 100)}%"></i></div></summary>
   <p class="muted" style="font-size:calc(15px*var(--z,1))">${t.covers}</p>
@@ -121,7 +121,7 @@ function resume() {
 }
 function keep() {
   if (!q) return;
-  if (q.paper) { const w = JSON.stringify([ask("entries"), work.ink]); if (P && q.was != null && w !== q.was) P.r.saved = Date.now(); q.was = w; keepPaper(); syncSoon(); } else if (q.written) draft(q.wid, q.answer); else put('runs', { ...runs(), [q.subject]: { run: q.kept, at: q.at, title: q.title, test: get('test') } });
+  if (q.paper) { const w = JSON.stringify([ask("entries"), work.ink]); if (P && q.was != null && w !== q.was) P.r.saved = Date.now(); q.was = w; keepPaper(); syncSoon(); } else if (q.free) {} else if (q.written) draft(q.wid, q.answer); else put('runs', { ...runs(), [q.subject]: { run: q.kept, at: q.at, title: q.title, test: get('test') } });
   if (work.lines.length || work.ink.length || q.paper && Object.keys(q.answers ?? {}).length) db.put("working", q.id, { lines: ask("entries"), order: work.lines.map(l => l.id), ink: work.ink, iw: work.iw, ih: work.ih });
   else db.del("working", q.id);
 }
@@ -136,13 +136,14 @@ async function begin(view) {
   const m = Object.fromEntries(ask('working', { lines: w?.lines ?? {} }).map(x => [x.id, x.math]));
   q.answers = Object.fromEntries(Object.entries(m).filter(x => x[0].startsWith('wa')));
   work.lines = (w?.order ?? []).filter(i => i in m).map(id => ({ id, math: m[id] }));
-  work.ink = w?.ink ?? []; work.iw = w?.iw ?? 361; work.ih = w?.ih ?? 340; work.open = !!w || !!q?.paper || matchMedia("(min-width:1150px)").matches; work.mode = work.lines.length || !work.ink.length ? "type" : "draw"; work.n = work.lines.length ? Math.max(...work.lines.map(l => +l.id.slice(1))) + 1 : 0;
+  work.ink = w?.ink ?? []; work.iw = w?.iw ?? 361; work.ih = w?.ih ?? 340; work.said = null; work.given = []; work.open = !!w || !!q?.paper || !!q?.free || matchMedia("(min-width:1150px)").matches; work.mode = work.lines.length || !work.ink.length ? "type" : "draw"; work.n = work.lines.length ? Math.max(...work.lines.map(l => +l.id.slice(1))) + 1 : 0;
   if (q.paper) q.was = JSON.stringify([ask('entries'), work.ink]);
   tabs.hidden = true; page.scrollTop = 0; question(); awake();
 }
 function question() {
   if (q.paper) return paperScreen();
   if (q.written) return writtenScreen();
+  if (q.free) return freeScreen();
   if (q.none) return show("practice");
   top_.innerHTML = `<button class="icon" data-act="leave" aria-label="Stop">✕</button><div class="mid"><b>${q.name}</b><small>Question ${q.at + 1} of ${q.of}</small></div>${aids(q)}`;
   const f = q.fields.map((f, i) => {
@@ -168,25 +169,40 @@ function question() {
     : `<button class="btn" data-act="check">Check</button><div class="two" style="margin-top:10px">${q.canHint ? '<button class="btn quiet" data-act="hint">Hint</button>' : ''}<button class="btn quiet" data-act="solution">Show solution</button></div>`}</div></div>`;
   workBody(); keys();
 }
+// checking working line by line, though not in the middle of a test, and Computer Science has no algebra to check
+const canCheck = () => q && q.subject !== 3 && !(get('test') && !q.done && !q.paper && !q.free && !q.written) && !(q.paper && P?.r.mock && !P.r.marking);
+const lineSum = s => { const n = s.list.findIndex(x => x.mark === 'bad'); return n >= 0 ? `Look at line ${n + 1}${s.bad > 1 ? ' first. Later lines may only be wrong because of it' : ''}.` : !s.ok && !s.notes ? 'There’s nothing to compare yet. Write the next line of your working.' : s.unsure ? `Nothing looks wrong, but I couldn’t check ${plural(s.unsure, 'line')}.` : s.notes ? 'Every line follows, but read the note.' : 'Every line follows from the ones before it.'; };
+function checkLines() {
+  const ids = work.lines.map(l => l.id), r = ask('lines', { ids, given: work.given }); focus = null;
+  work.said = { ...r, list: r.lines, lines: Object.fromEntries(r.lines.map((x, i) => [ids[i], x])) }; workBody(); keys();
+  (page.querySelector('.lsay.bad') ?? page.querySelector('.lsum'))?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+// what was said about the lines no longer counts once one changes
+const unsay = () => { if (!work.said) return; work.said = null; page.querySelectorAll('.lsay,.lsum').forEach(x => x.remove()); page.querySelectorAll('.ln').forEach(x => x.classList.remove('ok', 'new', 'bad', 'note', 'ask')); };
+function freeScreen() {
+  top_.innerHTML = `<button class="icon" data-act="leave" aria-label="Back">✕</button><div class="mid"><b>Check my algebra</b><small>Finds the first line that goes wrong</small></div>${aids(q)}`;
+  page.innerHTML = `<p class="muted" style="margin:14px 0">Type your working, one step to a line, then check it. It works for equations, inequalities, simultaneous equations, trig, logs, differentiation, integration and complex numbers.</p><div class="work">${workHead()}<div id="workbody"></div></div><button class="btn quiet" data-act="freewipe" style="margin-top:14px">Start again</button>`;
+  workBody(); keys();
+}
 const inLine = () => /^w\d/.test(focus ?? '');
 const workHead = () => `<div class="head"><b>Working</b>${work.open ? `<div class="seg"><button data-mode="type" class="${work.mode === 'type' ? 'on' : ''}">Type</button><button data-mode="draw" class="${work.mode === 'draw' ? 'on' : ''}">Draw</button></div>` : ''}<button class="icon" data-act="work" aria-label="${work.open ? 'Close' : 'Open'} working">${work.open ? '⌃' : '＋'}</button></div>`;
 function workBody() {
   const b = $('#workbody'); if (!b || !work.open) return;
   if (work.mode === 'type') {
-    b.innerHTML = `<div class="lines">${work.lines.map(l => `<button class="ln ${focus === l.id ? 'on' : ''}" data-entry="${l.id}">${l.math}</button>`).join('')}</div>
-    <div class="tools"><button data-act="line">New line</button>${work.lines.length ? '<button data-act="copyline">Copy last line</button><button data-act="dropline">Delete line</button>' : ''}</div>`;
+    b.innerHTML = `<div class="lines">${work.lines.map(l => { const s = work.said?.lines[l.id]; return `<button class="ln ${focus === l.id ? 'on' : ''} ${s?.mark ?? ''}" data-entry="${l.id}">${l.math}</button>${s?.say ? `<p class="lsay ${s.mark}">${s.say}${s.mark === 'bad' ? ` <button data-act="given" data-id="${l.id}">It’s a new fact</button>` : ''}</p>` : ''}`; }).join('')}</div>${work.said ? `<p class="lsum">${lineSum(work.said)}</p>` : ''}
+    <div class="tools"><button data-act="line">New line</button>${work.lines.length ? '<button data-act="copyline">Copy last line</button><button data-act="dropline">Delete line</button>' : ''}</div>${canCheck() && work.lines.length ? `<button class="btn quiet checkline" data-act="checklines">Check my working</button>` : ''}`;
   } else {
     b.innerHTML = `<canvas class="ink"></canvas><div class="tools"><button data-pen="pen">Pen</button><button data-pen="rub">Rubber</button><button data-act="undo">Undo</button><button data-act="wipe">Clear</button><button data-act="taller">More space</button></div>`; b.querySelector("canvas").style.height = work.ih + "px";
     sketch(b.querySelector('canvas'));
   }
 }
 let pen = 'pen';
-function sketch(c) {
+function sketch(c, box = work, done = keep) {
   const g = c.getContext('2d'), k = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
-  if (!work.ink.length) work.iw = w; const z = w / work.iw; c.width = w * k; c.height = h * k; g.scale(k * z, k * z); g.lineCap = g.lineJoin = 'round';
+  if (!box.ink.length) box.iw = w; const z = w / box.iw; c.width = w * k; c.height = h * k; g.scale(k * z, k * z); g.lineCap = g.lineJoin = 'round';
   const draw = () => {
     g.clearRect(0, 0, w / z, h / z); g.strokeStyle = getComputedStyle(document.body).color; g.lineWidth = 2.2;
-    for (const s of work.ink) {
+    for (const s of box.ink) {
       g.beginPath(); g.moveTo(s[0] , s[1]);
       if (s.length === 2) g.lineTo(s[0] + .1, s[1]);
       for (let i = 2; i < s.length; i += 2) {
@@ -198,11 +214,11 @@ function sketch(c) {
   };
   let cur = null;
   const at = e => { const r = c.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / z * 10) / 10, Math.round((e.clientY - r.top) / z * 10) / 10]; };
-  const rub = ([x, y]) => { work.ink = work.ink.filter(s => { for (let i = 0; i < s.length; i += 2) if (Math.hypot(s[i] - x, s[i + 1] - y) < 12) return false; return true; }); };
-  c.onpointerdown = e => { e.preventDefault(); c.setPointerCapture(e.pointerId); cur = []; if (pen === 'rub') rub(at(e)); else { cur = at(e); work.ink.push(cur); } draw(); };
+  const rub = ([x, y]) => { box.ink = box.ink.filter(s => { for (let i = 0; i < s.length; i += 2) if (Math.hypot(s[i] - x, s[i + 1] - y) < 12) return false; return true; }); };
+  c.onpointerdown = e => { e.preventDefault(); c.setPointerCapture(e.pointerId); cur = []; if (pen === 'rub') rub(at(e)); else { cur = at(e); box.ink.push(cur); } draw(); };
   c.onpointermove = e => { if (!cur) return; const all = e.getCoalescedEvents?.() ?? []; for (const p of all.length ? all : [e]) pen === 'rub' ? rub(at(p)) : cur.push(...at(p)); draw(); };
-  c.onpointerup = c.onpointercancel = () => { cur = null; keep(); };
-  ink = draw; draw(); tool();
+  c.onpointerup = c.onpointercancel = () => { cur = null; done(); };
+  if (box === work) ink = draw; draw(); tool(); return draw;
 }
 const tool = () => document.querySelectorAll('[data-pen]').forEach(b => b.classList.toggle('on', b.dataset.pen === pen));
 
@@ -254,6 +270,7 @@ function press(k) {
   if (k === 'hide') return setFocus(null);
   if (k === 'caps') { caps = !caps; return keys(); }
   if (k === 'enter') return inLine() ? newLine(false) : setFocus(null);
+  if (inLine()) unsay();
   ask('key', { entry: focus, key: k }); refresh(); stash();
   const b = document.querySelector(`[data-entry="${focus}"]`), c = b?.querySelector('.caret');
   if (c) { const x = c.getBoundingClientRect(), r = b.getBoundingClientRect(); if (x.right > r.right - 12) b.scrollLeft += x.right - r.right + 40; else if (x.left < r.left + 8) b.scrollLeft -= r.left - x.left + 40; }
@@ -267,11 +284,13 @@ async function awake() {
   try { const l = await navigator.wakeLock.request('screen'); l.onrelease = () => { if (lock === l) lock = null; }; if (wantLock()) lock = l; else l.release().catch(() => {}); } catch { /* such as when the battery is low */ }
   locking = false;
 }
+document.addEventListener('pointerdown', e => { if (e.target.closest?.('[data-wsym]')) e.preventDefault(); });
 addEventListener('pointerdown', () => { touched = Date.now(); if (!lock) awake(); }, true); addEventListener('keydown', () => { touched = Date.now(); }, true);
 document.addEventListener('visibilitychange', awake); setInterval(awake, 30000);
 let timer;
-const stash = () => { clearTimeout(timer); timer = setTimeout(() => { if (q) { if (!q.paper && !q.written) q.kept = ask("question").kept; keep(); } }, 400); };
+const stash = () => { clearTimeout(timer); timer = setTimeout(() => { if (q) { if (!q.paper && !q.written && !q.free) q.kept = ask("question").kept; keep(); } }, 400); };
 function newLine(copy) {
+  unsay();
   const id = 'w' + work.n++, from = work.lines.at(-1)?.id;
   const r = copy && from ? ask('copy', { entry: id, from }) : ask('key', { entry: id, key: '' });
   const i = inLine() && !copy ? work.lines.findIndex(l => l.id === focus) + 1 : work.lines.length;
@@ -408,7 +427,11 @@ const ACT = {
   finish: () => { const t = q.total; ask("end"); { const r = runs(); delete r[q.subject]; put('runs', r); } localStorage.removeItem("test"); closeOver(); stopClock(); q = null; focus = null; pad.hidden = true; tabs.hidden = false; tab = 'practice'; bar(); cover(subject); top_.innerHTML = '<h1>Finished</h1>'; page.innerHTML = `<div class="card"><span class="big">${+t.got.toFixed(1)} of ${t.outOf} marks</span></div>${planBack()}<button class="btn ${onPlan ? 'quiet' : ''}" data-tab="practice">Back to Practice</button>`; },
   work: () => { work.open = !work.open; if (!work.open && inLine()) focus = null; question(); if (work.open && !work.lines.length && work.mode === 'type') newLine(false); },
   line: () => newLine(false), copyline: () => newLine(true),
-  dropline: () => { const id = inLine() ? focus : work.lines.at(-1).id; ask('drop', { entry: id }); work.lines = work.lines.filter(l => l.id !== id); focus = null; workBody(); keys(); keep(); },
+  checklines: () => checkLines(), given: b => { work.given.push(b.dataset.id); checkLines(); },
+  free: b => begin({ free: true, id: 'free:' + subject, subject, calculator: true, fields: [], secs: 0 }),
+  freewipe: () => { if (!work.lines.length && !work.ink.length || !confirm('Clear all of these lines?')) return; for (const l of work.lines) ask('drop', { entry: l.id }); work.lines = []; work.ink = []; focus = null; keep(); question(); },
+  dropline: () => { unsay(); const id = inLine() ? focus : work.lines.at(-1).id; ask('drop', { entry: id }); work.lines = work.lines.filter(l => l.id !== id); focus = null; workBody(); keys(); keep(); },
+  writeon: () => { const v = $('#view'), book = v.querySelector('[data-v=answer]'), b = v.querySelector('[data-v=write]'); if (b && !b.classList.contains('on')) b.click(); book?.click(); page.scrollTo({ top: 0, behavior: 'smooth' }); },
   undo: () => { work.ink.pop(); ink(); keep(); }, wipe: () => { work.ink = []; ink(); keep(); }, taller: () => { work.ih += 260; workBody(); keep(); },
 };
 function mark(op) { focus = null; q = ask(op, { secs: secs() }); if (q.done) save(); keep(); question(); (page.querySelector('.verdict') ?? page.querySelector('.note'))?.scrollIntoView({ block: 'center' }); }
@@ -495,7 +518,7 @@ async function openDoc(key) {
   pdfCode ??= WebAssembly.compileStreaming(fetch('pdf.wasm'));
   const e = (await WebAssembly.instantiate(await pdfCode)).exports, b = new Uint8Array(bytes), p = e.alloc(b.length);
   new Uint8Array(e.memory.buffer, p, b.length).set(b);
-  const doc = { n: e.open(p, b.length), shape: i => e.shape(i), draw(i, w) { return this.take(e.draw(i, w)); }, cut(a, b, last, w, top = 0, bottom = 1) { return this.take(e.question(a, b, last, w, top, bottom)); }, take(r) { return r ? new ImageData(new Uint8ClampedArray(e.memory.buffer.slice(r, r + e.width() * e.height() * 4)), e.width(), e.height()) : null; } };
+  const doc = { n: e.open(p, b.length), shape: i => e.shape(i), draw(i, w) { return this.take(e.draw(i, w)); }, cut(a, b, last, w, top = 0, bottom = 1) { const m = this.take(e.question(a, b, last, w, top, bottom)); if (m) { const s = new Float32Array(e.memory.buffer.slice(e.strips(), e.strips() + e.strip_count() * 20)); m.strips = Array.from({ length: s.length / 5 }, (_, i) => ({ n: s[i * 5], l: s[i * 5 + 1], o: s[i * 5 + 2], s: s[i * 5 + 3], h: s[i * 5 + 4] })); } return m; }, take(r) { return r ? new ImageData(new Uint8ClampedArray(e.memory.buffer.slice(r, r + e.width() * e.height() * 4)), e.width(), e.height()) : null; } };
   if (docs.size > 2) docs.delete(docs.keys().next().value);
   docs.set(key, doc); return doc;
 }
@@ -506,32 +529,124 @@ async function store(key, data) {
 }
 async function download(key, url) { const r = await fetch(url); if (!r.ok) throw Error('The website didn’t answer'); await store(key, await r.arrayBuffer()); }
 const TRIM = key => /^(ma|fm|fs|d1|maths-book)/.test(key) ? .055 : .035;
-// one page with arrows; `ink` lets you write on it
-async function viewer(host, key, page, { onpage, inks, wide, back } = {}) {
+// ---- writing on a question: typed into its gaps, ticked, or drawn on its diagrams
+// Everything is kept by its place on the page of the paper, so it's the same on the question by itself, on the whole page, and on any screen.
+const NIBS = [['text', 'Type'], ['tick', 'Tick'], ['pen', 'Pen'], ['line', 'Line'], ['rub', 'Rubber']];
+const WSYMS = [...'→✓✗×÷−±°²³½≈≤≥∞√∝αβγδθλμπρσφωΔΩΦνε', 'ν̄', ...'⁰¹⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋⇌•'];
+let nib = 'text';
+function writer(host, o, { r, label, to, from, width, picture }) {
+  const bar = document.createElement('div'); bar.className = 'nibs'; bar.hidden = true;
+  bar.innerHTML = `<div class="tools">${NIBS.map(n => `<button data-nib="${n[0]}">${n[1]}</button>`).join('')}<button data-nib="undo">Undo</button></div><div class="nibtext" hidden><input class="entry" data-nt autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="What to write there" placeholder="Type here"><button data-nib="done">Done</button></div><div class="syms" hidden>${WSYMS.map(s => `<button data-nsym="${s}">${s}</button>`).join('')}</div><p class="muted niphint"></p>`;
+  host.querySelector('.flip').after(bar);
+  const g = o.getContext('2d'), field = bar.querySelector('input'), past = []; let on = false, now = null, cur = null, drag = null, moved = 0;
+  r.inks ??= {}; r.notes ??= {}; r.on ??= {};
+  const ink = n => (r.inks[n] ??= []), notes = n => (r.notes[n] ??= []);
+  const did = n => { r.on[label] = Math.max(0, (r.on[label] ?? 0) + n); r.wrote = Date.now(); keepPaper(); syncSoon(); };
+  const size = x => (x.t === '✓' || x.t === '✗' ? .032 : .0215) * width();
+  const draw = () => {
+    const k = width(); g.clearRect(0, 0, o.width, o.height); g.strokeStyle = g.fillStyle = '#1238b8'; g.lineWidth = k / 360; g.lineCap = g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const n in r.inks) for (const s of r.inks[n]) {
+      g.beginPath(); let pen = false;
+      for (let i = 0; i < s.length; i += 2) { const p = from(+n, s[i], s[i + 1]); if (!p) { pen = false; continue; } if (pen) g.lineTo(p[0] * k, p[1] * k); else g.moveTo(p[0] * k, p[1] * k); if (s.length === 2) g.lineTo(p[0] * k + 1, p[1] * k); pen = true; }
+      g.stroke();
+    }
+    for (const n in r.notes) for (const x of r.notes[n]) {
+      const p = from(+n, x.x, x.y); if (!p) continue; g.font = `${size(x)}px system-ui,sans-serif`;
+      const half = g.measureText(x.t).width / 2, at = Math.max(half + 2, Math.min(o.width - half - 2, p[0] * k)); g.fillText(x.t, at, p[1] * k);
+      if (x === now?.x) { g.fillRect(at + half + k / 500, p[1] * k - size(x) * .55, k / 450, size(x) * 1.1); }
+    }
+  };
+  const spot = e => { const b = o.getBoundingClientRect(), z = o.width / b.width / width(); return [(e.clientX - b.left) * z, (e.clientY - b.top) * z]; };
+  const page = e => to(...spot(e)), short = v => Math.round(v * 1e4) / 1e4;
+  const hit = e => { const [X, Y] = spot(e), k = width(); for (const n in r.notes) for (const x of r.notes[n]) { const p = from(+n, x.x, x.y); if (!p) continue; g.font = `${size(x)}px system-ui,sans-serif`; if (Math.abs(p[0] - X) * k < g.measureText(x.t).width / 2 + k * .012 && Math.abs(p[1] - Y) * k < size(x) * .8) return { n: +n, x }; } return null; };
+  // a tap just above a short printed line means that gap, so sit on the line and in the middle of it
+  const gap = ([X, Y]) => {
+    const c = picture(), k = width(), x = Math.round(X * k), y0 = Math.max(0, Math.round(Y * k)), h = Math.min(Math.round(.04 * k), c.height - y0); if (x < 0 || x >= c.width || h < 1) return [X, Y];
+    const px = c.getContext('2d').getImageData(0, y0, c.width, h).data, dark = (i, j) => px[(j * c.width + i) * 4] < 170;
+    for (let j = 0; j < h; j++) {
+      let a = x, b = x; const reach = Math.round(.012 * k); if (!dark(x, j)) { let d = 1; while (d < reach && !dark(x - d, j) && !dark(x + d, j)) d++; if (d === reach) continue; a = b = dark(x - d, j) ? x - d : x + d; }
+      while (a > 0 && dark(a - 1, j)) a--; while (b < c.width - 1 && dark(b + 1, j)) b++;
+      const wide = (b - a) / k; if (wide < .018) continue;
+      return wide > .24 ? [X, Math.min(Y, (y0 + j) / k - .012)] : [(a + b) / 2 / k, (y0 + j) / k - .012];
+    }
+    return [X, Y];
+  };
+  const finish = () => { if (!now) return; const { n, x, was, fresh } = now; now = null; x.t = x.t.trim(); if (!x.t) { const l = notes(n); l.splice(l.indexOf(x), 1); if (!fresh) { x.t = was; past.push(() => { l.push(x); did(1); }); did(-1); } } else if (fresh) { past.push(() => { const l = notes(n); l.splice(l.indexOf(x), 1); did(-1); }); did(1); } else if (x.t !== was) { past.push(() => { x.t = was; did(0); }); did(0); } show(); draw(); };
+  const show = () => {
+    const was = bar.offsetHeight; bar.querySelector('.nibtext').hidden = bar.querySelector('.syms').hidden = !now; bar.querySelectorAll('[data-nib]').forEach(b => b.classList.toggle('on', b.dataset.nib === nib)); o.style.touchAction = nib === 'text' || nib === 'tick' ? 'manipulation' : 'none'; bar.querySelector('.niphint').textContent = now ? '' : { text: 'Tap a gap, then type. Drag what you’ve typed to move it.', tick: 'Tap a box to tick it.', pen: 'Draw on the question.', line: 'Drag from one end of the line to the other.', rub: 'Tap or rub over anything you’ve added.' }[nib];
+    // the question stays under your finger as the typing row opens above it, unless that would cover the gap
+    const more = bar.offsetHeight - was, box = host.closest('main'); if (!box || !more || !on) return;
+    const p = now && from(now.n, now.x.x, now.x.y), b = o.getBoundingClientRect(), y = p ? b.top + p[1] * b.width * width() / o.width : 0;
+    if (more < 0) box.scrollTop += Math.max(more, -moved), moved = 0; else if (p) { const over_ = y - more - box.getBoundingClientRect().top - bar.offsetHeight - 24; moved = Math.max(0, Math.min(more, more + over_)); box.scrollTop += moved; }
+  };
+  const edit = (n, x, fresh) => { finish(); now = { n, x, was: x.t, fresh }; field.value = x.t; show(); field.focus({ preventScroll: true }); draw(); };
+  const rub = e => {
+    const [X, Y] = spot(e), h = hit(e); let gone = 0;
+    if (h) { const l = notes(h.n); l.splice(l.indexOf(h.x), 1); past.push(() => { l.push(h.x); did(1); }); gone++; }
+    for (const n in r.inks) for (const s of [...r.inks[n]]) for (let i = 0; i < s.length; i += 2) { const p = from(+n, s[i], s[i + 1]), q = i + 2 < s.length ? from(+n, s[i + 2], s[i + 3]) : p; if (!p || !q) continue; const dx = q[0] - p[0], dy = q[1] - p[1], t = Math.max(0, Math.min(1, ((X - p[0]) * dx + (Y - p[1]) * dy) / (dx * dx + dy * dy || 1))); if (Math.hypot(p[0] + t * dx - X, p[1] + t * dy - Y) < .013) { const l = r.inks[n]; l.splice(l.indexOf(s), 1); past.push(() => { l.push(s); did(1); }); gone++; break; } }
+    if (gone) { did(-gone); draw(); }
+  };
+  bar.onpointerdown = e => { if (e.target.closest('[data-nsym]')) e.preventDefault(); };
+  bar.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); const { nib: v, nsym } = b.dataset;
+    if (nsym) { field.setRangeText(nsym, field.selectionStart, field.selectionEnd, 'end'); field.oninput(); field.focus({ preventScroll: true }); }
+    else if (v === 'undo') { finish(); past.pop()?.(); draw(); } else if (v === 'done') { finish(); field.blur(); } else if (v) { finish(); nib = v; show(); }
+  };
+  field.oninput = () => { if (now) { now.x.t = field.value; draw(); } };
+  field.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter' || e.key === 'Escape') { finish(); field.blur(); } };
+  o.addEventListener('touchstart', e => { if (on && nib === 'text' && hit(e.touches[0])) e.preventDefault(); }, { passive: false });
+  let last = 0;
+  o.onpointerdown = e => {
+    if (!on || !e.isPrimary || !to(0, 0)) return; // not until it has been drawn
+    if (nib === 'text') { const h = hit(e); drag = { h, x: e.clientX, y: e.clientY, was: h && [h.x.x, h.x.y] }; if (h) { e.preventDefault(); try { o.setPointerCapture(e.pointerId); } catch {} } return; }
+    if (nib === 'tick') { drag = { x: e.clientX, y: e.clientY }; return; }
+    e.preventDefault(); try { o.setPointerCapture(e.pointerId); } catch {}
+    if (nib === 'rub') { cur = { rub: true }; return rub(e); }
+    const p = page(e); cur = { n: p.n, s: [short(p.x), short(p.y)] }; ink(p.n).push(cur.s); draw();
+  };
+  o.onpointermove = e => {
+    if (drag?.h) { if (drag.moved || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) { drag.moved = true; const p = page(e); if (p.n === drag.h.n) { drag.h.x.x = short(p.x); drag.h.x.y = short(p.y); draw(); } } return; }
+    if (!cur) return; if (cur.rub) return rub(e);
+    const all = nib === 'pen' ? e.getCoalescedEvents?.() ?? [] : [];
+    for (const v of all.length ? all : [e]) { const p = page(v); if (p.n !== cur.n) continue; if (nib === 'line') cur.s.splice(2, 2, short(p.x), short(p.y)); else cur.s.push(short(p.x), short(p.y)); }
+    draw();
+  };
+  o.onpointerup = e => {
+    if (cur) { const { n, s, rub } = cur; cur = null; if (!rub) { past.push(() => { const l = ink(n); l.splice(l.indexOf(s), 1); did(-1); }); did(1); } return; }
+    const d = drag; drag = null; if (!d) return;
+    if (d.moved) { const x = d.h.x, [a, b] = d.was; past.push(() => { x.x = a; x.y = b; did(0); }); return did(0); }
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 9) return;
+    last = Date.now();
+    if (nib === 'tick') { const h = hit(e); if (h && h.x.t === '✓') { const l = notes(h.n); l.splice(l.indexOf(h.x), 1); past.push(() => { l.push(h.x); did(1); }); did(-1); } else { const p = page(e), x = { x: short(p.x), y: short(p.y), t: '✓' }; notes(p.n).push(x); past.push(() => { const l = notes(p.n); l.splice(l.indexOf(x), 1); did(-1); }); did(1); } draw(); }
+  };
+  // the keyboard only opens on an iPhone from a real tap, so typing starts here
+  o.onclick = e => { if (!on || !to(0, 0) || nib !== "text" || Date.now() - last > 500) return; last = 0; const h = hit(e); if (h) return h.x === now?.x ? field.focus({ preventScroll: true }) : edit(h.n, h.x, false); finish(); const p = to(...gap(spot(e))), x = { x: short(p.x), y: short(p.y), t: '' }; notes(p.n).push(x); edit(p.n, x, true); };
+  o.onpointercancel = () => { if (drag?.moved) { [drag.h.x.x, drag.h.x.y] = drag.was; draw(); } drag = null; if (cur && !cur.rub) { const { n, s } = cur; ink(n).splice(ink(n).indexOf(s), 1); draw(); } cur = null; };
+  const turn = (v = !on) => { finish(); on = v; bar.hidden = !on; o.style.pointerEvents = on ? 'auto' : 'none'; host.querySelector('[data-v=write]')?.classList.toggle('on', on); show(); };
+  const w = { draw, turn, finish, get on() { return on; } }; writing = w; return w;
+}
+let writing = null;
+const canWrite = r => r && !r.marking;
+// one page with arrows; with a paper's answers, `r`, you can write on it
+async function viewer(host, key, page, { onpage, r, label, write, wide, back } = {}) {
   const doc = await openDoc(key); if (!host.isConnected) return;
   if (!doc || !doc.n) { host.innerHTML = '<div class="card">This file couldn’t be opened.</div>'; return; }
-  let i = Math.max(0, Math.min(doc.n - 1, page - 1)), zoom = wide ? 1.7 : 1, writing = false;
-  host.innerHTML = `<div class="flip"><button data-v="-1" aria-label="Previous page">‹</button><span></span><button data-v="1" aria-label="Next page">›</button><i></i>${inks ? '<button data-v="ink">Draw on it</button><button data-v="undo" hidden>Undo</button>' : ''}<button data-v="zoom">Zoom</button>${back ? `<button data-v="back">Question only</button>` : ""}</div><div class="sheet"><div class="paper"><canvas></canvas><canvas class="over"></canvas></div></div>`;
+  let i = Math.max(0, Math.min(doc.n - 1, page - 1)), zoom = wide ? 1.7 : 1;
+  host.innerHTML = `<div class="flip"><button data-v="-1" aria-label="Previous page">‹</button><span></span><button data-v="1" aria-label="Next page">›</button><i></i>${canWrite(r) ? '<button data-v="write">Write</button>' : ''}<button data-v="zoom">Zoom</button>${back ? `<button data-v="back">Question only</button>` : ""}</div><div class="sheet"><div class="paper"><canvas></canvas><canvas class="over"></canvas></div></div>`;
   const [c, o] = host.querySelectorAll('canvas'), sheet = host.querySelector('.sheet'), box = host.querySelector('.paper'), t = TRIM(key);
-  const g = o.getContext('2d');
-  const strokes = () => (inks[i + 1] ??= []);
-  const drawInk = () => { g.clearRect(0, 0, o.width, o.height); if (!inks) return; g.strokeStyle = '#1238b8'; g.lineWidth = o.width / 330; g.lineCap = g.lineJoin = 'round'; for (const s of strokes()) { g.beginPath(); g.moveTo(s[0] * o.width, s[1] * o.width); if (s.length === 2) g.lineTo(s[0] * o.width + 1, s[1] * o.width); for (let k = 2; k < s.length; k += 2) g.lineTo(s[k] * o.width, s[k + 1] * o.width); g.stroke(); } };
+  const pen = r && writer(host, o, { r, label, width: () => o.width, picture: () => c, to: (x, y) => ({ n: i + 1, x, y }), from: (n, x, y) => n === i + 1 ? [x, y] : null });
   const paint = () => {
     host.querySelector('span').textContent = `${i + 1} of ${doc.n}`;
     const w = sheet.clientWidth * zoom, full = w / (1 - 2 * t), h = full * doc.shape(i);
     box.style.cssText = `width:${w}px;height:${h * (1 - 1.1 * t)}px`;
     for (const x of [c, o]) x.style.cssText = `width:${full}px;height:${h}px;left:${-full * t}px;top:${-h * t * .55}px`;
     const px = Math.round(Math.min(2400, full * Math.min(3, devicePixelRatio || 1)));
-    const at = i; requestAnimationFrame(() => setTimeout(() => { if (at !== i) return; const m = doc.draw(i, px); if (!m) return; c.width = o.width = m.width; c.height = o.height = m.height; c.getContext('2d').putImageData(m, 0, 0); drawInk(); }));
+    const at = i; requestAnimationFrame(() => setTimeout(() => { if (at !== i) return; const m = doc.draw(i, px); if (!m) return; c.width = o.width = m.width; c.height = o.height = m.height; c.getContext('2d').putImageData(m, 0, 0); pen?.draw(); }));
   };
   host.redraw = paint;
-  host.goto = p => { i = Math.max(0, Math.min(doc.n - 1, p - 1)); sheet.scrollTo(0, 0); paint(); onpage?.(i + 1); };
-  host.onclick = e => { const v = e.target.closest('[data-v]')?.dataset.v; if (!v) return; if (v === "back") { host.onclick = null; return back(); } if (v === 'zoom') { zoom = zoom > 1 ? 1 : 1.7; paint(); } else if (v === 'ink') { writing = !writing; o.style.pointerEvents = writing ? 'auto' : ''; box.classList.toggle('writing', writing); e.target.classList.toggle('on', writing); host.querySelector('[data-v=undo]').hidden = !writing; } else if (v === 'undo') { strokes().pop(); drawInk(); keep(); } else host.goto(i + 1 + +v); };
-  let cur = null; const at = e => { const r = o.getBoundingClientRect(); return [+((e.clientX - r.left) / r.width).toFixed(4), +((e.clientY - r.top) / r.width).toFixed(4)]; };
-  o.onpointerdown = e => { if (!writing) return; e.preventDefault(); try { o.setPointerCapture(e.pointerId); } catch {} cur = at(e); strokes().push(cur); drawInk(); };
-  o.onpointermove = e => { if (!cur) return; const all = e.getCoalescedEvents?.() ?? []; for (const p of all.length ? all : [e]) cur.push(...at(p)); drawInk(); };
-  o.onpointerup = o.onpointercancel = () => { if (cur) { cur = null; keep(); } };
-  paint(); seeEntry();
+  host.goto = p => { pen?.finish(); i = Math.max(0, Math.min(doc.n - 1, p - 1)); sheet.scrollTo(0, 0); paint(); onpage?.(i + 1); };
+  host.onclick = e => { const v = e.target.closest('[data-v]')?.dataset.v; if (!v) return; if (v === "back") { pen?.finish(); host.onclick = null; return back(); } if (v === 'zoom') { zoom = zoom > 1 ? 1 : 1.7; paint(); } else if (v === 'write') pen.turn(); else host.goto(i + 1 + +v); };
+  paint(); if (write && pen) pen.turn(true); seeEntry();
 }
 
 // the files inside a zip, one at a time so a big one doesn't fill the memory
@@ -558,17 +673,20 @@ async function questionOnly(host, p, part, r) {
   if (!doc?.n) { host.innerHTML = '<div class="card">This file couldn’t be opened.</div>'; return; }
   const known = part.marks != null;
   let from = known ? part.page : r.pages[part.label] ?? part.page, to = known ? Math.min(part.to, doc.n + 1) : from + 1, big = false;
-  host.innerHTML = `<div class="flip">${known ? '' : '<button data-v="-1" aria-label="Previous page">‹</button><span></span><button data-v="1" aria-label="Next page">›</button>'}<i></i><button data-v="big">Bigger</button>${part.book ? "<button data-v=\"answer\">Answer book</button>" : ""}<button data-v="page">Whole page</button></div><div class="sheet clean"><canvas class="just" role="img" aria-label="Question ${part.label}"></canvas></div>`;
-  const sheet = host.querySelector('.sheet'), c = host.querySelector('canvas'); let drawn = 0;
+  host.innerHTML = `<div class="flip">${known ? '' : '<button data-v="-1" aria-label="Previous page">‹</button><span></span><button data-v="1" aria-label="Next page">›</button>'}<i></i><button data-v="big">Bigger</button>${canWrite(r) ? '<button data-v="write">Write</button>' : ''}${part.book ? "<button data-v=\"answer\">Answer book</button>" : ""}<button data-v="page">Whole page</button></div><div class="sheet clean"><div class="cutout"><canvas class="just" role="img" aria-label="Question ${part.label}"></canvas><canvas class="over"></canvas></div></div>`;
+  const sheet = host.querySelector('.sheet'), [c, o] = host.querySelectorAll('canvas'); let drawn = 0, strips = [];
+  const pen = writer(host, o, { r, label: part.label, width: () => drawn, picture: () => c,
+    to: (x, y) => { const s = strips.find(s => y < s.o + s.h) ?? strips.at(-1); return s && { n: s.n, x: x + s.l, y: s.s + y - s.o }; },
+    from: (n, x, y) => { const mine = strips.filter(s => s.n === n); if (!mine.length) return null; const s = mine.find(s => y < s.s + s.h) ?? mine.at(-1), i = strips.indexOf(s), room = s.o - (i ? strips[i - 1].o + strips[i - 1].h : 0); if (s.s - y > room + .002 || y - s.s - s.h > .05) return null; return [x - s.l, s.o + y - s.s]; } });
   const paint = () => {
     const s = host.querySelector('span'); if (s) s.textContent = `${from} of ${doc.n}`;
     const cs = getComputedStyle(sheet), w = (sheet.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) * (big ? 1.6 : 1), px = Math.round(Math.min(2000, Math.max(900, w * 1.15 * Math.min(3, devicePixelRatio || 1))));
-    if (Math.abs(px - drawn) > 80) { const m = doc.cut(from - 1, to - 1, (known ? part.last : from) - 1, px, ...known ? [part.top, part.bottom] : []); if (!m) { host.querySelector('.sheet').innerHTML = '<p class="muted pad16">Nothing is printed on this page.</p>'; return; } drawn = px; c.width = m.width; c.height = m.height; c.getContext('2d').putImageData(m, 0, 0); }
+    if (Math.abs(px - drawn) > 80) { const m = doc.cut(from - 1, to - 1, (known ? part.last : from) - 1, px, ...known ? [part.top, part.bottom] : []); if (!m) { host.querySelector('.sheet').innerHTML = '<p class="muted pad16">Nothing is printed on this page.</p>'; return; } drawn = px; strips = m.strips; c.width = o.width = m.width; c.height = o.height = m.height; c.getContext('2d').putImageData(m, 0, 0); pen.draw(); }
     // short questions aren't blown up past a comfortable reading size
-    c.style.width = Math.min(w, big ? 1500 : 860, c.width) + 'px';
+    host.querySelector('.cutout').style.width = Math.min(w, big ? 1500 : 860, c.width) + 'px';
   };
-  host.onclick = e => { const v = e.target.closest('[data-v]')?.dataset.v; if (!v) return; if (v === 'big') { big = !big; e.target.closest('button').classList.toggle('on', big); paint(); } else if (v === "answer" || v === "page") { host.onclick = null; viewer(host, key, v === "answer" ? part.book : from, { inks: r.inks, back: () => questionOnly(host, p, part, r) }); } else { from = Math.max(1, Math.min(doc.n, from + +v)); r.pages[part.label] = from; keepPaper(); questionOnly(host, p, part, r); } };
-  let was = 0; new ResizeObserver(() => { const n = sheet.clientWidth; if (n && Math.abs(n - was) > 1) { was = n; paint(); } }).observe(sheet); seeEntry();
+  host.onclick = e => { const v = e.target.closest('[data-v]')?.dataset.v; if (!v) return; if (v === 'big') { big = !big; e.target.closest('button').classList.toggle('on', big); paint(); } else if (v === 'write') pen.turn(); else if (v === "answer" || v === "page") { const write = pen.on; pen.finish(); host.onclick = null; viewer(host, key, v === "answer" ? part.book : from, { r, label: part.label, write, back: () => questionOnly(host, p, part, r) }); } else { from = Math.max(1, Math.min(doc.n, from + +v)); r.pages[part.label] = from; keepPaper(); questionOnly(host, p, part, r); } };
+  let was = 0; new ResizeObserver(() => { const n = sheet.clientWidth; if (n && Math.abs(n - was) > 1) { was = n; paint(); } }).observe(sheet); if (canWrite(r) && groups(part).some(([bs], i) => bs.some(b => way(part, r, b, i) === 'on')) && !part.book) pen.turn(true); seeEntry();
 }
 // Turning an iPhone on its side and back can leave iOS putting the app below the clock rather than behind it, so the
 // screen is shorter and has no gap at the top, and then scrolling it up by that much. So undo the scroll. Nothing else
@@ -1366,20 +1484,40 @@ function startMarking(say) {
 // one question was marked right for either of two letters
 const picked = (x, r) => !!r.choice[x.label] && x.answer.includes(r.choice[x.label]);
 // when an answer or mark last changed, which decides whose copy is newer when syncing
-const paperSig = r => JSON.stringify([r.text, r.choice, r.got, r.maths, r.how, r.part, r.flags, r.marking, r.finished, Math.floor(r.left / 60)]);
+const paperSig = r => JSON.stringify([r.wrote, r.text, r.choice, r.got, r.maths, r.how, r.part, r.flags, r.marking, r.finished, Math.floor(r.left / 60)]);
 // ---- the answer boxes: one for each part, for words or for maths
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const groups = x => x.boxes?.length ? x.boxes : [[[''], x.marks]];
 const answerId = b => 'wa' + b;
-const answered = (r, x) => r.choice[x.label] || r.text[x.label] || groups(x).some(g => g[0].some(b => r.text[x.label + b] || r.maths?.[x.label + b]));
+const answered = (r, x) => r.choice[x.label] || r.text[x.label] || groups(x).some(g => g[0].some(b => r.text[x.label + b] || r.maths?.[x.label + b] || r.draw?.[x.label + b]?.ink.length)) || r.on?.[x.label] > 0;
+// how an answer is being given: on the question, drawn, in words or as maths. It starts as whatever suits the question
+const WAYS = { on: 'On the question', words: 'Words', maths: 'Maths', draw: 'Draw' };
+const drawn = (r, k) => r.draw?.[k]?.ink.length > 0;
+const way = (part, r, b, i) => { const k = part.label + b; return r.how?.[k] ?? (r.text[k] ? 'words' : r.maths?.[k] ? 'maths' : drawn(r, k) ? 'draw' : { q: 'on', d: 'draw', w: 'words', m: 'maths' }[part.ways?.[i]] ?? (P.p.subject > 1 ? 'words' : 'maths')); };
 function answerBoxes(part, r, m) {
-  const wordy = P.p.subject > 1;
-  return groups(part).map(([bs, marks]) => `<div class="part">${bs.map((b, i) => {
-    const k = part.label + b, how = r.how?.[k] ?? (r.text[k] || wordy ? 'words' : 'maths'), made = q.answers[answerId(b)];
-    return `<div class="field"><div class="head"><b>${part.label}${b}${marks && i === bs.length - 1 && b ? `<small>${plural(marks, 'mark')}${bs.length > 1 ? ' together' : ''}</small>` : ''}</b>${m ? '' : `<div class="seg"><button data-how="maths" data-k="${k}" class="${how === 'maths' ? 'on' : ''}">Maths</button><button data-how="words" data-k="${k}" class="${how === 'words' ? 'on' : ''}">Words</button></div>`}</div>
-    ${how === 'maths' || m && made ? `<button class="entry ${focus === answerId(b) ? 'on' : ''}" data-entry="${answerId(b)}" ${m ? 'disabled' : ''}>${made && (r.maths?.[k] || focus === answerId(b)) ? made : `<span class="ph">${m ? 'Nothing written' : 'Tap to answer'}</span>`}</button>` : ''}
-    ${how === 'words' || m && r.text[k] ? `<textarea class="entry" rows="3" data-written="${k}" ${m ? 'readonly' : ''} aria-label="Answer to ${k}" placeholder="${m ? 'Nothing written' : 'Type your answer'}">${esc(r.text[k] ?? '')}</textarea>` : ''}</div>`;
+  return groups(part).map(([bs, marks], n) => `<div class="part">${bs.map((b, i) => {
+    const k = part.label + b, how = way(part, r, b, n), made = q.answers[answerId(b)], fits = part.ways?.[n] === 'q' || how === 'on';
+    const has = { words: !!r.text[k], maths: !!(made && r.maths?.[k]), draw: drawn(r, k) }, none = m && !has.words && !has.maths && !has.draw && !(r.on?.[part.label] > 0);
+    const show = v => m ? has[v] : how === v;
+    return `<div class="field"><div class="head"><b>${part.label}${b}${marks && i === bs.length - 1 && b ? `<small>${plural(marks, 'mark')}${bs.length > 1 ? ' together' : ''}</small>` : ''}</b></div>${m ? '' : `<div class="seg ways">${Object.entries(WAYS).filter(w => w[0] !== 'on' || fits).map(([v, name]) => `<button data-how="${v}" data-k="${k}" class="${how === v ? 'on' : ''}">${name}</button>`).join('')}</div>`}
+    ${none ? '<p class="muted">Nothing written</p>' : ''}
+    ${!m && how === 'on' ? `<p class="muted">${part.book ? 'This one is answered in the answer book. You can type in it, tick or draw.' : 'Tap a gap in the question to type there. You can also tick boxes and draw.'}</p><button class="btn quiet" data-act="writeon">${part.book ? 'Open the answer book' : 'Go to the question'}</button>` : ''}
+    ${m && r.on?.[part.label] > 0 && n === 0 && i === 0 ? `<p class="muted">You wrote on ${part.book ? 'the question or its answer book' : 'the question'}.</p>${P.side === 'q' ? '' : '<button class="btn quiet" data-side="q">See what you wrote</button>'}` : ''}
+    ${show('maths') ? `<button class="entry ${focus === answerId(b) ? 'on' : ''}" data-entry="${answerId(b)}" ${m ? 'disabled' : ''}>${made && (r.maths?.[k] || focus === answerId(b)) ? made : `<span class="ph">${m ? 'Nothing written' : 'Tap to answer'}</span>`}</button>` : ''}
+    ${show('words') ? `<textarea class="entry" rows="3" data-written="${k}" ${m ? 'readonly' : ''} aria-label="Answer to ${k}" placeholder="Type your answer">${esc(r.text[k] ?? '')}</textarea>${m ? '' : `<div class="syms">${WSYMS.map(s => `<button data-wsym="${s}" tabindex="-1">${s}</button>`).join('')}</div>`}` : ''}
+    ${show('draw') ? `<div class="work"><canvas class="ink ${m ? 'fixed' : ''}" data-draw="${k}"></canvas>${m ? '' : `<div class="tools"><button data-pen="pen">Pen</button><button data-pen="rub">Rubber</button><button data-dact="undo" data-k="${k}">Undo</button><button data-dact="wipe" data-k="${k}">Clear</button><button data-dact="taller" data-k="${k}">More space</button></div>`}</div>` : ''}</div>`;
   }).join('')}${m ? markRow(part, bs, marks, r) : ''}</div>`).join('');
+}
+// the canvases need a size before they can be drawn on
+const pics = new Map();
+function drawBoxes() {
+  pics.clear();
+  page.querySelectorAll('canvas[data-draw]').forEach(c => { const k = c.dataset.draw, d = (P.r.draw ??= {})[k] ??= { ink: [], ih: 300 }; c.style.height = d.ih + 'px'; pics.set(k, sketch(c, d, () => { P.r.wrote = Date.now(); keepPaper(); syncSoon(); })); });
+}
+function drawAct(k, what) {
+  const d = P.r.draw[k]; if (what === 'wipe' && d.ink.length && !confirm('Clear this drawing?')) return;
+  if (what === 'undo') d.ink.pop(); else if (what === 'wipe') d.ink = []; else d.ih += 200;
+  P.r.wrote = Date.now(); keepPaper(); if (what === 'taller') drawBoxes(); else pics.get(k)?.();
 }
 const markRow = (part, bs, marks, r) => { const g = part.label + bs.join('+'), got = r.part?.[g] ?? (part.boxes?.length ? null : r.got[part.label]); return `<p class="muted">Marks for ${bs.map(b => part.label + b).join(' and ')}</p>${marks ? `<div class="marks">${Array.from({ length: marks + 1 }, (_, i) => `<button data-got="${i}" data-g="${g}" class="${got === i ? 'on' : ''}">${i}</button>`).join('')}</div>` : `<input class="entry" type="number" inputmode="numeric" min="0" max="${P.p.marks}" data-gotn value="${got ?? ''}" placeholder="Marks">`}${marks && !r.only ? `<div data-whyfor="${g}">${paperWhy(part, g, marks, got)}</div>` : ''}`; };
 const whyKey = g => `p:${P.p.id}:${P.r.began}:${g}`;
@@ -1412,7 +1550,7 @@ function paperScreen() {
   const v = $('#view');
   if (m && P.side === 'm') P.hasM ? viewer(v, p.id + '-m', r.mpage, { onpage: n => { r.mpage = n; keepPaper(); } }) : v.innerHTML = '<div class="card">You haven’t added the mark scheme for this paper. You can still enter your marks.</div>';
   else questionOnly(v, p, part, r);
-  workBody(); keys();
+  workBody(); drawBoxes(); keys();
 }
 function paperList() {
   const { p, r } = P; over.hidden = false; over.className = 'book';
@@ -1569,7 +1707,7 @@ async function more() {
   ${syncCard()}
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it." : "Progress is kept on this device."} You can also save a copy yourself.</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
   ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}
-  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="deleteall">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<button class="muted" data-act="screen" style="margin-top:8px;min-height:44px">Version 0.13.0a</button>`;
+  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="deleteall">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<button class="muted" data-act="screen" style="margin-top:8px;min-height:44px">Version 0.14.0a</button>`;
 }
 // Physics and Chemistry are third in every list, so what's kept by place in the list changes over with them
 async function setAlfie(on, drop) {
@@ -1667,6 +1805,8 @@ document.addEventListener('click', async e => {
   else if (d.part) { closeOver(); gotoPart(+d.part); }
   else if (d.abcd) { P.r.choice[P.p.parts[P.r.at].label] = d.abcd; b.parentElement.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); keepPaper(); }
   else if (d.side) { P.side = d.side; const y = page.scrollTop; paperScreen(); page.scrollTop = y; }
+  else if (d.dact) drawAct(d.k, d.dact);
+  else if (d.wsym) { const t = e.target.closest('.field').querySelector('textarea'); t.setRangeText(d.wsym, t.selectionStart, t.selectionEnd, 'end'); t.focus({ preventScroll: true }); t.dispatchEvent(new Event('input', { bubbles: true })); }
   else if (d.how) { (P.r.how ??= {})[d.k] = d.how; if (focus) focus = null; keepPaper(); question(); }
   else if (d.got) { giveMark(P.p.parts[P.r.at], d.g, +d.got); b.parentElement.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); keepPaper(); }
   else if (d.cardsub) subjectCards(+d.cardsub);
