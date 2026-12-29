@@ -43,15 +43,25 @@ function bar() {
   tabs.innerHTML = [['today', 'Exams'], ["practice", "Practice"], ["books", "Books"], ["papers", "Papers"], ["cards", "Cards"], ["more", "More"]].map(([k, n]) =>
     `<button data-tab="${k}" class="${tab === k ? 'on' : ''}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg><span>${n}</span></button>`).join('');
 }
-const THEMES = { books: ['Exercise books', 'A colour for each subject'], paper: ['Exam paper', 'Black and white'], iphone: ['iPhone style', 'Grouped lists and blue buttons'], original: ['Original', 'Navy boxes, as it first was'],
-  board: ['Blackboard', 'Chalk on green'], graph: ['Graph paper', 'Blue ink on squares'], marker: ['Highlighter', 'A highlighter for each subject'], pastel: ['Pastel', 'Soft colours, round corners'], screen: ['Green screen', 'Like an old computer'], night: ['Midnight', 'True black, day and night'] };
-const BARS = { auto: ['Match the theme', 'Whichever suits it best'], words: ['Words', 'A line over the one you’re on'], icons: ['Icons and words', ''], only: ['Icons only', ''], block: ['Filled', 'Words, with the one you’re on filled in'], pill: ['Floating', 'Icons and words in a rounded bar'] };
+const THEMES = { books: ['Exercise books', 'A colour for each subject.'], marker: ['Highlighter', 'A highlighter for each subject.'], pastel: ['Pastel', 'Soft colours and round corners.'], ocean: ['Ocean', 'Blues and greens.'], forest: ['Forest', 'Leaf, bark and berry.'], sunset: ['Sunset', 'Every header fades from orange.'],
+  paper: ['Exam paper', 'Black and white.'], graph: ['Graph paper', 'Blue ink on squares.'], oldbook: ['Old book', 'Cream pages and book type.'], news: ['Newspaper', 'Headlines and thin rules.'],
+  night: ['Midnight', 'True black.'], space: ['Space', 'Stars on deep violet.'], board: ['Blackboard', 'Chalk on green.'], blueprint: ['Blueprint', 'White lines on blue.'], screen: ['Green screen', 'Like an old computer.'], contrast: ['High contrast', 'Yellow and white on black, the easiest to see.'],
+  iphone: ['iPhone style', 'Grouped lists and blue buttons.'], original: ['Original', 'Navy boxes, as it first was.'] };
+const SHELVES = [['Colour', ['books', 'marker', 'pastel', 'ocean', 'forest', 'sunset']], ['Paper', ['paper', 'graph', 'oldbook', 'news']], ['Always dark', ['night', 'space', 'board', 'blueprint', 'screen', 'contrast']], ['Simple', ['iphone', 'original']]];
+const DARK = SHELVES[2][1], PLAIN = ['news', 'space', 'blueprint', 'contrast'], OUTLINE = ['news', 'blueprint', 'contrast'];
+const MODES = [['auto', 'Match device'], ['light', 'Light'], ['dark', 'Dark']], mode = () => MODES.some(m => m[0] === get('mode')) ? get('mode') : 'auto';
+const BARS = { auto: 'Match theme', words: 'Words', icons: 'Icons and words', only: 'Icons only', block: 'Filled', pill: 'Floating' };
 // 0.8.3a had one theme that was really a theme and a bar
 if (get('theme') === 'mix') { put('theme', 'books'); put('tabbar', 'icons'); }
 const theme = () => THEMES[get('theme')] ? get('theme') : 'books', tabbar = () => BARS[get('tabbar')] ? get('tabbar') : 'auto';
+const BARFOR = { iphone: 'icons', original: 'icons', ocean: 'icons', forest: 'icons', sunset: 'icons', pastel: 'pill', space: 'pill' };
 function dress() {
   const t = theme(), b = tabbar(), d = document.documentElement.dataset;
-  d.theme = t; d.bar = b !== 'auto' ? b : t === 'iphone' || t === 'original' ? 'icons' : t === 'pastel' ? 'pill' : 'words';
+  d.theme = t; d.bar = b !== 'auto' ? b : BARFOR[t] ?? 'words';
+  d.cut = [PLAIN.includes(t) && 'plain', OUTLINE.includes(t) && 'outline'].filter(Boolean).join(' ');
+  // light or dark, whatever the device is set to: the dark rules are switched on or off
+  const m = mode(); document.documentElement.style.colorScheme = m === 'auto' || DARK.includes(t) ? '' : m;
+  for (const s of document.styleSheets) for (const r of s.cssRules) if (r.media && (r.dark ??= /prefers-color-scheme/.test(r.media.mediaText))) r.media.mediaText = m === 'dark' ? 'all' : m === 'light' ? 'not all' : '(prefers-color-scheme: dark)';
 }
 const SIZES = [['Small', .9], ['Normal', 1], ['Large', 1.15], ['Larger', 1.3]], textSize = () => SIZES.some(s => s[1] === get('textsize')) ? get('textsize') : 1;
 const size = () => document.documentElement.style.setProperty('--z', textSize());
@@ -440,7 +450,7 @@ function mark(op) { focus = null; q = ask(op, { secs: secs() }); if (q.done) sav
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.closest('#pad')) return; const d = b.dataset;
   if (d.sizeTo) { put('textsize', +d.sizeTo); size(); const y = page.scrollTop; themes(); page.scrollTop = y; }
-  else if (d.themeTo || d.barTo) { d.themeTo ? put('theme', d.themeTo) : put('tabbar', d.barTo); dress(); cover(); const y = page.scrollTop; themes(); page.scrollTop = y; }
+  else if (d.themeTo || d.barTo || d.modeTo) { d.themeTo ? put('theme', d.themeTo) : d.barTo ? put('tabbar', d.barTo) : put('mode', d.modeTo); dress(); cover(); const y = page.scrollTop; themes(); page.scrollTop = y; }
   else if (d.moreAt) { moreAt = d.moreAt; page.scrollTop = 0; more(); }
   else if (d.act) ACT[d.act](b);
   else if (d.tab) show(d.tab);
@@ -1705,8 +1715,11 @@ let moreAt = 'settings';
 const moreTop = () => top_.innerHTML = `<h1>More</h1><div class="subs few">${[['settings', 'Settings'], ['themes', 'Themes']].map(([k, n]) => `<button data-more-at="${k}" class="${moreAt === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
 function themes() {
   moreTop();
-  page.innerHTML = `<h2>Text size</h2><div class="seg wide">${SIZES.map(([n, v]) => `<button data-size-to="${v}" class="${textSize() === v ? 'on' : ''}">${n}</button>`).join('')}</div><p class="muted">For questions, books and cards. The calculator, past papers and official booklets stay the same.</p><h2>Page</h2><div class="themes">${Object.entries(THEMES).map(([k, [n, say]]) => `<button data-theme-to="${k}" aria-pressed="${theme() === k}"><span class="pv" data-theme="${k}"><i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i><i class="p5"></i></span>${n}<small>${say}</small></button>`).join('')}</div>
-  <h2>Tab bar</h2><div class="card">${Object.entries(BARS).map(([k, [n, say]]) => `<button class="item" data-bar-to="${k}" aria-pressed="${tabbar() === k}"><span></span><span>${n}${say ? `<small>${say}</small>` : ''}</span>${tabbar() === k ? '<b class="tick2">✓</b>' : ''}</button>`).join('')}</div>`;
+  const t = theme(), one = k => `<button data-theme-to="${k}" aria-pressed="${t === k}"><span class="pv" data-theme="${k}"><b>Maths</b><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i></span>${THEMES[k][0]}</button>`;
+  page.innerHTML = `<h2>Light or dark</h2><div class="seg wide">${MODES.map(([k, n]) => `<button data-mode-to="${k}" class="${mode() === k ? 'on' : ''}">${n}</button>`).join('')}</div>${DARK.includes(t) ? `<p class="muted">${THEMES[t][0]} is always dark.</p>` : ''}
+  <h2>Theme</h2><p class="chosen"><b>${THEMES[t][0]}</b> <span class="muted">${THEMES[t][1]}</span></p>${SHELVES.map(([n, l]) => `<h3>${n}</h3><div class="themes">${l.map(one).join('')}</div>`).join('')}
+  <h2>Tab bar</h2><div class="themes bars">${Object.entries(BARS).map(([k, n]) => `<button data-bar-to="${k}" aria-pressed="${tabbar() === k}"><span class="bv ${k === 'auto' ? BARFOR[t] ?? 'words' : k}"><i></i><i></i><i></i><i></i></span>${n}</button>`).join('')}</div>
+  <h2>Text size</h2><div class="seg wide">${SIZES.map(([n, v]) => `<button data-size-to="${v}" class="${textSize() === v ? 'on' : ''}">${n}</button>`).join('')}</div><p class="sample">A particle moves in a straight line with constant acceleration.</p><p class="muted">For questions, books and cards. The calculator, past papers and official booklets stay the same.</p>`;
 }
 async function more() {
   if (moreAt === 'themes') return themes();
