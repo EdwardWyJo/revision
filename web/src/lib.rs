@@ -143,6 +143,7 @@ impl App {
 
     fn handle(&mut self, r: &Value) -> Value {
         match text(r, "op") {
+            "version" => json!(concat!(env!("CARGO_PKG_VERSION"), "a")),
             "start" => {
                 self.today = text(r, "today").parse().unwrap_or_default();
                 self.seed = r["seed"].as_u64().unwrap_or(1);
@@ -886,6 +887,18 @@ fn book(subject: usize) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_version_number_agrees() {
+        let v = env!("CARGO_PKG_VERSION");
+        for (name, text) in [("root", include_str!("../../Cargo.toml")), ("pdf", include_str!("../pdf/Cargo.toml")), ("win", include_str!("../../win/Cargo.toml"))] {
+            assert!(text.contains(&format!("version = \"{v}\"")), "{name} isn't {v}");
+        }
+        let guide = include_str!("../../README.md");
+        assert_eq!(guide.matches("releases/tag/v").count(), guide.matches(&format!("releases/tag/v{v}a)")).count(), "the guide links to another version");
+        let app = include_str!("../static/app.js");
+        assert!(app.contains("Version ${ask('version')}") && !app.contains("Version 0."), "More has its own version number");
+    }
 
     fn ask(v: Value) -> Value {
         handle(v.to_string().as_bytes())
