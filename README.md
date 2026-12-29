@@ -4,7 +4,7 @@
 
 **Everything you need to revise four A-Levels, on your phone or your PC.**
 
-[Open it in a browser](https://edwardwyjo.github.io/revision/) · [Download for Windows](https://github.com/EdwardWyJo/revision/releases/tag/v0.15.2a) · [All versions](https://github.com/EdwardWyJo/revision/releases)
+[Open it in a browser](https://edwardwyjo.github.io/revision/) · [Download for Windows](https://github.com/EdwardWyJo/revision/releases/tag/v0.15.3a) · [All versions](https://github.com/EdwardWyJo/revision/releases)
 
 </div>
 
@@ -48,7 +48,7 @@ Revision has a textbook, practice questions, flashcards, whole past papers and a
 
 ### Windows program
 
-1. Download `Revision.zip` from [v0.15.2a](https://github.com/EdwardWyJo/revision/releases/tag/v0.15.2a).
+1. Download `Revision.zip` from [v0.15.3a](https://github.com/EdwardWyJo/revision/releases/tag/v0.15.3a).
 2. Right-click it, choose **Extract All**, and put the `Revision` folder somewhere you will keep it, such as Documents.
 3. Open `Revision.exe`.
 
@@ -245,7 +245,7 @@ You can still work offline. Changes are sent when you're next online. Update eve
 
 ## Settings and themes
 
-In **More**, **Settings** has exam dates, how many new cards you get each day, syncing, backups and saved papers. **Themes** has the text size, the look of the pages and the look of the tab bar. The last two are chosen separately, so you can mix them.
+In **More**, **Settings** has exam dates, how many new cards you get each day, syncing, backups and saved papers. **Themes** has light or dark, 18 themes, the look of the tab bar and the text size. Each is chosen separately, so you can mix them. The themes under "Always dark" stay dark whatever you pick.
 
 ### Alfie Mode
 
