@@ -9,6 +9,8 @@ use std::cell::RefCell;
 thread_local! {
     static DOC: RefCell<Option<Pdf>> = const { RefCell::new(None) };
     static OUT: RefCell<(Vec<u8>, u32, u32)> = const { RefCell::new((vec![], 0, 0)) };
+    static LEFTS: RefCell<Vec<(usize, usize)>> = const { RefCell::new(vec![]) };
+    static STRIPS: RefCell<Vec<f32>> = const { RefCell::new(vec![]) };
 }
 
 #[unsafe(no_mangle)]
@@ -69,14 +71,25 @@ mod crop;
 #[unsafe(no_mangle)]
 pub extern "C" fn question(from: usize, to: usize, last: usize, width: u32, top: f32, bottom: f32) -> *const u8 {
     let mut parts = vec![];
+    LEFTS.set(vec![]);
     for n in from..to {
         if draw(n, width).is_null() {
             continue;
         }
-        let page = OUT.with_borrow_mut(|o| crop::Image { w: o.1 as usize, h: o.2 as usize, px: std::mem::take(&mut o.0) });
-        parts.extend(crop::question(&page, n == from || n == last, if n == from { top } else { 0.0 }, if n + 1 == to { bottom } else { 1.0 }));
+        let page = OUT.with_borrow_mut(|o| crop::Image { w: o.1 as usize, h: o.2 as usize, px: std::mem::take(&mut o.0), ..Default::default() });
+        parts.extend(crop::question(&page, n == from || n == last, if n == from { top } else { 0.0 }, if n + 1 == to { bottom } else { 1.0 }).map(|mut q| {
+            q.strips.iter_mut().for_each(|s| s[0] = n);
+            // each page can lose a different amount from its left
+            LEFTS.with_borrow_mut(|l| l.push((n, q.left)));
+            q
+        }));
     }
     let q = crop::stack(parts);
+    let k = 1.0 / width.max(1) as f32;
+    STRIPS.set(LEFTS.with_borrow(|l| q.strips.iter().flat_map(|s| {
+        let left = l.iter().find(|x| x.0 == s[0]).map_or(0, |x| x.1);
+        [s[0] as f32 + 1.0, left as f32 * k, s[1] as f32 * k, s[2] as f32 * k, s[3] as f32 * k]
+    }).collect()));
     if q.h == 0 {
         return std::ptr::null();
     }
@@ -84,4 +97,15 @@ pub extern "C" fn question(from: usize, to: usize, last: usize, width: u32, top:
         *o = (q.px, q.w as u32, q.h as u32);
         o.0.as_ptr()
     })
+}
+
+/// Where the strips of the last question came from, five numbers each: the page from 1, then how
+/// far left it was cut, its top here, its top on the page and its height, as parts of the page's width.
+#[unsafe(no_mangle)]
+pub extern "C" fn strips() -> *const f32 {
+    STRIPS.with_borrow(|s| s.as_ptr())
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn strip_count() -> usize {
+    STRIPS.with_borrow(|s| s.len() / 5)
 }

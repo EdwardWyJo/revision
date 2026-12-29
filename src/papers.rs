@@ -24,6 +24,8 @@ pub struct Part {
     pub answer: String,
     /// Its parts, such as (a) and (b)(i). Those marked together share a row.
     pub boxes: Vec<(Vec<&'static str>, u32)>,
+    /// How each of its answers is given: q on the question itself, d a drawing, w words, m maths.
+    pub ways: &'static str,
 }
 
 #[derive(Clone, Debug)]
@@ -88,7 +90,7 @@ pub fn all() -> &'static [Past] {
                         let (page, book) = page.split_once('+').unwrap_or((page, "0"));
                         let (page, last) = page.split_once('-').unwrap_or((page, page.split('~').next()?));
                         let (page, top) = page.split_once('~').unwrap_or((page, "0"));
-                        Some(Part { label, marks: marks.parse().ok()?, page: page.parse().ok()?, top: top.parse::<f32>().ok()? / 100.0, last: last.parse().ok()?, book: book.parse().ok()?, choice: false, answer: String::new(), boxes: vec![] })
+                        Some(Part { label, marks: marks.parse().ok()?, page: page.parse().ok()?, top: top.parse::<f32>().ok()? / 100.0, last: last.parse().ok()?, book: book.parse().ok()?, choice: false, answer: String::new(), boxes: vec![], ways: "" })
                     })
                     .collect();
                 if let Some(many) = match paper { "ph1" | "ph2" => Some(25), "ch3" => Some(30), _ => None } {
@@ -106,6 +108,11 @@ pub fn all() -> &'static [Past] {
                         let label = w.next()?;
                         let part = parts.iter_mut().find(|p| p.label == label)?;
                         part.boxes = w.filter_map(|b| b.split_once(':')).filter_map(|(l, m)| Some((l.split('+').collect(), m.parse().ok()?))).collect();
+                    }
+                }
+                if let Some(l) = include_str!("../content/ways.txt").lines().find(|l| l.split('|').next().is_some_and(|i| i.trim().split_once(' ') == Some((paper, series)))) {
+                    for (label, ways) in l.split('|').nth(1).unwrap_or("").split_whitespace().filter_map(|q| q.split_once('=')) {
+                        if let Some(p) = parts.iter_mut().find(|p| p.label == label) { p.ways = ways }
                     }
                 }
                 Some(Past { paper, series, question, scheme, parts })
@@ -215,6 +222,18 @@ mod tests {
             assert!(p.parts.iter().all(|q| q.marks > 0 && q.page > (p.subject() != Subject::Computing) as usize), "{}", p.id());
             assert!(p.parts.windows(2).all(|w| w[0].page <= w[1].page), "{} pages", p.id());
         }
+    }
+    #[test]
+    fn every_answer_has_a_way_to_give_it() {
+        for p in all() {
+            for q in p.parts.iter().filter(|q| !q.choice) {
+                assert_eq!(q.ways.len(), q.boxes.len().max(1), "{} {}", p.id(), q.label);
+                assert!(q.ways.chars().all(|c| "qdwm".contains(c)), "{} {}", p.id(), q.label);
+            }
+        }
+        // filling in a decay equation is done on the question
+        assert_eq!(find("ph1-1706").unwrap().parts[0].ways, "q");
+        assert_eq!(find("ph1-1706").unwrap().parts[1].ways, "w");
     }
     #[test]
     fn boxes_add_up() {

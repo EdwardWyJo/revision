@@ -169,7 +169,7 @@ mod sheet {
                 let g = &pdf.pages()[n - 1];
                 let k = 700.0 / g.render_dimensions().0;
                 let m = hayro::render(g, &cache, &set, &RenderSettings::default(), &PixmapSettings { x_scale: k, y_scale: k, bg_color: WHITE });
-                crate::crop::Image { w: m.width() as usize, h: m.height() as usize, px: m.data_as_u8_slice().to_vec() }
+                crate::crop::Image { w: m.width() as usize, h: m.height() as usize, px: m.data_as_u8_slice().to_vec(), ..Default::default() }
             };
             let mut line = format!("{}:", p.id());
             let mut dropped = vec![];

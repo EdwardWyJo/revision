@@ -46,6 +46,7 @@ mod extras;
 mod code;
 mod data;
 mod lab;
+mod lines;
 mod plan;
 use calc::apps::{Calc, KEYS, Row};
 use calc::edit::{Editor, Kind};
@@ -231,6 +232,12 @@ impl App {
                     self.entries.insert(text(r, "entry").into(), e);
                 }
                 self.key(text(r, "entry"), "end")
+            }
+            "lines" => {
+                let ids: Vec<&str> = r["ids"].as_array().into_iter().flatten().filter_map(|x| x.as_str()).collect();
+                let src: Vec<String> = ids.iter().map(|id| self.entries.get(*id).map(|e| e.linear()).unwrap_or_default()).collect();
+                let given: Vec<usize> = r["given"].as_array().into_iter().flatten().filter_map(|x| ids.iter().position(|id| Some(*id) == x.as_str())).collect();
+                lines::check(&src, &given)
             }
             "check" | "show" | "hint" => {
                 let now = self.today;
@@ -841,7 +848,7 @@ fn paper(id: &str) -> Value {
         // none of the boards let a web app fetch its files, so they are saved by hand
         "fetches": false,
         "q": p.question, "m": p.scheme,
-        "parts": p.parts.iter().enumerate().map(|(i, q)| json!({"to": p.span(i, 999).1, "top": q.top, "bottom": p.bottom(i, 999), "label": q.label, "marks": q.marks, "page": q.page, "last": q.last, "book": q.book, "choice": q.choice, "answer": q.answer, "boxes": q.boxes})).collect::<Vec<_>>(),
+        "parts": p.parts.iter().enumerate().map(|(i, q)| json!({"to": p.span(i, 999).1, "top": q.top, "bottom": p.bottom(i, 999), "label": q.label, "marks": q.marks, "page": q.page, "last": q.last, "book": q.book, "choice": q.choice, "answer": q.answer, "boxes": q.boxes, "ways": q.ways})).collect::<Vec<_>>(),
     })
 }
 

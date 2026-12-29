@@ -7,6 +7,10 @@ pub struct Image {
     pub w: usize,
     pub h: usize,
     pub px: Vec<u8>,
+    /// How much of the page's left side was cut off.
+    pub left: usize,
+    /// Where each strip came from: its page, its top here, its top on the page, and its height.
+    pub strips: Vec<[usize; 4]>,
 }
 
 /// Lighter than the pale grey the answer lines are drawn in.
@@ -164,7 +168,7 @@ pub fn question(page: &Image, first: bool, top: f32, bottom: f32) -> Option<Imag
     let pad = w / 60;
     let (l, r) = (l.saturating_sub(pad).max(x0), (r + pad).min(x1));
     let most = w * 3 / 100;
-    let mut out = Image { w: r - l, h: 0, px: vec![] };
+    let mut out = Image { w: r - l, left: l, ..Default::default() };
     let mut blank = |out: &mut Image, n: usize| {
         out.px.extend(std::iter::repeat_n(255, n * out.w * 4));
         out.h += n;
@@ -173,6 +177,7 @@ pub fn question(page: &Image, first: bool, top: f32, bottom: f32) -> Option<Imag
     let mut from = bands[0].0;
     for (a, b) in &bands {
         blank(&mut out, (a - from).min(most));
+        out.strips.push([0, out.h, *a, b - a]);
         for y in *a..*b {
             let removed = gone.iter().any(|g| y >= g.0 && y < g.1);
             for x in l..r {
@@ -190,8 +195,9 @@ pub fn question(page: &Image, first: bool, top: f32, bottom: f32) -> Option<Imag
 /// One under the other, on white, all at the first one's scale.
 pub fn stack(parts: Vec<Image>) -> Image {
     let w = parts.iter().map(|p| p.w).max().unwrap_or(0);
-    let mut out = Image { w, h: 0, px: vec![] };
+    let mut out = Image { w, left: parts.first().map_or(0, |p| p.left), ..Default::default() };
     for p in parts {
+        out.strips.extend(p.strips.iter().map(|s| [s[0], s[1] + out.h, s[2], s[3]]));
         for row in p.px.chunks_exact(p.w * 4) {
             out.px.extend(row);
             out.px.extend(std::iter::repeat_n(255, (w - p.w) * 4));
@@ -208,7 +214,7 @@ mod tests {
     struct Page(Image);
     impl Page {
         fn new() -> Page {
-            let mut p = Page(Image { w: 800, h: 1130, px: vec![255; 800 * 1130 * 4] });
+            let mut p = Page(Image { w: 800, h: 1130, px: vec![255; 800 * 1130 * 4], ..Default::default() });
             // the border
             for (x, y, w, h) in [(50, 50, 700, 2), (50, 1050, 700, 2), (50, 50, 2, 1000), (748, 50, 2, 1000)] {
                 p.fill(x, y, w, h, 120);
@@ -247,6 +253,9 @@ mod tests {
         }
         let q = question(&p.0, true, 0.0, 1.0).unwrap();
         assert_eq!(dark(&q), words, "only the words are left");
+        // every strip says truly where it came from
+        assert!(q.strips.len() >= 3);
+        for s in &q.strips { for y in 0..s[3] { for x in 0..q.w { assert_eq!(q.px[((s[1] + y) * q.w + x) * 4], p.0.px[((s[2] + y) * 800 + x + q.left) * 4]) } } }
         assert!(q.h < 130 && q.px.chunks_exact(4).all(|p| p[0] < 100 || p[0] == 255), "{}", q.h);
         // a table as wide as the page
         let mut t = Page::new();

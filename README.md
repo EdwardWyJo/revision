@@ -30,13 +30,17 @@ The exam boards own their papers, so none are included here or on the site.
 
 To free up space, open a paper and choose **Delete from this device**, or delete them all in **More** under **Saved papers**. Your answers and scores are kept.
 
-Each question is shown on its own, without the answer lines, with space for working beside it.
+Each question is shown on its own, without the answer lines, with space for working beside it. Each part opens with the kind of answer it needs: words, maths, a drawing, or writing on the question itself, where you can type into gaps, tick boxes and draw on figures.
+
+## Checking your algebra
+
+Type your working one step to a line, in **Practice**, **Check my algebra** or under any question, and press **Check my working**. It finds the first line that doesn't follow from the ones above and says why if it can. It compares values rather than methods, so any correct method passes. If it can't tell, it says so. It's off during timed tests and mock exams until you finish.
 
 ## The Windows program
 
 This has everything the phone version has, and keeps your progress, daily backups and papers as files in its own folder. It works offline. It only goes online for papers it does not have yet, and to sync if you turn that on.
 
-1. Download `Revision.zip` from [v0.13.0a](https://github.com/EdwardWyJo/revision/releases/tag/v0.13.0a).
+1. Download `Revision.zip` from [v0.14.0a](https://github.com/EdwardWyJo/revision/releases/tag/v0.14.0a).
 2. Right-click it, choose **Extract All**, and put the `Revision` folder somewhere you will keep it, such as Documents.
 3. Open `Revision.exe`.
 

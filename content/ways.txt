@@ -1,0 +1,142 @@
+# How each part of every question is answered, in the order of parts.txt:
+# q on the question itself, d a drawing, w words, m maths.
+ma1 2506 | 1=mmm 2=mm 3=mm 4=mm 5=mm 6=mmm 7=mmm 8=mm 9=mmm 10=mm 11=mmw 12=mmm 13=m 14=mm 15=mmm 16=mm
+ma1 2406 | 1=m 2=mm 3=mmm 4=m 5=mm 6=mmm 7=mmm 8=mmmm 9=mm 10=mmm 11=m 12=mmmm 13=mm 14=mmmw 15=mm
+ma1 2306 | 1=m 2=mm 3=mm 4=mm 5=mm 6=mmm 7=mmmm 8=mmm 9=mm 10=mm 11=mmm 12=m 13=mmmw 14=m 15=mmmmm
+ma1 2206 | 1=mmm 2=m 3=mm 4=mm 5=mm 6=mmm 7=mm 8=mmm 9=mm 10=mmm 11=mm 12=m 13=mmmm 14=mm 15=mmm 16=mm
+ma1 2110 | 1=m 2=mm 3=mmm 4=mmm 5=mmm 6=mm 7=mm 8=mmm 9=mm 10=mm 11=mm 12=mmw 13=m 14=m 15=mm
+ma1 2010 | 1=mw 2=m 3=mm 4=mm 5=mm 6=mmm 7=m 8=m 9=mmm 10=mm 11=mm 12=mm 13=mwm 14=mmm 15=mm 16=m
+ma1 1906 | 1=m 2=mm 3=mm 4=mmm 5=mdw 6=mm 7=mmw 8=mmw 9=mm 10=mm 11=mmm 12=mdmw 13=wm 14=mwm
+ma1 1806 | 1=m 2=mmm 3=m 4=mm 5=m 6=mmm 7=mm 8=mm 9=mmm 10=mmm 11=mmm 12=mmm 13=m 14=mdm
+ma2 2506 | 1=m 2=m 3=m 4=mm 5=mmm 6=mmm 7=m 8=mmm 9=mmmw 10=mmm 11=mmmmm 12=mmm 13=mm 14=mm 15=mmm
+ma2 2406 | 1=mm 2=mmm 3=m 4=mm 5=m 6=mmm 7=mm 8=mm 9=mwm 10=mm 11=m 12=mmmm 13=mmmw 14=mm 15=mmm
+ma2 2306 | 1=mm 2=mm 3=mm 4=mm 5=mm 6=mm 7=mm 8=mm 9=mm 10=mm 11=mmm 12=mwmw 13=mmm 14=mm 15=m
+ma2 2206 | 1=m 2=dm 3=mm 4=m 5=mm 6=dwm 7=mm 8=m 9=mw 10=mmmm 11=m 12=mm 13=mm 14=mmm 15=mmm 16=mmm
+ma2 2110 | 1=mm 2=mmm 3=m 4=m 5=mm 6=mmm 7=mmm 8=mm 9=m 10=mmm 11=dmm 12=mm 13=mm 14=mmm 15=mmmw
+ma2 2010 | 1=mmm 2=m 3=mm 4=m 5=m 6=mm 7=mmm 8=m 9=mm 10=mm 11=mmm 12=mmm 13=mmm 14=mm 15=mm 16=m
+ma2 1906 | 1=m 2=mw 3=wm 4=m 5=m 6=mmwm 7=mmmm 8=mm 9=wmm 10=mmm 11=mmmm 12=mm 13=mmm 14=mmm
+ma2 1806 | 1=mmm 2=mm 3=md 4=mm 5=mmm 6=mmm 7=mm 8=mmw 9=m 10=mmw 11=mm 12=mm 13=m 14=mmmm
+ma3 1806 | 1=mmww 2=mwmmm 3=wmmmmw 4=mmmmmmw 5=mmmm 6=m 7=mw 8=mm 9=mmmw 10=mmwm
+ma31 2506 | 1=mmmm 2=mmm 3=mm 4=mmmmwm 5=mmm 6=mmm
+ma31 2406 | 1=mmmm 2=wwmm 3=mmw 4=mmm 5=mmmm 6=wmmmmm
+ma31 2306 | 1=mmm 2=wmmw 3=wmw 4=mwm 5=mmm 6=mmmmmmw
+ma31 2206 | 1=mm 2=mmmw 3=mmmw 4=mmmm 5=mmmmmm 6=wwm
+ma31 2110 | 1=wmmm 2=wmmw 3=mmmw 4=mmmm 5=mmmw 6=mm
+ma31 2010 | 1=mmmm 2=wwww 3=mmmmmww 4=mmm 5=mmmmwm
+ma31 1906 | 1=mmmm 2=mmmmm 3=mmm 4=mmmmmm 5=mmm
+ma32 2506 | 1=mm 2=mwmmw 3=mmmm 4=mmmm 5=mm 6=mmm
+ma32 2406 | 1=mm 2=mmm 3=mmm 4=mmm 5=mmmmw 6=mm
+ma32 2306 | 1=mm 2=mmm 3=mmmm 4=mmm 5=mmmw 6=wmmmw
+ma32 2206 | 1=mmm 2=mmm 3=mm 4=wmmm 5=mmmw
+ma32 2110 | 1=mm 2=mmdm 3=mm 4=mmw 5=mmmm
+ma32 2010 | 1=mmwm 2=mmm 3=mmm 4=mm 5=mmmw
+ma32 1906 | 1=mm 2=mm 3=mmm 4=mmm 5=mmm
+fm1 2506 | 1=mm 2=m 3=mm 4=mm 5=m 6=m 7=mm 8=mmmmw 9=mmmm 10=mmm
+fm1 2406 | 1=mm 2=mm 3=mm 4=mmm 5=mmw 6=m 7=mmmm 8=mmmmw
+fm1 2306 | 1=m 2=mmm 3=mmmm 4=m 5=mmmm 6=mmmm 7=wmm 8=wmmmm
+fm1 2206 | 1=mmm 2=m 3=mm 4=mm 5=mm 6=mm 7=mm 8=mmmw 9=mm 10=mmmmm
+fm1 2110 | 1=mm 2=mmmm 3=m 4=wmm 5=mmw 6=mmmw 7=mmm 8=mmm 9=mm
+fm1 2010 | 1=mm 2=mm 3=m 4=mmm 5=mmmmw 6=mm 7=mmw
+fm1 1906 | 1=m 2=m 3=m 4=m 5=m 6=m 7=m 8=m
+fm2 2506 | 1=mm 2=mmmmw 3=mmmm 4=mm 5=m 6=mm 7=mmm 8=mm 9=mmm
+fm2 2406 | 1=mm 2=mmm 3=wm 4=m 5=dmm 6=mmmw 7=mmmm 8=mm 9=mmw
+fm2 2306 | 1=m 2=mm 3=mmm 4=dmm 5=mmmm 6=m 7=mm 8=mmmmm 9=mmmm
+fm2 2206 | 1=mm 2=wm 3=mm 4=mm 5=mm 6=mmm 7=mm 8=mmmm 9=mmm
+fm2 2110 | 1=mm 2=m 3=mm 4=mm 5=mm 6=mdmw 7=mm 8=mm 9=mmm
+fm2 2010 | 1=m 2=mm 3=mmm 4=mm 5=mmm 6=mmm 7=mm
+fm2 1906 | 1=mm 2=m 3=mm 4=mm 5=mmm 6=mm 7=mmm 8=mmmm
+fs1 2506 | 1=mmm 2=mm 3=qwmw 4=mmmm 5=mmm 6=mmmm 7=mmmmm
+fs1 2406 | 1=mm 2=mmm 3=wmm 4=wmmw 5=wmmmw 6=mmmm 7=mmmmm
+fs1 2306 | 1=mmm 2=wmm 3=mwmmm 4=m 5=mmm 6=mwmm 7=mmmm
+fs1 2206 | 1=mw 2=mmm 3=mmwmw 4=mmmmm 5=m 6=mmmmmm 7=mmm
+fs1 2110 | 1=mwm 2=mmmwwm 3=m 4=mmw 5=mmmmmm 6=mmmmm 7=wmm
+fs1 2010 | 1=mmwm 2=wwm 3=mmmm 4=mmm 5=mww 6=mmmm 7=mwmw
+fs1 1906 | 1=mmm 2=mmm 3=m 4=wmmwmw 5=mmmm 6=mmm 7=mmm
+d1 2506 | 1=mm 2=mmqm 3=mmm 4=mmm 5=wmmwm 6=qmqm 7=mm
+d1 2406 | 1=wmm 2=mmqmmmmm 3=mmm 4=wwmm 5=mm 6=dmm 7=wmmww
+d1 2306 | 1=mmmmmm 2=mm 3=mm 4=wmmmm 5=mmmmw 6=dmmm 7=mmmmw
+d1 2206 | 1=mm 2=mmm 3=mmm 4=mm 5=qmmmqq 6=mmmm 7=mmm
+d1 2110 | 1=qm 2=mmm 3=mmmm 4=mmmm 5=mwm 6=mmw 7=qqw 8=mmmm
+d1 2010 | 1=mmm 2=wqmmm 3=mmm 4=mmm 5=wmm 6=mm 7=mqwmw
+d1 1906 | 1=mmm 2=mmmm 3=qmmm 4=wmmm 5=dm 6=wmmwm 7=mmmm
+ph1 2506 | 1.1=q 1.2=w 1.3=m 2.1=w 2.2=w 2.3=w 2.4=m 3.1=q 3.2=w 4.1=w 4.2=m 4.3=w 4.4=q 5.1=m 5.2=m 5.3=w 6.1=m 6.2=m 6.3=m 7.1=m 7.2=w 7.3=w 7.4=q 7.5=w 8.1=m 8.2=w 8.3=w 8.4=m
+ph1 2406 | 1.1=w 1.2=w 1.3=w 1.4=w 2.1=q 2.2=w 2.3=w 2.4=w 2.5=w 3.1=w 3.2=w 3.3=w 3.4=m 3.5=w 4.1=m 4.2=m 5.1=q 5.2=m 5.3=w 6.1=m 6.2=m 6.3=w 6.4=w 7.1=w 7.2=m 7.3=w 7.4=q
+ph1 2306 | 1.1=w 1.2=w 1.3=w 1.4=m 1.5=w 2.1=m 2.2=m 2.3=m 2.4=w 3.1=w 3.2=m 3.3=m 3.4=q 4.1=m 4.2=w 4.3=q 4.4=m 4.5=w 5.1=m 5.2=w 5.3=m 5.4=w 6.1=m 6.2=m 6.3=w 6.4=w
+ph1 2206 | 1.1=w 1.2=w 1.3=w 1.4=m 1.5=w 2.1=w 2.2=w 2.3=w 2.4=w 3.1=w 3.2=m 3.3=w 3.4=m 3.5=w 4.1=m 4.2=m 4.3=m 4.4=w 4.5=w 5.1=m 5.2=q 5.3=m 5.4=w 5.5=m 5.6=w 6.1=w 6.2=m 6.3=q
+ph1 2110 | 1.1=m 1.2=m 1.3=w 1.4=w 1.5=w 2.1=w 2.2=w 2.3=w 2.4=w 3.1=m 3.2=m 3.3=q 4.1=w 4.2=w 4.3=w 4.4=w 5.1=w 5.2=m 5.3=w 5.4=w 5.5=w 6.1=m 6.2=w
+ph1 2010 | 1.1=m 1.2=w 1.3=w 1.4=w 2.1=w 2.2=m 2.3=w 2.4=w 2.5=w 3.1=w 3.2=w 3.3=m 3.4=m 3.5=w 4.1=m 4.2=w 4.3=m 4.4=w 4.5=w 5.1=m 5.2=m 5.3=m 5.4=m 5.5=w
+ph1 1906 | 1.1=m 1.2=w 1.3=w 1.4=w 2.1=w 2.2=w 2.3=w 2.4=w 2.5=w 2.6=w 3.1=w 3.2=w 3.3=m 3.4=w 4.1=w 4.2=m 4.3=m 4.4=w 5.1=m 5.2=m 5.3=m 5.4=w 5.5=w 6.1=w 6.2=m 6.3=w 7.1=w 7.2=w
+ph1 1806 | 1.1=m 1.2=w 1.3=w 1.4=w 1.5=w 2.1=q 2.2=m 2.3=w 2.4=w 3.1=w 3.2=m 3.3=m 3.4=m 4.1=m 4.2=m 4.3=m 4.4=w 5.1=m 5.2=m 5.3=w 6.1=w 6.2=m 6.3=m 6.4=w
+ph1 1706 | 1.1=q 1.2=w 1.3=m 1.4=w 2.1=q 2.2=m 2.3=w 3.1=m 3.2=m 3.3=w 4.1=w 4.2=w 4.3=m 5.1=w 5.2=q 5.3=m 5.4=w 6.1=q 6.2=m 6.3=w 6.4=m 6.5=m 7.1=w 7.2=m 7.3=w
+ph2 2506 | 1.1=m 1.2=w 1.3=q 1.4=m 2.1=w 2.2=w 2.3=w 2.4=m 2.5=w 3.1=m 3.2=m 3.3=m 4.1=m 4.2=w 4.3=m 4.4=m 5.1=w 5.2=m 5.3=m 5.4=q 6.1=w 6.2=q 6.3=m 6.4=m 6.5=m
+ph2 2406 | 1.1=m 1.2=m 1.3=m 1.4=m 2.1=w 2.2=m 2.3=m 2.4=w 3.1=m 3.2=w 4.1=w 4.2=w 4.3=w 5.1=m 5.2=m 5.3=w 6.1=w 6.2=m 6.3=m 6.4=w 7.1=w 7.2=m 7.3=w 7.4=w
+ph2 2306 | 1.1=w 1.2=w 1.3=m 1.4=w 2.1=m 2.2=w 3.1=w 3.2=w 3.3=w 3.4=w 3.5=m 4.1=q 4.2=m 4.3=w 4.4=w 5.1=m 5.2=m 5.3=m 6.1=w 6.2=q 6.3=m 6.4=w 6.5=m 7.1=w 7.2=w 7.3=m 7.4=m 7.5=w
+ph2 2206 | 1.1=m 1.2=m 2.1=w 2.2=w 2.3=m 2.4=q 3.1=w 3.2=m 3.3=m 3.4=m 4.1=w 4.2=q 4.3=m 4.4=q 4.5=w 4.6=m 4.7=w 5.1=w 5.2=w 5.3=w 5.4=m 6.1=w 6.2=m 6.3=q 6.4=w
+ph2 2110 | 1.1=w 1.2=w 1.3=m 1.4=q 1.5=w 2.1=m 2.2=m 2.3=w 2.4=m 2.5=w 3.1=w 3.2=m 3.3=m 3.4=w 3.5=m 3.6=w 4.1=m 4.2=w 4.3=w 5.1=w 5.2=m 5.3=m 5.4=w 6.1=w 6.2=m 6.3=m 6.4=w
+ph2 2010 | 1.1=w 1.2=w 1.3=w 1.4=w 1.5=m 1.6=w 2.1=m 2.2=w 2.3=m 2.4=w 2.5=m 3.1=q 3.2=m 3.3=m 3.4=m 3.5=m 3.6=w 4.1=m 4.2=m 4.3=q 4.4=m 4.5=w 4.6=w 5.1=w 5.2=q 5.3=w 5.4=m 5.5=m 5.6=w 6.1=w 6.2=m 6.3=w
+ph2 1906 | 1.1=m 1.2=w 2.1=w 2.2=w 2.3=m 2.4=w 2.5=w 2.6=w 3.1=w 3.2=w 3.3=m 4.1=m 4.2=q 4.3=w 4.4=m 4.5=w 4.6=w 5.1=m 5.2=m 5.3=m 5.4=q 6.1=w 6.2=m 6.3=w 6.4=m 6.5=w
+ph2 1806 | 1.1=w 1.2=m 1.3=w 2.1=w 2.2=m 2.3=w 2.4=w 3.1=w 3.2=m 3.3=d 3.4=m 3.5=m 4.1=w 4.2=w 4.3=w 4.4=m 4.5=m 5.1=w 5.2=w 5.3=w 5.4=w 6.1=m 6.2=w 6.3=w 6.4=m 6.5=m 6.6=w 7.1=q 7.2=w 7.3=w 7.4=w 7.5=w
+ph2 1706 | 1.1=w 1.2=m 1.3=m 1.4=w 1.5=w 2.1=q 2.2=q 2.3=w 2.4=m 3.1=w 3.2=m 3.3=m 4.1=w 4.2=w 4.3=w 4.4=w 5.1=m 5.2=m 5.3=w 5.4=m 6.1=w 6.2=w 6.3=w 6.4=w 6.5=w 6.6=q 7.1=m 7.2=m 7.3=m 7.4=m
+ph3a 2506 | 1.1=w 1.2=q 1.3=m 1.4=m 1.5=w 2.1=w 2.2=w 2.3=m 2.4=m 2.5=w 3.1=m 3.2=w 3.3=q 3.4=m 4.1=m 4.2=w 4.3=w 4.4=m 4.5=w
+ph3a 2406 | 1.1=w 1.2=w 1.3=q 1.4=q 1.5=m 1.6=w 1.7=w 1.8=w 2.1=w 2.2=q 2.3=m 2.4=w 2.5=q 2.6=w 2.7=w 2.8=w 3.1=m 3.2=w 3.3=w 3.4=m 3.5=w
+ph3a 2306 | 1.1=w 1.2=q 1.3=m 1.4=m 1.5=m 1.6=m 2.1=q 2.2=w 2.3=w 2.4=q 2.5=q 2.6=w 3.1=w 3.2=m 3.3=w 3.4=m 3.5=w 3.6=w 3.7=d
+ph3a 2206 | 1.1=q 1.2=w 1.3=w 2.1=w 2.2=w 3.1=w 3.2=m 3.3=m 3.4=m 4.1=m 4.2=w 4.3=q 4.4=w 4.5=w 4.6=m 4.7=w
+ph3a 2110 | 1.1=m 1.2=m 1.3=w 1.4=w 1.5=m 1.6=w 1.7=m 1.8=w 2.1=m 2.2=w 2.3=m 2.4=w 2.5=w 3.1=q 3.2=w 3.3=m 3.4=m 3.5=w 3.6=w 3.7=q 3.8=m
+ph3a 2010 | 1.1=q 1.2=w 1.3=m 1.4=m 1.5=q 1.6=q 1.7=w 2.1=m 2.2=q 2.3=w 2.4=w 2.5=w 2.6=w 2.7=m 3.1=q 3.2=w 3.3=m 3.4=q 3.5=w 3.6=w 3.7=w
+ph3a 1906 | 1.1=w 1.2=m 1.3=w 1.4=m 1.5=w 1.6=w 1.7=m 2.1=w 2.2=w 2.3=q 2.4=w 2.5=m 2.6=m 2.7=q 3.1=m 3.2=m 3.3=m 3.4=m 3.5=m 3.6=w 3.7=m
+ph3a 1806 | 1.1=w 1.2=w 1.3=m 1.4=q 1.5=q 1.6=w 2.1=w 2.2=w 2.3=m 2.4=w 2.5=m 3.1=w 3.2=w 3.3=w 3.4=q 3.5=q 3.6=m
+ph3a 1706 | 1.1=w 1.2=w 1.3=d 1.4=m 1.5=m 1.6=m 1.7=w 1.8=w 2.1=m 2.2=m 2.3=m 2.4=w 2.5=q 2.6=q 2.7=w 3.1=w 3.2=w 3.3=q 3.4=w 3.5=m 3.6=w
+ph3b 2506 | 1.1=q 1.2=w 1.3=w 2.1=d 2.2=w 2.3=w 3.1=m 3.2=w 3.3=w 4.1=q 4.2=w 4.3=w 4.4=w 4.5=m 5=w
+ph3b 2406 | 1.1=q 1.2=m 1.3=w 1.4=w 2.1=m 2.2=w 3.1=m 3.2=m 3.3=q 3.4=w 4.1=w 4.2=m 4.3=w
+ph3b 2306 | 1.1=d 1.2=w 1.3=m 1.4=q 1.5=w 2.1=w 2.2=q 2.3=m 2.4=w 2.5=w 3.1=w 3.2=w 3.3=m 4=w 5.1=m 5.2=w
+ph3b 2206 | 1.1=q 1.2=q 1.3=m 1.4=w 2.1=w 2.2=w 2.3=m 2.4=m 2.5=q 2.6=w 3.1=w 3.2=m 3.3=w 3.4=m 4=w
+ph3b 2110 | 1.1=w 1.2=q 1.3=w 1.4=m 2.1=q 2.2=w 3=w 4.1=w 4.2=m 5.1=w 5.2=w 5.3=w
+ph3b 2010 | 1.1=d 1.2=w 1.3=w 1.4=w 2.1=w 2.2=q 2.3=w 2.4=m 2.5=m 3.1=w 3.2=q 3.3=q 4.1=m 4.2=w
+ph3b 1906 | 1.1=w 1.2=q 1.3=w 2.1=w 2.2=w 2.3=w 2.4=w 2.5=m 3.1=q 3.2=w 3.3=d 3.4=w 3.5=w 4.1=w 4.2=w
+ph3b 1806 | 1.1=m 1.2=m 1.3=w 2.1=q 2.2=w 2.3=m 2.4=w 3.1=q 3.2=w 3.3=m 4.1=w 4.2=w
+ph3b 1706 | 1=q 2.1=w 2.2=w 2.3=w 3.1=w 3.2=w 3.3=m 3.4=w 3.5=q 3.6=m 4.1=q 4.2=w 4.3=w 5=m
+ch1 2506 | 1.1=w 1.2=q 1.3=w 1.4=w 1.5=w 1.6=w 2.1=w 2.2=w 2.3=w 2.4=w 2.5=w 3.1=w 3.2=w 3.3=w 3.4=w 3.5=w 3.6=w 3.7=m 3.8=w 3.9=d 4.1=w 4.2=w 4.3=m 4.4=w 4.5=q 5.1=w 5.2=m 5.3=w 5.4=d 5.5=w 6.1=w 6.2=w 6.3=w 6.4=w 6.5=w 6.6=w 6.7=q 7.1=w 7.2=w 7.3=w 7.4=w 7.5=w 7.6=w 7.7=m 7.8=m 8.1=m 8.2=m 8.3=w 8.4=q 8.5=w 8.6=m
+ch1 2406 | 1.1=w 1.2=w 1.3=w 1.4=m 1.5=w 2.1=w 2.2=w 2.3=w 2.4=w 2.5=q 3.1=w 3.2=d 3.3=d 3.4=w 3.5=w 3.6=w 4.1=m 4.2=w 4.3=w 4.4=q 4.5=w 5.1=w 5.2=w 5.3=w 5.4=w 5.5=d 5.6=w 6.1=w 6.2=w 6.3=m 6.4=m 7.1=m 7.2=m 8.1=w 8.2=q 8.3=w 8.4=w 8.5=w 8.6=w 8.7=w 8.8=m 9.1=w 9.2=w 9.3=w 9.4=w 9.5=w 9.6=w 9.7=w 9.8=w
+ch1 2306 | 1.1=w 1.2=d 1.3=w 1.4=w 1.5=w 1.6=d 1.7=q 2.1=w 2.2=w 2.3=w 2.4=q 3.1=w 3.2=w 3.3=w 3.4=w 3.5=w 4.1=m 4.2=m 4.3=w 4.4=w 4.5=w 5.1=w 5.2=w 5.3=w 5.4=q 5.5=w 5.6=w 5.7=w 6.1=m 6.2=w 6.3=w 6.4=w 6.5=m 6.6=m 7.1=w 7.2=w 7.3=w 7.4=w 7.5=w 7.6=w 7.7=q 7.8=m 8.1=w 8.2=w 8.3=m 8.4=w 8.5=w 9.1=w 9.2=w 9.3=w 9.4=m 9.5=w 10.1=w 10.2=w 10.3=m 10.4=m 10.5=w
+ch1 2206 | 1.1=w 1.2=w 1.3=m 1.4=w 1.5=m 1.6=w 2.1=w 2.2=m 2.3=w 2.4=m 2.5=w 3.1=m 3.2=w 3.3=w 3.4=m 3.5=w 4.1=m 4.2=m 4.3=w 4.4=w 4.5=m 5.1=q 5.2=w 5.3=w 5.4=w 5.5=w 5.6=d 5.7=w 6.1=w 6.2=w 6.3=w 6.4=w 6.5=w 6.6=w 6.7=w 7.1=w 7.2=m 7.3=w 7.4=w 7.5=w 7.6=w 7.7=w 8.1=w 8.2=w 8.3=w 8.4=w 8.5=w
+ch1 2110 | 1.1=w 1.2=q 1.3=w 1.4=w 1.5=w 1.6=w 2.1=w 2.2=q 2.3=m 3.1=w 3.2=w 3.3=w 3.4=w 3.5=w 3.6=w 4.1=w 4.2=w 4.3=w 4.4=m 4.5=w 4.6=w 4.7=w 5.1=w 5.2=m 5.3=m 5.4=w 6.1=q 6.2=w 6.3=w 6.4=w 6.5=w 6.6=w 6.7=w 6.8=m 7.1=w 7.2=w 7.3=w 8.1=w 8.2=w 8.3=w 8.4=w 8.5=w 8.6=w 9.1=w 9.2=w 9.3=w 9.4=w 9.5=w 9.6=w
+ch1 2010 | 1.1=w 1.2=d 1.3=w 1.4=w 1.5=w 2.1=w 2.2=m 2.3=w 2.4=w 2.5=m 3.1=q 3.2=w 3.3=w 3.4=w 3.5=w 4.1=w 4.2=w 4.3=m 4.4=m 5.1=w 5.2=w 5.3=w 5.4=w 6.1=q 6.2=m 6.3=w 6.4=w 6.5=w 7=w 8.1=w 8.2=w 9.1=q 9.2=w 9.3=w 9.4=w 10.1=w 10.2=w 10.3=w 11.1=w 11.2=w 11.3=w 11.4=w 11.5=w
+ch1 1906 | 1.1=q 1.2=w 1.3=w 1.4=m 2.1=w 2.2=q 2.3=m 3.1=w 3.2=w 3.3=w 3.4=w 3.5=q 4.1=w 4.2=w 4.3=w 4.4=w 4.5=w 5.1=w 5.2=w 5.3=w 5.4=w 5.5=w 6.1=m 6.2=w 6.3=w 6.4=w 6.5=w 6.6=m 7.1=m 7.2=m 7.3=w 7.4=w 8.1=d 8.2=w 8.3=d 9.1=w 9.2=m 9.3=q 9.4=q 9.5=w
+ch1 1806 | 1.1=q 1.2=m 2.1=m 2.2=w 2.3=m 2.4=w 3.1=m 3.2=m 3.3=w 3.4=w 3.5=w 3.6=w 4.1=w 4.2=w 4.3=w 4.4=w 4.5=m 4.6=m 4.7=w 4.8=m 5.1=w 5.2=m 5.3=w 5.4=q 5.5=w 5.6=m 6.1=w 6.2=m 6.3=w 6.4=w 6.5=w 7.1=w 7.2=w 7.3=w 7.4=w 8.1=w 8.2=m 8.3=m 8.4=d 9.1=w 9.2=w 9.3=d 9.4=w 9.5=w 10.1=m
+ch1 1706 | 1.1=w 1.2=w 1.3=w 1.4=w 2.1=m 2.2=m 3.1=q 3.2=m 3.3=w 3.4=m 3.5=w 4.1=m 4.2=w 4.3=m 4.4=m 5.1=w 6.1=w 6.2=w 6.3=w 6.4=w 6.5=w 6.6=w 6.7=d 7.1=w 7.2=w 7.3=w 7.4=w 7.5=w 7.6=w 8.1=w 8.2=w 9.1=w 9.2=m 9.3=m 10.1=w 10.2=w 10.3=w 10.4=m 11.1=m 11.2=w 11.3=d 11.4=w
+ch2 2506 | 1.1=w 1.2=w 1.3=w 1.4=w 1.5=w 1.6=w 2.1=w 2.2=d 2.3=q 3.1=w 3.2=d 3.3=w 3.4=q 3.5=w 3.6=w 3.7=q 3.8=q 4.1=w 4.2=w 4.3=w 4.4=w 4.5=w 4.6=w 5.1=w 5.2=m 5.3=w 6.1=w 6.2=w 6.3=w 7.1=w 7.2=w 8.1=w 8.2=m 8.3=w 8.4=m 9.1=w 9.2=w 9.3=q 9.4=q 9.5=w 9.6=q
+ch2 2406 | 1.1=q 1.2=q 1.3=q 1.4=w 2.1=m 2.2=m 2.3=w 3.1=q 3.2=q 3.3=w 3.4=m 3.5=w 4.1=w 4.2=w 4.3=w 4.4=w 4.5=w 5.1=w 5.2=w 6.1=w 6.2=w 6.3=w 6.4=w 6.5=d 7=w 8.1=w 8.2=w 8.3=w 8.4=w 9.1=q 9.2=w 9.3=q 9.4=w 10.1=w 10.2=w 10.3=w 10.4=w 10.5=w 11.1=m 11.2=w
+ch2 2306 | 1.1=w 1.2=w 1.3=q 2.1=q 2.2=w 3.1=q 3.2=q 3.3=q 4.1=w 4.2=d 4.3=w 4.4=w 4.5=w 4.6=q 5.1=w 5.2=w 5.3=q 5.4=w 5.5=w 5.6=w 5.7=w 6.1=w 6.2=w 6.3=w 6.4=w 7.1=m 7.2=m 7.3=m 7.4=m 8.1=q 8.2=m 8.3=w 8.4=m 8.5=w 8.6=w 8.7=w 9.1=w 9.2=q 9.3=m 9.4=d
+ch2 2206 | 1.1=w 1.2=d 1.3=m 1.4=w 1.5=w 1.6=w 1.7=m 1.8=w 2.1=m 2.2=w 2.3=m 2.4=w 2.5=w 3.1=w 3.2=d 3.3=d 3.4=w 4.1=d 4.2=q 4.3=w 4.4=w 4.5=w 5.1=w 5.2=w 5.3=w 5.4=q 5.5=w 5.6=m 6=w 7.1=q 7.2=w 7.3=w 7.4=w 8.1=w 8.2=w 8.3=w 9.1=m 9.2=m 9.3=w 9.4=w 9.5=w 10.1=w 10.2=w 10.3=w 10.4=w 10.5=w
+ch2 2110 | 1.1=q 1.2=w 1.3=m 1.4=w 2.1=w 2.2=q 2.3=w 2.4=q 2.5=d 2.6=m 3.1=w 3.2=w 3.3=w 3.4=w 4.1=w 4.2=w 4.3=q 5.1=q 5.2=w 5.3=m 6.1=d 6.2=w 6.3=d 6.4=d 7.1=q 7.2=w 7.3=w 8.1=w 8.2=w 8.3=q 8.4=w 9.1=w 9.2=w 9.3=w 9.4=q 10.1=w 10.2=w 10.3=q 10.4=w 10.5=w
+ch2 2010 | 1.1=w 1.2=w 1.3=q 1.4=w 1.5=m 1.6=w 2.1=q 2.2=w 2.3=q 2.4=w 3.1=w 3.2=w 3.3=w 3.4=w 3.5=w 3.6=w 4.1=w 4.2=w 4.3=w 4.4=q 4.5=m 4.6=w 4.7=w 4.8=w 4.9=w 5.1=w 5.2=w 5.3=d 6.1=w 6.2=w 6.3=w 6.4=d 7.1=w 7.2=w 7.3=w 7.4=w 8.1=m 8.2=w 8.3=q 8.4=w 9.1=m 9.2=m 9.3=w 9.4=m 9.5=q 9.6=w
+ch2 1906 | 1.1=w 1.2=q 1.3=w 1.4=w 1.5=w 2.1=q 2.2=w 2.3=w 2.4=m 2.5=q 3.1=w 3.2=d 3.3=w 3.4=d 4.1=q 4.2=m 4.3=m 5=m 6.1=w 6.2=d 6.3=d 6.4=q 7.1=w 7.2=w 8.1=w 8.2=q 8.3=q 8.4=w 8.5=d 8.6=q 8.7=m 9.1=w 9.2=w 9.3=w 9.4=w 10.1=w 10.2=m 10.3=w 10.4=d 10.5=w 11.1=q 11.2=d 11.3=q 11.4=w 11.5=w 11.6=w 12.1=q 12.2=q 12.3=w 13.1=w 13.2=w
+ch2 1806 | 1.1=w 1.2=w 1.3=w 1.4=w 2.1=w 2.2=w 2.3=d 2.4=w 3.1=w 3.2=w 3.3=w 3.4=m 3.5=w 3.6=w 4.1=m 4.2=w 4.3=m 4.4=w 5.1=w 5.2=w 5.3=q 5.4=q 6.1=w 6.2=w 7.1=w 7.2=w 7.3=d 8.1=w 8.2=q 8.3=w 8.4=d 9.1=q 9.2=q 9.3=w 10.1=q 10.2=d 10.3=w 10.4=d 10.5=w 10.6=w 11.1=w 11.2=d 11.3=d 11.4=d
+ch2 1706 | 1.1=d 1.2=w 1.3=m 1.4=d 1.5=w 1.6=w 2.1=q 2.2=w 2.3=m 3.1=m 3.2=w 4.1=w 4.2=w 4.3=w 4.4=d 5.1=d 5.2=q 5.3=w 5.4=w 6.1=d 6.2=d 6.3=d 6.4=w 7.1=w 8.1=w 8.2=w 8.3=w 8.4=q 8.5=w 8.6=w 8.7=w 9.1=w 9.2=q 10.1=w 10.2=w 10.3=w 10.4=w 10.5=w 10.6=d 10.7=d 11.1=w 11.2=w
+ch3 2506 | 1.1=w 1.2=m 1.3=w 1.4=w 2.1=w 2.2=w 2.3=w 2.4=m 2.5=w 2.6=m 2.7=w 3.1=w 3.2=w 3.3=q 3.4=m 4.1=w 4.2=w 4.3=m 5.1=w 5.2=q 5.3=w 6.1=w 6.2=w 6.3=w
+ch3 2406 | 1.1=w 1.2=w 1.3=w 1.4=w 1.5=w 1.6=q 1.7=w 1.8=w 1.9=w 2.1=q 2.2=w 2.3=w 2.4=q 2.5=w 2.6=w 3.1=q 3.2=w 3.3=q 3.4=w 3.5=w 4.1=w 4.2=w 4.3=m 4.4=w 4.5=w 4.6=w 5.1=w 5.2=w
+ch3 2306 | 1.1=w 1.2=w 1.3=w 1.4=w 1.5=w 1.6=w 1.7=m 1.8=w 2.1=d 2.2=d 2.3=d 2.4=d 2.5=q 2.6=d 3.1=q 3.2=w 3.3=w 3.4=w 3.5=w 3.6=w 3.7=m 4=w 5.1=m 5.2=w 5.3=w 6.1=w 6.2=m
+ch3 2206 | 1.1=w 1.2=d 1.3=m 1.4=m 1.5=w 1.6=w 1.7=w 1.8=m 2=w 3.1=w 3.2=w 3.3=w 3.4=w 3.5=w 3.6=d 3.7=w 4.1=w 4.2=q 4.3=w 4.4=q 4.5=q 5.1=w 5.2=w 5.3=w
+ch3 2110 | 1.1=d 1.2=w 1.3=m 1.4=q 1.5=w 1.6=w 1.7=w 1.8=w 2.1=w 2.2=w 2.3=w 3.1=w 3.2=w 3.3=w 4.1=w 4.2=w 5=m 6.1=w 6.2=w 6.3=w 6.4=w 6.5=m 6.6=w
+ch3 2010 | 1.1=w 1.2=w 1.3=q 1.4=w 1.5=w 2.1=w 2.2=w 2.3=w 3.1=w 3.2=m 3.3=w 3.4=m 4.1=w 4.2=w 4.3=q 4.4=w 4.5=w 4.6=q 5.1=m 5.2=m 5.3=w 5.4=m 6.1=w 6.2=m 6.3=w 6.4=w
+ch3 1906 | 1.1=w 1.2=w 1.3=d 1.4=d 2.1=d 2.2=w 2.3=w 2.4=m 2.5=w 3.1=w 3.2=w 3.3=w 3.4=q 3.5=w 3.6=q 3.7=m 3.8=w 4.1=w 4.2=d 4.3=w 4.4=d 5.1=w 5.2=m 5.3=w 5.4=w 5.5=w 5.6=m
+ch3 1806 | 1.1=w 1.2=w 1.3=w 1.4=w 1.5=q 1.6=q 1.7=q 1.8=w 2.1=w 2.2=w 2.3=w 2.4=w 2.5=w 3.1=m 3.2=m 3.3=w 3.4=w 3.5=w 3.6=w 3.7=w 3.8=w 4.1=q 4.2=m 4.3=w 4.4=w 4.5=m 4.6=w
+ch3 1706 | 1.1=w 1.2=m 1.3=w 1.4=m 2.1=w 2.2=w 2.3=d 2.4=w 2.5=d 2.6=w 2.7=w 2.8=w 3.1=w 3.2=w 3.3=w 3.4=w 3.5=w 3.6=w 3.7=w 3.8=w 3.9=m 4.1=w 4.2=w 4.3=m 4.4=m 4.5=m 4.6=q
+cs1 2506 | 1=wwwqwwwww 2=wwwww 3=wwwwqww 4=www 5=qwqw 6=wwwwww 7=ww 8=wwwwq
+cs1 2406 | 1=wwwwqwww 2=wwwwwdw 3=wwwww 4=wwwwww 5=dwww 6=wqww 7=w 8=wqq 9=w 10=ww
+cs1 2306 | 1=wwwqwwwwwwww 2=qqqwwwww 3=wwwwwwwq 4=wwwwqwwwwww 5=ww 6=wqw 7=w
+cs1 2206 | 1=wwwwwwwwwww 2=wwwwwwwwwwwwwww 3=wwqwq 4=w 5=wwwwwwwqwww 6=wwwww
+cs1 2110 | 1=wwwwwwwww 2=wwwww 3=wwqwwwww 4=w 5=wqwqq 6=wwwww 7=wqwwwwww
+cs1 2010 | 1=wwwwdwww 2=wwwww 3=wwwwwww 4=qwww 5=w 6=w 7=qw 8=w 9=wwwwwwwwwww
+cs1 1906 | 1=wwqdw 2=wwww 3=wwwww 4=wwwww 5=wwqww 6=wwwwww 7=wwwwww 8=wwwwwww 9=w 10=wwwqww 11=wwq
+cs1 1806 | 1=wwqwww 2=wwwwww 3=wwwwwwww 4=www 5=wqqw 6=w 7=wwwwqw 8=wqww 9=wwwwwww 10=dw
+cs1 1706 | 1=wwwwwwww 2=www 3=www 4=qqww 5=wqwwwww 6=wwwwww 7=wwwwwq 8=w 9=wwwww 10=wqwww 11=dd
+cs2 2506 | 1=wwwwwwqw 2=www 3=qqww 4=w 5=www 6=qwwwwq 7=www 8=wwwwqwwww
+cs2 2406 | 1=wwww 2=w 3=qww 4=www 5=wqw 6=wwwwwww 7=wwwqw 8=qwwww 9=wwwwwwqww
+cs2 2306 | 1=wdwwwwq 2=w 3=wwwwq 4=wwwww 5=wq 6=w 7=wwwwwq 8=ww 9=wwwwwqwww
+cs2 2206 | 1=wwwwwwww 2=wwqw 3=wqww 4=qwww 5=wwwqwww 6=wwww 7=wwww 8=wwqwwqwww
+cs2 2110 | 1=wwwwwww 2=qwqw 3=ww 4=w 5=wwqwww 6=ww 7=ww 8=qwwqwwwwww
+cs2 2010 | 1=wwwqwww 2=ww 3=qwww 4=wwww 5=wwwwwww 6=wwwwwwqww
+cs2 1906 | 1=wwqww 2=wqwqqww 3=wwwwwwwq 4=wwwwww 5=ww 6=w 7=wwwwwwwww
+cs2 1806 | 1=qwqw 2=wwwwwww 3=wwwwww 4=wwww 5=wwwwwww 6=wqwwwwwwwww
+cs2 1706 | 1=qwwww 2=wqqwqwwwww 3=wwqqw 4=wwqw 5=www 6=wwqwwwwwwww
