@@ -257,7 +257,7 @@ canvas.ink{background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/22px 
 .decks{display:grid;gap:10px;margin-top:10px}.deck{display:flex;align-items:center;gap:12px;width:100%;min-height:112px;padding:16px 18px;color:#fff;text-align:left}.deck span{flex:1;font-size:calc(22px*var(--z,1));font-weight:700}.deck small{display:block;color:#fff;font-weight:400;opacity:.88}.deck b{font-size:calc(46px*var(--z,1));font-weight:800;letter-spacing:-.03em}
 .tb{border:0;border-radius:0;background:var(--side)}.key,.exam,.slip{background:color-mix(in srgb,var(--tc) 11%,var(--bg))}.read .toc{background:none;padding:0;border-bottom:1px solid var(--line)}
 @media (max-height:500px) and (orientation:landscape){.next{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:10px;padding:0}.next b{font-size:30px}.subs{flex:1 1 0;margin:0 0 -4px 20px;justify-content:flex-end;gap:20px}header h1{font-size:24px}header h1:has(+.subs){flex:none}#tabs button{min-height:38px;padding:7px 0}}
-@media (min-width:900px) and (min-height:501px){.band #top{padding-top:24px}#top>.subs{justify-content:flex-start;gap:30px;margin-bottom:-10px}#tabs{background:var(--side);padding-inline:0}#tabs button{border:0;border-radius:0;padding:10px 24px;margin:0;font-size:16px}#tabs .on{background:var(--text);color:var(--bg)}#tabs button:hover:not(.on){background:var(--line)}}
+@media (min-width:900px) and (min-height:501px){.band #top{padding-top:24px}#top>.subs,#top>.next{max-width:none}#top>.subs{justify-content:flex-start;gap:30px;margin-bottom:-10px}#tabs{background:var(--side);padding-inline:0}#tabs button{border:0;border-radius:0;padding:10px 24px;margin:0;font-size:16px}#tabs .on{background:var(--text);color:var(--bg)}#tabs button:hover:not(.on){background:var(--line)}}
 
 /* ---- themes, chosen in More. The look above is the first one, exercise books */
 :root,.pv{--pt:var(--f0);--pf:var(--f0)}
@@ -542,7 +542,7 @@ summary>span:has(.why){flex:1}
 details[open]>summary>b.muted{transform:rotate(90deg)}
 main .card p a{color:inherit}
 /* a switch in Settings */
-.switch{flex:none;width:50px;height:30px;border-radius:15px;background:var(--muted);position:relative;transition:background .15s}.switch::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}[aria-checked=true] .switch{background:var(--good)}[aria-checked=true] .switch::after{transform:translateX(20px)}
+i.switch{flex:none;width:50px;height:30px;border-radius:15px;background:var(--muted);position:relative;transition:background .15s}i.switch::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}[aria-checked=true] .switch{background:var(--good)}[aria-checked=true] .switch::after{transform:translateX(20px)}
 /* structural formulae and the periodic table */
 .mol{display:block;max-width:100%;height:auto;margin:6px 0}.mol path,.mol circle{stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round}.mol .solid{fill:currentColor;stroke-width:1}.mol text{font:16px Arial,Helvetica,sans-serif;fill:currentColor}
 .mols{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:flex-end}.fm.mols{display:block}.mols figure{margin:4px 0 12px}
