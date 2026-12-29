@@ -108,6 +108,7 @@ fn node(n: &Node, display: bool) -> String {
         }
         Node::Space(k) => format!("<mspace width=\"{k}em\"/>"),
         Node::Caret => "<mspace class=\"caret\" width=\"2px\" height=\"0.85em\" depth=\"0.2em\"/>".into(),
+        Node::Picked(b) => format!("<mrow class=\"pk\">{}</mrow>", boxed(b)),
     }
 }
 

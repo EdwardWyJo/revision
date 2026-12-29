@@ -60,7 +60,7 @@ canvas.ink{display:block;width:100%;touch-action:none;border-top:1px solid var(-
 #pad .row{display:flex;gap:5px;margin-bottom:6px}#pad .row:last-child{margin-bottom:0}
 #pad button{flex:1;height:44px;border-radius:8px;background:var(--key);text-align:center;font-size:19px;box-shadow:0 1px 0 #0002;min-width:0;padding:0;touch-action:none}
 #pad button.f{background:var(--key2);font-size:16.5px}#pad button.go{background:var(--fill);color:var(--on-accent);font-weight:600;font-size:16px}#pad button:active{opacity:1;filter:brightness(.88)}
-#pad .switch button{height:36px;font-size:15px}#pad .switch .on{background:var(--fill);color:var(--on-accent)}
+#pad .switch button{height:36px;font-size:15px}#pad .switch .on{background:var(--fill);color:var(--on-accent)}#pad .row:not(.switch) .on{background:var(--fill);color:var(--on-accent)}
 .flash{min-height:46vh;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:calc(20px*var(--z,1))}.flash>*{max-width:100%}.flash hr{width:100%;border:0;border-top:1px solid var(--line);margin:18px 0}
 .grades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grades button{background:var(--surface);border:1px solid var(--line);border-radius:12px;min-height:60px;text-align:center;font-weight:600}.grades small{display:block;font-weight:400}
 details{border-top:1px solid var(--line)}details:first-of-type{border-top:0}summary{display:flex;gap:12px;align-items:center;padding:12px 0;min-height:52px;list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}summary span{flex:1}
@@ -604,3 +604,4 @@ main,.obody{font-size:calc(17px*var(--z,1))}
 /* 0.14: working checked a line at a time */
 .ln.ok::after,.ln.bad::after,.ln.note::after,.ln.ask::after{content:'✓';margin-left:auto;padding-left:14px;color:var(--good);font-weight:700;flex:none}.ln.bad::after{content:'✗';color:var(--bad)}.ln.note::after{content:'!';color:var(--accent)}.ln.ask::after{content:'?';color:var(--muted)}
 .lsay{margin:0;padding:2px 14px 10px;font-size:calc(15px*var(--z,1));background:var(--bg)}.lsay.bad{color:var(--bad)}.lsay button{display:inline-block;color:var(--accent);min-height:44px;padding:0 8px;font-weight:600}.lsum{margin:0;padding:10px 14px;font-weight:600;border-top:1px solid var(--line)}.checkline{margin:6px 8px 10px;width:calc(100% - 16px)}
+.cdisp .pk{background:#000;color:#fff;box-shadow:0 0 0 .16em #000}.cstat .md{margin-left:auto}

@@ -34,6 +34,8 @@ pub enum Node {
     Space(f32),
     /// The typing cursor.
     Caret,
+    /// Highlighted to be copied.
+    Picked(Box<Node>),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -252,6 +254,7 @@ impl P<'_> {
             "mathbf" | "vb" => Node::Sym(self.raw_arg(), Face::Bold, Class::Ord),
             "mathrm" | "operatorname" => Node::Sym(self.raw_arg(), Face::Roman, Class::Ord),
             "bar" | "overline" => Node::Over(Accent::Bar, self.arg().into()),
+            "picked" => Node::Picked(self.arg().into()),
             "hat" => Node::Over(Accent::Hat, self.arg().into()),
             "vec" | "overrightarrow" => Node::Over(Accent::Vec, self.arg().into()),
             "dot" => Node::Over(Accent::Dot, self.arg().into()),

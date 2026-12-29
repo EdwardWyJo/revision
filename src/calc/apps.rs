@@ -7,7 +7,7 @@ use super::dist;
 use super::edit::{Editor, Item, Kind, Row as Line};
 use super::eval::{Complex, Ctx, TO_POLAR, TO_RECT, Val};
 use super::exact::Exact;
-use super::num::{Mat, Num, Res, Saved, decimal, err};
+use super::num::{Mat, Num, Res, Saved, Show, decimal, decimal_as, err, show_as};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -55,10 +55,10 @@ pub const KEYS: &[&[Key]] = &[
     &[p("shift", "Shift"), k("alpha", "ALPHA", "lock", "A-LOCK", ""), p("vars", "Variables"), p("down", "Down"), p("catalog", "Catalog"), p("tools", "Tools")],
     &[k("x", "x", "→", "→", "A"), k("frac", "a/b", "mixed", "a b/c", "B"), k("sqrt", "√", "root", "ⁿ√", "C"), k("pow", "xⁿ", "logb", "logₐ", "D"), k("²", "x²", "log(", "log", "E"), k("exp", "eˣ", "ln(", "ln", "F")],
     &[k(",", ",", "", "", "G"), k("sin(", "sin", "asin(", "sin⁻¹", "H"), k("cos(", "cos", "acos(", "cos⁻¹", "I"), k("tan(", "tan", "atan(", "tan⁻¹", "J"), k("(", "(", "=", "=", "K"), k(")", ")", "", "", "L")],
-    &[k("7", "7", "π", "π", "M"), k("8", "8", "∠", "∠", "N"), k("9", "9", "i", "i", "O"), p("del", "Delete"), k("clear", "AC", "off", "OFF", "")],
+    &[k("7", "7", "π", "π", "M"), k("8", "8", "∠", "∠", "N"), k("9", "9", "i", "i", "O"), k("del", "Delete", "ins", "INS", ""), k("clear", "AC", "off", "OFF", "")],
     &[k("4", "4", "", "", "P"), k("5", "5", "", "", "Q"), k("6", "6", "", "", "R"), k("×", "×", "", "", "S"), k("÷", "÷", "", "", "T")],
     &[k("1", "1", "", "", "U"), k("2", "2", "", "", "V"), k("3", "3", "", "", "W"), k("+", "+", "", "", "X"), k("−", "−", "neg", "(−)", "Y")],
-    &[k("0", "0", "", "", "Z"), k(".", ".", "paste", "PASTE", ""), p("sci", "×10ˣ"), k("format", "FORMAT", "forms", "≡", "Ans"), k("exe", "EXE", "near", "≈", "")],
+    &[k("0", "0", "clip", "CLIP", "Z"), k(".", ".", "paste", "PASTE", ""), p("sci", "×10ˣ"), k("format", "FORMAT", "forms", "≡", "Ans"), k("exe", "EXE", "near", "≈", "")],
 ];
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -130,6 +130,8 @@ struct Past {
     line: Option<Line>,
     /// 0 standard, 1 decimal, 2 mixed fraction, 3 degrees, minutes and seconds, 4 engineering
     form: u8,
+    /// How many times three places the point has been moved in engineering form.
+    eng: i8,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -174,6 +176,12 @@ pub struct Calc {
     dialog: usize,
     #[serde(skip)]
     error: String,
+    /// Something to say that isn't a mistake.
+    #[serde(skip)]
+    note: String,
+    /// INS was pressed: the next root, fraction or function goes around what follows.
+    #[serde(skip)]
+    ins: bool,
     #[serde(skip)]
     scroll: i32,
     /// The cursor is in the highlighted entry. Otherwise typing replaces it.
@@ -257,7 +265,7 @@ fn as_typed(n: &Num) -> Option<Line> {
         out.push(Item::Tok("i".into()));
         return Some(out);
     }
-    let Some(terms) = n.ex.as_ref().map(|e| e.0.terms()).filter(|t| t.iter().all(|t| t.3 >= 0)) else { return Some(toks(&crate::fmt::plain(n.re))) };
+    let Some(terms) = n.ex.as_ref().filter(|e| e.0.as_ratio().is_some_and(|r| r.1 == 1) || e.0.latex().is_some()).map(|e| e.0.terms()).filter(|t| t.iter().all(|t| t.3 >= 0)) else { return Some(toks(&crate::fmt::plain(n.re))) };
     if terms.is_empty() {
         return Some(toks("0"));
     }
@@ -326,20 +334,33 @@ fn sample(t: &str) -> String {
     put(&mut e, t);
     e.latex(false)
 }
+/// The box that something on the keys or in the catalogue types.
+fn kind_of(t: &str) -> Option<Kind> {
+    Some(match t {
+        "frac" => Kind::Frac,
+        "mixed" => Kind::Mixed,
+        "sqrt" => Kind::Sqrt,
+        "root" => Kind::Root,
+        "pow" => Kind::Pow,
+        "sci" => Kind::Sci,
+        "abs" => Kind::Abs,
+        "int" => Kind::Int,
+        "diff" => Kind::Diff,
+        "diff2" => Kind::Diff2,
+        "sum" => Kind::Sum,
+        "logb" => Kind::Log,
+        t => {
+            let size = t.strip_prefix("mat")?.as_bytes();
+            let n = |i: usize| size.get(i).filter(|b| (b'1'..=b'6').contains(b)).map(|b| b - b'0');
+            Kind::Mat(n(0)?, n(1)?)
+        }
+    })
+}
 fn put(e: &mut Editor, t: &str) {
+    if let Some(k) = kind_of(t) {
+        return e.open(k);
+    }
     match t {
-        "frac" => e.open(Kind::Frac),
-        "mixed" => e.open(Kind::Mixed),
-        "sqrt" => e.open(Kind::Sqrt),
-        "root" => e.open(Kind::Root),
-        "pow" => e.open(Kind::Pow),
-        "sci" => e.open(Kind::Sci),
-        "abs" => e.open(Kind::Abs),
-        "int" => e.open(Kind::Int),
-        "diff" => e.open(Kind::Diff),
-        "diff2" => e.open(Kind::Diff2),
-        "sum" => e.open(Kind::Sum),
-        "logb" => e.open(Kind::Log),
         "exp" => {
             e.token("e");
             e.open(Kind::Pow);
@@ -353,12 +374,14 @@ fn put(e: &mut Editor, t: &str) {
 }
 
 impl Past {
-    fn result(&self) -> String {
+    fn result(&self, mix: bool) -> String {
         let n = self.val.map(Num::load);
         let special = match (self.form, &n) {
-            (2, Some(n)) => mixed(n),
+            // whichever of the two the Fraction Result setting doesn't give
+            (0, Some(n)) if mix => mixed(n),
+            (2, Some(n)) if !mix => mixed(n),
             (3, Some(n)) if n.is_real() => Some(sexagesimal(n.re)),
-            (4, Some(n)) if n.is_real() => Some(engineering(n.re)),
+            (4, Some(n)) if n.is_real() => Some(engineering(n.re, self.eng)),
             _ => None,
         };
         special.unwrap_or_else(|| if self.form == 1 { self.decimal.clone() } else { self.exact.clone() })
@@ -375,7 +398,7 @@ fn sexagesimal(v: f64) -> String {
     let (d, m, s) = ((t / 360_000.0).floor(), (t / 6000.0).floor() % 60.0, t % 6000.0 / 100.0);
     format!("{}\\text{{{d}°{m}′{s}″}}", if v < 0.0 { "-" } else { "" })
 }
-fn engineering(v: f64) -> String {
+fn engineering(v: f64, moved: i8) -> String {
     if v == 0.0 {
         return "0".into();
     }
@@ -384,7 +407,8 @@ fn engineering(v: f64) -> String {
     if m.abs() >= 999.999_999_95 {
         (p, m) = (p + 3, m / 1000.0);
     }
-    format!("{}\\times 10^{{{p}}}", decimal(m))
+    let by = moved as i32 * 3;
+    format!("{}\\times 10^{{{}}}", decimal_as(m / 10f64.powi(by), Show::Norm2), p + by)
 }
 
 impl Calc {
@@ -538,6 +562,37 @@ impl Calc {
         id == "c" || id == "e" || self.typing
     }
 
+    /// The Display setting: Norm1, Norm2, Fix 0 to 9, then Sci 1 to 10.
+    fn style(&self) -> Show {
+        match self.pick("display") {
+            0 => Show::Norm1,
+            1 => Show::Norm2,
+            n @ 2..=11 => Show::Fix(n - 2),
+            n => Show::Sci((n - 11).min(10)),
+        }
+    }
+    /// Everything worked out or shown from here on follows the settings.
+    fn look(&self) {
+        show_as(self.style(), true);
+    }
+    /// The Display setting as the status bar says it, and whether fractions are mixed.
+    pub fn display(&self) -> (String, bool) {
+        let s = match self.style() {
+            Show::Norm1 => "Norm1".into(),
+            Show::Norm2 => "Norm2".into(),
+            Show::Fix(n) => format!("Fix{n}"),
+            Show::Sci(n) => format!("Sci{n}"),
+        };
+        (s, self.pick("mixed") == 1)
+    }
+    /// INS or CLIP, while one is waiting for the next key.
+    pub fn mode(&self) -> &'static str {
+        if self.ins { "INS" } else if self.clipping() { "CLIP" } else { "" }
+    }
+    fn clipping(&self) -> bool {
+        self.fields.get(&self.now()).is_some_and(Editor::marking)
+    }
+
     /// The Complex Mode setting. It starts on a+bi, so that nothing has to be set first.
     pub fn complex(&self) -> Complex {
         [Complex::Rect, Complex::Polar, Complex::Real][self.pick("complex").min(2)]
@@ -547,6 +602,7 @@ impl Calc {
         let mut c = Ctx { deg: self.deg, complex: self.complex(), ..Default::default() };
         c.seed.set(self.seed);
         c.vars = self.vars.iter().map(|(k, v)| (k.clone(), Num::load(*v))).collect();
+        c.functions = self.fields.iter().filter(|(k, e)| typed(e) && k.len() == 2 && k.starts_with('y') && k.as_bytes()[1].is_ascii_digit()).map(|(k, e)| (k.clone(), e.row.clone())).collect();
         for m in 0..3 {
             let (id, r, k) = self.mat_size(m);
             if let Ok(v) = self.cells(&c, r, k, |i, j| format!("{id}.{i}.{j}")) {
@@ -589,6 +645,7 @@ impl Calc {
     }
 
     pub fn menu(&self) -> Option<Menu> {
+        self.look();
         let (name, at) = self.menus.last()?;
         let one = |label: &str, act: &str| Opt { label: label.into(), act: act.into(), ..Default::default() };
         let sub = |label: &str, name: &str, value: &str| Opt { label: label.into(), act: format!("open:{name}"), value: value.into(), more: true, ..Default::default() };
@@ -598,15 +655,25 @@ impl Calc {
             "settings" => ("Settings", vec![
                 sub("Angle", "angle", if self.deg { "Degree" } else { "Radian" }),
                 sub("Complex Mode", "complex", COMPLEX[self.pick("complex").min(2)]),
+                sub("Display", "display", &self.display().0),
+                sub("Fraction Result", "mixed", ["Improper", "Mixed"][self.pick("mixed").min(1)]),
                 Opt { value: if self.decimal { "Off" } else { "On" }.into(), ..one("√π Result", "exact") },
             ]),
             "angle" => ("Angle", [("Degree", true), ("Radian", false)].iter().map(|(l, d)| Opt { value: if self.deg == *d { "✓" } else { "" }.into(), ..one(l, if *d { "deg" } else { "rad" }) }).collect()),
+            "display" => ("Display", vec![sub("Fix", "fix", ""), sub("Sci", "sci", ""), tick("Norm1", "display", 0), tick("Norm2", "display", 1)]),
+            "fix" => ("Fix", (0..10).map(|n| Opt { latex: decimal_as(0.1234567891, Show::Fix(n)), ..tick(&format!("Fix{n}"), "display", n + 2) }).collect()),
+            "sci" => ("Sci", (1..=10).map(|n| Opt { latex: decimal_as(0.1234567891, Show::Sci(n)), ..tick(&format!("Sci{n}"), "display", n + 11) }).collect()),
+            "mixed" => ("Fraction Result", vec![Opt { latex: r"\frac{3}{2}".into(), ..tick("Improper", "mixed", 0) }, Opt { latex: r"1\frac{1}{2}".into(), ..tick("Mixed", "mixed", 1) }]),
+            "clip" => ("Clip", vec![one("Copy", "clip:copy"), one("Cut", "clip:cut")]),
+            "rows" => ("m×n: rows", (1..=6).map(|r| sub(&r.to_string(), &format!("cols{r}"), "")).collect()),
+            c if c.starts_with("cols") => ("m×n: columns", (1..=6).map(|n| one(&format!("{} × {n}", &c[4..]), &format!("put:mat{}{n}", &c[4..]))).collect()),
             "complex" => ("Complex Mode", [2, 0, 1].iter().map(|i| tick(COMPLEX[*i], "complex", *i)).collect()),
-            "vars" => ("Variable", vec![sub("Alpha", "alpha", ""), sub("Vector", "c.3", ""), sub("Matrix", "c.4", "")]),
+            "vars" => ("Variable", vec![sub("Alpha", "alpha", ""), sub("Function", "function", ""), sub("Vector", "c.3", ""), sub("Matrix", "c.4", "")]),
             "alpha" => ("Alpha", std::iter::once("Ans".to_string()).chain(('A'..='Z').map(String::from)).chain(["θ".to_string()]).map(|l| {
                 let n = self.vars.get(letter(&l)).map_or(Num::int(0), |s| Num::load(*s));
                 Opt { latex: self.show(&n), ..one(&l, &format!("put:{l}")) }
             }).collect()),
+            "function" => ("Function", (1..=graph::LINES).filter(|i| self.kind_of(*i) == 0).map(|i| format!("y{i}")).map(|y| Opt { latex: self.field(&y).latex(false).replace("\\blank ", ""), ..one(&format!("$y_{}$", &y[1..]), &format!("put:{y}")) }).collect()),
             "catalog" => {
                 let mut v = vec![if self.recent.is_empty() { Opt { value: "No Data".into(), ..one("History", "") } } else { sub("History", "c.history", "") }];
                 v.extend(CATALOG.iter().enumerate().map(|(i, c)| sub(c.0, &format!("c.{i}"), "")));
@@ -621,7 +688,7 @@ impl Calc {
                 v.sort_by_key(|x| x.0.to_lowercase());
                 ("All", v.into_iter().map(|(l, t)| typing(l, t)).collect())
             }
-            "forms" => ("Format", vec![one("Standard ⇄ Decimal", "form:1"), one("Mixed ⇄ Improper Fraction", "form:2"), one("Sexagesimal", "form:3"), one("ENG Notation", "form:4")]),
+            "forms" => ("Format", vec![one("Standard ⇄ Decimal", "form:1"), one("Mixed ⇄ Improper Fraction", "form:2"), one("Sexagesimal", "form:3"), one("ENG Notation", "form:4"), one("Reverse ENG Notation", "form:5")]),
             "tools" => ("Tools", self.tools().iter().map(|(l, a)| if let Some(m) = a.strip_prefix("open:") { sub(l, m, "") } else { one(l, a) }).collect()),
             "gsolve" => ("Graph Solve", (1..=8).map(|i| if i == 5 { sub(SOLVES[i], "area", "") } else { one(SOLVES[i], &format!("solve:{i}")) }).collect()),
             "area" => ("$\\int dx$", vec![one("$\\int dx$", "solve:5"), one("Between two graphs", &format!("solve:{BETWEEN}"))]),
@@ -663,8 +730,8 @@ impl Calc {
     }
     fn tools(&self) -> &'static [(&'static str, &'static str)] {
         match (self.app(), self.tab()) {
-            (CALC, 0) if self.past.is_empty() => &[],
-            (CALC, 0) => &[("Copy Result", "copy"), ("Delete Line", "delline"), ("Delete All", "delall")],
+            (CALC, 0) if self.past.is_empty() => &[("m×n", "open:rows")],
+            (CALC, 0) => &[("Copy Result", "copy"), ("Delete Line", "delline"), ("Delete All", "delall"), ("Prime Factorization", "factors"), ("m×n", "open:rows")],
             (CALC, 1) => &[("Delete All", "wipe")],
             (CALC, _) => &[("Matrix", "open:mat"), ("Dimension", "open:dim"), ("Delete All", "wipe")],
             (STATS, 0) => &[("Delete All", "wipe")],
@@ -689,11 +756,11 @@ impl Calc {
         if self.menus.first().is_none_or(|m| m.0 != "settings") {
             self.menus.clear();
         } else if verb == "deg" || verb == "rad" || verb == "set" {
-            self.menus.pop();
+            self.menus.truncate(1);
         }
         match verb {
             "put" => {
-                if !rest.starts_with("k.") && rest.chars().count() > 0 && !(rest.len() == 1 && rest.chars().all(|c| c.is_ascii_uppercase())) && rest != "Ans" {
+                if !rest.starts_with("mat") && !(rest.len() == 2 && rest.starts_with('y')) && !rest.starts_with("k.") && rest.chars().count() > 0 && !(rest.len() == 1 && rest.chars().all(|c| c.is_ascii_uppercase())) && rest != "Ans" {
                     self.recent.retain(|r| r != rest);
                     self.recent.insert(0, rest.into());
                     self.recent.truncate(10);
@@ -705,6 +772,7 @@ impl Calc {
                     let n = n.parse().unwrap_or(0);
                     self.picks.insert(k.into(), n);
                     match k {
+                        "display" => self.rewrite(),
                         "gtype" => self.set_type(n),
                         "tail" => {
                             self.picks.insert("inv".into(), 0);
@@ -732,6 +800,14 @@ impl Calc {
             "exact" => self.decimal = !self.decimal,
             "form" => self.form(rest.parse().unwrap_or(1)),
             "copy" => self.copy(),
+            "factors" => self.factors(),
+            "clip" => {
+                let now = self.now();
+                self.clip = self.fields.entry(now).or_default().picked(rest == "cut");
+                if !self.clip.is_empty() {
+                    self.note = "Press SHIFT then . to paste it".into();
+                }
+            }
             "delline" => {
                 let i = self.sel.map_or(self.past.len().saturating_sub(1), |s| s.0);
                 if i < self.past.len() {
@@ -881,6 +957,13 @@ impl Calc {
 
     pub fn tap(&mut self, id: &str) {
         self.error.clear();
+        self.note.clear();
+        self.look();
+        // a tap on a menu is still about what is highlighted
+        if !id.starts_with("m:") {
+            self.ins = false;
+            self.fields.values_mut().for_each(Editor::unmark);
+        }
         self.scroll = 0;
         let (verb, rest) = id.split_once(':').unwrap_or((id, ""));
         let n = rest.parse::<usize>().unwrap_or(0);
@@ -909,6 +992,7 @@ impl Calc {
                     self.sel = None;
                     self.paste();
                     self.error.clear();
+                    self.note.clear();
                 } else {
                     (self.sel, self.editing) = (Some((n, true)), None);
                 }
@@ -957,11 +1041,28 @@ impl Calc {
             // carry on from the last answer
             self.fields.entry("c".into()).or_default().token("Ans");
         }
-        put(self.fields.entry(now).or_default(), t);
+        let e = self.fields.entry(now).or_default();
+        if std::mem::take(&mut self.ins) {
+            let done = match kind_of(t) {
+                Some(k) => e.wrap(k),
+                None if t == "exp" => e.wrap(Kind::Pow) && {
+                    // the e goes in front of the power it has just made
+                    e.before("e");
+                    true
+                },
+                None => t.ends_with('(') && t.len() > 1 && e.wrap_in(t),
+            };
+            if done {
+                return;
+            }
+        }
+        put(e, t);
     }
 
     pub fn press(&mut self, key: &str) {
         self.error.clear();
+        self.note.clear();
+        self.look();
         self.scroll = 0;
         let known = KEYS.iter().flat_map(|r| r.iter()).find(|k| k.id == key);
         let mut key = key;
@@ -982,6 +1083,22 @@ impl Calc {
             } else if alpha && !k.alpha.is_empty() {
                 key = k.alpha;
             }
+        }
+        if self.clipping() && self.menus.is_empty() && !["shift", "alpha"].contains(&key) {
+            let now = self.now();
+            let e = self.fields.entry(now).or_default();
+            match key {
+                "left" | "right" => return e.stretch(key == "right"),
+                "up" | "down" => return,
+                "ok" => return self.open("clip"),
+                _ => e.unmark(),
+            }
+            if key == "back" || key == "clear" {
+                return;
+            }
+        }
+        if self.ins && !["shift", "alpha", "catalog"].contains(&key) && self.menus.is_empty() && kind_of(key).is_none() && !key.ends_with('(') && key != "exp" {
+            self.ins = false;
         }
         match key {
             "shift" => self.shift = !shift,
@@ -1031,6 +1148,18 @@ impl Calc {
                 self.insert(t);
             }
             "paste" => self.paste(),
+            "clip" | "ins" => {
+                let now = self.now();
+                if !is_entry(&now) || self.sel.is_some() {
+                    return;
+                }
+                self.typing = true;
+                if key == "ins" {
+                    self.ins = true;
+                } else {
+                    self.fields.entry(now).or_default().mark();
+                }
+            }
             "+" | "−" if (self.app(), self.tab(), self.dialog) == (GRAPH, 1, 0) => self.zoom(if key == "+" { "in" } else { "out" }),
             "del" => {
                 let now = self.now();
@@ -1262,6 +1391,11 @@ impl Calc {
         let c = self.ctx();
         let v = c.eval(sum)?;
         self.seed = c.seed.get();
+        if let Val::N(n) = &v
+            && n.abs() >= 1e100
+        {
+            return err("Math ERROR. The calculator can’t go as high as 10¹⁰⁰");
+        }
         if let Val::N(n) = &v {
             self.vars.insert("Ans".into(), n.save());
             if let Some(l) = to {
@@ -1280,11 +1414,11 @@ impl Calc {
         let v = self.line(&e.row)?;
         if matches!(v, Val::L(_)) {
             // it only looks for what it can see in the range
-            self.error = "More solutions may exist".into();
+            self.note = "More solutions may exist".into();
         }
         let c = self.ctx();
         let (exact, decimal) = (c.write(&v, true, &e.row), c.write(&v, false, &e.row));
-        self.past.push(Past { typed: e, exact, decimal, val: saved(&v), line: line_of(&v), form: (near || self.decimal) as u8 });
+        self.past.push(Past { typed: e, exact, decimal, val: saved(&v), line: line_of(&v), form: (near || self.decimal) as u8, eng: 0 });
         if self.past.len() > 30 {
             self.past.remove(0);
         }
@@ -1317,21 +1451,64 @@ impl Calc {
         }
         let i = self.chosen();
         if let Some(p) = self.past.get_mut(i) {
-            p.form = if p.form == f { 0 } else { f };
+            match f {
+                // every press after the first moves the point three more places
+                4 | 5 => {
+                    let by = if f == 4 { -1 } else { 1 };
+                    p.eng = if p.form == 4 { (p.eng + by).clamp(-3, 3) } else { (f == 5) as i8 };
+                    p.form = 4;
+                }
+                _ => p.form = if p.form == f { 0 } else { f },
+            }
         }
+    }
+    /// Writes the answers already there again, after a change of setting.
+    fn rewrite(&mut self) {
+        self.look();
+        let c = self.ctx();
+        for p in &mut self.past {
+            if let Some(n) = p.val {
+                let v = Val::N(Num::load(n));
+                (p.exact, p.decimal) = (c.write(&v, true, &p.typed.row), c.write(&v, false, &p.typed.row));
+            }
+        }
+    }
+    fn factors(&mut self) {
+        let n = self.past.get(self.chosen()).and_then(|p| p.val).and_then(|n| Num::load(n).whole()).filter(|n| (2..10_000_000_000).contains(n));
+        let Some(whole) = n else {
+            self.error = "Prime Factorization needs a whole number from 2 to 9999999999".into();
+            return;
+        };
+        let (mut n, mut p, mut out) = (whole, 2, vec![]);
+        while n > 1 {
+            if p * p > n {
+                p = n;
+            }
+            let mut k = 0;
+            while n % p == 0 {
+                (n, k) = (n / p, k + 1);
+            }
+            match k {
+                0 => {}
+                1 => out.push(p.to_string()),
+                _ => out.push(format!("{p}^{{{k}}}")),
+            }
+            p += 1;
+        }
+        self.note = format!("${whole}={}$", out.join("\\times "));
     }
     fn copy(&mut self) {
         match self.answer() {
             Some(e) => {
                 self.clip = e.row;
-                self.error = "Copied. Press SHIFT then . to paste it".into();
+                self.note = "Copied. Press SHIFT then . to paste it".into();
             }
             None => self.error = "That answer can’t be copied into a calculation".into(),
         }
     }
     fn paste(&mut self) {
         if self.clip.is_empty() {
-            self.error = "Highlight an answer and press OK to copy it first".into();
+            self.error = "Nothing has been copied yet. Highlight an answer and press OK, or use CLIP".into();
             return;
         }
         self.sel = None;
@@ -1347,6 +1524,7 @@ impl Calc {
 
     /// The chosen answer as it would be typed, for putting into an answer box.
     pub fn answer(&self) -> Option<Editor> {
+        self.look();
         let p = self.past.get(self.chosen())?;
         let n = Num::load(p.val?);
         let row = if p.form == 1 && n.is_real() { toks(&crate::fmt::plain(n.re)) } else { p.line.clone().or_else(|| as_typed(&n))? };
@@ -1383,6 +1561,7 @@ impl Calc {
     }
 
     pub fn screen(&self) -> Vec<Row> {
+        self.look();
         let mut v = vec![];
         let r = match (self.dialog, self.app(), self.tab()) {
             (1.., ..) => self.dialog_rows(&mut v),
@@ -1392,7 +1571,7 @@ impl Calc {
                     v.push(Row::Past {
                         id: i,
                         latex: if editing { self.field("e").latex(true) } else { p.typed.latex(false) },
-                        result: p.result(),
+                        result: p.result(self.pick("mixed") == 1),
                         line: self.sel == Some((i, false)),
                         answer: self.sel == Some((i, true)),
                         editing,
@@ -1454,6 +1633,9 @@ impl Calc {
             && !m.is_empty()
         {
             v.push(Row::Error { text: m });
+        }
+        if !self.note.is_empty() {
+            v.push(Row::Text { text: self.note.clone() });
         }
         if !self.error.is_empty() {
             v.push(Row::Error { text: self.error.clone() });
@@ -1899,6 +2081,25 @@ pub(super) fn turning(xs: &[f64], ys: &[f64], f: &mut dyn FnMut(f64) -> f64) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn a_power_of_a_power_is_drawn_as_it_is_worked_out() {
+        for (keys, drawn, answer) in [
+            ("2 pow 3 right ²", "(2^{3})^{2}", "64"),
+            ("1 2 ² ²", "(12^{2})^{2}", "20736"),
+            ("5 + 2 ² ² ²", "5+((2^{2})^{2})^{2}", "261"),
+            ("( 1 + 1 ) ² ³", "((1+1)^{2})^{3}", "64"),
+            ("2 pow 3 ²", "2^{3^{2}}", "512"),
+            ("4 × 3 ²", r"4\times 3^{2}", "36"),
+        ] {
+            let mut c = Calc::default();
+            for k in keys.split(' ') { c.press(k); }
+            let row = c.screen().into_iter().find_map(|r| match r { Row::Input { latex, .. } => Some(latex.replace(r"\caret ", "")), _ => None }).unwrap();
+            assert_eq!(row, drawn, "{keys}");
+            c.press("exe");
+            assert_eq!(c.screen().into_iter().rev().find_map(|r| match r { Row::Past { result, .. } => Some(result), _ => None }).unwrap(), answer, "{keys}");
+        }
+    }
+
 
     fn keys(c: &mut Calc, s: &str) {
         for k in s.split(' ') {
@@ -1962,6 +2163,117 @@ mod tests {
         assert_eq!(after("5 frac 2 exe shift format 2"), "2\\frac{1}{2}");
         assert_eq!(after("2 . 5 exe shift format 3"), "\\text{2°30′0″}");
         assert_eq!(after("1 2 3 4 5 exe shift format 4"), "12.345\\times 10^{3}");
+    }
+
+    /// What the manual says about how answers are displayed.
+    #[test]
+    fn answers_are_shown_like_the_real_one() {
+        // Norm1 is what a new one is set to
+        assert_eq!(after("0 . 0 0 5 shift exe"), "5\\times 10^{-3}");
+        assert_eq!(after("0 . 0 1 shift exe"), "0.01");
+        assert_eq!(after("settings 3 4 clear 0 . 0 0 5 shift exe"), "0.005");
+        // a fraction that needs more than ten places turns into a decimal
+        assert_eq!(after("shift frac 1 right 1 down 1 2 3 4 5 6 exe"), "\\frac{123457}{123456}");
+        assert_eq!(after("shift frac 1 right 1 down 1 2 3 4 5 6 7 exe"), "1.00000081");
+        // surds: a below 100, b below 1000, and two terms at most
+        assert_eq!(after("1 0 sqrt 2 right + 1 5 × 3 sqrt 3 exe"), "10\\sqrt{2}+45\\sqrt{3}");
+        assert_eq!(after("9 9 sqrt 9 9 9 exe"), "297\\sqrt{111}".replace("297\\sqrt{111}", "3129.089165"));
+        assert_eq!(after("1 0 0 0 sqrt 2 exe"), "1414.213562");
+        assert_eq!(after("sqrt 2 right + sqrt 3 right + sqrt 5 exe"), "5.382332347");
+        // but nothing is lost by it
+        assert_eq!(after("1 0 0 0 sqrt 2 exe ÷ 1 0 0 0 exe"), "\\sqrt{2}");
+        let mut c = Calc::default();
+        keys(&mut c, "1 ÷ 3 shift exe settings 3 1 4");
+        assert_eq!(c.menu().unwrap().title, "Settings");
+        assert_eq!(c.display().0, "Fix3");
+        assert_eq!(last(&c), "0.333", "answers already there change too");
+        keys(&mut c, "settings settings 3 2 3");
+        assert_eq!((c.display().0.as_str(), last(&c).as_str()), ("Sci3", "3.33\\times 10^{-1}"));
+        keys(&mut c, "settings settings 3 3 settings settings 4 2 clear 5 frac 2 exe");
+        assert_eq!(last(&c), "2\\frac{1}{2}");
+        keys(&mut c, "shift format 2");
+        assert_eq!(last(&c), "\\frac{5}{2}");
+        // every ENG moves the point another three places
+        keys(&mut c, "1 2 3 4 5 exe shift format 4 shift format 4");
+        assert_eq!(last(&c), "12345\\times 10^{0}");
+        keys(&mut c, "shift format 5 shift format 5");
+        assert_eq!(last(&c), "0.012345\\times 10^{6}");
+        keys(&mut c, "9 sci 9 9 right × 1 2 exe");
+        assert!(matches!(c.screen().last(), Some(Row::Error { text }) if text.starts_with("Math ERROR")));
+        // the example in the manual
+        keys(&mut c, "clear 6 1 2 2 6 0 0 1 exe tools 4");
+        assert!(matches!(c.screen().last(), Some(Row::Text { text }) if text.contains('=')), "{:?}", c.screen().last());
+        keys(&mut c, "3 6 0 exe tools 4");
+        assert_eq!(c.note, "$360=2^{3}\\times 3^{2}\\times 5$");
+        show_as(Show::Norm2, false);
+    }
+
+    #[test]
+    fn inserting_and_copying_like_the_real_one() {
+        // the manual's example: 1+7/6 becomes 1+√(7/6)
+        assert_eq!(after("1 + frac 7 right 6 left left left left shift del sqrt exe"), "\\frac{6+\\sqrt{42}}{6}");
+        assert_eq!(after("7 6 left left shift del sqrt right + 1 exe"), "1+2\\sqrt{19}");
+        assert_eq!(after("7 left shift del frac 2 exe"), "\\frac{7}{2}");
+        assert_eq!(after("8 left shift del shift sqrt 3 exe"), "2");
+        assert_eq!(after("( 1 + 3 ) left left left left left shift del sqrt exe"), "2");
+        assert_eq!(after("0 left shift del cos( + 1 exe"), "2");
+        assert_eq!(after("0 left shift del exp exe"), "1");
+        // it only lasts for one key, and does nothing with nothing to go around
+        let mut c = Calc::default();
+        keys(&mut c, "7 left shift del");
+        assert_eq!(c.mode(), "INS");
+        keys(&mut c, "right sqrt 4 exe");
+        assert_eq!((c.mode(), last(&c).as_str()), ("", "14"));
+        // CLIP, highlight, OK, then Copy or Cut
+        keys(&mut c, "1 + 2 3 shift 0 left left");
+        assert_eq!(c.mode(), "CLIP");
+        assert!(c.field("c").latex(true).contains("\\picked{23}"), "{}", c.field("c").latex(true));
+        keys(&mut c, "ok 1 right right × shift . exe");
+        assert_eq!(c.mode(), "");
+        assert_eq!(last(&c), "530", "{:?}", c.past.last().unwrap().typed);
+        keys(&mut c, "5 + sqrt 9 right shift 0 left ok 2 shift . shift . exe");
+        assert_eq!(last(&c), "14");
+        keys(&mut c, "1 2 shift 0 left back 3 exe");
+        assert_eq!(last(&c), "132");
+        // clipping carries on into a fraction's own line only
+        keys(&mut c, "frac 1 2 shift 0 left left left left ok 1 down 4 exe");
+        assert_eq!(last(&c), "3");
+    }
+
+    #[test]
+    fn functions_can_be_used_anywhere() {
+        let mut c = Calc::default();
+        // y1 = 3x² and y2 = x + 1
+        keys(&mut c, "home 5 down 3 x ² exe x + 1 exe home 1");
+        keys(&mut c, "vars 2 1 ( 1 0 ) exe");
+        assert_eq!(last(&c), "300", "{:?}", c.screen());
+        keys(&mut c, "vars 2 1 ( vars 2 2 ( 4 ) ) + 1 exe");
+        assert_eq!(last(&c), "76");
+        // on its own it uses what x is now
+        keys(&mut c, "2 shift x x exe vars 2 1 exe");
+        assert_eq!(last(&c), "12");
+        keys(&mut c, "vars 2 3 exe");
+        assert!(matches!(c.screen().last(), Some(Row::Error { text }) if text.starts_with("y3 is empty")));
+        // y3 = y3 can never be worked out, but must not hang
+        keys(&mut c, "home 5");
+        let mut own = Editor::default();
+        own.row.push(Item::Tok("y3".into()));
+        c.fields.insert("y3".into(), own);
+        keys(&mut c, "home 1 clear vars 2 3 exe");
+        assert!(matches!(c.screen().last(), Some(Row::Error { text }) if text.contains("five deep")));
+    }
+
+    #[test]
+    fn matrices_typed_in_place() {
+        // the manual's example, with TOOLS, m×n, then rows and columns
+        assert_eq!(after("tools 1 2 2 1 right 3 right 2 right 4 right + tools 1 2 2 2 right 6 right 4 right 8 exe"), "\\begin{pmatrix}3 & 9 \\\\ 6 & 12\\end{pmatrix}");
+        assert_eq!(after("tools 1 2 2 1 right 2 down 4 left left 3 right right right ² exe"), "\\begin{pmatrix}7 & 10 \\\\ 15 & 22\\end{pmatrix}");
+        assert_eq!(after("tools 1 2 2 1 right 2 right 3 right 4 right × tools 1 2 1 5 down 6 exe"), "\\begin{pmatrix}17 \\\\ 39\\end{pmatrix}");
+        let c = after("tools 1 2 2 4 right 0 right 0 right 2 right catalog 6 4 exe");
+        assert_eq!(c, "\\begin{pmatrix}\\frac{1}{4} & 0 \\\\ 0 & \\frac{1}{2}\\end{pmatrix}");
+        let mut c = Calc::default();
+        keys(&mut c, "tools 1 2 2 1 exe");
+        assert!(matches!(c.screen().last(), Some(Row::Error { .. })), "an empty cell is a mistake");
     }
 
     #[test]

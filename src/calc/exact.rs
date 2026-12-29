@@ -153,12 +153,25 @@ impl Exact {
         Exact::ratio(whole(n)?, whole(d)?)
     }
 
+    /// Whether the real calculator would show this exactly. A fraction can take up ten places,
+    /// counting its whole part and the separators, and a surd form has at most two terms.
+    fn fits(&self) -> bool {
+        let digits = |v: i128| v.abs().to_string().len();
+        if self.0.iter().any(|t| t.root > 1) {
+            return self.0.len() <= 2 && self.0.iter().all(|t| t.n.abs() < 100 && t.d < 100 && t.root < 1000);
+        }
+        self.0.iter().all(|t| {
+            let (whole, rest) = (t.n.abs() / t.d, t.n.abs() % t.d);
+            t.d == 1 || digits(rest) + digits(t.d) + 1 + if whole > 0 { digits(whole) + 1 } else { 0 } <= 10
+        })
+    }
+
     /// Typeset, or None if a decimal would be clearer.
     pub fn latex(&self) -> Option<String> {
         if self.0.is_empty() {
             return Some("0".into());
         }
-        if self.0.len() > 3 {
+        if self.0.len() > 3 || super::num::limited() && !self.fits() {
             return None;
         }
         let mut den: i128 = 1;
@@ -166,7 +179,7 @@ impl Exact {
             den = den / gcd(den, t.d) * t.d;
         }
         let low = self.0.iter().map(|t| t.pi).min()?.min(0);
-        if den > 99_999 || low < -4 || self.0.iter().any(|t| t.root > 9_999 || t.pi > 6) {
+        if den > if super::num::limited() { 9_999_999_999 } else { 99_999 } || low < -4 || self.0.iter().any(|t| t.root > 9_999 || t.pi > 6) {
             return None;
         }
         let mut top = String::new();

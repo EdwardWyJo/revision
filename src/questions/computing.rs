@@ -603,7 +603,7 @@ fn loops(r: &mut Rng) -> Question {
             for i in 1..=n { for j in 1..=i { if (i + j) % k == 0 { t += j; c += 1 } } }
             q(3, f!("Trace this algorithm. What are `t` and `c` at the end?\n```\nt = 0\nc = 0\nfor i = 1 to @n\n    for j = 1 to i\n        if (i + j) MOD @k == 0 then\n            t = t + j\n            c = c + 1\n        endif\n    next j\nnext i\n```", n, k))
                 .int("t", t).int("c", c)
-                .step("Make a trace table with columns i, j, (i + j) MOD k, t and c. In OCR pseudocode, `for i = 1 to n` includes n.")
+                .step(f!("Make a trace table with columns i, j, (i + j) MOD @k, t and c. In OCR pseudocode, `for i = 1 to n` includes n.", k))
                 .step(f!("The condition is true @c times, for (i, j) = @l.", c, l = (1..=n).flat_map(|i| (1..=i).map(move |j| (i, j))).filter(|(i, j)| (i + j) % k == 0).map(|(i, j)| format!("({i}, {j})")).collect::<Vec<_>>().join(", ")))
         }
     }

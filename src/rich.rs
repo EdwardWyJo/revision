@@ -96,6 +96,7 @@ impl Setter<'_> {
             }
             Node::Text(s) => self.glyphs(s, math_family(), size),
             Node::Space(k) => Bx { w: k * size, ..Default::default() },
+            Node::Picked(b) => self.set(b, size, display),
             Node::Caret => {
                 let mut b = Bx { w: size * 0.08, ..Default::default() };
                 b.ops.push(Op::Line(vec![pos2(size * 0.04, -size * 0.82), pos2(size * 0.04, size * 0.2)], (size * 0.09).max(1.5)));

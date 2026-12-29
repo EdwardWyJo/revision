@@ -25,7 +25,18 @@ pub enum Kind {
     Sum,
     /// base, then number
     Log,
+    /// rows and columns of a matrix typed in place, up to 6 by 6
+    Mat(u8, u8),
 }
+const CELLS: [usize; 36] = {
+    let mut a = [0; 36];
+    let mut i = 0;
+    while i < 36 {
+        a[i] = i;
+        i += 1;
+    }
+    a
+};
 
 impl Kind {
     fn slots(self) -> usize {
@@ -33,13 +44,22 @@ impl Kind {
             Kind::Sqrt | Kind::Pow | Kind::Sci | Kind::Abs => 1,
             Kind::Frac | Kind::Root | Kind::Diff | Kind::Diff2 | Kind::Log => 2,
             Kind::Int | Kind::Sum | Kind::Mixed => 3,
+            Kind::Mat(r, c) => (r.clamp(1, 6) * c.clamp(1, 6)) as usize,
         }
     }
     /// The order the cursor visits them in: an integral is typed before its limits.
     fn order(self) -> &'static [usize] {
         match self {
             Kind::Int | Kind::Sum => &[2, 0, 1],
-            _ => &[0, 1, 2][..self.slots()],
+            _ => &CELLS[..self.slots()],
+        }
+    }
+    /// Where something already typed goes when this is put around it.
+    fn main(self) -> usize {
+        match self {
+            Kind::Root | Kind::Log | Kind::Mixed => 1,
+            Kind::Int | Kind::Sum => 2,
+            _ => 0,
         }
     }
     fn beside(self, slot: usize, by: isize) -> Option<usize> {
@@ -62,6 +82,9 @@ pub struct Editor {
     /// Boxes the cursor is inside: which item, and which of its slots.
     path: Vec<(usize, usize)>,
     at: usize,
+    /// Where CLIP was pressed. What lies between there and the cursor is highlighted.
+    #[serde(skip)]
+    mark: Option<usize>,
 }
 
 /// Functions typed with their opening bracket, and how each is typeset.
@@ -99,6 +122,7 @@ fn latex_of(t: &str) -> String {
         "→" => r"\to ".into(),
         super::eval::TO_POLAR => r"\text{▶}r\angle \theta ".into(),
         super::eval::TO_RECT => r"\text{▶}a+bi ".into(),
+        _ if t.len() == 2 && t.starts_with('y') => format!("y_{{{}}}", &t[1..]),
         _ if t.starts_with("k.") => super::constants::CONSTANTS.iter().find(|k| k.token == t).map_or(String::new(), |k| format!("{} ", k.latex)),
         _ if t.chars().count() > 1 => format!(r"\text{{{t}}}"),
         _ => t.into(),
@@ -115,13 +139,13 @@ impl Editor {
     /// An entry holding a plain number or word, one character to a token.
     pub fn of(text: &str) -> Editor {
         let row: Row = text.chars().map(|c| Item::Tok(if c == '-' { "−".into() } else { c.into() })).collect();
-        Editor { at: row.len(), path: vec![], row }
+        Editor { at: row.len(), path: vec![], row, mark: None }
     }
 
     /// The entry a saved answer was typed as, with its fractions, roots and powers put back.
     pub fn saved(text: &str) -> Editor {
         let row = row_of(&text.chars().collect::<Vec<_>>());
-        if row_linear(&row) == text { Editor { at: row.len(), path: vec![], row } } else { Editor::of(text) }
+        if row_linear(&row) == text { Editor { at: row.len(), path: vec![], row, mark: None } } else { Editor::of(text) }
     }
 
     fn cur(&mut self) -> &mut Row {
@@ -157,6 +181,69 @@ impl Editor {
         self.cur().insert(at, Item::Box(kind, slots));
         self.path.push((at, slot));
         self.at = 0;
+    }
+
+    /// INS: puts a box around the number, bracket or box after the cursor. False if nothing is there.
+    pub fn wrap(&mut self, kind: Kind) -> bool {
+        let at = self.at;
+        let end = following(self.cur(), at);
+        if end == at {
+            return false;
+        }
+        let mut slots = vec![vec![]; kind.slots()];
+        slots[kind.main()] = self.cur().drain(at..end).collect();
+        // on to the first part that is still empty
+        let next = kind.order().iter().copied().find(|s| slots[*s].is_empty());
+        let slot = next.unwrap_or(kind.main());
+        self.at = slots[slot].len();
+        self.cur().insert(at, Item::Box(kind, slots));
+        self.path.push((at, slot));
+        true
+    }
+    /// Types something in front of the box the cursor is in.
+    pub fn before(&mut self, t: &str) {
+        if let Some((i, s)) = self.path.pop() {
+            self.cur().insert(i, Item::Tok(t.into()));
+            self.path.push((i + 1, s));
+        }
+    }
+    /// The same with a function and its brackets.
+    pub fn wrap_in(&mut self, function: &str) -> bool {
+        let at = self.at;
+        let end = following(self.cur(), at);
+        if end == at {
+            return false;
+        }
+        self.cur().insert(end, Item::Tok(")".into()));
+        self.cur().insert(at, Item::Tok(function.into()));
+        self.at = end + 2;
+        true
+    }
+
+    /// CLIP: starts highlighting from the cursor.
+    pub fn mark(&mut self) {
+        self.mark = Some(self.at);
+    }
+    pub fn unmark(&mut self) {
+        self.mark = None;
+    }
+    pub fn marking(&self) -> bool {
+        self.mark.is_some()
+    }
+    /// Moves the end of the highlight past one whole item.
+    pub fn stretch(&mut self, forward: bool) {
+        let n = self.cur().len();
+        self.at = if forward { (self.at + 1).min(n) } else { self.at.saturating_sub(1) };
+    }
+    /// What is highlighted, taken out of the line if it is being cut.
+    pub fn picked(&mut self, cut: bool) -> Row {
+        let Some(m) = self.mark.take() else { return vec![] };
+        let (a, b) = (m.min(self.at), m.max(self.at));
+        if !cut {
+            return self.cur()[a..b].to_vec();
+        }
+        self.at = a;
+        self.cur().drain(a..b).collect()
     }
 
     /// Leaves the innermost box of one kind, if the cursor is in one.
@@ -277,6 +364,8 @@ impl Editor {
                 (Kind::Frac, 0, false) | (Kind::Root, 0, false) => Some(1),
                 (Kind::Int | Kind::Sum, 0 | 2, true) => Some(1),
                 (Kind::Int | Kind::Sum, 1 | 2, false) => Some(0),
+                (Kind::Mat(_, c), s, true) if s >= c as usize => Some(s - c as usize),
+                (Kind::Mat(r, c), s, false) if s + (c as usize) < (r * c) as usize => Some(s + c as usize),
                 (Kind::Log, 1, false) => Some(0),
                 (Kind::Log, 0, true) => Some(1),
                 (Kind::Pow | Kind::Sci, 0, false) => {
@@ -339,7 +428,7 @@ impl Editor {
 
     /// Typeset, with a cursor if this is where typing goes.
     pub fn latex(&self, caret: bool) -> String {
-        row_latex(&self.row, caret.then_some((&self.path[..], self.at)))
+        row_latex(&self.row, caret.then_some((&self.path[..], self.at, self.mark)))
     }
 
     /// As the one-line text used for marking answers.
@@ -382,21 +471,112 @@ fn operand(r: &[Item]) -> usize {
     i
 }
 
-fn row_latex(r: &[Item], cur: Option<(&[(usize, usize)], usize)>) -> String {
-    let here = cur.and_then(|(p, at)| p.is_empty().then_some(at));
+/// Where the number, bracket or box starting here ends.
+fn following(r: &[Item], at: usize) -> usize {
+    let tok = |i: usize| match r.get(i) {
+        Some(Item::Tok(t)) => t.as_str(),
+        _ => "",
+    };
+    let digit = |i: usize| matches!(tok(i).as_bytes(), [b'0'..=b'9' | b'.']);
+    if digit(at) {
+        return (at..r.len()).find(|i| !digit(*i)).unwrap_or(r.len());
+    }
+    if tok(at).ends_with('(') {
+        let mut depth = 0;
+        for i in at..r.len() {
+            depth += tok(i).ends_with('(') as i32 - (tok(i) == ")") as i32;
+            if depth == 0 {
+                return i + 1;
+            }
+        }
+        return r.len();
+    }
+    if at >= r.len() || ["+", "−", "×", "÷", "=", ",", "→", ")"].contains(&tok(at)) { at } else { at + 1 }
+}
+
+/// The path to the cursor, where it is, and where a highlight began.
+type Cursor<'a> = (&'a [(usize, usize)], usize, Option<usize>);
+
+fn is_power(it: &Item) -> bool {
+    match it {
+        Item::Box(k, _) => matches!(k, Kind::Pow),
+        Item::Tok(t) => ["²", "³", "⁻¹"].contains(&t.as_str()),
+    }
+}
+
+/// Whether this is a power of a power. They are worked out from the left, so they are drawn and marked with the brackets that shows: (2³)².
+fn again(r: &[Item], i: usize) -> bool {
+    i > 1 && is_power(&r[i]) && is_power(&r[i - 1])
+}
+/// How many brackets that puts before each item.
+fn opens(r: &[Item]) -> Vec<usize> {
+    let mut out = vec![0; r.len()];
+    for i in (0..r.len()).filter(|i| again(r, *i)) {
+        out[base(r, i)] += 1;
+    }
+    out
+}
+
+/// Where the number, bracket or box ending just before `end` starts.
+fn base(r: &[Item], end: usize) -> usize {
+    let tok = |i: usize| match &r[i] {
+        Item::Tok(t) => t.as_str(),
+        _ => "",
+    };
+    let digit = |i: usize| matches!(tok(i).as_bytes(), [b'0'..=b'9' | b'.']);
+    let mut i = end;
+    while i > 1 && (is_power(&r[i - 1]) || ["!", "%", "°"].contains(&tok(i - 1))) {
+        i -= 1;
+    }
+    if i == 0 {
+        return 0;
+    }
+    if digit(i - 1) {
+        while i > 0 && digit(i - 1) {
+            i -= 1;
+        }
+        return i;
+    }
+    if tok(i - 1) == ")" {
+        let mut depth = 0;
+        for j in (0..i).rev() {
+            depth += (tok(j) == ")") as i32 - tok(j).ends_with('(') as i32;
+            if depth == 0 {
+                return j;
+            }
+        }
+        return 0;
+    }
+    i - 1
+}
+
+fn row_latex(r: &[Item], cur: Option<Cursor>) -> String {
+    let here = cur.and_then(|(p, at, _)| p.is_empty().then_some(at));
+    let marked = cur.filter(|c| c.0.is_empty()).and_then(|(_, at, m)| m.map(|m| (m.min(at), m.max(at)))).filter(|m| m.0 < m.1);
     if r.is_empty() {
         return if here.is_some() { r"\caret \blank ".into() } else { r"\blank ".into() };
     }
+    let opens = opens(r);
     let mut out = String::new();
     for (i, it) in r.iter().enumerate() {
+        if marked.is_some_and(|m| m.1 == i) {
+            out += "}";
+        }
         if here == Some(i) {
             out += r"\caret ";
+        }
+        if marked.is_some_and(|m| m.0 == i) {
+            out += r"\picked{";
+        }
+        out += &"(".repeat(opens[i]);
+        if again(r, i) {
+            out += ")";
         }
         match it {
             Item::Tok(t) => out += &latex_of(t),
             Item::Box(k, slots) => {
                 let s = |n: usize| {
-                    let inner = cur.and_then(|(p, at)| p.first().filter(|x| **x == (i, n)).map(|_| (&p[1..], at)));
+                    let inner = cur.and_then(|(p, at, m)| p.first().filter(|x| **x == (i, n)).map(|_| (&p[1..], at, m)));
                     row_latex(&slots[n], inner)
                 };
                 out += &match k {
@@ -412,9 +592,16 @@ fn row_latex(r: &[Item], cur: Option<(&[(usize, usize)], usize)>) -> String {
                     Kind::Diff2 => format!(r"\frac{{d^{{2}}}}{{dx^{{2}}}}\left({}\right)_{{x={}}}", s(0), s(1)),
                     Kind::Sum => format!(r"\sum_{{x={}}}^{{{}}}\left({}\right)", s(0), s(1), s(2)),
                     Kind::Log => format!(r"\log_{{{}}}\left({}\right)", s(0), s(1)),
+                    Kind::Mat(_, c) => {
+                        let cells: Vec<String> = (0..slots.len()).map(s).collect();
+                        format!(r"\begin{{pmatrix}}{}\end{{pmatrix}}", cells.chunks((*c).max(1) as usize).map(|r| r.join(" & ")).collect::<Vec<_>>().join(r" \\ "))
+                    }
                 };
             }
         }
+    }
+    if marked.is_some_and(|m| m.1 == r.len()) {
+        out += "}";
     }
     if here == Some(r.len()) {
         out += r"\caret ";
@@ -495,8 +682,11 @@ fn row_of(c: &[char]) -> Row {
 }
 
 fn row_linear(r: &[Item]) -> String {
+    let opens = opens(r);
     r.iter()
-        .map(|it| match it {
+        .enumerate()
+        .map(|(i, it)| {
+            let text = match it {
             Item::Tok(t) => match t.as_str() {
                 "×" => "*".into(),
                 "÷" => "/".into(),
@@ -521,9 +711,11 @@ fn row_linear(r: &[Item]) -> String {
                     Kind::Sci => format!("*10^({})", s[0]),
                     Kind::Abs => format!("abs({})", s[0]),
                     Kind::Log => format!("(ln({})/ln({}))", s[1], s[0]),
-                    Kind::Int | Kind::Diff | Kind::Diff2 | Kind::Sum => String::new(),
+                    Kind::Int | Kind::Diff | Kind::Diff2 | Kind::Sum | Kind::Mat(..) => String::new(),
                 }
             }
+            };
+            format!("{}{}{text}", "(".repeat(opens[i]), if again(r, i) { ")" } else { "" })
         })
         .collect()
 }
@@ -531,6 +723,15 @@ fn row_linear(r: &[Item]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn a_power_of_a_power_is_marked_as_it_is_drawn() {
+        let mut e = Editor::default();
+        e.token("x"); e.token("³"); e.token("²");
+        assert_eq!(e.linear(), "(x³)²");
+        let x = crate::expr::parse(&e.linear()).unwrap();
+        assert_eq!(x.eval(&[('x', 2.0)]), 64.0);
+    }
+
 
     #[test]
     fn a_saved_answer_comes_back_as_it_was_typed() {

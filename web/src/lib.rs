@@ -763,7 +763,7 @@ impl App {
         let (shift, alpha, deg, dec) = c.lights();
         let (tabs, tab) = c.tabs();
         json!({
-            "title": c.title(), "rows": rows, "shift": shift, "alpha": alpha, "deg": deg, "decimal": dec, "complex": (["a+bi", "r∠θ", ""][c.complex() as usize]), "tabs": tabs, "tab": tab, "scroll": c.scroll(), "answer": c.answer().is_some(),
+            "title": c.title(), "rows": rows, "shift": shift, "alpha": alpha, "deg": deg, "decimal": dec, "display": c.display().0, "mixed": c.display().1, "mode": c.mode(), "complex": (["a+bi", "r∠θ", ""][c.complex() as usize]), "tabs": tabs, "tab": tab, "scroll": c.scroll(), "answer": c.answer().is_some(),
             "home": c.home().map(|h| json!({"at": h, "apps": calc::apps::APPS.iter().map(|a| json!([a.name, a.key])).collect::<Vec<_>>()})),
             "menu": c.menu().map(|x| json!({"title": x.title, "head": inline(&x.title), "at": x.at, "items": x.items.iter().map(|o| json!({"key": o.key, "label": inline(&o.label), "math": m(&o.latex), "value": inline(&o.value), "more": o.more})).collect::<Vec<_>>()})),
             "saved": c,
@@ -851,7 +851,7 @@ fn paper(id: &str) -> Value {
         // none of the boards let a web app fetch its files, so they are saved by hand
         "fetches": false,
         "q": p.question, "m": p.scheme,
-        "parts": p.parts.iter().enumerate().map(|(i, q)| json!({"to": p.span(i, 999).1, "top": q.top, "bottom": p.bottom(i, 999), "label": q.label, "marks": q.marks, "page": q.page, "last": q.last, "book": q.book, "choice": q.choice, "answer": q.answer, "boxes": q.boxes, "ways": q.ways})).collect::<Vec<_>>(),
+        "parts": p.parts.iter().enumerate().map(|(i, q)| json!({"to": p.span(i, 999).1, "top": q.top, "bottom": p.bottom(i, 999), "label": q.label, "marks": q.marks, "page": q.page, "last": q.last, "scheme": q.scheme, "book": q.book, "choice": q.choice, "answer": q.answer, "boxes": q.boxes, "ways": q.ways})).collect::<Vec<_>>(),
     })
 }
 

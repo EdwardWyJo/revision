@@ -38,7 +38,7 @@ const ICONS = {
   books: '<path d="M12 6.5C10 5 7 4.5 3.5 4.8v13.4c3.5-.3 6.5.2 8.5 1.8 2-1.6 5-2.1 8.5-1.8V4.8C17 4.5 14 5 12 6.5zM12 6.500V20"/>',
   more: '<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>',
 };
-let tab = 'today', q = null, focus = null, padPage = '123', caps = false, started = Date.now();
+let tab = 'today', q = null, focus = null, padPage = '123', caps = 0, capsAt = 0, started = Date.now();
 function bar() {
   tabs.innerHTML = [['today', 'Exams'], ["practice", "Practice"], ["books", "Books"], ["papers", "Papers"], ["cards", "Cards"], ["more", "More"]].map(([k, n]) =>
     `<button data-tab="${k}" class="${tab === k ? 'on' : ''}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg><span>${n}</span></button>`).join('');
@@ -188,11 +188,12 @@ const inLine = () => /^w\d/.test(focus ?? '');
 const workHead = () => `<div class="head"><b>Working</b>${work.open ? `<div class="seg"><button data-mode="type" class="${work.mode === 'type' ? 'on' : ''}">Type</button><button data-mode="draw" class="${work.mode === 'draw' ? 'on' : ''}">Draw</button></div>` : ''}<button class="icon" data-act="work" aria-label="${work.open ? 'Close' : 'Open'} working">${work.open ? '⌃' : '＋'}</button></div>`;
 function workBody() {
   const b = $('#workbody'); if (!b || !work.open) return;
+  const fixed = !!(q?.paper && P?.r.marking);
   if (work.mode === 'type') {
-    b.innerHTML = `<div class="lines">${work.lines.map(l => { const s = work.said?.lines[l.id]; return `<button class="ln ${focus === l.id ? 'on' : ''} ${s?.mark ?? ''}" data-entry="${l.id}">${l.math}</button>${s?.say ? `<p class="lsay ${s.mark}">${s.say}${s.mark === 'bad' ? ` <button data-act="given" data-id="${l.id}">It’s a new fact</button>` : ''}</p>` : ''}`; }).join('')}</div>${work.said ? `<p class="lsum">${lineSum(work.said)}</p>` : ''}
-    <div class="tools"><button data-act="line">New line</button>${work.lines.length ? '<button data-act="copyline">Copy last line</button><button data-act="dropline">Delete line</button>' : ''}</div>${canCheck() && work.lines.length ? `<button class="btn quiet checkline" data-act="checklines">Check my working</button>` : ''}`;
+    b.innerHTML = `<div class="lines">${work.lines.map(l => { const s = work.said?.lines[l.id]; return `<button class="ln ${focus === l.id ? 'on' : ''} ${s?.mark ?? ''}" data-entry="${l.id}"${fixed ? ' disabled' : ''}>${l.math}</button>${s?.say ? `<p class="lsay ${s.mark}">${s.say}${s.mark === 'bad' ? ` <button data-act="given" data-id="${l.id}">It’s a new fact</button>` : ''}</p>` : ''}`; }).join('')}</div>${work.said ? `<p class="lsum">${lineSum(work.said)}</p>` : ''}
+    ${fixed ? '' : `<div class="tools"><button data-act="line">New line</button>${work.lines.length ? '<button data-act="copyline">Copy last line</button><button data-act="dropline">Delete line</button>' : ''}</div>`}${canCheck() && work.lines.length ? `<button class="btn quiet checkline" data-act="checklines">Check my working</button>` : ''}`;
   } else {
-    b.innerHTML = `<canvas class="ink"></canvas><div class="tools"><button data-pen="pen">Pen</button><button data-pen="rub">Rubber</button><button data-act="undo">Undo</button><button data-act="wipe">Clear</button><button data-act="taller">More space</button></div>`; b.querySelector("canvas").style.height = work.ih + "px";
+    b.innerHTML = `<canvas class="ink${fixed ? ' fixed' : ''}"></canvas>${fixed ? '' : `<div class="tools"><button data-pen="pen">Pen</button><button data-pen="rub">Rubber</button><button data-act="undo">Undo</button><button data-act="wipe">Clear</button><button data-act="taller">More space</button></div>`}`; b.querySelector("canvas").style.height = work.ih + "px";
     sketch(b.querySelector('canvas'));
   }
 }
@@ -237,7 +238,7 @@ const PAGES = {
     [['abs', '|x|'], ['root', 'ⁿ√'], ['³', 'x³'], ['!', 'x!'], ['°', '°'], ['left', '◀']].map(k => K(...k, 'f')),
     [['≤', '≤'], ['≥', '≥'], ['<', '<'], ['>', '>'], ['≠', '≠'], ['right', '▶']].map(k => K(...k, 'f')),
     [['±', '±'], ['⇒', '⇒'], ['→', '→'], ['∫', '∫'], ['∞', '∞'], ['up', '▲'], ['down', '▼']].map(k => K(...k, 'f'))],
-  'abc': () => ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r, i) => [...(i === 2 ? [K('caps', '⇧', 'f')] : []), ...[...r].map(c => { const k = caps ? c.toUpperCase() : c; return K(k, k); }), ...(i === 2 ? [K('del', '⌫', 'f')] : [])])
+  'abc': () => ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r, i) => [...(i === 2 ? [K('caps', caps === 2 ? '⇪' : '⇧', caps ? 'on' : 'f')] : []), ...[...r].map(c => { const k = caps ? c.toUpperCase() : c; return K(k, k); }), ...(i === 2 ? [K('del', '⌫', 'f')] : [])])
     .concat([[['θ', 'θ'], ['λ', 'λ'], ['μ', 'μ'], ['σ', 'σ'], ['ω', 'ω'], ['φ', 'φ'], [',', ','], ['left', '◀'], ['right', '▶']].map(k => K(...k, 'f'))]),
 };
 const seeEntry = () => focus && document.querySelector(`main [data-entry="${focus}"]`)?.scrollIntoView({ block: "nearest" });
@@ -268,10 +269,11 @@ function refresh() {
 }
 function press(k) {
   if (k === 'hide') return setFocus(null);
-  if (k === 'caps') { caps = !caps; return keys(); }
+  if (k === 'caps') { const now = Date.now(); caps = caps === 1 && now - capsAt < 400 ? 2 : caps ? 0 : 1; capsAt = now; return keys(); }
   if (k === 'enter') return inLine() ? newLine(false) : setFocus(null);
   if (inLine()) unsay();
   ask('key', { entry: focus, key: k }); refresh(); stash(); seeEntry();
+  if (caps === 1 && /^[A-Z]$/.test(k)) { caps = 0; keys(); }
   const b = document.querySelector(`[data-entry="${focus}"]`), c = b?.querySelector('.caret');
   if (c) { const x = c.getBoundingClientRect(), r = b.getBoundingClientRect(); if (x.right > r.right - 12) b.scrollLeft += x.right - r.right + 40; else if (x.left < r.left + 8) b.scrollLeft -= r.left - x.left + 40; }
 }
@@ -425,7 +427,7 @@ const ACT = {
   check: () => mark('check'), solution: () => mark('show'), hint: () => mark('hint'),
   next: () => begin(ask('go', { at: q.at + 1 })),
   finish: () => { const t = q.total; ask("end"); { const r = runs(); delete r[q.subject]; put('runs', r); } localStorage.removeItem("test"); closeOver(); stopClock(); q = null; focus = null; pad.hidden = true; tabs.hidden = false; tab = 'practice'; bar(); cover(subject); top_.innerHTML = '<h1>Finished</h1>'; page.innerHTML = `<div class="card"><span class="big">${+t.got.toFixed(1)} of ${t.outOf} marks</span></div>${planBack()}<button class="btn ${onPlan ? 'quiet' : ''}" data-tab="practice">Back to Practice</button>`; },
-  work: () => { work.open = !work.open; if (!work.open && inLine()) focus = null; question(); if (work.open && !work.lines.length && work.mode === 'type') newLine(false); },
+  work: () => { work.open = !work.open; if (!work.open && inLine()) focus = null; question(); if (work.open && !work.lines.length && work.mode === 'type' && !(q?.paper && P?.r.marking)) newLine(false); },
   line: () => newLine(false), copyline: () => newLine(true),
   checklines: () => checkLines(), given: b => { work.given.push(b.dataset.id); checkLines(); },
   free: b => begin({ free: true, id: 'free:' + subject, subject, calculator: true, fields: [], secs: 0 }),
@@ -826,7 +828,7 @@ function calculator(more = {}) {
   const $c = s => over.querySelector(s);
   $c('.use').hidden = !q || !focus || !c.answer;
   $c('.cstat').classList.toggle('home', !!c.home);
-  $c('.cstat').innerHTML = c.home ? '<b>HOME</b>' : `<span class="${c.shift ? 'lit s' : ''}">${c.shift ? 'S' : ''}</span><span class="${c.alpha ? 'lit a' : ''}">${c.alpha ? 'A' : ''}</span>${c.decimal || !/^(Calc|Eq)/.test(c.title) ? '' : '<em class="pi">√π</em>'}<em>${c.deg ? 'Deg' : 'Rad'}</em><em>Norm2</em><em class="fi"><span class="fr"><i></i><b></b></span></em>${c.title === 'Distribution' ? '' : `<em>${c.complex || 'Real'}</em>`}`;
+  $c('.cstat').innerHTML = c.home ? '<b>HOME</b>' : `<span class="${c.shift ? 'lit s' : ''}">${c.shift ? 'S' : ''}</span><span class="${c.alpha ? 'lit a' : ''}">${c.alpha ? 'A' : ''}</span>${c.decimal || !/^(Calc|Eq)/.test(c.title) ? '' : '<em class="pi">√π</em>'}<em>${c.deg ? 'Deg' : 'Rad'}</em><em>${c.display}</em><em class="fi">${c.mixed ? BX : ''}<span class="fr"><i></i><b></b></span></em>${c.title === 'Distribution' ? '' : `<em>${c.complex || 'Real'}</em>`}${c.mode ? `<em class="md">${c.mode}</em>` : ''}`;
   $c('.ckeys').classList.toggle('shifted', c.shift); $c('.ckeys').classList.toggle('alphaed', c.alpha);
   const scr = $c('.cscreen'), was = scr.scrollTop, same = scr.dataset.at === c.title + c.tab;
   scr.ariaLabel = c.title; scr.onscroll = () => thumb(scr, $c('.cbar'));
@@ -1388,9 +1390,10 @@ const topicLinks = t => `<div class="links">${chapters().some(c => c.id === t.id
 let psub = get('psub') ?? 0, clock;
 const stopClock = () => { clearInterval(clock); clock = null; };
 async function papers() {
+  // the heading straight away, as looking for saved papers can take a moment
+  cover(psub); top_.innerHTML = '<h1>Papers</h1>' + tools(psub) + subs('psub', psub); if (!page.querySelector('[data-paper]')) page.innerHTML = '';
   const list = ask('papers', { subject: psub }), have = new Set(await haveFiles()), kept = new Set(await savedPapers()), done = get('papersdone') ?? {};
   if (tab !== 'papers' || q) return;
-  cover(psub); top_.innerHTML = '<h1>Papers</h1>' + tools(psub) + subs('psub', psub);
   const scores = ask('scores', { subject: psub });
   const missing = list.some(b => b.papers.some(p => !p.fetched && !have.has(p.id + '-q')));
   const setup = !native && !get('storekey');
@@ -1491,7 +1494,8 @@ const paperSig = r => JSON.stringify([r.wrote, r.text, r.choice, r.got, r.maths,
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const groups = x => x.boxes?.length ? x.boxes : [[[''], x.marks]];
 const answerId = b => 'wa' + b;
-const answered = (r, x) => r.choice[x.label] || r.text[x.label] || groups(x).some(g => g[0].some(b => r.text[x.label + b] || r.maths?.[x.label + b] || r.draw?.[x.label + b]?.ink.length)) || r.on?.[x.label] > 0;
+const partDone = (r, k) => !!(r.text[k] || r.maths?.[k] || r.draw?.[k]?.ink.length);
+const answered = (r, x) => r.choice[x.label] || r.text[x.label] || groups(x).some(g => g[0].some(b => partDone(r, x.label + b))) || r.on?.[x.label] > 0;
 // how an answer is being given: on the question, drawn, in words or as maths. It starts as whatever suits the question
 const WAYS = { on: 'On the question', words: 'Words', maths: 'Maths', draw: 'Draw' };
 const drawn = (r, k) => r.draw?.[k]?.ink.length > 0;
@@ -1537,6 +1541,7 @@ const keepPaper = () => { if (!P) return; const s = paperSig(P.r); if (s !== P.s
 function gotoPart(i) {
   const { p, r } = P; clearTimeout(timer); if (q) keep(); r.at = Math.max(0, Math.min(p.parts.length - 1, i));
   const part = p.parts[r.at];
+  if (r.marking && part.scheme) r.mpage = part.scheme;
   begin({ paper: true, id: `p:${P.id}:${part.label}`, fields: [], subject: p.subject, calculator: p.calculator, secs: 0 }); keepPaper();
 }
 function paperScreen() {
@@ -1546,7 +1551,7 @@ function paperScreen() {
   page.innerHTML = `${m ? `<div class="seg wide"><button data-side="q" class="${P.side === 'q' ? 'on' : ''}">Question</button><button data-side="m" class="${P.side === 'm' ? 'on' : ''}">Mark scheme</button></div>` : ''}
   <div class="split"><div><div id="view" class="vhost"></div></div><div>
   ${part.choice ? `<div class="abcd">${['A', 'B', 'C', 'D'].map(c => `<button data-abcd="${c}" class="${pick === c ? 'on' : ''}" ${m ? 'disabled' : ''}>${c}</button>`).join('')}</div>` : ''}
-  <div class="work">${workHead()}<div id="workbody" ${work.open ? '' : 'hidden'}></div></div>
+  ${m && !work.lines.length && !work.ink.length ? '' : `<div class="work">${workHead()}<div id="workbody" ${work.open ? '' : 'hidden'}></div></div>`}
   ${part.choice ? (m ? (part.answer ? `<div class="verdict ${picked(part, r) ? 'right' : 'wrong'}"><b>${picked(part, r) ? 'Right' : pick ? 'Not right' : 'Not answered'}</b> ${picked(part, r) ? '' : `The answer is ${[...part.answer].join(' or ')}. `}This was marked for you.</div>` : '') + markRow(part, [''], part.marks, r) : '') : answerBoxes(part, r, m)}
   <div class="two" style="margin-top:16px"><button class="btn quiet" data-part="${r.at - 1}" ${r.at ? '' : 'disabled'}>Previous</button>${last ? `<button class="btn" data-act="${m ? 'pdone' : 'pmark'}">${m ? 'Finish marking' : 'Finish paper'}</button>` : `<button class="btn" data-part="${r.at + 1}">Next</button>`}</div></div></div>`;
   const v = $('#view');
@@ -1562,17 +1567,25 @@ function paperList() {
 }
 // before a paper is finished: what's flagged, and what has nothing written for it
 async function checkPaper() {
-  keep(); const { id, p, r } = P, blank = [], flagged = p.parts.filter(x => r.flags?.[x.label]);
-  for (const x of p.parts) if (!answered(r, x)) { const w = await db.get('working', `p:${id}:${x.label}`); if (!w?.ink?.length && !Object.values(w?.lines ?? {}).some(l => l.row?.length)) blank.push(x); }
+  keep(); const { id, p, r } = P, blank = [], gaps = [], flagged = p.parts.filter(x => r.flags?.[x.label]);
+  for (const x of p.parts) {
+    const some = answered(r, x), empty = r.on?.[x.label] > 0 ? [] : groups(x).filter(g => !g[0].some(b => partDone(r, x.label + b)));
+    if (some && (x.choice || !empty.length)) continue;
+    const w = await db.get('working', `p:${id}:${x.label}`); if (w?.ink?.length || (w?.order ?? []).some(i => /^w\d/.test(i) && w.lines?.[i]?.row?.length)) continue;
+    if (!some) blank.push(x); else for (const g of empty) gaps.push([p.parts.indexOf(x), x.label + g[0].join(' and ')]);
+  }
   if (P?.r !== r || r.marking) return;
   const list = (name, l) => l.length ? `<h2>${name}</h2><div class="marks">${l.map(x => `<button data-part="${p.parts.indexOf(x)}">${x.label}</button>`).join('')}</div>` : '';
   over.hidden = false; over.className = 'book';
-  over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close">✕</button><b>Finish the paper?</b></div><div class="obody pad16">${list('Flagged', flagged)}${list('Nothing written', blank)}<p class="muted" style="margin-top:14px">${flagged.length || blank.length ? 'Tap a question to go back to it.' : 'Every question has something written, and none are flagged.'} Once you finish, your answers are locked and you go on to marking.</p>
+  over.innerHTML = `<div class="ohead"><button class="icon" data-act="shut" aria-label="Close">✕</button><b>Finish the paper?</b></div><div class="obody pad16">${list('Flagged', flagged)}${list('Nothing written', blank)}${gaps.length ? `<h2>Parts with nothing written</h2><div class="marks">${gaps.map(g => `<button data-part="${g[0]}">${g[1]}</button>`).join('')}</div>` : ''}<p class="muted" style="margin-top:14px">${flagged.length || blank.length || gaps.length ? 'Tap a question to go back to it.' : 'Every part has something written, and nothing is flagged.'} Once you finish, your answers are locked and you go on to marking.</p>
   <button class="btn" data-act="pfinish" style="margin-top:14px">Finish and start marking</button><button class="btn quiet" data-act="shut" style="margin-top:10px">Keep going</button></div>`;
 }
 function finishPaper() {
   const { p, r } = P, left = p.parts.filter(x => r.got[x.label] == null);
-  if (p.parts[0].marks && left.length) return toast(`Still to mark: ${left.slice(0, 6).map(x => x.label).join(', ')}${left.length > 6 ? '…' : ''}`);
+  if (p.parts[0].marks && left.length) {
+    const names = left.flatMap(x => groups(x).map(g => x.label + g[0].join('+')).filter(k => r.part?.[k] == null));
+    return toast(`Still to mark: ${names.slice(0, 6).join(', ')}${names.length > 6 ? '…' : ''}`);
+  }
   const got = Object.values(r.got).reduce((a, b) => a + b, 0), lost = p.parts.filter(x => x.marks && r.got[x.label] < x.marks).map(x => `Q${x.label} (−${x.marks - r.got[x.label]})`);
   if (got > p.marks) return toast(`That’s more than ${p.marks} marks. Check what you’ve entered`);
   if (!r.only) ask('score', { id: p.id, again: !!r.finished, mock: !!r.mock, marks: got, outOf: p.marks, parts: p.parts.every(x => x.marks) ? p.parts.map(x => [x.label, Math.min(x.marks, r.got[x.label]), x.marks]) : [], lost: lost.length ? 'Lost marks on ' + lost.slice(0, 8).join(', ') : '' }); save();
@@ -1709,7 +1722,7 @@ async function more() {
   ${syncCard()}
   <h2>Your progress</h2><div class="card"><p class="muted">${native ? "Progress is kept in the data folder beside this program, with a backup for each of the last 21 days you used it." : "Progress is kept on this device."} You can also save a copy yourself.</p><button class="btn" data-act="export">Save a copy</button><label class="btn quiet" style="margin-top:10px">Load a copy<input type="file" accept="application/json,.json" data-import hidden></label></div>
   ${!native && get("storekey") ? `<h2>Papers</h2><div class="card"><p class="muted">Each paper is saved here the first time you open it. To have them all without the internet, save them now (about 190 MB, so use Wi-Fi).</p><button class="btn quiet" data-act="keepall">Save them all on this device</button><button class="btn quiet" data-act="disconnect" style="margin-top:10px">Remove the key</button></div>` : !native ? `<h2>Papers</h2><div class="card"><p class="muted">No key on this device. Papers already saved here still open.</p><button class="btn quiet" data-act="addkey">Add a key</button></div>` : ""}
-  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="deleteall">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<button class="muted" data-act="screen" style="margin-top:8px;min-height:44px">Version 0.15.1a</button>`;
+  ${native || saved ? `<h2>Saved papers</h2><div class="card"><p class="muted">${saved ? `${plural(saved, 'question paper and mark scheme file')} saved on this device.` : 'No past papers are saved on this device.'}</p>${saved ? '<button class="btn quiet" data-act="deleteall">Delete all saved papers</button>' : ''}${native ? `<button class="btn quiet" data-act="recollect"${saved ? ' style="margin-top:10px"' : ''}>Download any that are missing</button>` : ''}</div>` : ''}<button class="muted" data-act="screen" style="margin-top:8px;min-height:44px">Version 0.15.2a</button>`;
 }
 // Physics and Chemistry are third in every list, so what's kept by place in the list changes over with them
 async function setAlfie(on, drop) {

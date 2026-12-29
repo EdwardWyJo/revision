@@ -65,6 +65,10 @@ pub struct Ctx {
     pub complex: Complex,
     pub vars: BTreeMap<String, Num>,
     pub mats: BTreeMap<String, Mat>,
+    /// y1, y2 and so on, from the Function tab.
+    pub functions: BTreeMap<String, Vec<Item>>,
+    /// How many functions of functions this is inside.
+    pub deep: u8,
     pub seed: Cell<u64>,
 }
 
@@ -224,7 +228,7 @@ fn factorial(n: &Num) -> Res<Num> {
 }
 
 fn choose(n: &Num, r: &Num, ordered: bool) -> Res<Num> {
-    let (Some(n), Some(r)) = (n.whole(), r.whole()) else { return err("nCr and nPr need whole numbers") };
+    let (Some(n), Some(r)) = (n.whole(), r.whole()) else { return err("nCr and nPr need whole numbers. If you are multiplying by more after them, put × in between") };
     if n < 0 || r < 0 || r > n {
         return err("nCr and nPr need n to be at least r, and r at least 0");
     }
@@ -407,6 +411,22 @@ impl Parser<'_> {
         if let Some(k) = CONSTANTS.iter().find(|k| k.token == t) {
             return Ok(N(Num::real(k.value)));
         }
+        if t.len() == 2 && t.starts_with('y') {
+            let Some(f) = self.c.functions.get(t) else { return Err(format!("y{} is empty. Type it on the Function tab of Graph&Table first", &t[1..])) };
+            if self.c.deep >= 5 {
+                return err("Functions can only go five deep inside each other");
+            }
+            let mut inner = self.c.clone();
+            inner.deep += 1;
+            if self.eat("(") {
+                let mut a = self.args()?;
+                if a.len() != 1 {
+                    return err("There is a comma out of place");
+                }
+                inner.vars.insert("x".into(), a.remove(0).num()?);
+            }
+            return Ok(N(inner.num(f)?));
+        }
         match t {
             "π" => Ok(N(Num::exact(Exact::pi()))),
             "e" => Ok(N(Num::real(std::f64::consts::E))),
@@ -521,6 +541,10 @@ impl Parser<'_> {
                     M(m) => return Ok(M(m.scale(&Num::int(1).div(&b)?))),
                     L(_) => return err("SolveN has to be on its own"),
                 }
+            }
+            Kind::Mat(r, k) => {
+                let d = (0..s.len()).map(n).collect::<Res<Vec<_>>>()?;
+                return Ok(M(Mat { r: r as usize, c: k as usize, d }));
             }
             Kind::Mixed => n(0)?.add(&n(1)?.div(&n(2)?)?),
             Kind::Sqrt => {

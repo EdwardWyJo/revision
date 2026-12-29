@@ -26,6 +26,8 @@ pub struct Part {
     pub boxes: Vec<(Vec<&'static str>, u32)>,
     /// How each of its answers is given: q on the question itself, d a drawing, w words, m maths.
     pub ways: &'static str,
+    /// The page of the mark scheme it starts on, or 0 if that isn't known.
+    pub scheme: usize,
 }
 
 #[derive(Clone, Debug)]
@@ -90,7 +92,7 @@ pub fn all() -> &'static [Past] {
                         let (page, book) = page.split_once('+').unwrap_or((page, "0"));
                         let (page, last) = page.split_once('-').unwrap_or((page, page.split('~').next()?));
                         let (page, top) = page.split_once('~').unwrap_or((page, "0"));
-                        Some(Part { label, marks: marks.parse().ok()?, page: page.parse().ok()?, top: top.parse::<f32>().ok()? / 100.0, last: last.parse().ok()?, book: book.parse().ok()?, choice: false, answer: String::new(), boxes: vec![], ways: "" })
+                        Some(Part { label, marks: marks.parse().ok()?, page: page.parse().ok()?, top: top.parse::<f32>().ok()? / 100.0, last: last.parse().ok()?, book: book.parse().ok()?, choice: false, answer: String::new(), boxes: vec![], ways: "", scheme: 0 })
                     })
                     .collect();
                 if let Some(many) = match paper { "ph1" | "ph2" => Some(25), "ch3" => Some(30), _ => None } {
@@ -113,6 +115,11 @@ pub fn all() -> &'static [Past] {
                 if let Some(l) = include_str!("../content/ways.txt").lines().find(|l| l.split('|').next().is_some_and(|i| i.trim().split_once(' ') == Some((paper, series)))) {
                     for (label, ways) in l.split('|').nth(1).unwrap_or("").split_whitespace().filter_map(|q| q.split_once('=')) {
                         if let Some(p) = parts.iter_mut().find(|p| p.label == label) { p.ways = ways }
+                    }
+                }
+                if let Some(l) = include_str!("../content/schemes.txt").lines().find(|l| l.split('|').next().is_some_and(|i| i.trim().split_once(' ') == Some((paper, series)))) {
+                    for (label, page) in l.split('|').nth(1).unwrap_or("").split_whitespace().filter_map(|q| q.split_once('@')) {
+                        if let Some(p) = parts.iter_mut().find(|p| p.label == label) { p.scheme = page.parse().unwrap_or(0) }
                     }
                 }
                 Some(Past { paper, series, question, scheme, parts })
@@ -204,6 +211,14 @@ pub fn recognise(file: &str) -> Option<String> {
 mod tests {
     use super::*;
     use std::collections::HashSet;
+
+    #[test]
+    fn mark_scheme_pages_go_in_order() {
+        for p in all().iter().filter(|p| p.scheme.is_some() && !p.parts.is_empty()) {
+            assert!(p.parts.iter().all(|q| q.scheme > 0), "{} has a question with no mark scheme page", p.id());
+            assert!(p.parts.windows(2).all(|w| w[0].scheme <= w[1].scheme && w[1].scheme - w[0].scheme < 9), "{}", p.id());
+        }
+    }
 
     #[test]
     fn every_paper_adds_up() {

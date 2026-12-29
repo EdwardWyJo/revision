@@ -325,19 +325,59 @@ fn join(no_re: bool, re: String, no_im: bool, im: String) -> String {
     }
 }
 
-/// 10 significant figures, with powers of ten for very big and very small numbers.
+/// The Display setting.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum Show {
+    /// Powers of ten below 0.01, as a new calculator is set.
+    Norm1,
+    /// Powers of ten only below 10⁻⁹.
+    #[default]
+    Norm2,
+    Fix(usize),
+    Sci(usize),
+}
+thread_local! {
+    /// How numbers are shown, and whether exact forms stop where the real calculator's do.
+    static SHOW: std::cell::Cell<(Show, bool)> = const { std::cell::Cell::new((Show::Norm2, false)) };
+}
+pub fn show_as(s: Show, limits: bool) {
+    SHOW.set((s, limits));
+}
+/// Whether exact answers are only as long as the real calculator allows.
+pub fn limited() -> bool {
+    SHOW.get().1
+}
+
+/// 10 significant figures, unless the Display setting says otherwise.
 pub fn decimal(v: f64) -> String {
-    if v == 0.0 {
-        return "0".into();
-    }
+    decimal_as(v, SHOW.get().0)
+}
+pub fn decimal_as(v: f64, show: Show) -> String {
     if !v.is_finite() {
         return "\\text{undefined}".into();
     }
+    match show {
+        Show::Fix(n) if v.abs() < 1e10 => {
+            let s = format!("{v:.n$}");
+            // no minus sign on a zero
+            return if s.starts_with('-') && !s.contains(|c: char| ('1'..='9').contains(&c)) { s[1..].into() } else { s };
+        }
+        Show::Sci(n) => {
+            let s = format!("{v:.*e}", n.clamp(1, 10) - 1);
+            let (m, e) = s.split_once('e').unwrap_or((&s, "0"));
+            return format!("{m}\\times 10^{{{e}}}");
+        }
+        _ => {}
+    }
+    if v == 0.0 {
+        return "0".into();
+    }
+
     let s = format!("{v:.9e}");
     let (m, e) = s.split_once('e').unwrap_or((&s, "0"));
     let e: i32 = e.parse().unwrap_or(0);
     let trim = |t: &str| if t.contains('.') { t.trim_end_matches('0').trim_end_matches('.').to_string() } else { t.to_string() };
-    if (-9..10).contains(&e) {
+    if (if show == Show::Norm1 { -2 } else { -9 }..10).contains(&e) {
         let r: f64 = s.parse().unwrap_or(v);
         trim(&format!("{r:.*}", (9 - e).max(0) as usize))
     } else {

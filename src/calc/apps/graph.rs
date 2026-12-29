@@ -69,7 +69,7 @@ fn plain(v: f64) -> String {
 }
 
 impl Calc {
-    fn kind_of(&self, line: usize) -> usize {
+    pub(super) fn kind_of(&self, line: usize) -> usize {
         self.pick(&format!("ty{line}")).min(2)
     }
     fn parts(&self, line: usize) -> Vec<String> {
